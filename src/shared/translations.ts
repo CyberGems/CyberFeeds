@@ -689,6 +689,8 @@ export const translations = {
         available: 'An update is available.',
         error: 'Could not check for updates.'
       },
+      upToDateHeadline: 'CyberFeeds is up to date',
+      upToDateDetail: "You're up to date on {version}",
       portableBadge: 'Portable',
       suiteTitle: 'More from CyberGems',
       suiteMore: 'View all',
@@ -1668,6 +1670,8 @@ export const translations = {
         available: 'Hay una actualización disponible.',
         error: 'No se pudo buscar actualizaciones.'
       },
+      upToDateHeadline: 'CyberFeeds está actualizado',
+      upToDateDetail: 'Estás al día con la versión {version}',
       portableBadge: 'Portable',
       suiteTitle: 'Más de CyberGems',
       suiteMore: 'Ver todas',

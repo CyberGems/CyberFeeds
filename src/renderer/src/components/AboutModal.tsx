@@ -304,7 +304,16 @@ export default function AboutModal({
 
             {status !== 'idle' && (
               <div className={`about-check-status ${status}`} role="status">
-                {t.about.statuses[status]}
+                {status === 'latest' ? (
+                  <>
+                    <div style={{ fontWeight: 600, color: 'var(--green)' }}>{t.about.upToDateHeadline}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>
+                      {t.about.upToDateDetail.replace('{version}', appVersion || '…')}
+                    </div>
+                  </>
+                ) : (
+                  t.about.statuses[status]
+                )}
               </div>
             )}
 
