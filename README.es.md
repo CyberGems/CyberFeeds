@@ -77,6 +77,11 @@ Estar al día con los sitios que de verdad te importan suele significar una doce
 <p align="center"><em>Vista oscura de tres paneles con carpetas y fuentes a la izquierda, artículos con tarjetas de vídeo al centro y un artículo completo abierto en el lector.</em></p>
 
 <p align="center">
+  <img src="./docs/screenshots/welcome-es.png" alt="Ventana de tres paneles de CyberFeeds con tarjetas visuales con portada, carpetas plegadas y panel de bienvenida Su espacio de lectura" />
+</p>
+<p align="center"><em>Lista en modo tarjetas con portadas amplias junto al panel de bienvenida Su espacio de lectura con resumen de pendientes y atajos rápidos.</em></p>
+
+<p align="center">
   <img src="./docs/screenshots/reader-es.png" alt="Vista de lector enfocado en un solo panel de CyberFeeds con barra de lectura limpia, tipografía clara y botón para obtener el artículo completo" />
 </p>
 <p align="center"><em>Modo de lectura enfocada en un solo panel que oculta la barra lateral y la lista de artículos.</em></p>
