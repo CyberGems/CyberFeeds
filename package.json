@@ -24,7 +24,8 @@
     "build:win": "npm run build && electron-builder --win",
     "build:portable": "npm run build && electron-builder --win portable",
     "installer-graphics": "python scripts/generate-installer-graphics.py",
-    "test": "node --test tests/tray-tooltip.test.mts"
+    "test": "node --test tests/tray-tooltip.test.mts",
+    "check:inline": "node scripts/check-inline-strings.mjs"
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",
