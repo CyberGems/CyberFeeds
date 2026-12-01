@@ -81,10 +81,7 @@ Keeping up with the sites you actually care about usually means a dozen open tab
 </p>
 <p align="center"><em>Card-driven feed list with hero article previews alongside the Reading Space overview showing pending counts and keyboard shortcuts.</em></p>
 
-<p align="center">
-  <img src="./docs/screenshots/reader-en.png" alt="CyberFeeds distraction-free single-panel Focus Reader view with toolbar, clean article typography, and full-article fetch button" />
-</p>
-<p align="center"><em>Distraction-free single-panel Focus Reader hiding the sidebar and article list for focused reading.</em></p>
+See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cyberfeeds#screenshots).
 
 ---
 
