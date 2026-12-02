@@ -877,6 +877,7 @@
       "donate": "Donate",
       "issues": "Report an issue",
       "about": "About CyberFeeds...",
+      "pinTray": "Keep visible in tray...",
       "checkUpdates": "Check for updates...",
       "suite": "More from CyberGems",
       "suiteAll": "More details online...",
@@ -967,5 +968,14 @@
     "http5xxGeneric": "{context}: server temporarily unavailable (HTTP {status}).",
     "redditFetchFailed": "Could not fetch this Reddit feed. Wait a moment and try again.",
     "notAFeedUrl": "The URL provided is a webpage, not an RSS feed. Please provide the direct feed URL."
+  },
+  "trayPin": {
+    "title": "Keep CyberFeeds visible in the tray",
+    "bodyBefore": "Windows hides new icons behind the ",
+    "bodyAfter": " arrow. Drag CyberFeeds to the taskbar, or pin it in Windows Settings.",
+    "dontShow": "Don't show again",
+    "gotIt": "Got it",
+    "openSettings": "Open Windows Settings",
+    "close": "Close"
   }
 }

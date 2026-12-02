@@ -25,6 +25,7 @@ import { importOpml, exportOpml } from './opml'
 import { updateNotifierSettings, updateNotifierTheme, pruneFeedFilter } from './notifications'
 import { setAutoUpdate } from './updater'
 import { rebuildTrayMenu, rebuildGlobalShortcuts, refreshTrayTooltip } from './tray'
+import { scheduleTrayPinTip, updateTrayPinTipAppearance } from './tray-pin-tip'
 import {
   performAutoBackup,
   listAutoBackups,
@@ -736,11 +737,15 @@ export function registerIpc(): void {
 
     // Normalize payload to avoid structured-clone issues and ensure full shape.
     // This prevents Electron IPC conversion failures on complex objects.
-    const normalized = incoming
+    const normalized: AppSettings = {
+      ...incoming,
+      hasSeenTrayPinTip: Boolean(current.hasSeenTrayPinTip || incoming.hasSeenTrayPinTip)
+    }
     db.saveSettings(normalized)
 
     updateNotifierSettings(normalized.notifications)
     updateNotifierTheme(normalized.theme)
+    updateTrayPinTipAppearance(normalized.theme, normalized.language)
     if (normalized.pollingInterval !== current.pollingInterval) {
       polling.restartPolling(normalized.pollingInterval)
     }
@@ -754,6 +759,9 @@ export function registerIpc(): void {
     // Rebuild tray menu and global shortcuts
     rebuildTrayMenu()
     refreshTrayTooltip()
+    if (!current.onboardingDone && normalized.onboardingDone && !normalized.hasSeenTrayPinTip) {
+      scheduleTrayPinTip(1500)
+    }
     if (normalized.shortcuts !== current.shortcuts) {
       rebuildGlobalShortcuts()
     }

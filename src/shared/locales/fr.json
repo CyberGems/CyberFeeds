@@ -897,6 +897,7 @@
       "donate": "Faire un don",
       "issues": "Signaler un problème",
       "about": "À propos de CyberFeeds...",
+      "pinTray": "Garder visible dans la zone de notification...",
       "checkUpdates": "Rechercher des mises à jour...",
       "suite": "Plus de CyberGems",
       "suiteAll": "Plus de détails en ligne...",
@@ -990,5 +991,14 @@
     "http5xxGeneric": "{context} : serveur temporairement indisponible (HTTP {status}).",
     "redditFetchFailed": "Impossible de récupérer ce flux Reddit. Patientez un instant et réessayez.",
     "notAFeedUrl": "L'URL fournie est une page web, pas un flux RSS. Veuillez fournir l'URL directe du flux."
+  },
+  "trayPin": {
+    "title": "Garder CyberFeeds visible dans la zone de notification",
+    "bodyBefore": "Windows masque les nouvelles icônes derrière la flèche ",
+    "bodyAfter": ". Faites glisser CyberFeeds vers la barre des tâches ou épinglez-le dans les Paramètres Windows.",
+    "dontShow": "Ne plus afficher",
+    "gotIt": "Compris",
+    "openSettings": "Ouvrir les Paramètres Windows",
+    "close": "Fermer"
   }
 }

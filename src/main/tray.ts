@@ -15,6 +15,7 @@ import { restoreMainWindow } from './index'
 import * as db from './db'
 import { isQuitting } from './quitting'
 import { formatTrayTooltip } from './tray-tooltip'
+import { showTrayPinTip } from './tray-pin-tip'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
 import type { KeyboardShortcuts, TrayMenuSnapshot } from '../shared/types'
@@ -682,6 +683,11 @@ function handleTrayAction(action: string): void {
           _mainWindow.webContents.send('app:openAbout', { checkUpdates: true })
         }
       }, 80)
+      break
+    }
+    case 'pinTray': {
+      hideTrayMenu()
+      showTrayPinTip(false)
       break
     }
     case 'quit': {

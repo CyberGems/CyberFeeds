@@ -897,6 +897,7 @@
       "donate": "Doar",
       "issues": "Relatar um problema",
       "about": "Sobre o CyberFeeds...",
+      "pinTray": "Manter visível na bandeja...",
       "checkUpdates": "Verificar atualizações...",
       "suite": "Mais do CyberGems",
       "suiteAll": "Mais detalhes online...",
@@ -990,5 +991,14 @@
     "http5xxGeneric": "{context}: servidor temporariamente indisponível (HTTP {status}).",
     "redditFetchFailed": "Não foi possível buscar este feed do Reddit. Aguarde um momento e tente novamente.",
     "notAFeedUrl": "A URL informada é uma página web, não um feed RSS. Informe a URL direta do feed."
+  },
+  "trayPin": {
+    "title": "Manter o CyberFeeds visível na bandeja",
+    "bodyBefore": "O Windows oculta novos ícones atrás da seta ",
+    "bodyAfter": ". Arraste o CyberFeeds para a barra de tarefas ou fixe-o nas Configurações do Windows.",
+    "dontShow": "Não mostrar novamente",
+    "gotIt": "Entendi",
+    "openSettings": "Abrir Configurações do Windows",
+    "close": "Fechar"
   }
 }

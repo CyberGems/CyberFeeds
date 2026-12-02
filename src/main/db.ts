@@ -1193,6 +1193,7 @@ export function getSettings(): AppSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      hasSeenTrayPinTip: Boolean(parsed.hasSeenTrayPinTip),
       theme: validTheme,
       notifications: { ...DEFAULT_SETTINGS.notifications, ...parsed.notifications },
       shortcuts: normalizeShortcutsOnLoad(parsed.shortcuts),

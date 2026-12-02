@@ -12,6 +12,7 @@ import {
   HelpCircle,
   Info,
   Pause,
+  Pin,
   Play,
   Power,
   RefreshCw,
@@ -699,6 +700,17 @@ export function TrayMenu(): React.JSX.Element {
 
               <div className="tray-sub-sep" />
 
+              <button
+                type="button"
+                role="menuitem"
+                className="tray-item tray-sub-item"
+                onClick={() => runAction('pinTray')}
+              >
+                <span className="tray-item-icon">
+                  <Pin size={14} />
+                </span>
+                <span className="tray-item-label">{t.pinTray}</span>
+              </button>
               <button
                 type="button"
                 role="menuitem"

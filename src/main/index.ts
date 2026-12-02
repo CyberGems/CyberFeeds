@@ -19,6 +19,11 @@ import { registerIpc, setAutoStart, openInConfiguredBrowser } from './ipc'
 import { initUpdater } from './updater'
 import { initNotifier, registerNotifierIpc, showNotificationsBatch } from './notifications'
 import { createTray, destroyTray, rebuildTrayMenu } from './tray'
+import {
+  registerTrayPinTipIpc,
+  scheduleTrayPinTip,
+  destroyTrayPinTip
+} from './tray-pin-tip'
 import { clampWindowBounds, MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT } from './window-bounds'
 import { initAutoBackup } from './auto-backup'
 import { initLogger } from './logger'
@@ -588,10 +593,12 @@ app
 
     registerIpc()
     registerNotifierIpc()
+    registerTrayPinTipIpc()
     initNotifier(settings.notifications)
 
     mainWindow = createMainWindow()
     createTray(mainWindow)
+    scheduleTrayPinTip(2000)
 
     // Wire new-article notifications
     setOnNewArticles((feedId, inserted, feedTitle, feedIcon, options, notifiable) => {
@@ -729,6 +736,7 @@ app.on('before-quit', () => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     persistMainWindowState(mainWindow)
   }
+  destroyTrayPinTip()
   destroyTray()
   // Written last: if anything above fails, the next start correctly treats
   // the run as unclean and clears the GPU caches as a precaution.

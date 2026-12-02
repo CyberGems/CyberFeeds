@@ -37,7 +37,8 @@ export default defineConfig({
         input: {
           index: resolve('src/renderer/index.html'),
           notifier: resolve('src/renderer/notifier/index.html'),
-          tray: resolve('src/renderer/tray/index.html')
+          tray: resolve('src/renderer/tray/index.html'),
+          trayPinTip: resolve('src/renderer/tray-pin/index.html')
         }
       }
     }

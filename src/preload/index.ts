@@ -376,6 +376,23 @@ const api = {
         ipcRenderer.removeListener('tray:reveal', handler)
       }
     }
+  },
+
+  // Tray Pinning Tip
+  trayPinTip: {
+    getState: () =>
+      ipcRenderer.invoke('trayPin:getState') as Promise<import('../shared/types').TrayPinTipState>,
+    ready: (height: number) => ipcRenderer.invoke('trayPin:ready', height),
+    dismiss: (dontShow: boolean) => ipcRenderer.invoke('trayPin:dismiss', dontShow),
+    openSettings: (dontShow: boolean) => ipcRenderer.invoke('trayPin:openSettings', dontShow),
+    onState: (cb: (state: import('../shared/types').TrayPinTipState) => void): (() => void) => {
+      const handler = (_: unknown, state: import('../shared/types').TrayPinTipState): void =>
+        cb(state)
+      ipcRenderer.on('trayPin:state', handler)
+      return (): void => {
+        ipcRenderer.removeListener('trayPin:state', handler)
+      }
+    }
   }
 }
 

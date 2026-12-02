@@ -109,6 +109,7 @@ export interface AppSettings {
   layout: 'three-panel' | 'two-panel' | 'one-panel' | 'horizontal-split'
   language: LanguageCode
   onboardingDone: boolean
+  hasSeenTrayPinTip?: boolean
   pollingInterval: number
   autoStart: boolean
   startMinimized: boolean
@@ -270,11 +271,18 @@ export interface TrayMenuSnapshot {
   verticalAlign?: 'bottom' | 'top'
 }
 
+export interface TrayPinTipState {
+  language: string
+  theme: AppSettings['theme']
+  automatic: boolean
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
   layout: 'three-panel',
   language: 'en',
   onboardingDone: false,
+  hasSeenTrayPinTip: false,
   pollingInterval: 15,
   autoStart: false,
   startMinimized: false,
