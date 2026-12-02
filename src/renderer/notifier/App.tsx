@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, useCallback } from 'react'
 import { X, ExternalLink, ChevronDown, Bell, BellOff, Clock, Check, Eye, Settings } from 'lucide-react'
 import type { NotificationDisplayMode, NotificationHistoryItem, NotificationSettings } from '@shared/types'
-import { translations } from '@shared/translations'
+import type { TranslationCatalog } from '@shared/translations'
+import { getTranslations } from '@shared/translations'
+import { intlLocale, isSupportedLanguage, resolveLanguage } from '@shared/languages'
 import { getReceivedAt } from '@shared/notification-time'
 import { decodeThumbnailEntities } from '@shared/thumbnail-url'
 import Tooltip from '../src/components/Tooltip'
@@ -29,7 +31,7 @@ function formatSnoozeLabel(minutes: number): string {
 }
 
 /** Relative reception time — same rules as the main article list. */
-function formatReceivedAt(ts: number, t: typeof translations.en): string {
+function formatReceivedAt(ts: number, t: TranslationCatalog): string {
   const d = new Date(ts)
   const now = new Date()
   const diffMs = now.getTime() - d.getTime()
@@ -45,7 +47,7 @@ function formatReceivedAt(ts: number, t: typeof translations.en): string {
 }
 
 function formatAbsoluteTime(ts: number, locale: string): string {
-  return new Date(ts).toLocaleString(locale === 'es' ? 'es' : undefined, {
+  return new Date(ts).toLocaleString(locale, {
     dateStyle: 'medium',
     timeStyle: 'short'
   })
@@ -152,7 +154,7 @@ export default function NotifierApp(): JSX.Element {
     displayMode: 'automatic',
     batchId: 0
   })
-  const [lang, setLang] = useState<'en' | 'es'>('en')
+  const [lang, setLang] = useState(resolveLanguage(undefined))
   const scrollRef = useRef<HTMLDivElement>(null)
   const isProgrammaticScroll = useRef(false)
 
@@ -190,7 +192,7 @@ export default function NotifierApp(): JSX.Element {
   const [historyHovered, setHistoryHovered] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
 
-  const t = translations[lang] || translations.en
+  const t = getTranslations(lang)
 
   const stopCountdown = useCallback(() => {
     if (countdownTimer.current) {
@@ -397,7 +399,7 @@ export default function NotifierApp(): JSX.Element {
           const duration = Number((settingsPayload as NotificationSettings)?.duration) || 6000
           startCountdown(duration + AUTO_HIDE_BUFFER_MS)
         }
-        if (language === 'en' || language === 'es') setLang(language)
+        if (isSupportedLanguage(language)) setLang(resolveLanguage(language))
       }
     )
     return unsub
@@ -996,7 +998,7 @@ export default function NotifierApp(): JSX.Element {
               <Tooltip
                 label={t.notifier.receivedAt.replace(
                   '{time}',
-                  formatAbsoluteTime(getReceivedAt(item), lang)
+                  formatAbsoluteTime(getReceivedAt(item), intlLocale(lang))
                 )}
                 placement="bottom"
               >

@@ -15,6 +15,7 @@ import {
 import { useFeedsStore } from '../store/feeds.store'
 import { useSettingsStore } from '../store/settings.store'
 import { useTranslation } from '../hooks/useTranslation'
+import { LANGUAGE_OPTIONS } from '@shared/languages'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
 import logoPng from '../../../../resources/icon.png'
@@ -189,24 +190,18 @@ export default function OnboardingWizard({ preview = false, onClose }: Onboardin
             <div className="onboarding-fieldset">
               <div className="onboarding-legend">{t.onboarding.languageLegend}</div>
               <div className="onboarding-langrow">
-                <button
-                  type="button"
-                  className="onboarding-lang"
-                  aria-pressed={settings.language === 'es'}
-                  onClick={() => update({ language: 'es' })}
-                >
-                  <Languages size={15} aria-hidden="true" />
-                  Español
-                </button>
-                <button
-                  type="button"
-                  className="onboarding-lang"
-                  aria-pressed={settings.language === 'en'}
-                  onClick={() => update({ language: 'en' })}
-                >
-                  <Languages size={15} aria-hidden="true" />
-                  English
-                </button>
+                {LANGUAGE_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className="onboarding-lang"
+                    aria-pressed={settings.language === option.value}
+                    onClick={() => update({ language: option.value })}
+                  >
+                    <Languages size={15} aria-hidden="true" />
+                    {option.label}
+                  </button>
+                ))}
               </div>
             </div>
             <div className="onboarding-fieldset">

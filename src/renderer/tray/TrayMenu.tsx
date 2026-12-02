@@ -1,4 +1,3 @@
-import { githubStarLabels } from '../src/useGitHubStar'
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -20,7 +19,8 @@ import {
   Star,
   Settings
 } from 'lucide-react'
-import { translations } from '../../shared/translations'
+import { getTranslations } from '../../shared/translations'
+import { resolveLanguage } from '../../shared/languages'
 import type { TrayMenuSnapshot } from '../../shared/types'
 
 import suiteClockPng from '../../../resources/suite/cyberclock.png'
@@ -44,7 +44,7 @@ const INITIAL_SNAPSHOT: TrayMenuSnapshot = {
   settingsHotkey: null,
   pollingEnabled: true,
   isPolling: false,
-  language: 'es',
+  language: 'en',
   theme: 'dark',
   showSuitePromo: true,
   flyoutSide: 'left',
@@ -144,8 +144,9 @@ export function TrayMenu(): React.JSX.Element {
   })
   const revealRafRef = useRef<number | null>(null)
 
-  const lang = snapshot.language === 'en' ? 'en' : 'es'
-  const t = translations[lang].mainProcess.tray
+  const lang = resolveLanguage(snapshot.language)
+  const catalog = getTranslations(lang)
+  const t = catalog.mainProcess.tray
   const flyoutSide = snapshot.flyoutSide === 'right' ? 'right' : 'left'
   const verticalAlign = snapshot.verticalAlign === 'top' ? 'top' : 'bottom'
 
@@ -608,7 +609,7 @@ export function TrayMenu(): React.JSX.Element {
                 <span className="tray-item-icon">
                   <Star size={14} />
                 </span>
-                <span className="tray-item-label">{githubStarLabels[snapshot.language === 'es' ? 'es' : 'en'].idle}</span>
+                <span className="tray-item-label">{catalog.githubStar.idle}</span>
               </button>
               <div className="tray-sub-sep" />
               <button

@@ -5,7 +5,8 @@ import { pollFeeds } from './polling'
 import { restoreMainWindow } from './index'
 import * as db from './db'
 import { formatTrayTooltip } from './tray-tooltip'
-import { translations } from '../shared/translations'
+import { getTranslations } from '../shared/translations'
+import { resolveLanguage } from '../shared/languages'
 import type { KeyboardShortcuts, TrayMenuSnapshot } from '../shared/types'
 
 let tray: Tray | null = null
@@ -95,7 +96,7 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
 
 function buildTrayTooltip(busy: boolean): string {
   const lang = db.getSettings().language || 'en'
-  const t = translations[lang] || translations.en
+  const t = getTranslations(lang)
   if (busy) {
     const status = t?.mainProcess?.tray?.refreshingFeeds || 'Refreshing feeds...'
     return formatTrayTooltip(status)
@@ -208,7 +209,7 @@ function getTrayMenuSnapshot(): TrayMenuSnapshot {
     settingsHotkey: shortcuts?.settings?.enabled ? shortcuts.settings.accelerator : null,
     pollingEnabled: settings.pollingEnabled !== false,
     isPolling: activeActivities.has('polling'),
-    language: settings.language === 'es' ? 'es' : 'en',
+    language: resolveLanguage(settings.language),
     theme: settings.theme || 'dark',
     showSuitePromo: settings.showSuitePromo !== false,
     flyoutSide: trayMenuFlyoutSide,

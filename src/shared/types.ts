@@ -3,6 +3,13 @@
 
 import { DEFAULT_INTERFACE_SCALE } from './interface-scale'
 
+/**
+ * Stored language setting. The registry widens the codes to `string`, so this
+ * alias documents the intent without repeating the list; the set of accepted
+ * values is enforced by `isSupportedLanguage` in `languages.ts`.
+ */
+export type LanguageCode = string
+
 export interface Folder {
   id: string
   name: string
@@ -67,7 +74,7 @@ export type CleanupScope = 'all' | 'read' | 'unread'
 export interface AppSettings {
   theme: 'dark' | 'grayscale' | 'light'
   layout: 'three-panel' | 'two-panel' | 'one-panel' | 'horizontal-split'
-  language: 'en' | 'es'
+  language: LanguageCode
   onboardingDone: boolean
   pollingInterval: number
   autoStart: boolean
@@ -228,7 +235,7 @@ export interface TrayMenuSnapshot {
   settingsHotkey: string | null
   pollingEnabled: boolean
   isPolling: boolean
-  language: 'es' | 'en'
+  language: LanguageCode
   theme: string
   showSuitePromo: boolean
   flyoutSide?: 'left' | 'right'

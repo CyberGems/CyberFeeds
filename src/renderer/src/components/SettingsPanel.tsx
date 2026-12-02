@@ -23,6 +23,12 @@ import {
   type CleanupScope
 } from '../types'
 import { useTranslation } from '../hooks/useTranslation'
+import {
+  DEFAULT_LANGUAGE,
+  intlLocale,
+  isSupportedLanguage,
+  LANGUAGE_OPTIONS
+} from '@shared/languages'
 import { useFeedsStore } from '../store/feeds.store'
 import { useArticlesStore } from '../store/articles.store'
 import { normalizeSearchText } from '@shared/search-text'
@@ -328,7 +334,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const [actionFile, setActionFile] = useState<string | null>(null)
   const [appVersion, setAppVersion] = useState('')
   const [detectedBrowsers, setDetectedBrowsers] = useState<import('../../../shared/types').DetectedBrowser[]>([])
-  const { t, language } = useTranslation()
+  const { t } = useTranslation()
 
   // ─── Settings search ──────────────────────────────────────────────────────
   // DOM text search over the visible tab (CSS Custom Highlight API, so React
@@ -990,7 +996,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const formatBackupTime = (timestamp: number | null | undefined): string => {
     if (!timestamp) return t.settings.autoBackup.status.never
     const d = new Date(timestamp)
-    return d.toLocaleString(local.language === 'es' ? 'es-ES' : 'en-US', {
+    return d.toLocaleString(intlLocale(local.language), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -1265,11 +1271,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   <select
                     className="form-select"
                     aria-label={t.settings.general.language}
-                    value={local.language || 'en'}
-                    onChange={e => update({ language: e.target.value as 'en' | 'es' })}
+                    value={local.language || DEFAULT_LANGUAGE}
+                    onChange={e => update({ language: isSupportedLanguage(e.target.value) ? e.target.value : DEFAULT_LANGUAGE })}
                   >
-                    <option value="en">English</option>
-                    <option value="es">Español</option>
+                    {LANGUAGE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -1313,11 +1320,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                           {t.settings.general.leaveNameEmpty}
                         </button>
                       )}
-                      {local.userName !== (language === 'es' ? 'Usuario' : 'User') && (
+                      {local.userName !== t.settings.general.defaultUserName && (
                         <button
                           type="button"
                           className="btn btn-ghost btn-xs"
-                          onClick={() => update({ userName: language === 'es' ? 'Usuario' : 'User' })}
+                          onClick={() => update({ userName: t.settings.general.defaultUserName })}
                           style={{ fontSize: 11, padding: '2px 7px', height: 'auto', color: 'var(--text-muted)' }}
                           title={t.settings.general.useDefaultUserName}
                         >

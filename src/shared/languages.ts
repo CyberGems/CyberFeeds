@@ -93,3 +93,17 @@ export function htmlLang(value?: string | null): string {
 export const LANGUAGE_OPTIONS: readonly { value: string; label: string }[] = LANGUAGES.map(
   (language) => ({ value: language.code, label: language.nativeName })
 )
+
+/**
+ * A shipped language other than `value`, never equal to it.
+ *
+ * Machine translation takes a source and a target; when the service returns the
+ * text unchanged it means the guess was wrong, so the retry needs a different
+ * language. Preferring the default language keeps that retry predictable, and
+ * the fallback keeps it correct even when `value` is already the default.
+ */
+export function alternateLanguage(value?: string | null): string {
+  const current = resolveLanguage(value)
+  if (current !== DEFAULT_LANGUAGE) return DEFAULT_LANGUAGE
+  return LANGUAGE_CODES.find((code) => code !== current) || DEFAULT_LANGUAGE
+}
