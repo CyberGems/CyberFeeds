@@ -66,9 +66,7 @@
     "muteFolder": "Benachrichtigungen stummschalten",
     "unmuteFolder": "Stummschaltung aufheben",
     "deleteFolder": "Ordner löschen",
-    "moveFeedArticlesToTrash": "{count} Artikel in den Papierkorb verschieben",
     "moveFeedArticlesTitle": "Artikel des Feeds in den Papierkorb verschieben",
-    "moveFeedArticlesMsg": "Alle {count} Artikel aus \"{title}\" in den Papierkorb verschieben?",
     "moveFeedArticlesBtn": "In den Papierkorb verschieben",
     "deleteFeedTitle": "Feed löschen",
     "deleteFeedMsg": "Möchten Sie \"{title}\" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -78,7 +76,11 @@
     "delete": "Löschen",
     "unreadCount": "ungelesen",
     "readCount_one": "gelesen",
-    "readCount_other": "gelesen"
+    "readCount_other": "gelesen",
+    "moveFeedArticlesToTrash_one": "{count} Artikel in den Papierkorb verschieben",
+    "moveFeedArticlesToTrash_other": "{count} Artikel in den Papierkorb verschieben",
+    "moveFeedArticlesMsg_one": "{count} Artikel aus \"{title}\" in den Papierkorb verschieben?",
+    "moveFeedArticlesMsg_other": "Alle {count} Artikel aus \"{title}\" in den Papierkorb verschieben?"
   },
   "articleList": {
     "quickFilters": {
@@ -91,8 +93,6 @@
     "relevantBadge": "Relevant",
     "videoBadge": "Video",
     "videoBadgeTooltip": "Enthält eingebettetes Video",
-    "newArticlesPill": "{count} neue Artikel",
-    "newArticlePill": "1 neuer Artikel",
     "favorites": "Favoriten",
     "allFeeds": "Alle Artikel",
     "unreadArticles": "Ungelesene Artikel",
@@ -202,7 +202,9 @@
       "removeAllFavoritesTitle": "Alle Favoriten entfernen",
       "removeAllFavoritesMsg": "Möchten Sie wirklich alle Artikel aus den Favoriten entfernen?",
       "removeAllFavoritesBtn": "Alle entfernen"
-    }
+    },
+    "newArticlesPill_one": "{count} neuer Artikel",
+    "newArticlesPill_other": "{count} neue Artikel"
   },
   "articleViewer": {
     "selectToRead": "Wählen Sie einen Artikel zum Lesen",
@@ -270,10 +272,11 @@
     "openInBrowser": "Im Browser öffnen",
     "scrollLeft": "Tabs nach links scrollen",
     "scrollRight": "Tabs nach rechts scrollen",
-    "tabCountTooltip": "{count} offene Tabs · Klicken, um alle anzuzeigen",
     "tabsListTitle": "Offene Tabs",
     "filterTabsPlaceholder": "Tabs filtern...",
-    "noTabsFound": "Keine passenden Tabs"
+    "noTabsFound": "Keine passenden Tabs",
+    "tabCountTooltip_one": "{count} offener Tab · Klicken, um alle anzuzeigen",
+    "tabCountTooltip_other": "{count} offene Tabs · Klicken, um alle anzuzeigen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -393,7 +396,8 @@
       "muteActionAutoRead": "Automatisch als gelesen markieren",
       "addKeyword": "Hinzufügen",
       "noKeywords": "Noch keine Stichwörter hinzugefügt.",
-      "keywordCount": "{count} Stichwörter konfiguriert"
+      "keywordCount_one": "{count} Stichwort konfiguriert",
+      "keywordCount_other": "{count} Stichwörter konfiguriert"
     },
     "notifications": {
       "title": "Benachrichtigungen",
@@ -479,7 +483,6 @@
       "importOpml": "OPML importieren",
       "exportOpml": "OPML exportieren",
       "opmlImportSuccessTitle": "OPML importiert",
-      "opmlImportSuccessMsg": "{count} Feeds erfolgreich hinzugefügt.",
       "opmlImportFailTitle": "OPML-Import fehlgeschlagen",
       "opmlImportFailMsg": "Die OPML-Datei konnte nicht importiert werden: {error}",
       "opmlExportSuccessTitle": "OPML exportiert",
@@ -502,12 +505,16 @@
       "deleteFeedsExplanation": "Entfernt alle Feeds und ihre Artikel endgültig. Leere Ordner bleiben erhalten.",
       "deleteFeedsButton": "Alle Feeds löschen",
       "deleteFeedsConfirmTitle": "Alle Feeds löschen?",
-      "deleteFeedsConfirmMsg": "{count} Feeds und alle ihre Artikel werden endgültig entfernt. Leere Ordner bleiben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.",
       "deleteFeedsConfirmBtn": "Alle Feeds löschen",
       "deleteFeedsSuccessTitle": "Feeds gelöscht",
-      "deleteFeedsSuccessMsg": "{count} Feeds und ihre Artikel wurden entfernt.",
       "deleteFeedsFailTitle": "Feeds konnten nicht gelöscht werden",
-      "deleteFeedsFailMsg": "Die Feeds konnten nicht gelöscht werden: {error}"
+      "deleteFeedsFailMsg": "Die Feeds konnten nicht gelöscht werden: {error}",
+      "opmlImportSuccessMsg_one": "{count} Feed erfolgreich hinzugefügt.",
+      "opmlImportSuccessMsg_other": "{count} Feeds erfolgreich hinzugefügt.",
+      "deleteFeedsConfirmMsg_one": "{count} Feed und alle seine Artikel werden endgültig entfernt. Leere Ordner bleiben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteFeedsConfirmMsg_other": "{count} Feeds und alle ihre Artikel werden endgültig entfernt. Leere Ordner bleiben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteFeedsSuccessMsg_one": "{count} Feed und seine Artikel wurden entfernt.",
+      "deleteFeedsSuccessMsg_other": "{count} Feeds und ihre Artikel wurden entfernt."
     },
     "backup": {
       "title": "Globale Sicherung & Wiederherstellung",
@@ -549,8 +556,9 @@
       "status": {
         "lastBackup": "Letztes Backup: {time}",
         "never": "Nie",
-        "backupCount": "{count} Backup-Datei(en) verfügbar ({size})",
-        "noBackups": "Noch keine automatischen Backups gefunden."
+        "noBackups": "Noch keine automatischen Backups gefunden.",
+        "backupCount_one": "{count} Backup-Datei verfügbar ({size})",
+        "backupCount_other": "{count} Backup-Dateien verfügbar ({size})"
       },
       "runNowBtn": "Jetzt sichern",
       "runningBackup": "Sicherung läuft...",
@@ -589,10 +597,12 @@
       "showBanner": "Hinweisbanner anzeigen, wenn die Bereinigung abgeschlossen ist",
       "runCleanBtn": "Bereinigung jetzt starten",
       "runningClean": "Datenbank wird bereinigt...",
-      "cleanSuccess": "Bereinigung abgeschlossen: {count} alte Artikel und {trash} aus dem Papierkorb gelöscht. Datenbank optimiert.",
-      "cleanSuccessNoTrash": "Bereinigung abgeschlossen: {count} alte Artikel gelöscht. Datenbank optimiert.",
       "cleanNoArticles": "Keine alten Artikel zum Löschen gefunden. Ihre Bibliothek ist bereits aktuell.",
-      "configure": "Konfigurieren"
+      "configure": "Konfigurieren",
+      "cleanSuccess_one": "Bereinigung abgeschlossen: {count} alter Artikel und {trash} aus dem Papierkorb gelöscht. Datenbank optimiert.",
+      "cleanSuccess_other": "Bereinigung abgeschlossen: {count} alte Artikel und {trash} aus dem Papierkorb gelöscht. Datenbank optimiert.",
+      "cleanSuccessNoTrash_one": "Bereinigung abgeschlossen: {count} alter Artikel gelöscht. Datenbank optimiert.",
+      "cleanSuccessNoTrash_other": "Bereinigung abgeschlossen: {count} alte Artikel gelöscht. Datenbank optimiert."
     },
     "keyboard": {
       "title": "Tastenkombinationen",
@@ -686,7 +696,6 @@
     "whatsNew": "Was ist neu",
     "notesLoading": "Versionshinweise werden geladen…",
     "notesUnavailable": "Versionshinweise sind in diesem Hinweis nicht verfügbar.",
-    "moreInFullNotes": "+{count} weitere in den vollständigen Versionshinweisen",
     "installedVersion": "Installierte Version {version}",
     "availableVersion": "Verfügbare Version {version}",
     "downloadPortable": "Portable Version herunterladen",
@@ -694,7 +703,9 @@
     "downloadFailed": "Das Update konnte nicht heruntergeladen werden. Sie können es erneut versuchen.",
     "cancelFailed": "Der Download konnte nicht abgebrochen werden.",
     "installFailed": "Das Installationsprogramm konnte nicht gestartet werden. Sie können es erneut versuchen.",
-    "openFailed": "Der Link konnte nicht geöffnet werden."
+    "openFailed": "Der Link konnte nicht geöffnet werden.",
+    "moreInFullNotes_one": "+{count} weitere in den vollständigen Versionshinweisen",
+    "moreInFullNotes_other": "+{count} weitere in den vollständigen Versionshinweisen"
   },
   "doctor": {
     "title": "Feed-Doktor",
@@ -764,8 +775,6 @@
     "skip": "Einrichtung überspringen (Esc)",
     "readyTitle": "Alles bereit",
     "readyNone": "Noch keine Feeds. Ihr Lesebereich ist ruhig; fügen Sie jederzeit welche über die Seitenleiste hinzu.",
-    "existedNote": "{n} Vorschlag/Vorschläge waren bereits in Ihrer Bibliothek.",
-    "failedNote": "{n} Vorschlag/Vorschläge konnten nicht hinzugefügt werden (offline oder ungültige URL). Sie können dies in der Seitenleiste erneut versuchen.",
     "startReading": "Lesen beginnen",
     "tipNav": "navigieren",
     "tipOpen": "Artikel öffnen",
@@ -777,7 +786,11 @@
     "add_one": "1 Feed hinzufügen",
     "add_other": "{n} Feeds hinzufügen",
     "ready_one": "Feed bereit. Ihr Lesebereich ist eingerichtet und wartet.",
-    "ready_other": "Feeds bereit. Ihr Lesebereich ist eingerichtet und wartet."
+    "ready_other": "Feeds bereit. Ihr Lesebereich ist eingerichtet und wartet.",
+    "existedNote_one": "{n} Vorschlag war bereits in Ihrer Bibliothek.",
+    "existedNote_other": "{n} Vorschläge waren bereits in Ihrer Bibliothek.",
+    "failedNote_one": "{n} Vorschlag konnte nicht hinzugefügt werden (offline oder ungültige URL). Sie können dies in der Seitenleiste erneut versuchen.",
+    "failedNote_other": "{n} Vorschläge konnten nicht hinzugefügt werden (offline oder ungültige URL). Sie können dies in der Seitenleiste erneut versuchen."
   },
   "addFolder": {
     "title": "Neuer Ordner",
@@ -833,13 +846,14 @@
     "markAllSeen": "Alle als gesehen markieren",
     "empty": "Keine Benachrichtigungen",
     "search": "Benachrichtigungen durchsuchen",
-    "oneResult": "1 Ergebnis",
-    "results": "{count} Ergebnisse",
     "noResults": "Keine Benachrichtigungen entsprechen Ihrer Suche.",
     "alreadySeen": "Bereits gesehen",
     "limitReached": "Limit erreicht",
     "limitNotice": "Der Verlauf hat das konfigurierte Limit erreicht ({limit}). Ältere gesehene Benachrichtigungen werden entfernt, um Platz für neue zu schaffen.",
-    "historyFullBadge": "{count} / {limit} MAX"
+    "results_one": "{count} Ergebnis",
+    "results_other": "{count} Ergebnisse",
+    "historyFullBadge_one": "{count} / {limit} MAX",
+    "historyFullBadge_other": "{count} / {limit} MAX"
   },
   "mainProcess": {
     "tray": {
@@ -894,7 +908,6 @@
     "emptySubtitle": "Wählen Sie einen Artikel aus der Liste, um mit dem Lesen zu beginnen, oder nutzen Sie die Tastenkombinationen zum Navigieren.",
     "allCaughtUp": "Keine ungelesenen Artikel",
     "allCaughtUpDesc": "In Ihren Feeds gibt es keine ungelesenen Artikel.",
-    "activeFeeds": "{count} aktive Feeds",
     "keyboardHint": "Drücken Sie J / K zum Navigieren zwischen Artikeln, Enter zum Lesen oder M zum Markieren als gelesen.",
     "quickActions": "Tastenkombinationen",
     "navigateArticles": "Artikel navigieren",
@@ -909,7 +922,9 @@
     "pending_one": "ausstehend",
     "pending_other": "ausstehend",
     "unreadArticleLabel_one": "ungelesener Artikel",
-    "unreadArticleLabel_other": "ungelesene Artikel"
+    "unreadArticleLabel_other": "ungelesene Artikel",
+    "activeFeeds_one": "{count} aktiver Feed",
+    "activeFeeds_other": "{count} aktive Feeds"
   },
   "closeDialog": {
     "title": "Fenster schließen",

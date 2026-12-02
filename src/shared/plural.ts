@@ -30,15 +30,25 @@ export function selectPlural(family: PluralFamily, count: number, language?: str
  * Counted forms use `{count}` or `{n}` depending on the surface, and some forms
  * (a bare adjective such as "pending") carry no placeholder at all.
  */
-export function formatCount(form: string, count: number): string {
-  return form.replace('{count}', String(count)).replace('{n}', String(count))
+export function formatCount(form: string, count: number, display?: string): string {
+  const value = display ?? String(count)
+  return form.replace('{count}', value).replace('{n}', value)
 }
 
 /**
  * Select and interpolate in one step, the shape most call sites want.
+ *
+ * `display` overrides how the number is written, for surfaces that group
+ * thousands with `Intl.NumberFormat`; the category still comes from `count`, so
+ * "1.000.000" is treated as the million it is rather than as a plural of 1.
  */
-export function plural(family: PluralFamily, count: number, language?: string): string {
-  return formatCount(selectPlural(family, count, language), count)
+export function plural(
+  family: PluralFamily,
+  count: number,
+  language?: string,
+  display?: string
+): string {
+  return formatCount(selectPlural(family, count, language), count, display)
 }
 
 /**

@@ -151,7 +151,7 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
               {totalFeeds > 0 && (
                 <span className="welcome-card-meta">
                   <Rss size={12} />
-                  {t.welcome.activeFeeds.replace('{count}', String(totalFeeds))}
+                  {plural(pluralFamily(t.welcome, 'activeFeeds'), totalFeeds, language)}
                 </span>
               )}
             </div>

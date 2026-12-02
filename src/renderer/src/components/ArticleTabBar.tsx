@@ -14,6 +14,7 @@ import { useSettingsStore } from '../store/settings.store'
 import { FeedFavicon } from './ArticleList'
 import Tooltip from './Tooltip'
 import { useTranslation } from '../hooks/useTranslation'
+import { plural, pluralFamily } from '@shared/plural'
 
 interface TabContextMenuState {
   x: number
@@ -51,7 +52,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     reorderTabs
   } = useTabsStore()
   const openArticlesInTabs = useSettingsStore((s) => s.settings.openArticlesInTabs !== false)
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const titleHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -515,7 +516,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
 
       <div className="article-tab-bar-actions">
         <Tooltip
-          label={t.articleTabs.tabCountTooltip.replace('{count}', String(tabs.length))}
+          label={plural(pluralFamily(t.articleTabs, 'tabCountTooltip'), tabs.length, language)}
           placement="bottom"
         >
           <button
@@ -523,7 +524,11 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
             type="button"
             className={`article-tab-counter-btn ${showTabList ? 'active' : ''}`}
             onClick={toggleTabList}
-            aria-label={t.articleTabs.tabCountTooltip.replace('{count}', String(tabs.length))}
+            aria-label={plural(
+              pluralFamily(t.articleTabs, 'tabCountTooltip'),
+              tabs.length,
+              language
+            )}
           >
             <span className="article-tab-counter-num">{tabs.length}</span>
             <ChevronDown size={11} className="article-tab-counter-arrow" />

@@ -1136,9 +1136,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       await loadAll()
       await alert({
         title: t.settings.backupData.opmlImportSuccessTitle,
-        message: t.settings.backupData.opmlImportSuccessMsg.replace(
-          '{count}',
-          String(result.added ?? 0)
+        message: plural(
+          pluralFamily(t.settings.backupData, 'opmlImportSuccessMsg'),
+          result.added ?? 0,
+          language
         ),
         variant: 'success'
       })
@@ -1211,7 +1212,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
     const confirmed = await confirm({
       title: t.settings.backupData.deleteFeedsConfirmTitle,
-      message: t.settings.backupData.deleteFeedsConfirmMsg.replace('{count}', String(feeds.length)),
+      message: plural(
+        pluralFamily(t.settings.backupData, 'deleteFeedsConfirmMsg'),
+        feeds.length,
+        language
+      ),
       confirmText: t.settings.backupData.deleteFeedsConfirmBtn,
       cancelText: t.sidebar.cancel,
       variant: 'danger'
@@ -1222,9 +1227,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       const result = await deleteAllFeeds()
       await alert({
         title: t.settings.backupData.deleteFeedsSuccessTitle,
-        message: t.settings.backupData.deleteFeedsSuccessMsg.replace(
-          '{count}',
-          String(result.deleted)
+        message: plural(
+          pluralFamily(t.settings.backupData, 'deleteFeedsSuccessMsg'),
+          result.deleted,
+          language
         ),
         variant: 'success'
       })
@@ -3210,14 +3216,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         </span>
                         {autoBackupsList.length > 0 && (
                           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                            {t.settings.autoBackup.status.backupCount
-                              .replace('{count}', String(autoBackupsList.length))
-                              .replace(
-                                '{size}',
-                                formatFileSize(
-                                  autoBackupsList.reduce((acc, f) => acc + f.sizeBytes, 0)
-                                )
-                              )}
+                            {plural(
+                              pluralFamily(t.settings.autoBackup.status, 'backupCount'),
+                              autoBackupsList.length,
+                              language
+                            ).replace(
+                              '{size}',
+                              formatFileSize(
+                                autoBackupsList.reduce((acc, f) => acc + f.sizeBytes, 0)
+                              )
+                            )}
                           </span>
                         )}
                       </div>
@@ -3525,12 +3533,17 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       <CheckCircle size={16} style={{ color: 'var(--green)', flexShrink: 0 }} />
                       <span>
                         {cleanupStatus.deletedArticles > 0 && cleanupStatus.purgedTrash > 0
-                          ? t.settings.maintenance.cleanSuccess
-                              .replace('{count}', cleanupStatus.deletedArticles.toLocaleString())
-                              .replace('{trash}', cleanupStatus.purgedTrash.toLocaleString())
+                          ? plural(
+                              pluralFamily(t.settings.maintenance, 'cleanSuccess'),
+                              cleanupStatus.deletedArticles,
+                              language,
+                              cleanupStatus.deletedArticles.toLocaleString()
+                            ).replace('{trash}', cleanupStatus.purgedTrash.toLocaleString())
                           : cleanupStatus.deletedArticles > 0
-                            ? t.settings.maintenance.cleanSuccessNoTrash.replace(
-                                '{count}',
+                            ? plural(
+                                pluralFamily(t.settings.maintenance, 'cleanSuccessNoTrash'),
+                                cleanupStatus.deletedArticles,
+                                language,
                                 cleanupStatus.deletedArticles.toLocaleString()
                               )
                             : t.settings.maintenance.cleanNoArticles}

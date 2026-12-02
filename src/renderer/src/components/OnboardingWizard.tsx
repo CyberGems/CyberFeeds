@@ -325,12 +325,12 @@ export default function OnboardingWizard({
             </p>
             {tally.existed > 0 && (
               <p className="onboarding-note">
-                {t.onboarding.existedNote.replace('{n}', String(tally.existed))}
+                {plural(pluralFamily(t.onboarding, 'existedNote'), tally.existed, language)}
               </p>
             )}
             {tally.failed > 0 && (
               <p className="onboarding-note onboarding-note-warn">
-                {t.onboarding.failedNote.replace('{n}', String(tally.failed))}
+                {plural(pluralFamily(t.onboarding, 'failedNote'), tally.failed, language)}
               </p>
             )}
             <div className="onboarding-tips">

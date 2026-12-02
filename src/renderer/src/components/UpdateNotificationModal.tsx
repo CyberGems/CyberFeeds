@@ -4,6 +4,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import Tooltip from './Tooltip'
 import { parseChangelogPeek } from '../lib/releaseNotes'
 import type { PendingUpdate } from '@shared/update'
+import { plural, pluralFamily } from '@shared/plural'
 
 const STARTS_WITH_EMOJI_REGEX =
   /^(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|[\u{1F300}-\u{1FAFF}]|[\u2600-\u27BF])/u
@@ -168,7 +169,7 @@ export function UpdateNotificationModal({
             </ul>
             {remainingCount > 0 && (
               <p className="update-notification-hint">
-                {labels.moreInFullNotes.replace('{count}', String(remainingCount))}
+                {plural(pluralFamily(t.updater, 'moreInFullNotes'), remainingCount, language)}
               </p>
             )}
           </>

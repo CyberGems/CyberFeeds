@@ -3,6 +3,7 @@ import { Sparkles, X, CheckCircle, Settings } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation'
 import { useUIStore } from '../store/ui.store'
 import Tooltip from './Tooltip'
+import { plural, pluralFamily } from '@shared/plural'
 
 interface CleanupBannerProps {
   notice: {
@@ -14,7 +15,7 @@ interface CleanupBannerProps {
 }
 
 export const CleanupBanner: React.FC<CleanupBannerProps> = ({ notice, onDismiss }) => {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const { openMaintenanceSettings } = useUIStore()
 
   const hasDeleted = notice.deletedArticles > 0
@@ -22,12 +23,17 @@ export const CleanupBanner: React.FC<CleanupBannerProps> = ({ notice, onDismiss 
 
   let message = t.settings.maintenance.cleanNoArticles
   if (hasDeleted && hasPurgedTrash) {
-    message = t.settings.maintenance.cleanSuccess
-      .replace('{count}', notice.deletedArticles.toLocaleString())
-      .replace('{trash}', notice.purgedTrash.toLocaleString())
+    message = plural(
+      pluralFamily(t.settings.maintenance, 'cleanSuccess'),
+      notice.deletedArticles,
+      language,
+      notice.deletedArticles.toLocaleString()
+    ).replace('{trash}', notice.purgedTrash.toLocaleString())
   } else if (hasDeleted) {
-    message = t.settings.maintenance.cleanSuccessNoTrash.replace(
-      '{count}',
+    message = plural(
+      pluralFamily(t.settings.maintenance, 'cleanSuccessNoTrash'),
+      notice.deletedArticles,
+      language,
       notice.deletedArticles.toLocaleString()
     )
   }

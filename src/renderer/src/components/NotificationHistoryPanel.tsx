@@ -12,6 +12,7 @@ import Tooltip from './Tooltip'
 
 import type { TranslationCatalog } from '@shared/translations'
 import { getReceivedAt } from '@shared/notification-time'
+import { plural, pluralFamily } from '@shared/plural'
 
 function timeAgo(ts: number, t: TranslationCatalog): string {
   const d = (Date.now() - ts) / 1000
@@ -207,7 +208,7 @@ export default function NotificationHistoryPanel(): JSX.Element {
   const [search, setSearch] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
-  const { t, locale } = useTranslation()
+  const { t, locale, language } = useTranslation()
 
   const handleSelectArticle = useCallback((id: string) => {
     const found = useArticlesStore.getState().articles.find((a) => a.id === id)
@@ -403,9 +404,11 @@ export default function NotificationHistoryPanel(): JSX.Element {
                   cursor: 'help'
                 }}
               >
-                {t.notificationHistory.historyFullBadge
-                  .replace('{count}', String(history.length))
-                  .replace('{limit}', String(historyLimit))}
+                {plural(
+                  pluralFamily(t.notificationHistory, 'historyFullBadge'),
+                  history.length,
+                  language
+                ).replace('{limit}', String(historyLimit))}
               </span>
             </Tooltip>
           )}
@@ -469,12 +472,12 @@ export default function NotificationHistoryPanel(): JSX.Element {
         )}
         <span className="notification-history-result-count" role="status">
           {query &&
-            (totalItems === 1
-              ? t.notificationHistory.oneResult
-              : t.notificationHistory.results.replace(
-                  '{count}',
-                  totalItems.toLocaleString(locale)
-                ))}
+            plural(
+              pluralFamily(t.notificationHistory, 'results'),
+              totalItems,
+              language,
+              totalItems.toLocaleString(locale)
+            )}
         </span>
       </div>
       <div className="panel-body" id="notification-history-results" ref={bodyRef}>

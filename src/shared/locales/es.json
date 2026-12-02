@@ -66,9 +66,7 @@
     "muteFolder": "Silenciar notificaciones",
     "unmuteFolder": "Activar notificaciones",
     "deleteFolder": "Eliminar carpeta",
-    "moveFeedArticlesToTrash": "Enviar {count} artículos a la papelera",
     "moveFeedArticlesTitle": "Enviar artículos del feed a la papelera",
-    "moveFeedArticlesMsg": "¿Enviar los {count} artículos de \"{title}\" a la papelera?",
     "moveFeedArticlesBtn": "Enviar a la papelera",
     "deleteFeedTitle": "Eliminar feed",
     "deleteFeedMsg": "¿Estás seguro de que deseas eliminar \"{title}\"? Esta acción no se puede deshacer.",
@@ -79,7 +77,13 @@
     "unreadCount": "sin leer",
     "readCount_one": "leído",
     "readCount_other": "leídos",
-    "readCount_many": "leídos"
+    "readCount_many": "leídos",
+    "moveFeedArticlesToTrash_one": "Enviar {count} artículo a la papelera",
+    "moveFeedArticlesToTrash_other": "Enviar {count} artículos a la papelera",
+    "moveFeedArticlesToTrash_many": "Enviar {count} artículos a la papelera",
+    "moveFeedArticlesMsg_one": "¿Enviar {count} artículo de \"{title}\" a la papelera?",
+    "moveFeedArticlesMsg_other": "¿Enviar los {count} artículos de \"{title}\" a la papelera?",
+    "moveFeedArticlesMsg_many": "¿Enviar los {count} artículos de \"{title}\" a la papelera?"
   },
   "articleList": {
     "quickFilters": {
@@ -92,8 +96,6 @@
     "relevantBadge": "Relevante",
     "videoBadge": "Video",
     "videoBadgeTooltip": "Contiene video embebido",
-    "newArticlesPill": "{count} artículos nuevos",
-    "newArticlePill": "1 artículo nuevo",
     "favorites": "Favoritos",
     "allFeeds": "Todos los artículos",
     "unreadArticles": "Artículos sin leer",
@@ -203,7 +205,10 @@
       "removeAllFavoritesTitle": "Quitar todos de Favoritos",
       "removeAllFavoritesMsg": "¿Estás seguro de que deseas quitar todos los artículos de Favoritos?",
       "removeAllFavoritesBtn": "Quitar todos"
-    }
+    },
+    "newArticlesPill_one": "{count} artículo nuevo",
+    "newArticlesPill_other": "{count} artículos nuevos",
+    "newArticlesPill_many": "{count} artículos nuevos"
   },
   "articleViewer": {
     "selectToRead": "Selecciona un artículo para leer",
@@ -271,10 +276,12 @@
     "openInBrowser": "Abrir en el navegador",
     "scrollLeft": "Desplazar pestañas a la izquierda",
     "scrollRight": "Desplazar pestañas a la derecha",
-    "tabCountTooltip": "{count} pestañas abiertas · Clic para ver todas",
     "tabsListTitle": "Pestañas abiertas",
     "filterTabsPlaceholder": "Filtrar pestañas...",
-    "noTabsFound": "No se encontraron pestañas"
+    "noTabsFound": "No se encontraron pestañas",
+    "tabCountTooltip_one": "{count} pestaña abierta · Clic para ver todas",
+    "tabCountTooltip_other": "{count} pestañas abiertas · Clic para ver todas",
+    "tabCountTooltip_many": "{count} pestañas abiertas · Clic para ver todas"
   },
   "settings": {
     "title": "Configuración",
@@ -394,7 +401,9 @@
       "muteActionAutoRead": "Marcar como leído automáticamente",
       "addKeyword": "Añadir",
       "noKeywords": "No se han añadido palabras clave aún.",
-      "keywordCount": "{count} palabras configuradas"
+      "keywordCount_one": "{count} palabra configurada",
+      "keywordCount_other": "{count} palabras configuradas",
+      "keywordCount_many": "{count} palabras configuradas"
     },
     "notifications": {
       "title": "Notificaciones",
@@ -481,7 +490,6 @@
       "importOpml": "Importar OPML",
       "exportOpml": "Exportar OPML",
       "opmlImportSuccessTitle": "OPML importado",
-      "opmlImportSuccessMsg": "Se añadieron {count} feeds correctamente.",
       "opmlImportFailTitle": "Error al importar OPML",
       "opmlImportFailMsg": "No se pudo importar el archivo OPML: {error}",
       "opmlExportSuccessTitle": "OPML exportado",
@@ -504,12 +512,19 @@
       "deleteFeedsExplanation": "Elimina permanentemente todos los feeds y sus artículos. Las carpetas vacías se conservarán.",
       "deleteFeedsButton": "Eliminar todos los feeds",
       "deleteFeedsConfirmTitle": "¿Eliminar todos los feeds?",
-      "deleteFeedsConfirmMsg": "Se eliminarán permanentemente {count} feeds y todos sus artículos. Las carpetas vacías se conservarán. Esta acción no se puede deshacer.",
       "deleteFeedsConfirmBtn": "Eliminar todos los feeds",
       "deleteFeedsSuccessTitle": "Feeds eliminados",
-      "deleteFeedsSuccessMsg": "Se eliminaron {count} feeds y sus artículos.",
       "deleteFeedsFailTitle": "No se pudieron eliminar los feeds",
-      "deleteFeedsFailMsg": "No se pudieron eliminar los feeds: {error}"
+      "deleteFeedsFailMsg": "No se pudieron eliminar los feeds: {error}",
+      "opmlImportSuccessMsg_one": "Se añadió {count} feed correctamente.",
+      "opmlImportSuccessMsg_other": "Se añadieron {count} feeds correctamente.",
+      "opmlImportSuccessMsg_many": "Se añadieron {count} feeds correctamente.",
+      "deleteFeedsConfirmMsg_one": "Se eliminará permanentemente {count} feed y todos sus artículos. Las carpetas vacías se conservarán. Esta acción no se puede deshacer.",
+      "deleteFeedsConfirmMsg_other": "Se eliminarán permanentemente {count} feeds y todos sus artículos. Las carpetas vacías se conservarán. Esta acción no se puede deshacer.",
+      "deleteFeedsConfirmMsg_many": "Se eliminarán permanentemente {count} feeds y todos sus artículos. Las carpetas vacías se conservarán. Esta acción no se puede deshacer.",
+      "deleteFeedsSuccessMsg_one": "Se eliminó {count} feed y sus artículos.",
+      "deleteFeedsSuccessMsg_other": "Se eliminaron {count} feeds y sus artículos.",
+      "deleteFeedsSuccessMsg_many": "Se eliminaron {count} feeds y sus artículos."
     },
     "backup": {
       "title": "Copia de seguridad y restauración global",
@@ -551,8 +566,10 @@
       "status": {
         "lastBackup": "Último respaldo: {time}",
         "never": "Nunca",
-        "backupCount": "{count} copia(s) disponible(s) ({size})",
-        "noBackups": "Aún no hay copias de seguridad automáticas."
+        "noBackups": "Aún no hay copias de seguridad automáticas.",
+        "backupCount_one": "{count} copia disponible ({size})",
+        "backupCount_other": "{count} copias disponibles ({size})",
+        "backupCount_many": "{count} copias disponibles ({size})"
       },
       "runNowBtn": "Crear copia ahora",
       "runningBackup": "Creando copia...",
@@ -591,10 +608,14 @@
       "showBanner": "Mostrar aviso al completarse la limpieza",
       "runCleanBtn": "Ejecutar limpieza ahora",
       "runningClean": "Limpiando base de datos...",
-      "cleanSuccess": "Limpieza completada: se eliminaron {count} artículos antiguos y {trash} de la papelera. Base de datos optimizada.",
-      "cleanSuccessNoTrash": "Limpieza completada: se eliminaron {count} artículos antiguos. Base de datos optimizada.",
       "cleanNoArticles": "No se encontraron artículos antiguos para eliminar. Tu biblioteca ya está al día.",
-      "configure": "Configurar"
+      "configure": "Configurar",
+      "cleanSuccess_one": "Limpieza completada: se eliminó {count} artículo antiguo y {trash} de la papelera. Base de datos optimizada.",
+      "cleanSuccess_other": "Limpieza completada: se eliminaron {count} artículos antiguos y {trash} de la papelera. Base de datos optimizada.",
+      "cleanSuccess_many": "Limpieza completada: se eliminaron {count} artículos antiguos y {trash} de la papelera. Base de datos optimizada.",
+      "cleanSuccessNoTrash_one": "Limpieza completada: se eliminó {count} artículo antiguo. Base de datos optimizada.",
+      "cleanSuccessNoTrash_other": "Limpieza completada: se eliminaron {count} artículos antiguos. Base de datos optimizada.",
+      "cleanSuccessNoTrash_many": "Limpieza completada: se eliminaron {count} artículos antiguos. Base de datos optimizada."
     },
     "keyboard": {
       "title": "Atajos de teclado",
@@ -688,7 +709,6 @@
     "whatsNew": "Novedades",
     "notesLoading": "Cargando notas de la versión…",
     "notesUnavailable": "Las notas de esta versión no están disponibles en el aviso.",
-    "moreInFullNotes": "+{count} más en las notas completas",
     "installedVersion": "Versión instalada {version}",
     "availableVersion": "Versión disponible {version}",
     "downloadPortable": "Descargar versión portable",
@@ -696,7 +716,10 @@
     "downloadFailed": "No se pudo descargar la actualización. Puedes volver a intentarlo.",
     "cancelFailed": "No se pudo cancelar la descarga.",
     "installFailed": "No se pudo iniciar la instalación. Puedes volver a intentarlo.",
-    "openFailed": "No se pudo abrir el enlace."
+    "openFailed": "No se pudo abrir el enlace.",
+    "moreInFullNotes_one": "+{count} más en las notas completas",
+    "moreInFullNotes_other": "+{count} más en las notas completas",
+    "moreInFullNotes_many": "+{count} más en las notas completas"
   },
   "doctor": {
     "title": "Doctor de feeds",
@@ -766,8 +789,6 @@
     "skip": "Omitir configuración (Esc)",
     "readyTitle": "Todo listo",
     "readyNone": "Aún no hay fuentes. Tu sala está en silencio; añade alguna desde la barra lateral cuando quieras.",
-    "existedNote": "{n} sugerencia(s) ya estaban en tu biblioteca.",
-    "failedNote": "{n} no se pudieron añadir (sin conexión o URL inválida). Puedes reintentarlo desde la barra lateral.",
     "startReading": "Empezar a leer",
     "tipNav": "navegar",
     "tipOpen": "abrir artículo",
@@ -781,7 +802,13 @@
     "add_many": "Añadir {n} fuentes",
     "ready_one": "fuente lista. Tu sala de lectura está preparada y esperando.",
     "ready_other": "fuentes listas. Tu sala de lectura está preparada y esperando.",
-    "ready_many": "fuentes listas. Tu sala de lectura está preparada y esperando."
+    "ready_many": "fuentes listas. Tu sala de lectura está preparada y esperando.",
+    "existedNote_one": "{n} sugerencia ya estaba en tu biblioteca.",
+    "existedNote_other": "{n} sugerencias ya estaban en tu biblioteca.",
+    "existedNote_many": "{n} sugerencias ya estaban en tu biblioteca.",
+    "failedNote_one": "{n} no se pudo añadir (sin conexión o URL inválida). Puedes reintentarlo desde la barra lateral.",
+    "failedNote_other": "{n} no se pudieron añadir (sin conexión o URL inválida). Puedes reintentarlo desde la barra lateral.",
+    "failedNote_many": "{n} no se pudieron añadir (sin conexión o URL inválida). Puedes reintentarlo desde la barra lateral."
   },
   "addFolder": {
     "title": "Nueva carpeta",
@@ -837,13 +864,16 @@
     "markAllSeen": "Marcar todas como vistas",
     "empty": "Sin notificaciones",
     "search": "Buscar notificaciones",
-    "oneResult": "1 resultado",
-    "results": "{count} resultados",
     "noResults": "Ninguna notificación coincide con tu búsqueda.",
     "alreadySeen": "Ya vistas",
     "limitReached": "Límite alcanzado",
     "limitNotice": "El historial ha alcanzado el límite configurado ({limit}). Las notificaciones más antiguas ya vistas se irán descartando para admitir nuevas.",
-    "historyFullBadge": "{count} / {limit} MÁX"
+    "results_one": "{count} resultado",
+    "results_other": "{count} resultados",
+    "results_many": "{count} resultados",
+    "historyFullBadge_one": "{count} / {limit} MÁX",
+    "historyFullBadge_other": "{count} / {limit} MÁX",
+    "historyFullBadge_many": "{count} / {limit} MÁX"
   },
   "mainProcess": {
     "tray": {
@@ -898,7 +928,6 @@
     "emptySubtitle": "Seleccione un artículo de la lista para comenzar a leer, o utilice los atajos de teclado para navegar.",
     "allCaughtUp": "No hay artículos sin leer",
     "allCaughtUpDesc": "No hay artículos sin leer en sus feeds.",
-    "activeFeeds": "{count} fuentes activas",
     "keyboardHint": "Pulse J / K para navegar entre artículos, Enter para leer o M para marcar como leído.",
     "quickActions": "Atajos de teclado",
     "navigateArticles": "Navegar por artículos",
@@ -915,7 +944,10 @@
     "pending_many": "pendientes",
     "unreadArticleLabel_one": "artículo sin leer",
     "unreadArticleLabel_other": "artículos sin leer",
-    "unreadArticleLabel_many": "artículos sin leer"
+    "unreadArticleLabel_many": "artículos sin leer",
+    "activeFeeds_one": "{count} fuente activa",
+    "activeFeeds_other": "{count} fuentes activas",
+    "activeFeeds_many": "{count} fuentes activas"
   },
   "closeDialog": {
     "title": "Cerrar ventana",

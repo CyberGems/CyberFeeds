@@ -355,6 +355,7 @@ function main() {
     }
   }
 
+  if (checkCountedFamilies(referenceCode, reference)) failed = true
   if (failed) process.exitCode = 1
   checkUsedKeys(reference)
   checkInstallerLanguages(registry)
@@ -364,6 +365,47 @@ function main() {
       `i18n:check: ${codes.length} locale(s) verified against ${referenceCode}.json (${reference.size} keys)`
     )
   }
+}
+
+/**
+ * Every string that interpolates a count needs a plural family.
+ *
+ * The catalog is a typed object, so a call site reads `t.welcome.activeFeeds`
+ * and does `.replace('{count}', String(n))` itself. That works for one language
+ * and breaks for the rest: French and Portuguese select the `one` category at 0,
+ * and Spanish, French, Italian and Portuguese add `many` at a million. Without
+ * a family the only available form gets used for every count, which is how
+ * "1 actifs" and "1 nuevos" reach the screen.
+ *
+ * The check reads the reference catalog: any value with `{count}` or `{n}` must
+ * either carry a `_<category>` sibling of its own or be a `_<category>` form of
+ * a family that does.
+ */
+function checkCountedFamilies(referenceCode, reference) {
+  const COUNTED_RE = /\{\{?\s*(count|n)\s*\}?\}/
+  const bases = new Set()
+  for (const key of reference.keys()) {
+    const base = pluralBase(key)
+    if (base !== null) bases.add(base)
+  }
+
+  const counted = [...reference.entries()]
+    .filter(([key]) => !PLURAL_SUFFIX_RE.test(key))
+    .filter(([, value]) => COUNTED_RE.test(value))
+    .filter(([key]) => !bases.has(key))
+    .sort((a, b) => a[0].localeCompare(b[0]))
+
+  if (counted.length === 0) return false
+
+  console.error(
+    `i18n:check: ${counted.length} counted string(s) in ${referenceCode}.json have no plural family:`
+  )
+  for (const [key, value] of counted) console.error(`  - ${key}: "${value}"`)
+  console.error(
+    `  Add ${referenceCode} forms for every category each language selects, e.g. "${counted[0][0]}_one".`
+  )
+  recordFailure('Counted strings without a family', counted.length)
+  return true
 }
 
 /**

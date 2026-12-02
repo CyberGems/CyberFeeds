@@ -40,6 +40,7 @@ import { useConfirm } from '../hooks/useConfirm'
 import ConfirmDialog from './ConfirmDialog'
 import type { Article } from '../types'
 import { useTranslation } from '../hooks/useTranslation'
+import { plural, pluralFamily } from '@shared/plural'
 import type { TranslationCatalog } from '@shared/translations'
 import Tooltip from './Tooltip'
 import { copyArticleImage, featuredThumbImg } from '../lib/copyImage'
@@ -260,7 +261,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     fetchFolder
   } = useFeedsStore()
   const { settings, togglePolling, update } = useSettingsStore()
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const [searchInput, setSearchInput] = useState(search)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [importingOpml, setImportingOpml] = useState(false)
@@ -634,10 +635,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     await applyIncomingArticles()
   }, [applyIncomingArticles, scrollToTop])
 
-  const pillLabel =
-    incomingCount === 1
-      ? t.articleList.newArticlePill
-      : t.articleList.newArticlesPill.replace('{count}', String(incomingCount))
+  const pillLabel = plural(pluralFamily(t.articleList, 'newArticlesPill'), incomingCount, language)
 
   // Recompute when the dataset changes (feed switch, load-more, filter) — not per render.
   useEffect(() => {
@@ -2015,7 +2013,12 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                 <Trash2 size={14} />
                 {isTrash
                   ? t.articleList.contextMenu.emptyTrash
-                  : t.sidebar.moveFeedArticlesToTrash.replace('{count}', formatNum(totalCount))}
+                  : plural(
+                      pluralFamily(t.sidebar, 'moveFeedArticlesToTrash'),
+                      totalCount,
+                      language,
+                      formatNum(totalCount)
+                    )}
               </div>
             </div>
           )

@@ -160,7 +160,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
         id: 'feeds',
         icon: Rss,
         iconClass: 'rss',
-        text: t.welcome.activeFeeds.replace('{count}', String(totalFeeds))
+        text: plural(pluralFamily(t.welcome, 'activeFeeds'), totalFeeds, language)
       })
     }
 

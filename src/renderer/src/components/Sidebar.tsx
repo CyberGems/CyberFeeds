@@ -678,9 +678,12 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
                     if (feed) {
                       const confirmed = await confirm({
                         title: t.sidebar.moveFeedArticlesTitle,
-                        message: t.sidebar.moveFeedArticlesMsg
-                          .replace('{count}', formatNum(count))
-                          .replace('{title}', feed.title),
+                        message: plural(
+                          pluralFamily(t.sidebar, 'moveFeedArticlesMsg'),
+                          count,
+                          language,
+                          formatNum(count)
+                        ).replace('{title}', feed.title),
                         confirmText: t.sidebar.moveFeedArticlesBtn,
                         cancelText: t.sidebar.cancel,
                         variant: 'danger'
@@ -693,8 +696,10 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
                   }}
                 >
                   <Trash2 size={14} />
-                  {t.sidebar.moveFeedArticlesToTrash.replace(
-                    '{count}',
+                  {plural(
+                    pluralFamily(t.sidebar, 'moveFeedArticlesToTrash'),
+                    articleCounts[ctx.id] || 0,
+                    language,
                     formatNum(articleCounts[ctx.id] || 0)
                   )}
                 </div>

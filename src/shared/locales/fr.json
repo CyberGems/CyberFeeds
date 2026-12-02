@@ -66,9 +66,7 @@
     "muteFolder": "Mettre les notifications en sourdine",
     "unmuteFolder": "Rétablir les notifications",
     "deleteFolder": "Supprimer le dossier",
-    "moveFeedArticlesToTrash": "Déplacer {count} articles vers la corbeille",
     "moveFeedArticlesTitle": "Déplacer les articles du flux vers la corbeille",
-    "moveFeedArticlesMsg": "Déplacer les {count} articles de « {title} » vers la corbeille ?",
     "moveFeedArticlesBtn": "Déplacer vers la corbeille",
     "deleteFeedTitle": "Supprimer le flux",
     "deleteFeedMsg": "Voulez-vous vraiment supprimer « {title} » ? Cette action est irréversible.",
@@ -79,7 +77,13 @@
     "unreadCount": "non lus",
     "readCount_one": "lu",
     "readCount_other": "lus",
-    "readCount_many": "lus"
+    "readCount_many": "lus",
+    "moveFeedArticlesToTrash_one": "Déplacer {count} article vers la corbeille",
+    "moveFeedArticlesToTrash_other": "Déplacer {count} articles vers la corbeille",
+    "moveFeedArticlesToTrash_many": "Déplacer {count} articles vers la corbeille",
+    "moveFeedArticlesMsg_one": "Déplacer {count} article de « {title} » vers la corbeille ?",
+    "moveFeedArticlesMsg_other": "Déplacer les {count} articles de « {title} » vers la corbeille ?",
+    "moveFeedArticlesMsg_many": "Déplacer les {count} articles de « {title} » vers la corbeille ?"
   },
   "articleList": {
     "quickFilters": {
@@ -92,8 +96,6 @@
     "relevantBadge": "Pertinent",
     "videoBadge": "Vidéo",
     "videoBadgeTooltip": "Contient une vidéo intégrée",
-    "newArticlesPill": "{count} nouveaux articles",
-    "newArticlePill": "1 nouvel article",
     "favorites": "Favoris",
     "allFeeds": "Tous les articles",
     "unreadArticles": "Articles non lus",
@@ -203,7 +205,10 @@
       "removeAllFavoritesTitle": "Retirer tous les favoris",
       "removeAllFavoritesMsg": "Voulez-vous vraiment retirer tous les articles des favoris ?",
       "removeAllFavoritesBtn": "Tout retirer"
-    }
+    },
+    "newArticlesPill_one": "{count} nouvel article",
+    "newArticlesPill_other": "{count} nouveaux articles",
+    "newArticlesPill_many": "{count} nouveaux articles"
   },
   "articleViewer": {
     "selectToRead": "Sélectionnez un article à lire",
@@ -271,10 +276,12 @@
     "openInBrowser": "Ouvrir dans le navigateur",
     "scrollLeft": "Faire défiler les onglets vers la gauche",
     "scrollRight": "Faire défiler les onglets vers la droite",
-    "tabCountTooltip": "{count} onglets ouverts · Cliquez pour tout voir",
     "tabsListTitle": "Onglets ouverts",
     "filterTabsPlaceholder": "Filtrer les onglets...",
-    "noTabsFound": "Aucun onglet correspondant"
+    "noTabsFound": "Aucun onglet correspondant",
+    "tabCountTooltip_one": "{count} onglet ouvert · Cliquez pour tout voir",
+    "tabCountTooltip_other": "{count} onglets ouverts · Cliquez pour tout voir",
+    "tabCountTooltip_many": "{count} onglets ouverts · Cliquez pour tout voir"
   },
   "settings": {
     "title": "Paramètres",
@@ -394,7 +401,9 @@
       "muteActionAutoRead": "Marquer automatiquement comme lu",
       "addKeyword": "Ajouter",
       "noKeywords": "Aucun mot-clé pour l'instant.",
-      "keywordCount": "{count} mots-clés configurés"
+      "keywordCount_one": "{count} mot-clé configuré",
+      "keywordCount_other": "{count} mots-clés configurés",
+      "keywordCount_many": "{count} mots-clés configurés"
     },
     "notifications": {
       "title": "Notifications",
@@ -481,7 +490,6 @@
       "importOpml": "Importer OPML",
       "exportOpml": "Exporter OPML",
       "opmlImportSuccessTitle": "OPML importé",
-      "opmlImportSuccessMsg": "{count} flux ajoutés avec succès.",
       "opmlImportFailTitle": "Échec de l'importation OPML",
       "opmlImportFailMsg": "Impossible d'importer le fichier OPML : {error}",
       "opmlExportSuccessTitle": "OPML exporté",
@@ -504,12 +512,19 @@
       "deleteFeedsExplanation": "Supprime définitivement tous les flux et leurs articles. Les dossiers vides seront conservés.",
       "deleteFeedsButton": "Supprimer tous les flux",
       "deleteFeedsConfirmTitle": "Supprimer tous les flux ?",
-      "deleteFeedsConfirmMsg": "Supprime définitivement {count} flux et tous leurs articles. Les dossiers vides seront conservés. Cette action est irréversible.",
       "deleteFeedsConfirmBtn": "Supprimer tous les flux",
       "deleteFeedsSuccessTitle": "Flux supprimés",
-      "deleteFeedsSuccessMsg": "{count} flux et leurs articles ont été supprimés.",
       "deleteFeedsFailTitle": "Impossible de supprimer les flux",
-      "deleteFeedsFailMsg": "Les flux n'ont pas pu être supprimés : {error}"
+      "deleteFeedsFailMsg": "Les flux n'ont pas pu être supprimés : {error}",
+      "opmlImportSuccessMsg_one": "{count} flux ajouté avec succès.",
+      "opmlImportSuccessMsg_other": "{count} flux ajoutés avec succès.",
+      "opmlImportSuccessMsg_many": "{count} flux ajoutés avec succès.",
+      "deleteFeedsConfirmMsg_one": "Supprime définitivement {count} flux et tous ses articles. Les dossiers vides seront conservés. Cette action est irréversible.",
+      "deleteFeedsConfirmMsg_other": "Supprime définitivement {count} flux et tous leurs articles. Les dossiers vides seront conservés. Cette action est irréversible.",
+      "deleteFeedsConfirmMsg_many": "Supprime définitivement {count} flux et tous leurs articles. Les dossiers vides seront conservés. Cette action est irréversible.",
+      "deleteFeedsSuccessMsg_one": "{count} flux et ses articles ont été supprimés.",
+      "deleteFeedsSuccessMsg_other": "{count} flux et leurs articles ont été supprimés.",
+      "deleteFeedsSuccessMsg_many": "{count} flux et leurs articles ont été supprimés."
     },
     "backup": {
       "title": "Sauvegarde et restauration globales",
@@ -551,8 +566,10 @@
       "status": {
         "lastBackup": "Dernière sauvegarde : {time}",
         "never": "Jamais",
-        "backupCount": "{count} fichier(s) de sauvegarde disponible(s) ({size})",
-        "noBackups": "Aucune sauvegarde automatique pour l'instant."
+        "noBackups": "Aucune sauvegarde automatique pour l'instant.",
+        "backupCount_one": "{count} fichier de sauvegarde disponible ({size})",
+        "backupCount_other": "{count} fichiers de sauvegarde disponibles ({size})",
+        "backupCount_many": "{count} fichiers de sauvegarde disponibles ({size})"
       },
       "runNowBtn": "Sauvegarder maintenant",
       "runningBackup": "Sauvegarde en cours...",
@@ -591,10 +608,14 @@
       "showBanner": "Afficher la bannière de notification une fois le nettoyage terminé",
       "runCleanBtn": "Lancer le nettoyage maintenant",
       "runningClean": "Nettoyage de la base de données...",
-      "cleanSuccess": "Nettoyage terminé : {count} anciens articles supprimés et {trash} supprimés de la corbeille. Base de données optimisée.",
-      "cleanSuccessNoTrash": "Nettoyage terminé : {count} anciens articles supprimés. Base de données optimisée.",
       "cleanNoArticles": "Aucun ancien article à supprimer. Votre bibliothèque est déjà à jour.",
-      "configure": "Configurer"
+      "configure": "Configurer",
+      "cleanSuccess_one": "Nettoyage terminé : {count} ancien article supprimé et {trash} supprimés de la corbeille. Base de données optimisée.",
+      "cleanSuccess_other": "Nettoyage terminé : {count} anciens articles supprimés et {trash} supprimés de la corbeille. Base de données optimisée.",
+      "cleanSuccess_many": "Nettoyage terminé : {count} anciens articles supprimés et {trash} supprimés de la corbeille. Base de données optimisée.",
+      "cleanSuccessNoTrash_one": "Nettoyage terminé : {count} ancien article supprimé. Base de données optimisée.",
+      "cleanSuccessNoTrash_other": "Nettoyage terminé : {count} anciens articles supprimés. Base de données optimisée.",
+      "cleanSuccessNoTrash_many": "Nettoyage terminé : {count} anciens articles supprimés. Base de données optimisée."
     },
     "keyboard": {
       "title": "Raccourcis clavier",
@@ -688,7 +709,6 @@
     "whatsNew": "Nouveautés",
     "notesLoading": "Chargement des notes de version…",
     "notesUnavailable": "Les notes de version ne sont pas disponibles dans cette notification.",
-    "moreInFullNotes": "+{count} de plus dans les notes de version complètes",
     "installedVersion": "Version installée {version}",
     "availableVersion": "Version disponible {version}",
     "downloadPortable": "Télécharger la version portable",
@@ -696,7 +716,10 @@
     "downloadFailed": "La mise à jour n'a pas pu être téléchargée. Vous pouvez réessayer.",
     "cancelFailed": "Le téléchargement n'a pas pu être annulé.",
     "installFailed": "Le programme d'installation n'a pas pu démarrer. Vous pouvez réessayer.",
-    "openFailed": "Le lien n'a pas pu être ouvert."
+    "openFailed": "Le lien n'a pas pu être ouvert.",
+    "moreInFullNotes_one": "+{count} de plus dans les notes de version complètes",
+    "moreInFullNotes_other": "+{count} de plus dans les notes de version complètes",
+    "moreInFullNotes_many": "+{count} de plus dans les notes de version complètes"
   },
   "doctor": {
     "title": "Docteur des flux",
@@ -766,8 +789,6 @@
     "skip": "Ignorer la configuration (Échap)",
     "readyTitle": "Tout est prêt",
     "readyNone": "Aucun flux pour l'instant. Votre salon est calme ; ajoutez-en depuis la barre latérale quand vous le souhaitez.",
-    "existedNote": "{n} suggestion(s) figuraient déjà dans votre bibliothèque.",
-    "failedNote": "{n} n'ont pas pu être ajoutés (hors ligne ou URL invalide). Vous pouvez réessayer depuis la barre latérale.",
     "startReading": "Commencer la lecture",
     "tipNav": "naviguer",
     "tipOpen": "ouvrir l'article",
@@ -781,7 +802,13 @@
     "add_many": "Ajouter {n} flux",
     "ready_one": "flux prêt. Votre salon de lecture est configuré et vous attend.",
     "ready_other": "flux prêts. Votre salon de lecture est configuré et vous attend.",
-    "ready_many": "flux prêts. Votre salon de lecture est configuré et vous attend."
+    "ready_many": "flux prêts. Votre salon de lecture est configuré et vous attend.",
+    "existedNote_one": "{n} suggestion figurait déjà dans votre bibliothèque.",
+    "existedNote_other": "{n} suggestions figuraient déjà dans votre bibliothèque.",
+    "existedNote_many": "{n} suggestions figuraient déjà dans votre bibliothèque.",
+    "failedNote_one": "{n} n'a pas pu être ajouté (hors ligne ou URL invalide). Vous pouvez réessayer depuis la barre latérale.",
+    "failedNote_other": "{n} n'ont pas pu être ajoutés (hors ligne ou URL invalide). Vous pouvez réessayer depuis la barre latérale.",
+    "failedNote_many": "{n} n'ont pas pu être ajoutés (hors ligne ou URL invalide). Vous pouvez réessayer depuis la barre latérale."
   },
   "addFolder": {
     "title": "Nouveau dossier",
@@ -837,13 +864,16 @@
     "markAllSeen": "Tout marquer comme vu",
     "empty": "Aucune notification",
     "search": "Rechercher des notifications",
-    "oneResult": "1 résultat",
-    "results": "{count} résultats",
     "noResults": "Aucune notification ne correspond à votre recherche.",
     "alreadySeen": "Déjà vu",
     "limitReached": "Limite atteinte",
     "limitNotice": "L'historique a atteint la limite configurée ({limit}). Les anciennes notifications déjà vues seront supprimées pour faire de la place aux nouvelles.",
-    "historyFullBadge": "{count} / {limit} MAX"
+    "results_one": "{count} résultat",
+    "results_other": "{count} résultats",
+    "results_many": "{count} résultats",
+    "historyFullBadge_one": "{count} / {limit} MAX",
+    "historyFullBadge_other": "{count} / {limit} MAX",
+    "historyFullBadge_many": "{count} / {limit} MAX"
   },
   "mainProcess": {
     "tray": {
@@ -898,7 +928,6 @@
     "emptySubtitle": "Sélectionnez un article dans la liste pour commencer à lire, ou utilisez les raccourcis clavier pour parcourir.",
     "allCaughtUp": "Aucun article non lu",
     "allCaughtUpDesc": "Aucun article non lu dans vos flux.",
-    "activeFeeds": "{count} flux actifs",
     "keyboardHint": "Appuyez sur J / K pour naviguer entre les articles, Entrée pour lire, ou M pour marquer comme lu.",
     "quickActions": "Raccourcis clavier",
     "navigateArticles": "Naviguer dans les articles",
@@ -915,7 +944,10 @@
     "pending_many": "en attente",
     "unreadArticleLabel_one": "non lu",
     "unreadArticleLabel_other": "non lus",
-    "unreadArticleLabel_many": "non lus"
+    "unreadArticleLabel_many": "non lus",
+    "activeFeeds_one": "{count} flux actif",
+    "activeFeeds_other": "{count} flux actifs",
+    "activeFeeds_many": "{count} flux actifs"
   },
   "closeDialog": {
     "title": "Fermer la fenêtre",

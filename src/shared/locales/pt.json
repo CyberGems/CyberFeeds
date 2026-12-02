@@ -66,9 +66,7 @@
     "muteFolder": "Silenciar notificações",
     "unmuteFolder": "Reativar notificações",
     "deleteFolder": "Excluir pasta",
-    "moveFeedArticlesToTrash": "Mover {count} artigos para a lixeira",
     "moveFeedArticlesTitle": "Mover artigos do feed para a lixeira",
-    "moveFeedArticlesMsg": "Mover todos os {count} artigos de \"{title}\" para a lixeira?",
     "moveFeedArticlesBtn": "Mover para a lixeira",
     "deleteFeedTitle": "Excluir feed",
     "deleteFeedMsg": "Tem certeza de que deseja excluir \"{title}\"? Esta ação não pode ser desfeita.",
@@ -79,7 +77,13 @@
     "unreadCount": "não lidos",
     "readCount_one": "lido",
     "readCount_other": "lidos",
-    "readCount_many": "lidos"
+    "readCount_many": "lidos",
+    "moveFeedArticlesToTrash_one": "Mover {count} artigo para a lixeira",
+    "moveFeedArticlesToTrash_other": "Mover {count} artigos para a lixeira",
+    "moveFeedArticlesToTrash_many": "Mover {count} artigos para a lixeira",
+    "moveFeedArticlesMsg_one": "Mover {count} artigo de \"{title}\" para a lixeira?",
+    "moveFeedArticlesMsg_other": "Mover todos os {count} artigos de \"{title}\" para a lixeira?",
+    "moveFeedArticlesMsg_many": "Mover todos os {count} artigos de \"{title}\" para a lixeira?"
   },
   "articleList": {
     "quickFilters": {
@@ -92,8 +96,6 @@
     "relevantBadge": "Relevante",
     "videoBadge": "Vídeo",
     "videoBadgeTooltip": "Contém vídeo incorporado",
-    "newArticlesPill": "{count} novos artigos",
-    "newArticlePill": "1 novo artigo",
     "favorites": "Favoritos",
     "allFeeds": "Todos os artigos",
     "unreadArticles": "Artigos não lidos",
@@ -203,7 +205,10 @@
       "removeAllFavoritesTitle": "Remover todos os favoritos",
       "removeAllFavoritesMsg": "Tem certeza de que deseja remover todos os artigos dos favoritos?",
       "removeAllFavoritesBtn": "Remover tudo"
-    }
+    },
+    "newArticlesPill_one": "{count} novo artigo",
+    "newArticlesPill_other": "{count} novos artigos",
+    "newArticlesPill_many": "{count} novos artigos"
   },
   "articleViewer": {
     "selectToRead": "Selecione um artigo para ler",
@@ -271,10 +276,12 @@
     "openInBrowser": "Abrir no navegador",
     "scrollLeft": "Rolar abas para a esquerda",
     "scrollRight": "Rolar abas para a direita",
-    "tabCountTooltip": "{count} abas abertas · Clique para ver todas",
     "tabsListTitle": "Abas abertas",
     "filterTabsPlaceholder": "Filtrar abas...",
-    "noTabsFound": "Nenhuma aba correspondente"
+    "noTabsFound": "Nenhuma aba correspondente",
+    "tabCountTooltip_one": "{count} aba aberta · Clique para ver todas",
+    "tabCountTooltip_other": "{count} abas abertas · Clique para ver todas",
+    "tabCountTooltip_many": "{count} abas abertas · Clique para ver todas"
   },
   "settings": {
     "title": "Configurações",
@@ -394,7 +401,9 @@
       "muteActionAutoRead": "Marcar como lido automaticamente",
       "addKeyword": "Adicionar",
       "noKeywords": "Nenhuma palavra-chave adicionada ainda.",
-      "keywordCount": "{count} palavras-chave configuradas"
+      "keywordCount_one": "{count} palavra-chave configurada",
+      "keywordCount_other": "{count} palavras-chave configuradas",
+      "keywordCount_many": "{count} palavras-chave configuradas"
     },
     "notifications": {
       "title": "Notificações",
@@ -481,7 +490,6 @@
       "importOpml": "Importar OPML",
       "exportOpml": "Exportar OPML",
       "opmlImportSuccessTitle": "OPML importado",
-      "opmlImportSuccessMsg": "{count} feeds adicionados com sucesso.",
       "opmlImportFailTitle": "Falha ao importar OPML",
       "opmlImportFailMsg": "Não foi possível importar o arquivo OPML: {error}",
       "opmlExportSuccessTitle": "OPML exportado",
@@ -504,12 +512,19 @@
       "deleteFeedsExplanation": "Remove permanentemente todos os feeds e seus artigos. As pastas vazias serão mantidas.",
       "deleteFeedsButton": "Excluir todos os feeds",
       "deleteFeedsConfirmTitle": "Excluir todos os feeds?",
-      "deleteFeedsConfirmMsg": "Remove permanentemente {count} feeds e todos os seus artigos. As pastas vazias serão mantidas. Esta ação não pode ser desfeita.",
       "deleteFeedsConfirmBtn": "Excluir todos os feeds",
       "deleteFeedsSuccessTitle": "Feeds excluídos",
-      "deleteFeedsSuccessMsg": "{count} feeds e seus artigos foram removidos.",
       "deleteFeedsFailTitle": "Não foi possível excluir os feeds",
-      "deleteFeedsFailMsg": "Não foi possível excluir os feeds: {error}"
+      "deleteFeedsFailMsg": "Não foi possível excluir os feeds: {error}",
+      "opmlImportSuccessMsg_one": "{count} feed adicionado com sucesso.",
+      "opmlImportSuccessMsg_other": "{count} feeds adicionados com sucesso.",
+      "opmlImportSuccessMsg_many": "{count} feeds adicionados com sucesso.",
+      "deleteFeedsConfirmMsg_one": "Remove permanentemente {count} feed e todos os seus artigos. As pastas vazias serão mantidas. Esta ação não pode ser desfeita.",
+      "deleteFeedsConfirmMsg_other": "Remove permanentemente {count} feeds e todos os seus artigos. As pastas vazias serão mantidas. Esta ação não pode ser desfeita.",
+      "deleteFeedsConfirmMsg_many": "Remove permanentemente {count} feeds e todos os seus artigos. As pastas vazias serão mantidas. Esta ação não pode ser desfeita.",
+      "deleteFeedsSuccessMsg_one": "{count} feed e seus artigos foram removidos.",
+      "deleteFeedsSuccessMsg_other": "{count} feeds e seus artigos foram removidos.",
+      "deleteFeedsSuccessMsg_many": "{count} feeds e seus artigos foram removidos."
     },
     "backup": {
       "title": "Backup e restauração global",
@@ -551,8 +566,10 @@
       "status": {
         "lastBackup": "Último backup: {time}",
         "never": "Nunca",
-        "backupCount": "{count} arquivo(s) de backup disponível(is) ({size})",
-        "noBackups": "Nenhum backup automático encontrado ainda."
+        "noBackups": "Nenhum backup automático encontrado ainda.",
+        "backupCount_one": "{count} arquivo de backup disponível ({size})",
+        "backupCount_other": "{count} arquivo(s) de backup disponível(is) ({size})",
+        "backupCount_many": "{count} arquivo(s) de backup disponível(is) ({size})"
       },
       "runNowBtn": "Fazer backup agora",
       "runningBackup": "Fazendo backup...",
@@ -591,10 +608,14 @@
       "showBanner": "Mostrar aviso quando a limpeza terminar",
       "runCleanBtn": "Executar limpeza agora",
       "runningClean": "Limpando o banco de dados...",
-      "cleanSuccess": "Limpeza concluída: {count} artigos antigos excluídos e {trash} da lixeira. Banco de dados otimizado.",
-      "cleanSuccessNoTrash": "Limpeza concluída: {count} artigos antigos excluídos. Banco de dados otimizado.",
       "cleanNoArticles": "Nenhum artigo antigo encontrado para excluir. Sua biblioteca já está atualizada.",
-      "configure": "Configurar"
+      "configure": "Configurar",
+      "cleanSuccess_one": "Limpeza concluída: {count} artigo antigo excluído e {trash} da lixeira. Banco de dados otimizado.",
+      "cleanSuccess_other": "Limpeza concluída: {count} artigos antigos excluídos e {trash} da lixeira. Banco de dados otimizado.",
+      "cleanSuccess_many": "Limpeza concluída: {count} artigos antigos excluídos e {trash} da lixeira. Banco de dados otimizado.",
+      "cleanSuccessNoTrash_one": "Limpeza concluída: {count} artigo antigo excluído. Banco de dados otimizado.",
+      "cleanSuccessNoTrash_other": "Limpeza concluída: {count} artigos antigos excluídos. Banco de dados otimizado.",
+      "cleanSuccessNoTrash_many": "Limpeza concluída: {count} artigos antigos excluídos. Banco de dados otimizado."
     },
     "keyboard": {
       "title": "Atalhos de teclado",
@@ -688,7 +709,6 @@
     "whatsNew": "Novidades",
     "notesLoading": "Carregando notas de versão…",
     "notesUnavailable": "As notas de versão não estão disponíveis neste aviso.",
-    "moreInFullNotes": "+{count} mais nas notas completas",
     "installedVersion": "Versão instalada {version}",
     "availableVersion": "Versão disponível {version}",
     "downloadPortable": "Baixar versão portátil",
@@ -696,7 +716,10 @@
     "downloadFailed": "Não foi possível baixar a atualização. Você pode tentar novamente.",
     "cancelFailed": "Não foi possível cancelar o download.",
     "installFailed": "Não foi possível iniciar o instalador. Você pode tentar novamente.",
-    "openFailed": "Não foi possível abrir o link."
+    "openFailed": "Não foi possível abrir o link.",
+    "moreInFullNotes_one": "+{count} mais nas notas completas",
+    "moreInFullNotes_other": "+{count} mais nas notas completas",
+    "moreInFullNotes_many": "+{count} mais nas notas completas"
   },
   "doctor": {
     "title": "Feeds Doctor",
@@ -766,8 +789,6 @@
     "skip": "Pular configuração (Esc)",
     "readyTitle": "Tudo pronto",
     "readyNone": "Nenhum feed ainda. Seu espaço está em silêncio; adicione feeds pela barra lateral quando quiser.",
-    "existedNote": "{n} sugestão(ões) já estava(m) na sua biblioteca.",
-    "failedNote": "{n} não pôde(ram) ser adicionado(s) (offline ou URL inválida). Você pode tentar novamente pela barra lateral.",
     "startReading": "Começar a ler",
     "tipNav": "navegar",
     "tipOpen": "abrir artigo",
@@ -781,7 +802,13 @@
     "add_many": "Adicionar {n} feeds",
     "ready_one": "feed pronto. Seu espaço de leitura está configurado e esperando por você.",
     "ready_other": "feeds prontos. Seu espaço de leitura está configurado e esperando por você.",
-    "ready_many": "feeds prontos. Seu espaço de leitura está configurado e esperando por você."
+    "ready_many": "feeds prontos. Seu espaço de leitura está configurado e esperando por você.",
+    "existedNote_one": "{n} sugestão já estava na sua biblioteca.",
+    "existedNote_other": "{n} sugestões já estavam na sua biblioteca.",
+    "existedNote_many": "{n} sugestões já estavam na sua biblioteca.",
+    "failedNote_one": "{n} não pôde ser adicionado (offline ou URL inválida). Você pode tentar novamente pela barra lateral.",
+    "failedNote_other": "{n} não puderam ser adicionados (offline ou URL inválida). Você pode tentar novamente pela barra lateral.",
+    "failedNote_many": "{n} não puderam ser adicionados (offline ou URL inválida). Você pode tentar novamente pela barra lateral."
   },
   "addFolder": {
     "title": "Nova pasta",
@@ -837,13 +864,16 @@
     "markAllSeen": "Marcar todas como vistas",
     "empty": "Nenhuma notificação",
     "search": "Pesquisar notificações",
-    "oneResult": "1 resultado",
-    "results": "{count} resultados",
     "noResults": "Nenhuma notificação corresponde à sua pesquisa.",
     "alreadySeen": "Já vistas",
     "limitReached": "Limite atingido",
     "limitNotice": "O histórico atingiu o limite configurado ({limit}). As notificações antigas já vistas serão descartadas para abrir espaço para as novas.",
-    "historyFullBadge": "{count} / {limit} MÁX"
+    "results_one": "{count} resultado",
+    "results_other": "{count} resultados",
+    "results_many": "{count} resultados",
+    "historyFullBadge_one": "{count} / {limit} MÁX",
+    "historyFullBadge_other": "{count} / {limit} MÁX",
+    "historyFullBadge_many": "{count} / {limit} MÁX"
   },
   "mainProcess": {
     "tray": {
@@ -898,7 +928,6 @@
     "emptySubtitle": "Selecione um artigo na lista para começar a ler ou use os atalhos de teclado para navegar.",
     "allCaughtUp": "Nenhum artigo não lido",
     "allCaughtUpDesc": "Não há artigos não lidos nos seus feeds.",
-    "activeFeeds": "{count} feeds ativos",
     "keyboardHint": "Pressione J / K para navegar pelos artigos, Enter para ler ou M para marcar como lido.",
     "quickActions": "Atalhos de teclado",
     "navigateArticles": "Navegar pelos artigos",
@@ -915,7 +944,10 @@
     "pending_many": "pendentes",
     "unreadArticleLabel_one": "artigo não lido",
     "unreadArticleLabel_other": "artigos não lidos",
-    "unreadArticleLabel_many": "artigos não lidos"
+    "unreadArticleLabel_many": "artigos não lidos",
+    "activeFeeds_one": "{count} feed ativo",
+    "activeFeeds_other": "{count} feeds ativos",
+    "activeFeeds_many": "{count} feeds ativos"
   },
   "closeDialog": {
     "title": "Fechar janela",
