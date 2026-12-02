@@ -154,7 +154,9 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **Greeting Personalization**: Set your custom name, use the default title, or clear it for pure greetings
 - **Interface Scale**: Quickly adjust the overall interface scale from the welcome panel, with detailed independent interface and reader controls in Settings
 - **Reading Preferences**: Font size, line height, max width, and in-app YouTube playback toggle
-- **Bilingual UI**: Full English and Spanish interface
+- **6 Languages:** English, Spanish, German, French, Italian and Portuguese (Brazil), with automatic system-language detection
+
+Wording status per language: English and Spanish are reviewed by the maintainer. German, French, Italian and Portuguese cover every key and pass the automated checks, but have **no native reviewer on record** yet, so treat their phrasing as unverified until a speaker of each language revises it. Corrections are welcome.
 
 ### 💾 Data Management
 - **Scheduled Automatic Backups**: JSON copies of feeds, folders, starred articles, and settings on startup, daily, weekly, or monthly, saved to the default folder or any folder and drive you choose; old copies rotate out automatically

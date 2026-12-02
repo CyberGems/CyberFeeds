@@ -154,7 +154,9 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Personalización de saludos**: configura tu nombre, usa el título por defecto o déjalo vacío para saludos puros
 - **Escala de interfaz**: ajusta rápidamente la escala general desde el panel de bienvenida, con controles independientes detallados de interfaz y lector en Configuración
 - **Preferencias de lectura**: tamaño de fuente, interlineado, ancho máximo y conmutador de reproducción de YouTube en la app
-- **Interfaz bilingüe**: interfaz completa en inglés y español
+- **6 idiomas**: inglés, español, alemán, francés, italiano y portugués (Brasil), con detección automática del idioma del sistema
+
+Estado de la redacción por idioma: inglés y español están revisados por el mantenedor. Alemán, francés, italiano y portugués cubren todas las claves y pasan las comprobaciones automáticas, pero **aún no tienen un revisor nativo registrado**, así que considera su redacción sin verificar hasta que la revise un hablante de cada idioma. Las correcciones son bienvenidas.
 
 ### 💾 Gestión de datos
 - **Copias automáticas programadas:** copias JSON de feeds, carpetas, favoritos y configuración al iniciar, a diario, cada semana o cada mes, guardadas en la carpeta predeterminada o en cualquier carpeta y unidad que elijas; las copias antiguas rotan automáticamente
