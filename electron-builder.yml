@@ -45,6 +45,10 @@ nsis:
   installerLanguages:
     - en
     - es
+    - de
+    - fr
+    - it
+    - pt
   multiLanguageInstaller: true
 portable:
   artifactName: ${productName}-${version}-portable.${ext}
