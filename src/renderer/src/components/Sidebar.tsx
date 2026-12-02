@@ -130,7 +130,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
   const mutedIds = React.useMemo(() => new Set(feedFilters), [feedFilters])
 
   React.useEffect(() => {
-    const handleUp = () => setCtx(null)
+    const handleUp = (): void => setCtx(null)
     const handleOtherMenu = (e: Event): void => {
       if ((e as CustomEvent<string>).detail !== 'sidebar') setCtx(null)
     }

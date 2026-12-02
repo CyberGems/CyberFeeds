@@ -1,3 +1,4 @@
+import type { ParsedArticle } from '../shared/types'
 import { Worker } from 'worker_threads'
 import path from 'path'
 import { app, BrowserWindow } from 'electron'
@@ -164,7 +165,7 @@ export async function pollFeeds(feeds?: Feed[], onComplete?: () => void, options
     runPendingPoll()
   }, POLL_WATCHDOG_MS)
 
-  worker.on('message', (result: { feedId: string; articles: any[]; error?: string; lastFetched: number; done?: boolean }) => {
+  worker.on('message', (result: { feedId: string; articles: ParsedArticle[]; error?: string; lastFetched: number; done?: boolean }) => {
     if (result.done) {
       console.log('[Polling] Cycle complete.')
       clearWatchdog()
@@ -217,7 +218,10 @@ export async function pollFeeds(feeds?: Feed[], onComplete?: () => void, options
     db.updateFeed({ id: feedId, errorCount: 0, lastFetched })
 
     if (articles.length > 0) {
-      const inserted = db.insertArticles(articles)
+      // The worker reports parsed fields only; read/starred state is set here.
+      const inserted = db.insertArticles(
+        articles.map((a) => ({ ...a, read: 0, starred: 0, deletedAt: null }))
+      )
       console.log(`[Polling] Feed ${feedId}: ${articles.length} found, ${inserted.length} new.`)
       if (inserted.length > 0 && onNewArticlesCallback) {
         const feed = db.getFeedById(feedId)

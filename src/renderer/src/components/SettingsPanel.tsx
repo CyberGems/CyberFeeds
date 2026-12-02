@@ -316,6 +316,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const initialTab = useUIStore((s) => s.settingsInitialTab) as ActiveTab | null
   const settingsFocusField = useUIStore((s) => s.settingsFocusField)
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab || 'general')
+  const [appliedInitialTab, setAppliedInitialTab] = useState<ActiveTab | null>(initialTab)
+  if (initialTab && initialTab !== appliedInitialTab) {
+    // The panel stays mounted between opens, so a later request to open a
+    // specific tab is applied here rather than in an effect: the tab is right
+    // in the same commit, and the store is cleared once.
+    setAppliedInitialTab(initialTab)
+    setActiveTab(initialTab)
+    useUIStore.setState({ settingsInitialTab: null })
+  }
   const panelRef = useRef<HTMLDivElement>(null)
   const userNameInputRef = useRef<HTMLInputElement>(null)
   const maintenanceCardRef = useRef<HTMLDivElement>(null)
@@ -553,9 +562,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   // ─── End settings search ──────────────────────────────────────────────────
 
   const fetchAutoBackups = useCallback(async () => {
+    // The loading flag is set after the first await so entering the Backups tab
+    // does not trigger a synchronous cascade from the effect that calls this.
+    const pending = window.api.listAutoBackups()
     setLoadingAutoBackups(true)
     try {
-      const list = await window.api.listAutoBackups()
+      const list = await pending
       setAutoBackupsList(list)
     } catch {
       setAutoBackupsList([])
@@ -564,16 +576,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     }
   }, [])
 
-  useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab)
-      useUIStore.setState({ settingsInitialTab: null })
-    }
-  }, [initialTab])
+  // A focus request can arrive before this panel renders: pick the tab here.
+  if (settingsFocusField === 'userName' && activeTab !== 'general') {
+    setActiveTab('general')
+  }
+  if (settingsFocusField === 'maintenance' && activeTab !== 'backupMaintenance') {
+    setActiveTab('backupMaintenance')
+  }
 
   useEffect(() => {
     if (settingsFocusField === 'userName') {
-      setActiveTab('general')
       const frame = window.requestAnimationFrame(() => {
         userNameInputRef.current?.focus()
         userNameInputRef.current?.select()
@@ -583,7 +595,6 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     }
 
     if (settingsFocusField === 'maintenance') {
-      setActiveTab('backupMaintenance')
       const timer = setTimeout(() => {
         maintenanceCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
         useUIStore.setState({ settingsFocusField: null })
@@ -594,10 +605,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     return undefined
   }, [settingsFocusField])
 
+  // Loading the backup list when the tab opens is real effect work (it talks to
+  // the main process), but the first state update must not happen while the
+  // effect body is still running.
   useEffect(() => {
-    if (activeTab === 'backupMaintenance') {
-      void fetchAutoBackups()
-    }
+    if (activeTab !== 'backupMaintenance') return
+    const timer = setTimeout(() => void fetchAutoBackups(), 0)
+    return () => clearTimeout(timer)
   }, [activeTab, fetchAutoBackups])
 
   const localRef = useRef(local)

@@ -155,14 +155,14 @@ const api = {
     }
   },
   onArticlesUpdated: (cb: (data: { feedId: string; count: number }) => void) => {
-    const handler = (_: unknown, data: { feedId: string; count: number }) => cb(data)
+    const handler = (_: unknown, data: { feedId: string; count: number }): void => cb(data)
     ipcRenderer.on('articles:updated', handler)
     return () => {
       ipcRenderer.removeListener('articles:updated', handler)
     }
   },
   onOpenArticle: (cb: (feedId: string, articleId: string) => void) => {
-    const handler = (_: unknown, data: { feedId: string; articleId: string }) =>
+    const handler = (_: unknown, data: { feedId: string; articleId: string }): void =>
       cb(data.feedId, data.articleId)
     ipcRenderer.on('app:openArticle', handler)
     return () => {
@@ -170,7 +170,7 @@ const api = {
     }
   },
   onOpenSettings: (cb: (tab?: string) => void) => {
-    const handler = (_: unknown, tab?: string) => cb(tab)
+    const handler = (_: unknown, tab?: string): void => cb(tab)
     ipcRenderer.on('app:openSettings', handler)
     return () => {
       ipcRenderer.removeListener('app:openSettings', handler)
@@ -183,15 +183,15 @@ const api = {
       ipcRenderer.removeListener('app:openAbout', handler)
     }
   },
-  onNewNotification: (cb: (item: any) => void) => {
-    const handler = (_: unknown, item: any) => cb(item)
+  onNewNotification: (cb: (item: NotificationHistoryItem) => void) => {
+    const handler = (_: unknown, item: NotificationHistoryItem): void => cb(item)
     ipcRenderer.on('notifications:new', handler)
     return () => {
       ipcRenderer.removeListener('notifications:new', handler)
     }
   },
   onNewNotificationBatch: (cb: (payload: NotificationBatchPayload) => void) => {
-    const handler = (_: unknown, payload: NotificationBatchPayload) => cb(payload)
+    const handler = (_: unknown, payload: NotificationBatchPayload): void => cb(payload)
     ipcRenderer.on('notifications:batch', handler)
     return () => {
       ipcRenderer.removeListener('notifications:batch', handler)
@@ -205,14 +205,14 @@ const api = {
     }
   },
   onPollingToggled: (cb: (pollingEnabled: boolean) => void) => {
-    const handler = (_: unknown, pollingEnabled: boolean) => cb(pollingEnabled)
+    const handler = (_: unknown, pollingEnabled: boolean): void => cb(pollingEnabled)
     ipcRenderer.on('settings:pollingToggled', handler)
     return () => {
       ipcRenderer.removeListener('settings:pollingToggled', handler)
     }
   },
   onSettingsChanged: (cb: (settings: object) => void) => {
-    const handler = (_: unknown, settings: object) => cb(settings)
+    const handler = (_: unknown, settings: object): void => cb(settings)
     ipcRenderer.on('settings:changed', handler)
     return () => {
       ipcRenderer.removeListener('settings:changed', handler)
@@ -266,21 +266,21 @@ const api = {
       unseenCount?: number,
       displayMode?: string,
       theme?: string
-    ) => cb(stack, settings, language, unseenCount, displayMode, theme)
+    ): void => cb(stack, settings, language, unseenCount, displayMode, theme)
     ipcRenderer.on('notifier:stack', handler)
     return () => {
       ipcRenderer.removeListener('notifier:stack', handler)
     }
   },
   onNotifierClear: (cb: () => void) => {
-    const handler = () => cb()
+    const handler = (): void => cb()
     ipcRenderer.on('notifier:clear', handler)
     return () => {
       ipcRenderer.removeListener('notifier:clear', handler)
     }
   },
   onNotifierTheme: (cb: (theme: string) => void) => {
-    const handler = (_: unknown, theme: string) => cb(theme)
+    const handler = (_: unknown, theme: string): void => cb(theme)
     ipcRenderer.on('notifier:theme', handler)
     return () => {
       ipcRenderer.removeListener('notifier:theme', handler)
@@ -294,7 +294,7 @@ const api = {
   windowHide: () => ipcRenderer.send('window:hide'),
   isMaximized: () => ipcRenderer.invoke('window:is-maximized'),
   onMaximizedChange: (cb: (maximized: boolean) => void) => {
-    const handler = (_: unknown, val: boolean) => cb(val)
+    const handler = (_: unknown, val: boolean): void => cb(val)
     ipcRenderer.on('window:maximized-change', handler)
     return () => {
       ipcRenderer.removeListener('window:maximized-change', handler)
@@ -382,7 +382,7 @@ if (process.contextIsolated) {
     console.error(error)
   }
 } else {
-  ;(window as any).api = api
+  ;(window as unknown as { api: typeof api }).api = api
 }
 
 export type API = typeof api

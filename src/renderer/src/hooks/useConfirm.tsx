@@ -13,7 +13,14 @@ interface ConfirmState extends ConfirmOptions {
   resolve?: (value: boolean) => void
 }
 
-export function useConfirm() {
+interface UseConfirmResult {
+  confirm: (options: ConfirmOptions) => Promise<boolean>
+  confirmState: ConfirmState
+  handleConfirm: () => void
+  handleCancel: () => void
+}
+
+export function useConfirm(): UseConfirmResult {
   const [state, setState] = useState<ConfirmState>({
     isOpen: false,
     title: '',

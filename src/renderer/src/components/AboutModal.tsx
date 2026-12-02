@@ -90,11 +90,15 @@ export default function AboutModal({
     }
   }, [])
 
+  // The "check updates when opening About" request is consumed once per open.
+  // Clearing it in a timer keeps the effect body free of state writes.
   useEffect(() => {
-    if (aboutAutoCheck) {
+    if (!aboutAutoCheck) return
+    const timer = setTimeout(() => {
       setAboutAutoCheck(false)
       void handleCheck()
-    }
+    }, 0)
+    return () => clearTimeout(timer)
   }, [aboutAutoCheck, handleCheck, setAboutAutoCheck])
 
   const handleClose = (e?: MouseEvent): void => {

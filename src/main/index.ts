@@ -13,6 +13,7 @@ import {
   backfillFavicons,
   cleanupOldArticles
 } from './db'
+import { isQuitting, markQuitting } from './quitting'
 import { startPolling, setOnNewArticles, setOnAutoCleanup } from './polling'
 import { registerIpc, setAutoStart, openInConfiguredBrowser } from './ipc'
 import { initUpdater } from './updater'
@@ -451,8 +452,8 @@ function createMainWindow(): BrowserWindow {
     // Alt+F4 arrives as a native close before its keydown: while Alt is held
     // the close is an explicit quit, so it skips the first-close dialog and the
     // minimize-to-tray behavior instead of just hiding the window.
-    if (altHeld && !(app as any).isQuitting) (app as any).isQuitting = true
-    if (!(app as any).isQuitting) {
+    if (altHeld && !isQuitting()) markQuitting()
+    if (!isQuitting()) {
       const settings = getSettings()
       if (!settings.closeChoiceRemembered) {
         e.preventDefault()
@@ -707,7 +708,7 @@ app.whenReady().then(() => {
 })
 
 app.on('before-quit', () => {
-  ;(app as any).isQuitting = true
+  markQuitting()
   if (mainWindow && !mainWindow.isDestroyed()) {
     persistMainWindowState(mainWindow)
   }
@@ -772,7 +773,7 @@ ipcMain.handle('window:close-choice', (_e, action: string, remember: boolean) =>
   }
 
   // action === 'quit'
-  ;(app as any).isQuitting = true
+  markQuitting()
   destroyTray()
   app.quit()
   return true
@@ -809,7 +810,7 @@ app.on('browser-window-created', (_event, window) => {
     if (input.key === 'Alt') altHeld = input.type !== 'keyUp'
     if (input.type === 'keyDown' && input.alt && input.key === 'F4') {
       event.preventDefault()
-      ;(app as any).isQuitting = true
+      markQuitting()
       app.quit()
       return
     }

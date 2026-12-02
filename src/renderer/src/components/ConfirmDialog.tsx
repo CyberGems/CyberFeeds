@@ -31,11 +31,11 @@ export default function ConfirmDialog({
   useEffect(() => {
     if (!isOpen) return
 
-    const handleEscape = (e: KeyboardEvent) => {
+    const handleEscape = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onCancel()
     }
 
-    const handleEnter = (e: KeyboardEvent) => {
+    const handleEnter = (e: KeyboardEvent): void => {
       if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
         onConfirm()
       }
@@ -51,7 +51,7 @@ export default function ConfirmDialog({
 
   if (!isOpen) return null
 
-  const getIcon = () => {
+  const getIcon = (): JSX.Element => {
     switch (variant) {
       case 'danger':
         return <Trash2 size={24} style={{ color: 'var(--red)' }} />
@@ -62,7 +62,7 @@ export default function ConfirmDialog({
     }
   }
 
-  const getConfirmButtonClass = () => {
+  const getConfirmButtonClass = (): string => {
     switch (variant) {
       case 'danger':
         return 'confirm-dialog-btn confirm-dialog-btn-danger'

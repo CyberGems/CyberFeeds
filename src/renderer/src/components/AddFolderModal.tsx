@@ -21,8 +21,8 @@ export default function AddFolderModal(): JSX.Element {
     try {
       await addFolder(name.trim())
       closePanel()
-    } catch (err: any) {
-      setError(err.message || t.addFolder.failedMsg)
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : t.addFolder.failedMsg)
     } finally {
       setLoading(false)
     }

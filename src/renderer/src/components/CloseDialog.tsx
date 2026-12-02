@@ -14,12 +14,14 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
   const { update } = useSettingsStore()
   const [remember, setRemember] = useState(false)
 
-  // Reset remember checkbox each time dialog opens
-  useEffect(() => {
-    if (isOpen) {
-      setRemember(false)
-    }
-  }, [isOpen])
+  // Reset the checkbox each time the dialog opens. Adjusting state during render
+  // is React's documented alternative to an effect here: the reset lands in the
+  // same commit as the open, so the user never sees the previous answer.
+  const [wasOpen, setWasOpen] = useState(isOpen)
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen)
+    if (isOpen) setRemember(false)
+  }
 
   const chooseAction = useCallback(
     (action: 'tray' | 'quit') => {
@@ -38,7 +40,7 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
   useEffect(() => {
     if (!isOpen) return
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         e.preventDefault()
         onClose()

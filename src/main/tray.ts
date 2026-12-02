@@ -4,6 +4,7 @@ import { is } from '@electron-toolkit/utils'
 import { pollFeeds } from './polling'
 import { restoreMainWindow } from './index'
 import * as db from './db'
+import { isQuitting } from './quitting'
 import { formatTrayTooltip } from './tray-tooltip'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
@@ -221,10 +222,10 @@ let trayMenuLastShown = 0
 let trayMenuHideTimer: NodeJS.Timeout | null = null
 let trayMenuShowPending = false
 let trayMenuShowFallback: NodeJS.Timeout | null = null
-let trayMenuAnchor: any = null
+let trayMenuAnchor: Electron.Rectangle | null = null
 let trayMenuPendingGeo: { x: number; y: number; width: number; height: number } | null = null
 
-function getInitialAnchor(eventBounds?: any): { x: number; y: number; width: number; height: number } {
+function getInitialAnchor(eventBounds?: Electron.Rectangle): Electron.Rectangle {
   let cursor: { x: number; y: number } | null = null
   try {
     cursor = screen.getCursorScreenPoint()
@@ -272,7 +273,7 @@ function getInitialAnchor(eventBounds?: any): { x: number; y: number; width: num
 }
 
 function calculateTrayMenuGeometry(
-  iconBounds: any,
+  iconBounds: Electron.Rectangle | null,
   _windowW: number,
   windowH: number
 ): { x: number; y: number; width: number; height: number } {
@@ -465,10 +466,10 @@ function schedulePrewarmTrayWindow(): void {
     clearTimeout(trayMenuPrewarmTimer)
     trayMenuPrewarmTimer = null
   }
-  if ((app as any).isQuitting || !tray || tray.isDestroyed()) return
+  if (isQuitting() || !tray || tray.isDestroyed()) return
   trayMenuPrewarmTimer = setTimeout(() => {
     trayMenuPrewarmTimer = null
-    if ((app as any).isQuitting || !tray || tray.isDestroyed() || trayWindow) return
+    if (isQuitting() || !tray || tray.isDestroyed() || trayWindow) return
     ensureTrayWindow()
   }, 80)
 }
@@ -515,7 +516,7 @@ function revealTrayMenuWin(): void {
   }
 }
 
-function showTrayMenu(eventBounds?: any): void {
+function showTrayMenu(eventBounds?: Electron.Rectangle): void {
   if (trayMenuHideTimer) {
     clearTimeout(trayMenuHideTimer)
     trayMenuHideTimer = null
@@ -580,7 +581,7 @@ export function hideTrayMenu(): void {
   schedulePrewarmTrayWindow()
 }
 
-function toggleTrayMenu(eventBounds?: any): void {
+function toggleTrayMenu(eventBounds?: Electron.Rectangle): void {
   if (trayWindow && !trayWindow.isDestroyed() && trayWindow.isVisible()) {
     hideTrayMenu()
   } else {

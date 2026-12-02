@@ -41,7 +41,7 @@ export default function DoctorPanel(): JSX.Element {
     scanningRefWorkaround(false)
   }
 
-  const scanningRefWorkaround = (val: boolean) => {
+  const scanningRefWorkaround = (val: boolean): void => {
     setScanning(val)
   }
 

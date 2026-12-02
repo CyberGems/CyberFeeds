@@ -5,6 +5,7 @@ import fs from 'fs'
 import os from 'os'
 import { Worker } from 'worker_threads'
 import { app } from 'electron'
+import { execFile } from 'child_process'
 import * as db from './db'
 import * as polling from './polling'
 import { importOpml, exportOpml } from './opml'
@@ -15,6 +16,22 @@ import { performAutoBackup, listAutoBackups, restoreAutoBackup, deleteAutoBackup
 import { getTranslations } from '../shared/translations'
 import { DEFAULT_LANGUAGE, alternateLanguage, isSupportedLanguage, resolveLanguage } from '../shared/languages'
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/types'
+
+/** Fields read from a parser item when building an article row. */
+interface ParsedItem {
+  /** Some feeds nest the author in an object, others expose a string. */
+  author?: string | { name?: string }
+  creator?: string
+  guid?: string | { '#text'?: string }
+  id?: string
+  link?: string
+  title?: string
+  pubDate?: string
+  contentSnippet?: string
+  snippet?: string
+  thumbnail?: string
+  [key: string]: unknown
+}
 import { textEditCommands, type TextEditCommand } from '../shared/text-edit'
 import { isRedditSourceUrl, normalizeFeedUrl } from '../shared/reddit'
 import {
@@ -155,8 +172,7 @@ export function openInConfiguredBrowser(url: string): void {
   }
   const settings = db.getSettings()
   if (settings.customBrowserPath) {
-    const { execFile } = require('child_process')
-    execFile(settings.customBrowserPath, [targetUrl], (err: any) => {
+    execFile(settings.customBrowserPath, [targetUrl], (err: Error | null) => {
       if (err) {
         console.error('Failed to open custom browser:', err)
         shell.openExternal(targetUrl)
@@ -280,7 +296,7 @@ export function registerIpc(): void {
 
       // Immediately insert parsed articles if available from robustParse
       if (Array.isArray(parsed.items) && parsed.items.length > 0) {
-        const initialArticles = parsed.items.slice(0, 100).map((item: any) => {
+        const initialArticles = parsed.items.slice(0, 100).map((item: ParsedItem) => {
           const ytGuid = getYouTubeCanonicalGuid(item)
           const guid = ytGuid || item.guid?.['#text'] || item.guid || item.id || item.link || item.title || String(Math.random())
           const id = crypto.createHash('sha1').update(`${feed.id}:${guid}`).digest('hex')
@@ -688,8 +704,8 @@ export function registerIpc(): void {
   // ─── OPML ─────────────────────────────────────────────────────────────────
 
   ipcMain.handle('opml:import', async (event) => {
-    const win = event.sender ? require('electron').BrowserWindow.fromWebContents(event.sender) : null
-    const result = await dialog.showOpenDialog(win || undefined, {
+    const win = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
+    const result = await dialog.showOpenDialog(win!, {
       filters: [{ name: 'OPML', extensions: ['opml', 'xml'] }],
       properties: ['openFile']
     })
@@ -759,8 +775,8 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('opml:export', async (event) => {
-    const win = event.sender ? require('electron').BrowserWindow.fromWebContents(event.sender) : null
-    const result = await dialog.showSaveDialog(win || undefined, {
+    const win = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
+    const result = await dialog.showSaveDialog(win!, {
       defaultPath: 'cybersfeeds-export.opml',
       filters: [{ name: 'OPML', extensions: ['opml'] }]
     })
@@ -785,7 +801,7 @@ export function registerIpc(): void {
 
   ipcMain.handle('app:pickBrowser', async () => {
     const win = BrowserWindow.getAllWindows()[0]
-    const result = await dialog.showOpenDialog(win || undefined, {
+    const result = await dialog.showOpenDialog(win!, {
       title: 'Select browser executable',
       filters: [
         { name: 'Executables', extensions: ['exe'] },
@@ -955,7 +971,7 @@ export function registerIpc(): void {
         cache: 'force-cache' as RequestCache,
         redirect: 'follow' as RequestRedirect
       }
-      const res = ses ? await ses.fetch(imageUrl, init) : await net.fetch(imageUrl, init as any)
+      const res = ses ? await ses.fetch(imageUrl, init) : await net.fetch(imageUrl, init as Parameters<typeof net.fetch>[1])
       if (!res.ok) return { ok: false, error: `http-${res.status}` }
       const buf = Buffer.from(await res.arrayBuffer())
       const image = nativeImage.createFromBuffer(buf)
@@ -1288,8 +1304,6 @@ export function registerIpc(): void {
 
 
 function detectInstalledBrowsers(): import('../shared/types').DetectedBrowser[] {
-  const fs = require('fs')
-  const path = require('path')
   const platform = process.platform
   const found: import('../shared/types').DetectedBrowser[] = []
 

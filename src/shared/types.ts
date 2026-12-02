@@ -28,6 +28,39 @@ export interface Feed {
   disabled?: boolean
 }
 
+/** Result of the Add Feed preview: a parsed feed, or the reason it failed. */
+export interface FeedPreview {
+  title?: string
+  description?: string
+  link?: string
+  icon?: string
+  items?: { title?: string; pubDate?: string; link?: string }[]
+  error?: string
+}
+
+/** Backup file contents: the whole configuration plus starred articles. */
+export interface BackupData {
+  version: number
+  settings: AppSettings
+  folders: Folder[]
+  feeds: Feed[]
+  starredArticles: Article[]
+}
+
+/** Article produced by the feed worker, before it is written to the database. */
+export interface ParsedArticle {
+  id: string
+  feedId: string
+  title: string
+  link: string
+  pubDate: number
+  content: string
+  snippet: string
+  author?: string
+  guid: string
+  thumbnail?: string
+}
+
 export interface DetectedBrowser {
   id: string
   name: string

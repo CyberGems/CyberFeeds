@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3'
 import { app } from 'electron'
 import path from 'path'
-import type { Folder, Feed, Article, AppSettings, NotificationHistoryItem, WindowState, CleanupScope, KeyboardShortcuts } from './types'
+import type { Folder, Feed, Article, AppSettings, BackupData, NotificationHistoryItem, WindowState, CleanupScope, KeyboardShortcuts } from './types'
 import { DEFAULT_SETTINGS } from './types'
 import { hasRedditRemovalMarker, isRedditSourceUrl } from '../shared/reddit'
 import { normalizeSearchText } from '../shared/search-text'
@@ -87,7 +87,6 @@ function migrate(): void {
     `)
   } catch { /* ignore */ }
   try {
-    const { DEFAULT_SETTINGS } = require('../shared/types')
     const shortcuts = JSON.stringify(DEFAULT_SETTINGS.shortcuts)
     db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('shortcuts', shortcuts)
   } catch { /* already exists */ }
@@ -256,7 +255,7 @@ export function reorderFolders(ids: string[]): void {
 // ─── Feeds ─────────────────────────────────────────────────────────────────
 
 export function getFeeds(): Feed[] {
-  return db.prepare('SELECT * FROM feeds').all().map((f: any) => ({
+  return (db.prepare('SELECT * FROM feeds').all() as Record<string, unknown>[]).map((f) => ({
     ...f,
     disabled: f.disabled === 1
   })) as Feed[]
@@ -295,7 +294,7 @@ export function addFeeds(feeds: Feed[]): void {
 
 export function updateFeed(feed: Partial<Feed> & { id: string }): void {
   const sets: string[] = []
-  const values: any[] = []
+  const values: (string | number | boolean | null)[] = []
 
   for (const [key, value] of Object.entries(feed)) {
     if (key === 'id') continue
@@ -627,8 +626,8 @@ export function insertArticles(articles: Omit<Article, 'feedTitle' | 'feedIcon'>
         )
         if (result.changes > 0) inserted.push(a)
         else if (a.thumbnail && isRedditSourceUrl(a.link)) fillArticleThumbnail(a.id, a.thumbnail)
-      } catch (err: any) {
-        if (err.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
+      } catch (err) {
+        if ((err as { code?: string }).code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
           console.warn(`[DB] Skipping article ${a.id}: feed ${a.feedId} no longer exists`)
         } else {
           throw err
@@ -1029,12 +1028,19 @@ export function saveSettings(settings: AppSettings): void {
 // ─── Window State ──────────────────────────────────────────────────────────
 
 export function getWindowState(): WindowState {
-  const row = db.prepare('SELECT * FROM window_state WHERE id = 1').get() as any
+  // The row mirrors WindowState plus the JSON-encoded displayBounds column.
+  type WindowStateRow = Omit<WindowState, 'displayBounds' | 'maximized'> & {
+    displayBounds?: string | null
+    maximized?: number
+  }
+  const row = db.prepare('SELECT * FROM window_state WHERE id = 1').get() as
+    | WindowStateRow
+    | undefined
   if (!row) return { width: 1280, height: 800, maximized: true }
   let displayBounds: { x: number; y: number; width: number; height: number } | null = null
   if (row.displayBounds) {
     try {
-      displayBounds = JSON.parse(row.displayBounds)
+      displayBounds = JSON.parse(String(row.displayBounds))
     } catch {
       /* ignore */
     }
@@ -1070,17 +1076,19 @@ export function getDb(): Database.Database {
 
 // ─── Backup & Restore ──────────────────────────────────────────────────────
 
-export function getBackupData(): any {
+export function getBackupData(): BackupData {
   return {
     version: 2,
     settings: getSettings(),
     folders: getFolders(),
     feeds: getFeeds(),
-    starredArticles: db.prepare('SELECT * FROM articles WHERE starred = 1 AND deletedAt IS NULL').all()
+    starredArticles: db
+      .prepare('SELECT * FROM articles WHERE starred = 1 AND deletedAt IS NULL')
+      .all() as unknown as Article[]
   }
 }
 
-export function restoreBackupData(data: any): void {
+export function restoreBackupData(data: Partial<BackupData>): void {
   db.transaction(() => {
     // Clear current data
     db.prepare('DELETE FROM feeds').run()

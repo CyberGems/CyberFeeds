@@ -963,7 +963,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     }
   }, [article])
 
-  const isReddit = Boolean(article && (article.link?.includes('reddit.com') || (article as any).feedUrl?.includes('reddit.com')))
+  const isReddit = Boolean(article?.link?.includes('reddit.com'))
   const articleThumbnail = article?.thumbnail ? getThumbnailUrl(article.thumbnail) : undefined
   const ytThumbnail = ytVideoId ? (articleThumbnail || getYouTubeThumbnailUrl(ytVideoId)) : null
   const rawHtml = article ? (fullHtml || article.content || `<p>${article.snippet}</p>`) : ''

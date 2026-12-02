@@ -30,7 +30,8 @@ import {
   Sparkles,
   CheckCircle2,
   Rss,
-  Calendar
+  Calendar,
+  type LucideIcon
 } from 'lucide-react'
 import { useUIStore } from '../store/ui.store'
 import { useSettingsStore } from '../store/settings.store'
@@ -112,7 +113,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
   )
 
   const tickerItems = useMemo(() => {
-    const items: Array<{ id: string; icon: any; iconClass: string; text: string }> = [
+    const items: Array<{ id: string; icon: LucideIcon; iconClass: string; text: string }> = [
       {
         id: 'greeting',
         icon: TimeIcon,

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { X, Edit2 } from 'lucide-react'
 import { useFeedsStore } from '../store/feeds.store'
 import { useUIStore } from '../store/ui.store'
@@ -13,19 +13,12 @@ export default function EditFeedModal(): JSX.Element | null {
   
   const feed = feeds.find(f => f.id === editFeedId)
   
-  const [title, setTitle] = useState('')
-  const [url, setUrl] = useState('')
-  const [folderId, setFolderId] = useState('')
+  // The panel mounts this component when it opens, so the feed being edited is
+  // already known: the initial values are read once at mount.
+  const [title, setTitle] = useState(feed?.title ?? '')
+  const [url, setUrl] = useState(feed?.url ?? '')
+  const [folderId, setFolderId] = useState(feed?.folderId ?? '')
   const [loading, setLoading] = useState(false)
-
-  // Initialize state when feed changes
-  useEffect(() => {
-    if (feed) {
-      setTitle(feed.title)
-      setUrl(feed.url)
-      setFolderId(feed.folderId || '')
-    }
-  }, [feed])
 
   if (!feed) return null
 

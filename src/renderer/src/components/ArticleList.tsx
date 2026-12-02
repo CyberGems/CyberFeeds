@@ -40,13 +40,14 @@ import { useConfirm } from '../hooks/useConfirm'
 import ConfirmDialog from './ConfirmDialog'
 import type { Article } from '../types'
 import { useTranslation } from '../hooks/useTranslation'
+import type { TranslationCatalog } from '@shared/translations'
 import Tooltip from './Tooltip'
 import { copyArticleImage, featuredThumbImg } from '../lib/copyImage'
 import { articleHasVideo } from '@shared/youtube'
 import { normalizeSearchText } from '@shared/search-text'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
 
-function formatDate(ts: number, t: any): string {
+function formatDate(ts: number, t: TranslationCatalog): string {
   const d = new Date(ts)
   const now = new Date()
   const diffMs = now.getTime() - d.getTime()
@@ -793,7 +794,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
   }, [setSearch])
 
   useEffect(() => {
-    const handleUp = (e: MouseEvent) => {
+    const handleUp = (e: MouseEvent): void => {
       setCtx(null)
       if (e.target instanceof Node && !searchAreaRef.current?.contains(e.target)) setHistoryOpen(false)
     }

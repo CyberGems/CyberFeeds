@@ -15,8 +15,8 @@ const GAP = 8 // separación respecto al elemento ancla
 const HOVER_DELAY_MS = 300
 const NESTED_TRIGGER = '[data-has-tooltip="true"], button, a, [role="button"]'
 
-function clamp(value: number, min: number, max: number) {
-  if (max < min) return min // el tooltip es más grande que el espacio: prioriza el margen
+function clamp(value: number, min: number, max: number): number {
+  // The tooltip is wider than the available space: keep the margin instead.
   return Math.max(min, Math.min(value, max))
 }
 
@@ -24,7 +24,7 @@ function clamp(value: number, min: number, max: number) {
 // Clona al hijo y le añade los handlers de hover sin envolverlo en otro nodo,
 // de modo que no altera los layouts flex existentes. Se reposiciona para no
 // salirse de la pantalla y la flecha se re-ancla al centro del elemento.
-export default function Tooltip({ label, placement = 'bottom', children }: TooltipProps) {
+export default function Tooltip({ label, placement = 'bottom', children }: TooltipProps): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number; arrow: CSSProperties } | null>(null)
@@ -141,7 +141,9 @@ export default function Tooltip({ label, placement = 'bottom', children }: Toolt
   }, [])
 
   if (!isValidElement(children)) return children
-  const child = children as ReactElement<any>
+  const child = children as ReactElement<
+    React.HTMLAttributes<HTMLElement> & { 'data-has-tooltip'?: string }
+  >
 
   const show = (e: ReactMouseEvent<HTMLElement>): void => {
     child.props.onMouseEnter?.(e)

@@ -27,11 +27,11 @@ export default function AlertDialog({
   useEffect(() => {
     if (!isOpen) return
 
-    const handleEscape = (e: KeyboardEvent) => {
+    const handleEscape = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()
     }
 
-    const handleEnter = (e: KeyboardEvent) => {
+    const handleEnter = (e: KeyboardEvent): void => {
       if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
         onClose()
       }
@@ -47,7 +47,7 @@ export default function AlertDialog({
 
   if (!isOpen) return null
 
-  const getIcon = () => {
+  const getIcon = (): JSX.Element => {
     switch (variant) {
       case 'success':
         return <CheckCircle2 size={24} style={{ color: 'var(--green)' }} />
@@ -60,7 +60,7 @@ export default function AlertDialog({
     }
   }
 
-  const getConfirmButtonClass = () => {
+  const getConfirmButtonClass = (): string => {
     switch (variant) {
       case 'success':
         return 'alert-dialog-btn alert-dialog-btn-success'

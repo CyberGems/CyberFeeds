@@ -168,7 +168,8 @@ function walk(dir, depth = 0) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, depth + 1);
     else if (exts.has(path.extname(entry.name))) {
-      try { chunks.push(fs.readFileSync(full, 'utf8')); } catch {}
+      // A file that cannot be read is skipped; the keyword scan is best-effort.
+      try { chunks.push(fs.readFileSync(full, 'utf8')); } catch { /* unreadable file */ }
     }
   }
 }

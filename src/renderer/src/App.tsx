@@ -139,7 +139,7 @@ export default function App(): JSX.Element {
     else focusNextNotice.current = true
   }, [])
 
-  const dismissUpdate = () => {
+  const dismissUpdate = (): void => {
     setHiddenUpdateStage(updateStage)
     noticeTrigger.current?.focus()
     noticeTrigger.current = null

@@ -12,7 +12,13 @@ interface AlertState extends AlertOptions {
   resolve?: () => void
 }
 
-export function useAlert() {
+interface UseAlertResult {
+  alert: (options: AlertOptions) => Promise<void>
+  alertState: AlertState
+  handleClose: () => void
+}
+
+export function useAlert(): UseAlertResult {
   const [state, setState] = useState<AlertState>({
     isOpen: false,
     title: '',

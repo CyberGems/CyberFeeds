@@ -244,11 +244,15 @@ export default function NotificationHistoryPanel(): JSX.Element {
   }
 
   // ── Load initial data ───────────────────────────────────────────────────
+  // The remembered timestamp is read in a timer so the first state update does
+  // not land while the effect body is still running.
   useEffect(() => {
     window.api.getNotificationHistory().then(setHistory)
-    const rawChecked = localStorage.getItem('lastCheckedNotificationsTime')
-    const prevChecked = Number(rawChecked || 0)
-    setLastCheckedTime(prevChecked)
+    const timer = setTimeout(() => {
+      const rawChecked = localStorage.getItem('lastCheckedNotificationsTime')
+      setLastCheckedTime(Number(rawChecked || 0))
+    }, 0)
+    return () => clearTimeout(timer)
   }, [])
 
   // ── Throttled incoming notification listener ────────────────────────────

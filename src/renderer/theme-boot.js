@@ -7,7 +7,7 @@
   var theme = 'dark'
   try {
     theme = localStorage.getItem('cyberfeeds-theme') || 'dark'
-  } catch (e) {
+  } catch {
     /* ignore */
   }
   if (!bgs[theme]) {

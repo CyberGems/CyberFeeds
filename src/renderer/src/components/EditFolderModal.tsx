@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { X, Edit2 } from 'lucide-react'
 import { useFeedsStore } from '../store/feeds.store'
 import { useUIStore } from '../store/ui.store'
@@ -13,15 +13,11 @@ export default function EditFolderModal(): JSX.Element | null {
 
   const folder = folders.find(f => f.id === editFolderId)
 
-  const [name, setName] = useState('')
+  // The panel mounts this component when it opens, so the folder being renamed
+  // is already known: the initial value is read once at mount.
+  const [name, setName] = useState(folder?.name ?? '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (folder) {
-      setName(folder.name)
-    }
-  }, [folder])
 
   if (!folder) return null
 
@@ -32,8 +28,8 @@ export default function EditFolderModal(): JSX.Element | null {
     try {
       await updateFolder(folder.id, name.trim())
       closePanel()
-    } catch (err: any) {
-      setError(err.message || t.editFolder.failedMsg)
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : t.editFolder.failedMsg)
     } finally {
       setLoading(false)
     }

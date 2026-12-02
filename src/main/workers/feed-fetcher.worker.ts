@@ -7,6 +7,7 @@ import RssParser from 'rss-parser'
 import crypto from 'crypto'
 import { XMLParser } from 'fast-xml-parser'
 import { redditFeedThumbnail, redditListingThumbnail } from '../reddit-thumbnails'
+import type { ParsedArticle } from '../../shared/types'
 import {
   FEED_USER_AGENT,
   fetchWithRetry,
@@ -36,19 +37,6 @@ async function fetchWithTimeout(url: string, timeoutMs = 6000): Promise<Response
 interface WorkerMessage {
   feeds: Array<{ id: string; url: string }>
   concurrency?: number
-}
-
-interface ParsedArticle {
-  id: string
-  feedId: string
-  title: string
-  link: string
-  pubDate: number
-  content: string
-  snippet: string
-  author?: string
-  guid: string
-  thumbnail?: string
 }
 
 interface FeedResult {

@@ -7,13 +7,14 @@ import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
 import { FeedFavicon } from './ArticleList'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
+import type { FeedPreview } from '../types'
 
 export default function AddFeedModal(): JSX.Element {
   const [url, setUrl] = useState('')
   const [folderId, setFolderId] = useState('')
   const [loading, setLoading] = useState(false)
   const [previewing, setPreviewing] = useState(false)
-  const [preview, setPreview] = useState<any>(null)
+  const [preview, setPreview] = useState<FeedPreview | null>(null)
   const [error, setError] = useState('')
   const [showExamples, setShowExamples] = useState(false)
   const customTitleRef = React.useRef<HTMLInputElement>(null)
@@ -195,7 +196,7 @@ export default function AddFeedModal(): JSX.Element {
               </div>
               {preview.description && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8, opacity: 0.8 }}>{preview.description}</div>}
               <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 4, fontWeight: 700 }}>{t.addFeed.previewItemsLabel}</div>
-              {preview.items?.map((item: any, i: number) => (
+              {preview.items?.map((item, i) => (
                 <div key={i} style={{ fontSize: 11, color: 'var(--text-muted)', padding: '4px 0', borderTop: i > 0 ? '1px solid var(--border-muted)' : undefined, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   • {item.title}
                 </div>

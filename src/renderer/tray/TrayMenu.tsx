@@ -133,7 +133,12 @@ export function TrayMenu(): React.JSX.Element {
   const [prepareSeq, setPrepareSeq] = useState(0)
   const [activeFlyout, setActiveFlyout] = useState<TrayFlyoutId | null>(null)
   const activeFlyoutRef = useRef<TrayFlyoutId | null>(null)
-  activeFlyoutRef.current = activeFlyout
+  // Event handlers and timers read the ref, so it mirrors the state after every
+  // paint. Assigning it during render mutates a ref in the render phase, which
+  // React forbids.
+  useEffect(() => {
+    activeFlyoutRef.current = activeFlyout
+  }, [activeFlyout])
   const stageRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const helpFlyoutRef = useRef<HTMLDivElement>(null)

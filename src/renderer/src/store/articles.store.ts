@@ -57,8 +57,10 @@ function areQueriesEqual(a: ArticleQuery, b: ArticleQuery): boolean {
   const keysB = Object.keys(b)
   if (keysA.length !== keysB.length) return false
   for (const k of keysA) {
-    const valA = (a as any)[k]
-    const valB = (b as any)[k]
+    // Values are compared generically: a scalar, or an array compared element
+    // by element.
+    const valA = (a as Record<string, unknown>)[k]
+    const valB = (b as Record<string, unknown>)[k]
     if (Array.isArray(valA) && Array.isArray(valB)) {
       if (valA.length !== valB.length || !valA.every((v, i) => v === valB[i])) return false
     } else if (valA !== valB) {
