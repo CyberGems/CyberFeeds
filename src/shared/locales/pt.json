@@ -77,8 +77,9 @@
     "cancel": "Cancelar",
     "delete": "Excluir",
     "unreadCount": "não lidos",
-    "readCountOne": "lido",
-    "readCountMany": "lidos"
+    "readCount_one": "lido",
+    "readCount_other": "lidos",
+    "readCount_many": "lidos"
   },
   "articleList": {
     "quickFilters": {
@@ -458,8 +459,9 @@
       "ignoredFeeds": "Feeds ignorados",
       "ignoredFeedsHint": "Os feeds silenciados continuam atualizando; eles apenas não enviam notificações.",
       "ignoredFeedsEmpty": "Nenhum feed ainda",
-      "mutedCount": "{count} silenciados",
-      "mutedCountOne": "1 silenciado"
+      "mutedCount_one": "1 silenciado",
+      "mutedCount_other": "{count} silenciados",
+      "mutedCount_many": "{count} silenciados"
     },
     "fontSizes": {
       "title": "Tamanhos de texto individuais",
@@ -758,16 +760,12 @@
     "urlPlaceholder": "https://example.com/feed.xml",
     "urlLabel": "URL do feed",
     "importOpml": "Importar um backup OPML",
-    "addOne": "Adicionar 1 feed",
-    "addMany": "Adicionar {n} feeds",
     "adding": "Adicionando seus feeds...",
     "next": "Avançar",
     "back": "Voltar",
     "skip": "Pular configuração (Esc)",
     "readyTitle": "Tudo pronto",
     "readyNone": "Nenhum feed ainda. Seu espaço está em silêncio; adicione feeds pela barra lateral quando quiser.",
-    "readyOne": "feed pronto. Seu espaço de leitura está configurado e esperando por você.",
-    "readyMany": "feeds prontos. Seu espaço de leitura está configurado e esperando por você.",
     "existedNote": "{n} sugestão(ões) já estava(m) na sua biblioteca.",
     "failedNote": "{n} não pôde(ram) ser adicionado(s) (offline ou URL inválida). Você pode tentar novamente pela barra lateral.",
     "startReading": "Começar a ler",
@@ -777,7 +775,13 @@
     "tipSettings": "Tudo pode ser ajustado depois nas configurações",
     "settingsPreviewTitle": "Assistente de boas-vindas",
     "settingsPreviewHint": "A configuração guiada exibida na primeira inicialização do aplicativo sem feeds.",
-    "settingsPreviewAction": "Ver o assistente de boas-vindas"
+    "settingsPreviewAction": "Ver o assistente de boas-vindas",
+    "add_one": "Adicionar 1 feed",
+    "add_other": "Adicionar {n} feeds",
+    "add_many": "Adicionar {n} feeds",
+    "ready_one": "feed pronto. Seu espaço de leitura está configurado e esperando por você.",
+    "ready_other": "feeds prontos. Seu espaço de leitura está configurado e esperando por você.",
+    "ready_many": "feeds prontos. Seu espaço de leitura está configurado e esperando por você."
   },
   "addFolder": {
     "title": "Nova pasta",
@@ -894,12 +898,6 @@
     "emptySubtitle": "Selecione um artigo na lista para começar a ler ou use os atalhos de teclado para navegar.",
     "allCaughtUp": "Nenhum artigo não lido",
     "allCaughtUpDesc": "Não há artigos não lidos nos seus feeds.",
-    "unreadArticlesCount": "{count} artigos não lidos",
-    "oneUnreadArticle": "1 artigo não lido",
-    "unreadArticleLabel": "artigo não lido",
-    "unreadArticlesLabel": "artigos não lidos",
-    "pendingSingular": "pendente",
-    "pendingPlural": "pendentes",
     "activeFeeds": "{count} feeds ativos",
     "keyboardHint": "Pressione J / K para navegar pelos artigos, Enter para ler ou M para marcar como lido.",
     "quickActions": "Atalhos de teclado",
@@ -911,7 +909,13 @@
     "manageShortcuts": "Gerenciar atalhos de teclado",
     "interfaceScale": "Escala da interface",
     "decreaseInterfaceScale": "Diminuir a escala da interface",
-    "increaseInterfaceScale": "Aumentar a escala da interface"
+    "increaseInterfaceScale": "Aumentar a escala da interface",
+    "pending_one": "pendente",
+    "pending_other": "pendentes",
+    "pending_many": "pendentes",
+    "unreadArticleLabel_one": "artigo não lido",
+    "unreadArticleLabel_other": "artigos não lidos",
+    "unreadArticleLabel_many": "artigos não lidos"
   },
   "closeDialog": {
     "title": "Fechar janela",

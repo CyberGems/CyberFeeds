@@ -74,6 +74,7 @@ import {
   normalizeInterfaceScale
 } from '@shared/interface-scale'
 import { normalizeKey, isValidAccelerator, BUILTIN_SHORTCUTS } from '@shared/shortcuts'
+import { plural, pluralFamily } from '@shared/plural'
 import logoPng from '../../../../resources/icon.png'
 
 interface DisplayInfo {
@@ -397,7 +398,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const [detectedBrowsers, setDetectedBrowsers] = useState<
     import('../../../shared/types').DetectedBrowser[]
   >([])
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
 
   // ─── Settings search ──────────────────────────────────────────────────────
   // DOM text search over the visible tab (CSS Custom Highlight API, so React
@@ -2865,12 +2866,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                           fontWeight: 600
                         }}
                       >
-                        {mutedCount === 1
-                          ? t.settings.notifications.mutedCountOne
-                          : t.settings.notifications.mutedCount.replace(
-                              '{count}',
-                              String(mutedCount)
-                            )}
+                        {plural(
+                          pluralFamily(t.settings.notifications, 'mutedCount'),
+                          mutedCount,
+                          language
+                        )}
                       </span>
                     ) : undefined
                   }

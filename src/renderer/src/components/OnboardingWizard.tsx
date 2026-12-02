@@ -15,6 +15,7 @@ import {
 import { useFeedsStore } from '../store/feeds.store'
 import { useSettingsStore } from '../store/settings.store'
 import { useTranslation } from '../hooks/useTranslation'
+import { plural, pluralFamily } from '@shared/plural'
 import { LANGUAGE_OPTIONS } from '@shared/languages'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
@@ -41,7 +42,7 @@ export default function OnboardingWizard({
   preview = false,
   onClose
 }: OnboardingWizardProps): JSX.Element {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const { settings, update, save } = useSettingsStore()
   const feedCount = useFeedsStore((s) => s.feeds.length)
 
@@ -153,15 +154,16 @@ export default function OnboardingWizard({
   }
 
   const count = feedCount
+  const pendingAddCount = selectedCount + (urlInput.trim() ? 1 : 0)
+  const addLabel =
+    pendingAddCount > 0 ? plural(pluralFamily(t.onboarding, 'add'), pendingAddCount, language) : ''
   const primaryLabel =
     step === 1
       ? t.onboarding.next
       : step === 2
-        ? selectedCount === 0 && !urlInput.trim()
+        ? pendingAddCount === 0
           ? t.onboarding.next
-          : selectedCount + (urlInput.trim() ? 1 : 0) === 1
-            ? t.onboarding.addOne
-            : t.onboarding.addMany.replace('{n}', String(selectedCount + (urlInput.trim() ? 1 : 0)))
+          : addLabel
         : t.onboarding.startReading
 
   return (
@@ -317,7 +319,7 @@ export default function OnboardingWizard({
                 t.onboarding.readyNone
               ) : (
                 <>
-                  <b>{count}</b> {count === 1 ? t.onboarding.readyOne : t.onboarding.readyMany}
+                  <b>{count}</b> {plural(pluralFamily(t.onboarding, 'ready'), count, language)}
                 </>
               )}
             </p>

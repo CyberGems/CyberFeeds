@@ -48,6 +48,7 @@ import { useFeedsStore } from '../store/feeds.store'
 import { useTranslation } from '../hooks/useTranslation'
 import Tooltip from './Tooltip'
 import { getEffectiveUserName, getGreetingText, formatWelcomeDate } from '@shared/welcome'
+import { plural, pluralFamily } from '@shared/plural'
 import { useTimeOfDay } from '../hooks/useTimeOfDay'
 
 const DONATE_URL = 'https://github.com/CyberGems/CyberFeeds#%EF%B8%8F-donate'
@@ -80,7 +81,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     setTopbarMenuOpen
   } = useUIStore()
   const { settings, update, togglePolling } = useSettingsStore()
-  const { t, locale } = useTranslation()
+  const { t, locale, language } = useTranslation()
   const isFetching = useUIStore((s) => s.isFetching)
   const { unreadCounts, feeds } = useFeedsStore()
   const [maximized, setMaximized] = useState(false)
@@ -136,7 +137,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
         id: 'unread',
         icon: Sparkles,
         iconClass: 'unread',
-        text: `${formatted} ${totalUnread === 1 ? t.welcome.unreadArticleLabel : t.welcome.unreadArticlesLabel}`
+        text: `${formatted} ${plural(pluralFamily(t.welcome, 'unreadArticleLabel'), totalUnread, language)}`
       })
     } else {
       items.push({

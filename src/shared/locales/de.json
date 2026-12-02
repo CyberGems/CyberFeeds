@@ -77,8 +77,8 @@
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "unreadCount": "ungelesen",
-    "readCountOne": "gelesen",
-    "readCountMany": "gelesen"
+    "readCount_one": "gelesen",
+    "readCount_other": "gelesen"
   },
   "articleList": {
     "quickFilters": {
@@ -458,8 +458,8 @@
       "ignoredFeeds": "Ignorierte Feeds",
       "ignoredFeedsHint": "Stummgeschaltete Feeds werden weiterhin aktualisiert, senden aber keine Benachrichtigungen.",
       "ignoredFeedsEmpty": "Noch keine Feeds",
-      "mutedCount": "{count} stummgeschaltet",
-      "mutedCountOne": "1 stummgeschaltet"
+      "mutedCount_one": "1 stummgeschaltet",
+      "mutedCount_other": "{count} stummgeschaltet"
     },
     "fontSizes": {
       "title": "Individuelle Textgrößen",
@@ -758,16 +758,12 @@
     "urlPlaceholder": "https://example.com/feed.xml",
     "urlLabel": "Feed-URL",
     "importOpml": "OPML-Backup importieren",
-    "addOne": "1 Feed hinzufügen",
-    "addMany": "{n} Feeds hinzufügen",
     "adding": "Ihre Feeds werden hinzugefügt...",
     "next": "Weiter",
     "back": "Zurück",
     "skip": "Einrichtung überspringen (Esc)",
     "readyTitle": "Alles bereit",
     "readyNone": "Noch keine Feeds. Ihr Lesebereich ist ruhig; fügen Sie jederzeit welche über die Seitenleiste hinzu.",
-    "readyOne": "Feed bereit. Ihr Lesebereich ist eingerichtet und wartet.",
-    "readyMany": "Feeds bereit. Ihr Lesebereich ist eingerichtet und wartet.",
     "existedNote": "{n} Vorschlag/Vorschläge waren bereits in Ihrer Bibliothek.",
     "failedNote": "{n} Vorschlag/Vorschläge konnten nicht hinzugefügt werden (offline oder ungültige URL). Sie können dies in der Seitenleiste erneut versuchen.",
     "startReading": "Lesen beginnen",
@@ -777,7 +773,11 @@
     "tipSettings": "Alles lässt sich später in den Einstellungen anpassen",
     "settingsPreviewTitle": "Willkommensassistent",
     "settingsPreviewHint": "Die geführte Einrichtung, die beim ersten Start der App ohne Feeds angezeigt wird.",
-    "settingsPreviewAction": "Willkommensassistent ansehen"
+    "settingsPreviewAction": "Willkommensassistent ansehen",
+    "add_one": "1 Feed hinzufügen",
+    "add_other": "{n} Feeds hinzufügen",
+    "ready_one": "Feed bereit. Ihr Lesebereich ist eingerichtet und wartet.",
+    "ready_other": "Feeds bereit. Ihr Lesebereich ist eingerichtet und wartet."
   },
   "addFolder": {
     "title": "Neuer Ordner",
@@ -894,12 +894,6 @@
     "emptySubtitle": "Wählen Sie einen Artikel aus der Liste, um mit dem Lesen zu beginnen, oder nutzen Sie die Tastenkombinationen zum Navigieren.",
     "allCaughtUp": "Keine ungelesenen Artikel",
     "allCaughtUpDesc": "In Ihren Feeds gibt es keine ungelesenen Artikel.",
-    "unreadArticlesCount": "{count} ungelesene Artikel",
-    "oneUnreadArticle": "1 ungelesener Artikel",
-    "unreadArticleLabel": "ungelesener Artikel",
-    "unreadArticlesLabel": "ungelesene Artikel",
-    "pendingSingular": "ausstehend",
-    "pendingPlural": "ausstehend",
     "activeFeeds": "{count} aktive Feeds",
     "keyboardHint": "Drücken Sie J / K zum Navigieren zwischen Artikeln, Enter zum Lesen oder M zum Markieren als gelesen.",
     "quickActions": "Tastenkombinationen",
@@ -911,7 +905,11 @@
     "manageShortcuts": "Tastenkombinationen verwalten",
     "interfaceScale": "Oberflächenskalierung",
     "decreaseInterfaceScale": "Oberflächenskalierung verkleinern",
-    "increaseInterfaceScale": "Oberflächenskalierung vergrößern"
+    "increaseInterfaceScale": "Oberflächenskalierung vergrößern",
+    "pending_one": "ausstehend",
+    "pending_other": "ausstehend",
+    "unreadArticleLabel_one": "ungelesener Artikel",
+    "unreadArticleLabel_other": "ungelesene Artikel"
   },
   "closeDialog": {
     "title": "Fenster schließen",

@@ -77,8 +77,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "unreadCount": "unread",
-    "readCountOne": "read",
-    "readCountMany": "read"
+    "readCount_one": "read",
+    "readCount_other": "read"
   },
   "articleList": {
     "quickFilters": {
@@ -458,8 +458,8 @@
       "ignoredFeeds": "Ignored feeds",
       "ignoredFeedsHint": "Muted feeds still update; they just will not send notifications.",
       "ignoredFeedsEmpty": "No feeds yet",
-      "mutedCount": "{count} muted",
-      "mutedCountOne": "1 muted"
+      "mutedCount_one": "1 muted",
+      "mutedCount_other": "{count} muted"
     },
     "fontSizes": {
       "title": "Individual Text Sizes",
@@ -758,16 +758,12 @@
     "urlPlaceholder": "https://example.com/feed.xml",
     "urlLabel": "Feed URL",
     "importOpml": "Import an OPML backup",
-    "addOne": "Add 1 feed",
-    "addMany": "Add {n} feeds",
     "adding": "Adding your feeds...",
     "next": "Next",
     "back": "Back",
     "skip": "Skip setup (Esc)",
     "readyTitle": "You're all set",
     "readyNone": "No feeds yet. Your lounge is quiet; add some from the sidebar whenever you want.",
-    "readyOne": "feed ready. Your reading lounge is set up and waiting.",
-    "readyMany": "feeds ready. Your reading lounge is set up and waiting.",
     "existedNote": "{n} suggestion(s) were already in your library.",
     "failedNote": "{n} could not be added (offline or invalid URL). You can retry from the sidebar.",
     "startReading": "Start reading",
@@ -777,7 +773,11 @@
     "tipSettings": "Everything is adjustable later in Settings",
     "settingsPreviewTitle": "Welcome wizard",
     "settingsPreviewHint": "The guided setup shown the first time the app starts with no feeds.",
-    "settingsPreviewAction": "Preview the welcome wizard"
+    "settingsPreviewAction": "Preview the welcome wizard",
+    "add_one": "Add 1 feed",
+    "add_other": "Add {n} feeds",
+    "ready_one": "feed ready. Your reading lounge is set up and waiting.",
+    "ready_other": "feeds ready. Your reading lounge is set up and waiting."
   },
   "addFolder": {
     "title": "New Folder",
@@ -894,12 +894,6 @@
     "emptySubtitle": "Select an article from the list to begin reading, or use the keyboard shortcuts to browse.",
     "allCaughtUp": "No unread articles",
     "allCaughtUpDesc": "There are no unread articles in your feeds.",
-    "unreadArticlesCount": "{count} unread articles",
-    "oneUnreadArticle": "1 unread article",
-    "unreadArticleLabel": "unread article",
-    "unreadArticlesLabel": "unread articles",
-    "pendingSingular": "pending",
-    "pendingPlural": "pending",
     "activeFeeds": "{count} active feeds",
     "keyboardHint": "Press J / K to navigate articles, Enter to read, or M to mark as read.",
     "quickActions": "Keyboard shortcuts",
@@ -911,7 +905,11 @@
     "manageShortcuts": "Manage keyboard shortcuts",
     "interfaceScale": "Interface scale",
     "decreaseInterfaceScale": "Decrease interface scale",
-    "increaseInterfaceScale": "Increase interface scale"
+    "increaseInterfaceScale": "Increase interface scale",
+    "pending_one": "pending",
+    "pending_other": "pending",
+    "unreadArticleLabel_one": "unread article",
+    "unreadArticleLabel_other": "unread articles"
   },
   "closeDialog": {
     "title": "Close window",

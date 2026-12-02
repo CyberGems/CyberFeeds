@@ -77,8 +77,9 @@
     "cancel": "Cancelar",
     "delete": "Eliminar",
     "unreadCount": "sin leer",
-    "readCountOne": "leído",
-    "readCountMany": "leídos"
+    "readCount_one": "leído",
+    "readCount_other": "leídos",
+    "readCount_many": "leídos"
   },
   "articleList": {
     "quickFilters": {
@@ -458,8 +459,9 @@
       "ignoredFeeds": "Feeds ignorados",
       "ignoredFeedsHint": "Estos feeds se siguen actualizando; simplemente no enviarán notificaciones.",
       "ignoredFeedsEmpty": "Aún no hay feeds",
-      "mutedCount": "{count} silenciados",
-      "mutedCountOne": "1 silenciado"
+      "mutedCount_one": "1 silenciado",
+      "mutedCount_other": "{count} silenciados",
+      "mutedCount_many": "{count} silenciados"
     },
     "fontSizes": {
       "title": "Tamaños de texto individuales",
@@ -758,16 +760,12 @@
     "urlPlaceholder": "https://example.com/feed.xml",
     "urlLabel": "URL del feed",
     "importOpml": "Importar un respaldo OPML",
-    "addOne": "Añadir 1 fuente",
-    "addMany": "Añadir {n} fuentes",
     "adding": "Añadiendo tus fuentes...",
     "next": "Siguiente",
     "back": "Atrás",
     "skip": "Omitir configuración (Esc)",
     "readyTitle": "Todo listo",
     "readyNone": "Aún no hay fuentes. Tu sala está en silencio; añade alguna desde la barra lateral cuando quieras.",
-    "readyOne": "fuente lista. Tu sala de lectura está preparada y esperando.",
-    "readyMany": "fuentes listas. Tu sala de lectura está preparada y esperando.",
     "existedNote": "{n} sugerencia(s) ya estaban en tu biblioteca.",
     "failedNote": "{n} no se pudieron añadir (sin conexión o URL inválida). Puedes reintentarlo desde la barra lateral.",
     "startReading": "Empezar a leer",
@@ -777,7 +775,13 @@
     "tipSettings": "Todo se ajusta después en Ajustes",
     "settingsPreviewTitle": "Asistente de bienvenida",
     "settingsPreviewHint": "La configuración guiada que aparece la primera vez que la app arranca sin fuentes.",
-    "settingsPreviewAction": "Ver el asistente de bienvenida"
+    "settingsPreviewAction": "Ver el asistente de bienvenida",
+    "add_one": "Añadir 1 fuente",
+    "add_other": "Añadir {n} fuentes",
+    "add_many": "Añadir {n} fuentes",
+    "ready_one": "fuente lista. Tu sala de lectura está preparada y esperando.",
+    "ready_other": "fuentes listas. Tu sala de lectura está preparada y esperando.",
+    "ready_many": "fuentes listas. Tu sala de lectura está preparada y esperando."
   },
   "addFolder": {
     "title": "Nueva carpeta",
@@ -894,12 +898,6 @@
     "emptySubtitle": "Seleccione un artículo de la lista para comenzar a leer, o utilice los atajos de teclado para navegar.",
     "allCaughtUp": "No hay artículos sin leer",
     "allCaughtUpDesc": "No hay artículos sin leer en sus feeds.",
-    "unreadArticlesCount": "{count} artículos sin leer",
-    "oneUnreadArticle": "1 artículo sin leer",
-    "unreadArticleLabel": "artículo sin leer",
-    "unreadArticlesLabel": "artículos sin leer",
-    "pendingSingular": "pendiente",
-    "pendingPlural": "pendientes",
     "activeFeeds": "{count} fuentes activas",
     "keyboardHint": "Pulse J / K para navegar entre artículos, Enter para leer o M para marcar como leído.",
     "quickActions": "Atajos de teclado",
@@ -911,7 +909,13 @@
     "manageShortcuts": "Administrar atajos de teclado",
     "interfaceScale": "Escala de interfaz",
     "decreaseInterfaceScale": "Reducir escala de interfaz",
-    "increaseInterfaceScale": "Aumentar escala de interfaz"
+    "increaseInterfaceScale": "Aumentar escala de interfaz",
+    "pending_one": "pendiente",
+    "pending_other": "pendientes",
+    "pending_many": "pendientes",
+    "unreadArticleLabel_one": "artículo sin leer",
+    "unreadArticleLabel_other": "artículos sin leer",
+    "unreadArticleLabel_many": "artículos sin leer"
   },
   "closeDialog": {
     "title": "Cerrar ventana",

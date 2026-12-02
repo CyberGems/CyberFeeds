@@ -77,8 +77,9 @@
     "cancel": "Annulla",
     "delete": "Elimina",
     "unreadCount": "non letti",
-    "readCountOne": "letto",
-    "readCountMany": "letti"
+    "readCount_one": "letto",
+    "readCount_other": "letti",
+    "readCount_many": "letti"
   },
   "articleList": {
     "quickFilters": {
@@ -458,8 +459,9 @@
       "ignoredFeeds": "Feed ignorati",
       "ignoredFeedsHint": "I feed silenziati continuano ad aggiornarsi; semplicemente non inviano notifiche.",
       "ignoredFeedsEmpty": "Nessun feed",
-      "mutedCount": "{count} silenziati",
-      "mutedCountOne": "1 silenziato"
+      "mutedCount_one": "1 silenziato",
+      "mutedCount_other": "{count} silenziati",
+      "mutedCount_many": "{count} silenziati"
     },
     "fontSizes": {
       "title": "Dimensioni del testo",
@@ -758,16 +760,12 @@
     "urlPlaceholder": "https://example.com/feed.xml",
     "urlLabel": "URL del feed",
     "importOpml": "Importa un backup OPML",
-    "addOne": "Aggiungi 1 feed",
-    "addMany": "Aggiungi {n} feed",
     "adding": "Aggiunta dei feed...",
     "next": "Avanti",
     "back": "Indietro",
     "skip": "Salta configurazione (Esc)",
     "readyTitle": "Tutto pronto",
     "readyNone": "Ancora nessun feed. La tua sala è silenziosa; aggiungine alcuni dalla barra laterale quando vuoi.",
-    "readyOne": "feed pronto. La tua sala di lettura è pronta e ti aspetta.",
-    "readyMany": "feed pronti. La tua sala di lettura è pronta e ti aspetta.",
     "existedNote": "{n} suggerimenti erano già presenti nella tua libreria.",
     "failedNote": "Impossibile aggiungere {n} feed (offline o URL non valido). Puoi riprovare dalla barra laterale.",
     "startReading": "Inizia a leggere",
@@ -777,7 +775,13 @@
     "tipSettings": "Tutto è modificabile in seguito nelle Impostazioni",
     "settingsPreviewTitle": "Procedura guidata di benvenuto",
     "settingsPreviewHint": "La configurazione guidata mostrata al primo avvio dell'app senza feed.",
-    "settingsPreviewAction": "Anteprima della procedura di benvenuto"
+    "settingsPreviewAction": "Anteprima della procedura di benvenuto",
+    "add_one": "Aggiungi 1 feed",
+    "add_other": "Aggiungi {n} feed",
+    "add_many": "Aggiungi {n} feed",
+    "ready_one": "feed pronto. La tua sala di lettura è pronta e ti aspetta.",
+    "ready_other": "feed pronti. La tua sala di lettura è pronta e ti aspetta.",
+    "ready_many": "feed pronti. La tua sala di lettura è pronta e ti aspetta."
   },
   "addFolder": {
     "title": "Nuova cartella",
@@ -894,12 +898,6 @@
     "emptySubtitle": "Seleziona un articolo dall'elenco per iniziare a leggere, oppure usa le scorciatoie da tastiera per sfogliare.",
     "allCaughtUp": "Nessun articolo non letto",
     "allCaughtUpDesc": "Non ci sono articoli non letti nei tuoi feed.",
-    "unreadArticlesCount": "{count} articoli non letti",
-    "oneUnreadArticle": "1 articolo non letto",
-    "unreadArticleLabel": "articolo non letto",
-    "unreadArticlesLabel": "articoli non letti",
-    "pendingSingular": "in attesa",
-    "pendingPlural": "in attesa",
     "activeFeeds": "{count} feed attivi",
     "keyboardHint": "Premi J / K per navigare tra gli articoli, Invio per leggere o M per segnare come letto.",
     "quickActions": "Scorciatoie da tastiera",
@@ -911,7 +909,13 @@
     "manageShortcuts": "Gestisci le scorciatoie da tastiera",
     "interfaceScale": "Scala dell'interfaccia",
     "decreaseInterfaceScale": "Riduci la scala dell'interfaccia",
-    "increaseInterfaceScale": "Aumenta la scala dell'interfaccia"
+    "increaseInterfaceScale": "Aumenta la scala dell'interfaccia",
+    "pending_one": "in attesa",
+    "pending_other": "in attesa",
+    "pending_many": "in attesa",
+    "unreadArticleLabel_one": "articolo non letto",
+    "unreadArticleLabel_other": "articoli non letti",
+    "unreadArticleLabel_many": "articoli non letti"
   },
   "closeDialog": {
     "title": "Chiudi finestra",

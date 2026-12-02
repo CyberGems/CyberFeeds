@@ -77,8 +77,9 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "unreadCount": "non lus",
-    "readCountOne": "lu",
-    "readCountMany": "lus"
+    "readCount_one": "lu",
+    "readCount_other": "lus",
+    "readCount_many": "lus"
   },
   "articleList": {
     "quickFilters": {
@@ -458,8 +459,9 @@
       "ignoredFeeds": "Flux ignorés",
       "ignoredFeedsHint": "Les flux en sourdine continuent d'être actualisés ; ils n'envoient simplement aucune notification.",
       "ignoredFeedsEmpty": "Aucun flux pour l'instant",
-      "mutedCount": "{count} en sourdine",
-      "mutedCountOne": "1 en sourdine"
+      "mutedCount_one": "1 en sourdine",
+      "mutedCount_other": "{count} en sourdine",
+      "mutedCount_many": "{count} en sourdine"
     },
     "fontSizes": {
       "title": "Tailles de texte individuelles",
@@ -758,16 +760,12 @@
     "urlPlaceholder": "https://example.com/feed.xml",
     "urlLabel": "URL du flux",
     "importOpml": "Importer une sauvegarde OPML",
-    "addOne": "Ajouter 1 flux",
-    "addMany": "Ajouter {n} flux",
     "adding": "Ajout de vos flux...",
     "next": "Suivant",
     "back": "Retour",
     "skip": "Ignorer la configuration (Échap)",
     "readyTitle": "Tout est prêt",
     "readyNone": "Aucun flux pour l'instant. Votre salon est calme ; ajoutez-en depuis la barre latérale quand vous le souhaitez.",
-    "readyOne": "flux prêt. Votre salon de lecture est configuré et vous attend.",
-    "readyMany": "flux prêts. Votre salon de lecture est configuré et vous attend.",
     "existedNote": "{n} suggestion(s) figuraient déjà dans votre bibliothèque.",
     "failedNote": "{n} n'ont pas pu être ajoutés (hors ligne ou URL invalide). Vous pouvez réessayer depuis la barre latérale.",
     "startReading": "Commencer la lecture",
@@ -777,7 +775,13 @@
     "tipSettings": "Tout est ajustable plus tard dans les paramètres",
     "settingsPreviewTitle": "Assistant de bienvenue",
     "settingsPreviewHint": "La configuration guidée affichée au premier démarrage de l'application, lorsqu'aucun flux n'est présent.",
-    "settingsPreviewAction": "Aperçu de l'assistant de bienvenue"
+    "settingsPreviewAction": "Aperçu de l'assistant de bienvenue",
+    "add_one": "Ajouter 1 flux",
+    "add_other": "Ajouter {n} flux",
+    "add_many": "Ajouter {n} flux",
+    "ready_one": "flux prêt. Votre salon de lecture est configuré et vous attend.",
+    "ready_other": "flux prêts. Votre salon de lecture est configuré et vous attend.",
+    "ready_many": "flux prêts. Votre salon de lecture est configuré et vous attend."
   },
   "addFolder": {
     "title": "Nouveau dossier",
@@ -894,12 +898,6 @@
     "emptySubtitle": "Sélectionnez un article dans la liste pour commencer à lire, ou utilisez les raccourcis clavier pour parcourir.",
     "allCaughtUp": "Aucun article non lu",
     "allCaughtUpDesc": "Aucun article non lu dans vos flux.",
-    "unreadArticlesCount": "{count} articles non lus",
-    "oneUnreadArticle": "1 article non lu",
-    "unreadArticleLabel": "non lu",
-    "unreadArticlesLabel": "non lus",
-    "pendingSingular": "en attente",
-    "pendingPlural": "en attente",
     "activeFeeds": "{count} flux actifs",
     "keyboardHint": "Appuyez sur J / K pour naviguer entre les articles, Entrée pour lire, ou M pour marquer comme lu.",
     "quickActions": "Raccourcis clavier",
@@ -911,7 +909,13 @@
     "manageShortcuts": "Gérer les raccourcis clavier",
     "interfaceScale": "Échelle de l'interface",
     "decreaseInterfaceScale": "Réduire l'échelle de l'interface",
-    "increaseInterfaceScale": "Augmenter l'échelle de l'interface"
+    "increaseInterfaceScale": "Augmenter l'échelle de l'interface",
+    "pending_one": "en attente",
+    "pending_other": "en attente",
+    "pending_many": "en attente",
+    "unreadArticleLabel_one": "non lu",
+    "unreadArticleLabel_other": "non lus",
+    "unreadArticleLabel_many": "non lus"
   },
   "closeDialog": {
     "title": "Fermer la fenêtre",

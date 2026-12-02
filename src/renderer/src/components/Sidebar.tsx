@@ -31,6 +31,8 @@ import { useConfirm } from '../hooks/useConfirm'
 import ConfirmDialog from './ConfirmDialog'
 import type { Feed, Folder } from '../types'
 import { useTranslation } from '../hooks/useTranslation'
+import { plural, pluralFamily } from '@shared/plural'
+import type { TranslationCatalog } from '@shared/translations'
 import Tooltip from './Tooltip'
 
 const formatNum = (val: number): string => String(val).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
@@ -38,11 +40,12 @@ const formatNum = (val: number): string => String(val).replace(/\B(?=(\d{3})+(?!
 function formatCountBreakdown(
   unread: number,
   total: number,
-  t: { sidebar: { unreadCount: string; readCountOne: string; readCountMany: string } }
+  t: TranslationCatalog['sidebar'],
+  language: string
 ): string {
   const read = Math.max(0, total - unread)
-  const readWord = read === 1 ? t.sidebar.readCountOne : t.sidebar.readCountMany
-  return `${formatNum(unread)} ${t.sidebar.unreadCount} ⋅ ${formatNum(read)} ${readWord}`
+  const readWord = plural(pluralFamily(t, 'readCount'), read, language)
+  return `${formatNum(unread)} ${t.unreadCount} ⋅ ${formatNum(read)} ${readWord}`
 }
 
 const MIN_REFRESH_INDICATOR_MS = 700
@@ -127,7 +130,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
     deleteAllFilteredArticles,
     unstarAllArticles
   } = useArticlesStore()
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const feedFilters = useSettingsStore((s) => s.settings.notifications.feedFilters ?? [])
   const setFeedNotificationMuted = useSettingsStore((s) => s.setFeedNotificationMuted)
   const mutedIds = React.useMemo(() => new Set(feedFilters), [feedFilters])
@@ -274,7 +277,10 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
           <Library size={15} className="smart-nav-icon" />
           <span className="item-label">{t.sidebar.allFeeds}</span>
           {totalAll > 0 && (
-            <Tooltip label={formatCountBreakdown(totalUnread, totalAll, t)} placement="right">
+            <Tooltip
+              label={formatCountBreakdown(totalUnread, totalAll, t.sidebar, language)}
+              placement="right"
+            >
               <div className="cyber-badge folder-badge">{formatNum(totalAll)}</div>
             </Tooltip>
           )}
@@ -288,7 +294,10 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
           <Mail size={15} className="smart-nav-icon" />
           <span className="item-label">{t.sidebar.unreadArticles}</span>
           {totalUnread > 0 && (
-            <Tooltip label={formatCountBreakdown(totalUnread, totalAll, t)} placement="right">
+            <Tooltip
+              label={formatCountBreakdown(totalUnread, totalAll, t.sidebar, language)}
+              placement="right"
+            >
               <div className="cyber-badge">{formatNum(totalUnread)}</div>
             </Tooltip>
           )}
@@ -302,7 +311,10 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
           <MailOpen size={15} className="smart-nav-icon" />
           <span className="item-label">{t.sidebar.readArticles}</span>
           {totalRead > 0 && (
-            <Tooltip label={formatCountBreakdown(0, totalRead, t)} placement="right">
+            <Tooltip
+              label={formatCountBreakdown(0, totalRead, t.sidebar, language)}
+              placement="right"
+            >
               <div className="cyber-badge">{formatNum(totalRead)}</div>
             </Tooltip>
           )}
@@ -851,7 +863,7 @@ const FolderSection = memo(function FolderSection({
   articleCounts,
   onContextMenu
 }: FolderSectionProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const folderUnread = feeds.reduce((sum, f) => sum + (unreadCounts[f.id] || 0), 0)
   const folderTotal = feeds.reduce((sum, f) => sum + (articleCounts[f.id] || 0), 0)
 
@@ -871,7 +883,10 @@ const FolderSection = memo(function FolderSection({
         )}
         <span className="folder-name">{folder.name}</span>
         {folderUnread > 0 && (
-          <Tooltip label={formatCountBreakdown(folderUnread, folderTotal, t)} placement="right">
+          <Tooltip
+            label={formatCountBreakdown(folderUnread, folderTotal, t.sidebar, language)}
+            placement="right"
+          >
             <div className="cyber-badge folder-badge">{formatNum(folderUnread)}</div>
           </Tooltip>
         )}
@@ -918,7 +933,7 @@ const FeedItem = memo(function FeedItem({
   total,
   indent
 }: FeedItemProps) {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const muted = useSettingsStore((s) =>
     (s.settings.notifications.feedFilters ?? []).includes(feed.id)
   )
@@ -956,7 +971,10 @@ const FeedItem = memo(function FeedItem({
         </span>
         {muted && <BellOff size={12} className="feed-mute-icon" />}
         {unread > 0 && (
-          <Tooltip label={formatCountBreakdown(unread, total, t)} placement="right">
+          <Tooltip
+            label={formatCountBreakdown(unread, total, t.sidebar, language)}
+            placement="right"
+          >
             <div className="cyber-badge" style={feed.disabled ? { opacity: 0.5 } : undefined}>
               {formatNum(unread)}
             </div>

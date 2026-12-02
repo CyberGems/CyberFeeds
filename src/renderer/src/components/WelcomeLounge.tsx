@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import Tooltip from './Tooltip'
 import { useTranslation } from '../hooks/useTranslation'
+import { plural, pluralFamily } from '@shared/plural'
 import { useSettingsStore } from '../store/settings.store'
 import { useUIStore } from '../store/ui.store'
 import { useFeedsStore } from '../store/feeds.store'
@@ -27,7 +28,7 @@ import {
 import logoPng from '../../../../resources/icon.png'
 
 const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
-  const { t, locale } = useTranslation()
+  const { t, locale, language } = useTranslation()
   const { settings, update } = useSettingsStore()
   const { detectedUserName, openUserNameSettings, openSettingsTab } = useUIStore()
   const { unreadCounts, feeds } = useFeedsStore()
@@ -140,7 +141,7 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
                   <div className="welcome-unread-summary">
                     <span className="welcome-unread-count">{formattedUnreadTotal}</span>
                     <span className="welcome-unread-label">
-                      {totalUnread === 1 ? t.welcome.pendingSingular : t.welcome.pendingPlural}
+                      {plural(pluralFamily(t.welcome, 'pending'), totalUnread, language)}
                     </span>
                   </div>
                 </>
