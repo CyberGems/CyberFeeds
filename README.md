@@ -41,6 +41,7 @@
 - [🧭 Using the App](#-using-the-app)
 - [🛠️ Tech Stack & Architecture](#️-tech-stack--architecture)
 - [⌨️ Keyboard Shortcuts](#️-keyboard-shortcuts)
+- [⭐ Give CyberFeeds a Star](#-give-cyberfeeds-a-star)
 - [❤️ Donate](#️-donate)
 - [📄 License](#-license)
 - [❓ FAQ](#-faq)
@@ -312,6 +313,18 @@ npm run format         # Formatting
 | `Escape` | Close panel or search bar | Application |
 
 Additional shortcuts (Notifications, Settings, Fetch Now) are configurable in Settings → Keyboard.
+
+---
+
+## ⭐ Give CyberFeeds a Star
+
+Enjoying **CyberFeeds**? Leave a ⭐ on GitHub to support development and help others find it.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberFeeds">
+    <img src="https://cybergems.org/media/star/cyberfeeds-star-en.gif" alt="Give CyberFeeds a Star on GitHub" width="680" />
+  </a>
+</p>
 
 ---
 

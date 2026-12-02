@@ -41,6 +41,7 @@
 - [🧭 Cómo usar la app](#-cómo-usar-la-app)
 - [🛠️ Stack tecnológico y arquitectura](#️-stack-tecnológico-y-arquitectura)
 - [⌨️ Atajos de teclado](#️-atajos-de-teclado)
+- [⭐ Dale una estrella a CyberFeeds](#-dale-una-estrella-a-cyberfeeds)
 - [❤️ Donar](#️-donar)
 - [📄 Licencia](#-licencia)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -312,6 +313,18 @@ npm run format         # Formato
 | `Escape` | Cierra el panel o la barra de búsqueda | Aplicación |
 
 Los atajos adicionales (Notificaciones, Configuración, Obtener ahora) se configuran en Configuración → Teclado.
+
+---
+
+## ⭐ Dale una estrella a CyberFeeds
+
+¿Te sirve **CyberFeeds**? Deja una ⭐ en GitHub para apoyar el desarrollo y ayudar a más personas a encontrarla.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberFeeds">
+    <img src="https://cybergems.org/media/star/cyberfeeds-star-es.gif" alt="Dale una estrella a CyberFeeds en GitHub" width="680" />
+  </a>
+</p>
 
 ---
 
