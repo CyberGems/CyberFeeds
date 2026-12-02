@@ -27,14 +27,22 @@ export function UpdateNotificationModal({
   const labels = t.updater
   const { version, releaseUrl, releaseNotes, notesLoading, portableUrl } = status.release
   const [installedVersion, setInstalledVersion] = useState('')
-  const [actionError, setActionError] = useState<{ state: PendingUpdate['state']; message: string } | null>(null)
+  const [actionError, setActionError] = useState<{
+    state: PendingUpdate['state']
+    message: string
+  } | null>(null)
 
   useEffect(() => {
     let active = true
-    void window.api.getVersions().then((versions) => {
-      if (active && typeof versions?.app === 'string') setInstalledVersion(versions.app)
-    }).catch((error) => console.warn('[Updater] Could not read the installed version:', error))
-    return () => { active = false }
+    void window.api
+      .getVersions()
+      .then((versions) => {
+        if (active && typeof versions?.app === 'string') setInstalledVersion(versions.app)
+      })
+      .catch((error) => console.warn('[Updater] Could not read the installed version:', error))
+    return () => {
+      active = false
+    }
   }, [])
 
   const parsedItems = useMemo(
@@ -45,9 +53,8 @@ export function UpdateNotificationModal({
   const remainingCount = parsedItems.length - peekItems.length
   const title = {
     available: labels.available,
-    downloading: status.state === 'downloading' && status.cancelling
-      ? labels.cancelling
-      : labels.downloading,
+    downloading:
+      status.state === 'downloading' && status.cancelling ? labels.cancelling : labels.downloading,
     downloaded: labels.downloaded,
     installing: labels.installing
   }[status.state]
@@ -92,21 +99,36 @@ export function UpdateNotificationModal({
     >
       <div className="update-notification-header">
         <span className="update-notification-icon" aria-hidden="true">
-          {downloading || installing ? <RefreshCw size={15} className="spin" />
-            : status.state === 'downloaded' ? <Rocket size={15} /> : <Sparkles size={15} />}
+          {downloading || installing ? (
+            <RefreshCw size={15} className="spin" />
+          ) : status.state === 'downloaded' ? (
+            <Rocket size={15} />
+          ) : (
+            <Sparkles size={15} />
+          )}
         </span>
         <div className="update-notification-title-group">
-          <h2 className="update-notification-title" id="update-notification-title">{title}</h2>
+          <h2 className="update-notification-title" id="update-notification-title">
+            {title}
+          </h2>
           <div className="update-notification-version-tags">
             {installedVersion && (
               <>
-                <span className="update-notification-badge-current" aria-label={labels.installedVersion.replace('{version}', installedVersion)}>
+                <span
+                  className="update-notification-badge-current"
+                  aria-label={labels.installedVersion.replace('{version}', installedVersion)}
+                >
                   v{installedVersion}
                 </span>
-                <span className="update-notification-version-arrow" aria-hidden="true">→</span>
+                <span className="update-notification-version-arrow" aria-hidden="true">
+                  →
+                </span>
               </>
             )}
-            <span className="update-notification-badge" aria-label={labels.availableVersion.replace('{version}', version)}>
+            <span
+              className="update-notification-badge"
+              aria-label={labels.availableVersion.replace('{version}', version)}
+            >
               v{version}
             </span>
           </div>
@@ -136,7 +158,9 @@ export function UpdateNotificationModal({
                   className={`update-changelog-item ${item.isSubItem ? 'update-changelog-subitem' : 'update-changelog-mainitem'}`}
                 >
                   {(item.isSubItem || !STARTS_WITH_EMOJI_REGEX.test(item.text)) && (
-                    <span className="update-changelog-bullet" aria-hidden="true">•</span>
+                    <span className="update-changelog-bullet" aria-hidden="true">
+                      •
+                    </span>
                   )}
                   <span>{item.text}</span>
                 </li>
@@ -165,59 +189,101 @@ export function UpdateNotificationModal({
                 : `${status.percent}%`}
             </span>
           </div>
-          <progress className="update-progress-track" max={100} value={status.percent} aria-labelledby="update-progress-label" />
+          <progress
+            className="update-progress-track"
+            max={100}
+            value={status.percent}
+            aria-labelledby="update-progress-label"
+          />
         </div>
       )}
 
       {portableUrl && <p className="update-notification-hint">{labels.portableHint}</p>}
-      {failure && <p className="update-notification-error" role="alert">{failure}</p>}
+      {failure && (
+        <p className="update-notification-error" role="alert">
+          {failure}
+        </p>
+      )}
 
       <div className="update-notification-footer">
         {status.state === 'available' && (
           <>
-            <button type="button" className="btn btn-ghost update-notification-btn" onClick={() => {
-              void runAction(() => window.api.openExternal(releaseUrl), labels.openFailed)
-            }}>
+            <button
+              type="button"
+              className="btn btn-ghost update-notification-btn"
+              onClick={() => {
+                void runAction(() => window.api.openExternal(releaseUrl), labels.openFailed)
+              }}
+            >
               <ExternalLink size={13} aria-hidden="true" />
               {labels.viewRelease}
             </button>
-            <button type="button" className="btn btn-ghost update-notification-btn" onClick={() => onSkip(version)}>
+            <button
+              type="button"
+              className="btn btn-ghost update-notification-btn"
+              onClick={() => onSkip(version)}
+            >
               {labels.skip}
             </button>
-            <button type="button" className="btn btn-ghost update-notification-btn" onClick={onClose}>
+            <button
+              type="button"
+              className="btn btn-ghost update-notification-btn"
+              onClick={onClose}
+            >
               {labels.later}
             </button>
-            <button type="button" className="btn btn-primary update-notification-btn" onClick={() => {
-              if (portableUrl) {
-                void runAction(() => window.api.openExternal(portableUrl), labels.openFailed)
-              } else {
-                void runAction(() => onDownload(version), labels.downloadFailed)
-              }
-            }}>
+            <button
+              type="button"
+              className="btn btn-primary update-notification-btn"
+              onClick={() => {
+                if (portableUrl) {
+                  void runAction(() => window.api.openExternal(portableUrl), labels.openFailed)
+                } else {
+                  void runAction(() => onDownload(version), labels.downloadFailed)
+                }
+              }}
+            >
               {portableUrl ? labels.downloadPortable : labels.updateNow}
             </button>
           </>
         )}
         {downloading && (
           <>
-            <button type="button" className="btn btn-ghost update-notification-btn" onClick={onClose}>
+            <button
+              type="button"
+              className="btn btn-ghost update-notification-btn"
+              onClick={onClose}
+            >
               {labels.background}
             </button>
-            <button type="button" className="btn btn-secondary update-notification-btn" disabled={status.cancelling} onClick={() => {
-              void runAction(() => window.api.cancelUpdateDownload(version), labels.cancelFailed)
-            }}>
+            <button
+              type="button"
+              className="btn btn-secondary update-notification-btn"
+              disabled={status.cancelling}
+              onClick={() => {
+                void runAction(() => window.api.cancelUpdateDownload(version), labels.cancelFailed)
+              }}
+            >
               {labels.cancel}
             </button>
           </>
         )}
         {status.state === 'downloaded' && (
           <>
-            <button type="button" className="btn btn-ghost update-notification-btn" onClick={onClose}>
+            <button
+              type="button"
+              className="btn btn-ghost update-notification-btn"
+              onClick={onClose}
+            >
               {labels.later}
             </button>
-            <button type="button" className="btn btn-primary update-notification-btn" onClick={() => {
-              void runAction(() => window.api.installUpdate(version), labels.installFailed)
-            }}>
+            <button
+              type="button"
+              className="btn btn-primary update-notification-btn"
+              onClick={() => {
+                void runAction(() => window.api.installUpdate(version), labels.installFailed)
+              }}
+            >
               {labels.restart}
             </button>
           </>

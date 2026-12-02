@@ -33,11 +33,7 @@ export const CleanupBanner: React.FC<CleanupBannerProps> = ({ notice, onDismiss 
   }
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="cleanup-banner"
-    >
+    <div role="status" aria-live="polite" className="cleanup-banner">
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
         <div
           style={{

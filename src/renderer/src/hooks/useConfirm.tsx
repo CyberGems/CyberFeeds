@@ -42,12 +42,12 @@ export function useConfirm(): UseConfirmResult {
 
   const handleConfirm = useCallback(() => {
     state.resolve?.(true)
-    setState(prev => ({ ...prev, isOpen: false }))
+    setState((prev) => ({ ...prev, isOpen: false }))
   }, [state.resolve])
 
   const handleCancel = useCallback(() => {
     state.resolve?.(false)
-    setState(prev => ({ ...prev, isOpen: false }))
+    setState((prev) => ({ ...prev, isOpen: false }))
   }, [state.resolve])
 
   return {

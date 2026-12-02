@@ -66,7 +66,9 @@ function computeFlyoutCoords(
   return { top, left, placement, arrowLeft }
 }
 
-export default function SelectionFlyout({ containerRef }: SelectionFlyoutProps): JSX.Element | null {
+export default function SelectionFlyout({
+  containerRef
+}: SelectionFlyoutProps): JSX.Element | null {
   const { t, language } = useTranslation()
   const [selectedText, setSelectedText] = useState('')
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null)
@@ -363,11 +365,7 @@ export default function SelectionFlyout({ containerRef }: SelectionFlyoutProps):
       <div className="selection-flyout-bar">
         {/* Search */}
         <Tooltip label={st.search} placement={coords.placement === 'top' ? 'top' : 'bottom'}>
-          <button
-            type="button"
-            className="selection-flyout-btn"
-            onClick={handleSearch}
-          >
+          <button type="button" className="selection-flyout-btn" onClick={handleSearch}>
             <Search size={13} />
             <span>{st.search}</span>
           </button>
@@ -376,7 +374,10 @@ export default function SelectionFlyout({ containerRef }: SelectionFlyoutProps):
         <div className="selection-flyout-divider" />
 
         {/* Copy */}
-        <Tooltip label={copied ? st.copied : st.copy} placement={coords.placement === 'top' ? 'top' : 'bottom'}>
+        <Tooltip
+          label={copied ? st.copied : st.copy}
+          placement={coords.placement === 'top' ? 'top' : 'bottom'}
+        >
           <button
             type="button"
             className={`selection-flyout-btn ${copied ? 'is-copied' : ''}`}
@@ -414,10 +415,14 @@ export default function SelectionFlyout({ containerRef }: SelectionFlyoutProps):
             >
               <div className="selection-translate-header">
                 <span className="selection-translate-provider">
-                  {st.provider} {translationResult?.sourceLang ? `· ${translationResult.sourceLang}` : ''}
+                  {st.provider}{' '}
+                  {translationResult?.sourceLang ? `· ${translationResult.sourceLang}` : ''}
                 </span>
                 {translationResult?.translation && (
-                  <Tooltip label={transCopied ? st.translationCopied : st.copyTranslation} placement="top">
+                  <Tooltip
+                    label={transCopied ? st.translationCopied : st.copyTranslation}
+                    placement="top"
+                  >
                     <button
                       type="button"
                       className="selection-translate-copy-btn"
@@ -451,10 +456,7 @@ export default function SelectionFlyout({ containerRef }: SelectionFlyoutProps):
                   </div>
                 ) : (
                   <Tooltip label={st.copyTranslation} placement="bottom">
-                    <div
-                      className="selection-translate-text"
-                      onClick={handleCopyTranslation}
-                    >
+                    <div className="selection-translate-text" onClick={handleCopyTranslation}>
                       {translationResult?.translation}
                     </div>
                   </Tooltip>

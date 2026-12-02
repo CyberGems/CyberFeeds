@@ -275,7 +275,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
 
   // Keep local search input synchronized when store's search resets (e.g. on feed switch)
   useEffect(() => {
-    setSearchInput((value) => value.trim() === search ? value : search)
+    setSearchInput((value) => (value.trim() === search ? value : search))
   }, [search])
 
   useEffect(() => {
@@ -307,43 +307,50 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
 
   const isTrash = selectedFeedId === 'trash'
 
-  const deleteArticleAndAdvance = useCallback(async (id: string) => {
-    const list = useArticlesStore.getState().articles
-    const selected = useUIStore.getState().selectedArticleId
-    const idx = list.findIndex((a) => a.id === id)
-    if (idx < 0) return
-    if (isTrash) {
-      const article = list[idx]
-      const confirmed = await confirm({
-        title: t.articleList.dialogs.deletePermanentlyTitle,
-        message: t.articleList.dialogs.deletePermanentlyMsg.replace('{title}', article.title),
-        confirmText: t.articleList.dialogs.deletePermanentlyBtn,
-        cancelText: t.sidebar.cancel,
-        variant: 'danger'
-      })
-      if (!confirmed) return
-    }
-    const nextId = selected === id ? (list[idx + 1]?.id ?? list[idx - 1]?.id ?? null) : undefined
-    useTabsStore.getState().closeTab(id)
-    void (isTrash ? purgeArticle(id) : deleteArticle(id))
-    if (selected === id) useUIStore.getState().selectArticle(nextId ?? null)
-  }, [confirm, deleteArticle, isTrash, purgeArticle, t])
+  const deleteArticleAndAdvance = useCallback(
+    async (id: string) => {
+      const list = useArticlesStore.getState().articles
+      const selected = useUIStore.getState().selectedArticleId
+      const idx = list.findIndex((a) => a.id === id)
+      if (idx < 0) return
+      if (isTrash) {
+        const article = list[idx]
+        const confirmed = await confirm({
+          title: t.articleList.dialogs.deletePermanentlyTitle,
+          message: t.articleList.dialogs.deletePermanentlyMsg.replace('{title}', article.title),
+          confirmText: t.articleList.dialogs.deletePermanentlyBtn,
+          cancelText: t.sidebar.cancel,
+          variant: 'danger'
+        })
+        if (!confirmed) return
+      }
+      const nextId = selected === id ? (list[idx + 1]?.id ?? list[idx - 1]?.id ?? null) : undefined
+      useTabsStore.getState().closeTab(id)
+      void (isTrash ? purgeArticle(id) : deleteArticle(id))
+      if (selected === id) useUIStore.getState().selectArticle(nextId ?? null)
+    },
+    [confirm, deleteArticle, isTrash, purgeArticle, t]
+  )
 
-  const restoreArticleAndAdvance = useCallback((id: string) => {
-    const list = useArticlesStore.getState().articles
-    const selected = useUIStore.getState().selectedArticleId
-    const idx = list.findIndex((a) => a.id === id)
-    if (idx < 0) return
-    const nextId = selected === id ? (list[idx + 1]?.id ?? list[idx - 1]?.id ?? null) : undefined
-    void restoreArticle(id)
-    if (selected === id) useUIStore.getState().selectArticle(nextId ?? null)
-  }, [restoreArticle])
+  const restoreArticleAndAdvance = useCallback(
+    (id: string) => {
+      const list = useArticlesStore.getState().articles
+      const selected = useUIStore.getState().selectedArticleId
+      const idx = list.findIndex((a) => a.id === id)
+      if (idx < 0) return
+      const nextId = selected === id ? (list[idx + 1]?.id ?? list[idx - 1]?.id ?? null) : undefined
+      void restoreArticle(id)
+      if (selected === id) useUIStore.getState().selectArticle(nextId ?? null)
+    },
+    [restoreArticle]
+  )
 
   const selectedFeed = feeds.find((f) => f.id === selectedFeedId)
   const selectedFolder = selectedFeedId?.startsWith('folder:')
     ? folders.find((folder) => folder.id === selectedFeedId.slice('folder:'.length))
     : undefined
-  const isLoadingNewFeed = Boolean(pendingFeedId) && pendingFeedId === selectedFeedId && articles.length === 0
+  const isLoadingNewFeed =
+    Boolean(pendingFeedId) && pendingFeedId === selectedFeedId && articles.length === 0
   const isEmptyLibrary = !feedsLoading && feeds.length === 0 && selectedFeedId === null
   const isAllArticles = selectedFeedId === null && !unreadOnly && !readOnly
   const isUnreadArticles = selectedFeedId === null && unreadOnly
@@ -351,11 +358,11 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
 
   const isYouTubeFeed = Boolean(
     selectedFeed &&
-      (selectedFeed.url.includes('youtube.com') || selectedFeed.link?.includes('youtube.com'))
+    (selectedFeed.url.includes('youtube.com') || selectedFeed.link?.includes('youtube.com'))
   )
   const isRedditFeed = Boolean(
     selectedFeed &&
-      (selectedFeed.url.includes('reddit.com') || selectedFeed.link?.includes('reddit.com'))
+    (selectedFeed.url.includes('reddit.com') || selectedFeed.link?.includes('reddit.com'))
   )
   const hasFeedError = Boolean(selectedFeed && selectedFeed.errorCount > 0)
   const hasActiveFilters = Boolean(
@@ -413,9 +420,10 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
       ? unreadOnly || readOnly
         ? t.articleList.showAllArticles
         : t.articleList.showAllUnreadArticles
-      : (
-          unreadOnly || readOnly ? t.articleList.showAllFor : t.articleList.showUnreadFor
-        ).replace('{feed}', badgeScopeName)
+      : (unreadOnly || readOnly ? t.articleList.showAllFor : t.articleList.showUnreadFor).replace(
+          '{feed}',
+          badgeScopeName
+        )
     : t.articleList.showingFilter.replace('{filter}', badgeScopeName)
   const updatesHeldBack =
     settings.pollingEnabled && Boolean(settings.pollOnlyWhenUnfocused) && windowFocused
@@ -649,11 +657,22 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
   const [resolvingThumbnails, setResolvingThumbnails] = useState(false)
 
   useEffect(() => {
-    if (!settings.showArticleThumbnails || !windowFocused || isTrash || resolvingThumbnails ||
-      firstVisibleIndex === undefined || lastVisibleIndex === undefined) return
+    if (
+      !settings.showArticleThumbnails ||
+      !windowFocused ||
+      isTrash ||
+      resolvingThumbnails ||
+      firstVisibleIndex === undefined ||
+      lastVisibleIndex === undefined
+    )
+      return
 
-    const ids = articles.slice(firstVisibleIndex, lastVisibleIndex + 1)
-      .filter((article) => !article.thumbnail && !article.deletedAt && !thumbnailAttempts.current.has(article.id))
+    const ids = articles
+      .slice(firstVisibleIndex, lastVisibleIndex + 1)
+      .filter(
+        (article) =>
+          !article.thumbnail && !article.deletedAt && !thumbnailAttempts.current.has(article.id)
+      )
       .slice(0, 4)
       .map((article) => article.id)
     if (!ids.length) return
@@ -661,20 +680,33 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     const timer = setTimeout(() => {
       ids.forEach((id) => thumbnailAttempts.current.add(id))
       setResolvingThumbnails(true)
-      void window.api.resolveArticleThumbnails(ids).then((resolved) => {
-        if (!resolved.length) return
-        const thumbnails = new Map(resolved.map(({ id, thumbnail }) => [id, thumbnail]))
-        useArticlesStore.setState((state) => ({
-          articles: state.articles.map((article) => {
-            const thumbnail = thumbnails.get(article.id)
-            return thumbnail && !article.thumbnail && !article.deletedAt ? { ...article, thumbnail } : article
-          })
-        }))
-      }).catch((error) => console.error('[Articles] Failed to resolve thumbnails:', error))
+      void window.api
+        .resolveArticleThumbnails(ids)
+        .then((resolved) => {
+          if (!resolved.length) return
+          const thumbnails = new Map(resolved.map(({ id, thumbnail }) => [id, thumbnail]))
+          useArticlesStore.setState((state) => ({
+            articles: state.articles.map((article) => {
+              const thumbnail = thumbnails.get(article.id)
+              return thumbnail && !article.thumbnail && !article.deletedAt
+                ? { ...article, thumbnail }
+                : article
+            })
+          }))
+        })
+        .catch((error) => console.error('[Articles] Failed to resolve thumbnails:', error))
         .finally(() => setResolvingThumbnails(false))
     }, 220)
     return () => clearTimeout(timer)
-  }, [articles, firstVisibleIndex, isTrash, lastVisibleIndex, resolvingThumbnails, settings.showArticleThumbnails, windowFocused])
+  }, [
+    articles,
+    firstVisibleIndex,
+    isTrash,
+    lastVisibleIndex,
+    resolvingThumbnails,
+    settings.showArticleThumbnails,
+    windowFocused
+  ])
 
   const lastVirtualIndex =
     virtualItems.length > 0 ? virtualItems[virtualItems.length - 1].index : -1
@@ -736,7 +768,9 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
   )
 
   const openSearchHistory = useCallback(() => {
-    window.dispatchEvent(new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleList' }))
+    window.dispatchEvent(
+      new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleList' })
+    )
     setCtx(null)
     setHistoryOpen(true)
   }, [])
@@ -746,14 +780,17 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     return () => window.removeEventListener('cyberfeeds:open-search-history', openSearchHistory)
   }, [openSearchHistory])
 
-  const submitSearch = useCallback((query: string) => {
-    clearTimeout(searchRef.current)
-    const term = query.trim()
-    setSearchInput(term)
-    setSearch(term)
-    commitSearchHistory(term)
-    setHistoryOpen(false)
-  }, [setSearch, commitSearchHistory])
+  const submitSearch = useCallback(
+    (query: string) => {
+      clearTimeout(searchRef.current)
+      const term = query.trim()
+      setSearchInput(term)
+      setSearch(term)
+      commitSearchHistory(term)
+      setHistoryOpen(false)
+    },
+    [setSearch, commitSearchHistory]
+  )
 
   const handleSearchKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -796,7 +833,8 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
   useEffect(() => {
     const handleUp = (e: MouseEvent): void => {
       setCtx(null)
-      if (e.target instanceof Node && !searchAreaRef.current?.contains(e.target)) setHistoryOpen(false)
+      if (e.target instanceof Node && !searchAreaRef.current?.contains(e.target))
+        setHistoryOpen(false)
     }
     const handleOtherMenu = (e: Event): void => {
       if ((e as CustomEvent<string>).detail !== 'articleList') {
@@ -888,7 +926,9 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
         if (article && !article.read && !isTrash) {
           void markRead(selected, true)
         }
-        const reader = document.querySelector<HTMLElement>('.viewer-content, .reader-pane, .article-viewer')
+        const reader = document.querySelector<HTMLElement>(
+          '.viewer-content, .reader-pane, .article-viewer'
+        )
         reader?.focus?.()
         return
       }
@@ -1016,7 +1056,9 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
               searchInputRef.current?.focus()
               setHistoryOpen(false)
             } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-              const choices = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-recent-search]'))
+              const choices = Array.from(
+                e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-recent-search]')
+              )
               const index = choices.findIndex((choice) => choice === e.target)
               if (index < 0) return
               e.preventDefault()
@@ -1026,7 +1068,11 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
           }}
         >
           <Tooltip
-            label={settings.instantSearch ? t.articleList.searchTooltipInstant : t.articleList.searchTooltipEnter}
+            label={
+              settings.instantSearch
+                ? t.articleList.searchTooltipInstant
+                : t.articleList.searchTooltipEnter
+            }
             placement="bottom"
           >
             <div
@@ -1238,7 +1284,13 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                       }}
                     >
                       <History size={12} style={{ flexShrink: 0 }} />
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span
+                        style={{
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
                         {query}
                       </span>
                     </button>
@@ -1276,10 +1328,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
           )}
         </div>
 
-        <Tooltip
-          label={badgeTooltip}
-          placement="bottom"
-        >
+        <Tooltip label={badgeTooltip} placement="bottom">
           <div
             className={`cyber-badge no-brackets article-filter-badge${badgeCanToggle ? '' : ' is-static'}`}
             onClick={() => {
@@ -1304,11 +1353,18 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
               height: 24,
               color: unreadOnly || readOnly ? 'var(--accent)' : undefined,
               background: unreadOnly || readOnly ? 'var(--accent-subtle)' : undefined,
-              border: unreadOnly || readOnly ? '1px solid color-mix(in srgb, var(--accent) 35%, transparent)' : '1px solid transparent'
+              border:
+                unreadOnly || readOnly
+                  ? '1px solid color-mix(in srgb, var(--accent) 35%, transparent)'
+                  : '1px solid transparent'
             }}
           >
             <span style={{ opacity: 0.8 }}>
-              [{unreadOnly || readOnly ? formatNum(totalCount) : `${formatNum(unreadDisplayCount)} / ${formatNum(totalCount)}`}]
+              [
+              {unreadOnly || readOnly
+                ? formatNum(totalCount)
+                : `${formatNum(unreadDisplayCount)} / ${formatNum(totalCount)}`}
+              ]
             </span>
           </div>
         </Tooltip>
@@ -1455,7 +1511,15 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
       )}
 
       {/* Scrollable list container with floating top pill */}
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <div
+        style={{
+          position: 'relative',
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column'
+        }}
+      >
         {incomingCount > 0 && (
           <button
             type="button"
@@ -1470,249 +1534,277 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
 
         {/* Virtual list */}
         <div className="article-list-scroll" ref={parentRef} onScroll={handleListScroll}>
-        {isEmptyLibrary ? (
-          <div
-            style={{
-              minHeight: 300,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 10,
-              padding: '40px 24px',
-              textAlign: 'center',
-              color: 'var(--text-muted)',
-              fontSize: 13
-            }}
-          >
+          {isEmptyLibrary ? (
             <div
               style={{
-                width: 48,
-                height: 48,
+                minHeight: 300,
                 display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: 14,
-                color: 'var(--accent)',
-                background: '#0a1420',
-                border: '1px solid var(--accent)'
+                gap: 10,
+                padding: '40px 24px',
+                textAlign: 'center',
+                color: 'var(--text-muted)',
+                fontSize: 13
               }}
-              aria-hidden="true"
             >
-              <img
-                src={logoPng}
-                alt=""
-                width={32}
-                height={32}
-                style={{ objectFit: 'contain' }}
-              />
+              <div
+                style={{
+                  width: 48,
+                  height: 48,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 14,
+                  color: 'var(--accent)',
+                  background: '#0a1420',
+                  border: '1px solid var(--accent)'
+                }}
+                aria-hidden="true"
+              >
+                <img src={logoPng} alt="" width={32} height={32} style={{ objectFit: 'contain' }} />
+              </div>
+              <div style={{ color: 'var(--text-primary)', fontSize: 17, fontWeight: 600 }}>
+                {t.articleList.emptyLibraryTitle}
+              </div>
+              <div style={{ maxWidth: 320, lineHeight: 1.5 }}>
+                {t.articleList.emptyLibraryDescription}
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                  marginTop: 6
+                }}
+              >
+                <button
+                  className="btn btn-primary"
+                  onClick={() => useUIStore.getState().openPanel('addFeed')}
+                >
+                  <Plus size={14} />
+                  {t.sidebar.addFeed}
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  onClick={handleImportOpml}
+                  disabled={importingOpml}
+                >
+                  {importingOpml ? (
+                    <div className="spinner" style={{ width: 14, height: 14 }} />
+                  ) : (
+                    <Download size={14} />
+                  )}
+                  {t.sidebar.importOpml}
+                </button>
+              </div>
+              {opmlMessage && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  style={{ color: 'var(--text-secondary)', marginTop: 2 }}
+                >
+                  {opmlMessage}
+                </div>
+              )}
             </div>
-            <div style={{ color: 'var(--text-primary)', fontSize: 17, fontWeight: 600 }}>
-              {t.articleList.emptyLibraryTitle}
+          ) : loading || isLoadingNewFeed ? (
+            <div className="feed-loading-state" role="status" aria-live="polite">
+              <div className="feed-loading-orbit" aria-hidden="true">
+                <div className="feed-loading-orbit-dot" />
+              </div>
+              <div className="feed-loading-label">
+                {search ? t.articleList.searchingArticles : t.articleList.loadingFeed}
+              </div>
+              <div className="feed-loading-skeletons" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
             </div>
-            <div style={{ maxWidth: 320, lineHeight: 1.5 }}>
-              {t.articleList.emptyLibraryDescription}
+          ) : articles.length === 0 ? (
+            <div className="article-list-status-wrap">
+              {hasFeedError ? (
+                <div className="article-list-status-card" role="status" aria-live="polite">
+                  <div className="article-list-status-header">
+                    <div className="article-list-status-icon issue">
+                      <AlertTriangle size={17} />
+                    </div>
+                    <span className="article-list-status-label">
+                      {t.articleList.statusCard.issueLabel}
+                    </span>
+                  </div>
+                  <h3 className="article-list-status-title">
+                    {t.articleList.statusCard.issueTitle}
+                  </h3>
+                  <p className="article-list-status-desc">
+                    {isYouTubeFeed
+                      ? t.articleList.statusCard.issueYouTubeDesc
+                      : isRedditFeed
+                        ? t.articleList.statusCard.issueRedditDesc
+                        : t.articleList.statusCard.issueGenericDesc}
+                  </p>
+                  <div className="article-list-status-actions">
+                    <button className="btn btn-secondary" onClick={handleRefresh}>
+                      <RefreshCw size={13} />
+                      {t.articleList.statusCard.retryBtn}
+                    </button>
+                  </div>
+                </div>
+              ) : isFetching || (Boolean(pendingFeedId) && pendingFeedId === selectedFeedId) ? (
+                <div className="article-list-status-card" role="status" aria-live="polite">
+                  <div className="article-list-status-header">
+                    <div className="article-list-status-icon syncing">
+                      <Sparkles size={17} />
+                    </div>
+                    <span className="article-list-status-label">
+                      {t.articleList.statusCard.syncingLabel}
+                    </span>
+                  </div>
+                  <h3 className="article-list-status-title">
+                    {t.articleList.statusCard.syncingTitle}
+                  </h3>
+                  <p className="article-list-status-desc">
+                    {isYouTubeFeed
+                      ? t.articleList.statusCard.syncingYouTubeDesc
+                      : isRedditFeed
+                        ? t.articleList.statusCard.syncingRedditDesc
+                        : t.articleList.statusCard.syncingDesc}
+                  </p>
+                  <div className="article-list-status-pulse" aria-hidden="true">
+                    <div className="article-list-status-pulse-dot" />
+                    <div className="article-list-status-pulse-bar" />
+                  </div>
+                </div>
+              ) : hasActiveFilters ? (
+                <div className="article-list-status-card" role="status" aria-live="polite">
+                  <div className="article-list-status-header">
+                    <div className="article-list-status-icon filter">
+                      <Filter size={17} />
+                    </div>
+                    <span className="article-list-status-label">
+                      {t.articleList.statusCard.filterLabel}
+                    </span>
+                  </div>
+                  <h3 className="article-list-status-title">
+                    {t.articleList.statusCard.filterTitle}
+                  </h3>
+                  <p className="article-list-status-desc">{t.articleList.statusCard.filterDesc}</p>
+                  <div className="article-list-status-actions">
+                    <button className="btn btn-secondary" onClick={handleClearFilters}>
+                      <X size={13} />
+                      {t.articleList.statusCard.clearFiltersBtn}
+                    </button>
+                  </div>
+                </div>
+              ) : isTrash ? (
+                <div className="article-list-status-card" role="status" aria-live="polite">
+                  <div className="article-list-status-header">
+                    <div className="article-list-status-icon trash">
+                      <Trash2 size={17} />
+                    </div>
+                    <span className="article-list-status-label">{t.articleList.trash}</span>
+                  </div>
+                  <h3 className="article-list-status-title">
+                    {t.articleList.statusCard.emptyTrashTitle}
+                  </h3>
+                  <p className="article-list-status-desc">
+                    {t.articleList.statusCard.emptyTrashDesc}
+                  </p>
+                </div>
+              ) : selectedFeedId === 'starred' ? (
+                <div className="article-list-status-card" role="status" aria-live="polite">
+                  <div className="article-list-status-header">
+                    <div className="article-list-status-icon starred">
+                      <Star size={17} />
+                    </div>
+                    <span className="article-list-status-label">{t.sidebar.favorites}</span>
+                  </div>
+                  <h3 className="article-list-status-title">
+                    {t.articleList.statusCard.emptyStarredTitle}
+                  </h3>
+                  <p className="article-list-status-desc">
+                    {t.articleList.statusCard.emptyStarredDesc}
+                  </p>
+                </div>
+              ) : (
+                <div className="article-list-status-card" role="status" aria-live="polite">
+                  <div className="article-list-status-header">
+                    <div className="article-list-status-icon caught-up">
+                      <CheckCircle2 size={17} />
+                    </div>
+                    <span className="article-list-status-label">
+                      {t.articleList.statusCard.allCaughtUpLabel}
+                    </span>
+                  </div>
+                  <h3 className="article-list-status-title">
+                    {selectedFeed
+                      ? selectedFeed.title
+                      : selectedFolder
+                        ? selectedFolder.name
+                        : t.articleList.statusCard.allCaughtUpTitle}
+                  </h3>
+                  <p className="article-list-status-desc">
+                    {isYouTubeFeed
+                      ? t.articleList.statusCard.emptyYouTubeDesc
+                      : isRedditFeed
+                        ? t.articleList.statusCard.emptyRedditDesc
+                        : t.articleList.statusCard.emptyDesc}
+                  </p>
+                  <div className="article-list-status-actions">
+                    <button className="btn btn-secondary" onClick={handleRefresh}>
+                      <RefreshCw size={13} />
+                      {t.articleList.statusCard.checkNewBtn}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
+          ) : (
             <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexWrap: 'wrap',
-                gap: 8,
-                marginTop: 6
-              }}
+              className="article-virtual-inner"
+              style={{ height: rowVirtualizer.getTotalSize() }}
             >
-              <button className="btn btn-primary" onClick={() => useUIStore.getState().openPanel('addFeed')}>
-                <Plus size={14} />
-                {t.sidebar.addFeed}
-              </button>
-              <button className="btn btn-secondary" onClick={handleImportOpml} disabled={importingOpml}>
-                {importingOpml ? (
-                  <div className="spinner" style={{ width: 14, height: 14 }} />
-                ) : (
-                  <Download size={14} />
-                )}
-                {t.sidebar.importOpml}
-              </button>
+              {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                const article = articles[virtualRow.index]
+                if (!article) return null
+                return (
+                  <ArticleItem
+                    key={virtualRow.key}
+                    article={article}
+                    folderName={folderNameByFeedId.get(article.feedId)}
+                    isTrash={isTrash}
+                    selected={selectedArticleId === article.id}
+                    contextActive={ctx?.id === article.id}
+                    onSelect={selectArticle}
+                    onContextMenu={(e, id) => {
+                      e.preventDefault()
+                      window.dispatchEvent(
+                        new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleList' })
+                      )
+                      setCtx({ x: e.clientX, y: e.clientY, id })
+                    }}
+                    measureRef={rowVirtualizer.measureElement}
+                    dataIndex={virtualRow.index}
+                    style={{ transform: `translateY(${virtualRow.start}px)` }}
+                  />
+                )
+              })}
             </div>
-            {opmlMessage && (
-              <div role="status" aria-live="polite" style={{ color: 'var(--text-secondary)', marginTop: 2 }}>
-                {opmlMessage}
-              </div>
-            )}
-          </div>
-        ) : loading || isLoadingNewFeed ? (
-          <div className="feed-loading-state" role="status" aria-live="polite">
-            <div className="feed-loading-orbit" aria-hidden="true">
-              <div className="feed-loading-orbit-dot" />
+          )}
+          {loadingMore && (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: 12 }}>
+              <div className="spinner" />
             </div>
-            <div className="feed-loading-label">
-              {search ? t.articleList.searchingArticles : t.articleList.loadingFeed}
-            </div>
-            <div className="feed-loading-skeletons" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-          </div>
-        ) : articles.length === 0 ? (
-          <div className="article-list-status-wrap">
-            {hasFeedError ? (
-              <div className="article-list-status-card" role="status" aria-live="polite">
-                <div className="article-list-status-header">
-                  <div className="article-list-status-icon issue">
-                    <AlertTriangle size={17} />
-                  </div>
-                  <span className="article-list-status-label">{t.articleList.statusCard.issueLabel}</span>
-                </div>
-                <h3 className="article-list-status-title">{t.articleList.statusCard.issueTitle}</h3>
-                <p className="article-list-status-desc">
-                  {isYouTubeFeed
-                    ? t.articleList.statusCard.issueYouTubeDesc
-                    : isRedditFeed
-                      ? t.articleList.statusCard.issueRedditDesc
-                      : t.articleList.statusCard.issueGenericDesc}
-                </p>
-                <div className="article-list-status-actions">
-                  <button className="btn btn-secondary" onClick={handleRefresh}>
-                    <RefreshCw size={13} />
-                    {t.articleList.statusCard.retryBtn}
-                  </button>
-                </div>
-              </div>
-            ) : isFetching || (Boolean(pendingFeedId) && pendingFeedId === selectedFeedId) ? (
-              <div className="article-list-status-card" role="status" aria-live="polite">
-                <div className="article-list-status-header">
-                  <div className="article-list-status-icon syncing">
-                    <Sparkles size={17} />
-                  </div>
-                  <span className="article-list-status-label">{t.articleList.statusCard.syncingLabel}</span>
-                </div>
-                <h3 className="article-list-status-title">{t.articleList.statusCard.syncingTitle}</h3>
-                <p className="article-list-status-desc">
-                  {isYouTubeFeed
-                    ? t.articleList.statusCard.syncingYouTubeDesc
-                    : isRedditFeed
-                      ? t.articleList.statusCard.syncingRedditDesc
-                      : t.articleList.statusCard.syncingDesc}
-                </p>
-                <div className="article-list-status-pulse" aria-hidden="true">
-                  <div className="article-list-status-pulse-dot" />
-                  <div className="article-list-status-pulse-bar" />
-                </div>
-              </div>
-            ) : hasActiveFilters ? (
-              <div className="article-list-status-card" role="status" aria-live="polite">
-                <div className="article-list-status-header">
-                  <div className="article-list-status-icon filter">
-                    <Filter size={17} />
-                  </div>
-                  <span className="article-list-status-label">{t.articleList.statusCard.filterLabel}</span>
-                </div>
-                <h3 className="article-list-status-title">{t.articleList.statusCard.filterTitle}</h3>
-                <p className="article-list-status-desc">{t.articleList.statusCard.filterDesc}</p>
-                <div className="article-list-status-actions">
-                  <button className="btn btn-secondary" onClick={handleClearFilters}>
-                    <X size={13} />
-                    {t.articleList.statusCard.clearFiltersBtn}
-                  </button>
-                </div>
-              </div>
-            ) : isTrash ? (
-              <div className="article-list-status-card" role="status" aria-live="polite">
-                <div className="article-list-status-header">
-                  <div className="article-list-status-icon trash">
-                    <Trash2 size={17} />
-                  </div>
-                  <span className="article-list-status-label">{t.articleList.trash}</span>
-                </div>
-                <h3 className="article-list-status-title">{t.articleList.statusCard.emptyTrashTitle}</h3>
-                <p className="article-list-status-desc">{t.articleList.statusCard.emptyTrashDesc}</p>
-              </div>
-            ) : selectedFeedId === 'starred' ? (
-              <div className="article-list-status-card" role="status" aria-live="polite">
-                <div className="article-list-status-header">
-                  <div className="article-list-status-icon starred">
-                    <Star size={17} />
-                  </div>
-                  <span className="article-list-status-label">{t.sidebar.favorites}</span>
-                </div>
-                <h3 className="article-list-status-title">{t.articleList.statusCard.emptyStarredTitle}</h3>
-                <p className="article-list-status-desc">{t.articleList.statusCard.emptyStarredDesc}</p>
-              </div>
-            ) : (
-              <div className="article-list-status-card" role="status" aria-live="polite">
-                <div className="article-list-status-header">
-                  <div className="article-list-status-icon caught-up">
-                    <CheckCircle2 size={17} />
-                  </div>
-                  <span className="article-list-status-label">{t.articleList.statusCard.allCaughtUpLabel}</span>
-                </div>
-                <h3 className="article-list-status-title">
-                  {selectedFeed
-                    ? selectedFeed.title
-                    : selectedFolder
-                      ? selectedFolder.name
-                      : t.articleList.statusCard.allCaughtUpTitle}
-                </h3>
-                <p className="article-list-status-desc">
-                  {isYouTubeFeed
-                    ? t.articleList.statusCard.emptyYouTubeDesc
-                    : isRedditFeed
-                      ? t.articleList.statusCard.emptyRedditDesc
-                      : t.articleList.statusCard.emptyDesc}
-                </p>
-                <div className="article-list-status-actions">
-                  <button className="btn btn-secondary" onClick={handleRefresh}>
-                    <RefreshCw size={13} />
-                    {t.articleList.statusCard.checkNewBtn}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="article-virtual-inner" style={{ height: rowVirtualizer.getTotalSize() }}>
-            {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-              const article = articles[virtualRow.index]
-              if (!article) return null
-              return (
-                <ArticleItem
-                  key={virtualRow.key}
-                  article={article}
-                  folderName={folderNameByFeedId.get(article.feedId)}
-                  isTrash={isTrash}
-                  selected={selectedArticleId === article.id}
-                  contextActive={ctx?.id === article.id}
-                  onSelect={selectArticle}
-                  onContextMenu={(e, id) => {
-                    e.preventDefault()
-                    window.dispatchEvent(
-                      new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleList' })
-                    )
-                    setCtx({ x: e.clientX, y: e.clientY, id })
-                  }}
-                  measureRef={rowVirtualizer.measureElement}
-                  dataIndex={virtualRow.index}
-                  style={{ transform: `translateY(${virtualRow.start}px)` }}
-                />
-              )
-            })}
-          </div>
-        )}
-        {loadingMore && (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: 12 }}>
-            <div className="spinner" />
-          </div>
-        )}
+          )}
         </div>
       </div>
 
       {/* Bottom fade overlay — elegant gradient when content exceeds the viewport */}
-      {!loading && articles.length > 0 && belowCount > 0 && (
-        <div className="article-list-fade" />
-      )}
+      {!loading && articles.length > 0 && belowCount > 0 && <div className="article-list-fade" />}
 
       {/* Floating "more below" indicator — mirrors the notifier popup pill */}
       {!loading && belowCount > 0 && (
@@ -1865,17 +1957,19 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                   )}
                 </>
               )}
-              {!isTrash && <div
-                className="ctx-item"
-                onClick={() => {
-                  const { currentQuery, markAllFilteredRead } = useArticlesStore.getState()
-                  void markAllFilteredRead(currentQuery)
-                  setCtx(null)
-                }}
-              >
-                <CheckCheck size={14} />
-                {t.articleList.contextMenu.markAllAsRead}
-              </div>}
+              {!isTrash && (
+                <div
+                  className="ctx-item"
+                  onClick={() => {
+                    const { currentQuery, markAllFilteredRead } = useArticlesStore.getState()
+                    void markAllFilteredRead(currentQuery)
+                    setCtx(null)
+                  }}
+                >
+                  <CheckCheck size={14} />
+                  {t.articleList.contextMenu.markAllAsRead}
+                </div>
+              )}
               {!isTrash && <div className="ctx-divider" />}
               {article && !isTrash && !article.deletedAt && (
                 <div
@@ -1894,9 +1988,15 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                 onClick={async () => {
                   const { currentQuery } = useArticlesStore.getState()
                   const confirmed = await confirm({
-                    title: isTrash ? t.articleList.dialogs.emptyTrashTitle : t.articleList.dialogs.deleteAllTitle,
-                    message: isTrash ? t.articleList.dialogs.emptyTrashMsg : t.articleList.dialogs.deleteAllMsg,
-                    confirmText: isTrash ? t.articleList.dialogs.emptyTrashBtn : t.articleList.dialogs.deleteAllBtn,
+                    title: isTrash
+                      ? t.articleList.dialogs.emptyTrashTitle
+                      : t.articleList.dialogs.deleteAllTitle,
+                    message: isTrash
+                      ? t.articleList.dialogs.emptyTrashMsg
+                      : t.articleList.dialogs.deleteAllMsg,
+                    confirmText: isTrash
+                      ? t.articleList.dialogs.emptyTrashBtn
+                      : t.articleList.dialogs.deleteAllBtn,
                     cancelText: t.sidebar.cancel,
                     variant: 'danger'
                   })
@@ -2161,21 +2261,22 @@ const ArticleItem = memo(
               {article.feedTitle}
             </span>
           )}
-          {article.author && article.author.trim().toLowerCase() !== article.feedTitle?.trim().toLowerCase() && (
-            <>
-              {article.feedTitle && <span style={{ flexShrink: 0 }}>·</span>}
-              <span
-                style={{
-                  minWidth: 0,
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                {article.author}
-              </span>
-            </>
-          )}
+          {article.author &&
+            article.author.trim().toLowerCase() !== article.feedTitle?.trim().toLowerCase() && (
+              <>
+                {article.feedTitle && <span style={{ flexShrink: 0 }}>·</span>}
+                <span
+                  style={{
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  {article.author}
+                </span>
+              </>
+            )}
           <span style={{ marginLeft: 'auto', flexShrink: 0 }} />
           {folderName && (
             <Tooltip label={t.articleList.feedFolder} placement="bottom">

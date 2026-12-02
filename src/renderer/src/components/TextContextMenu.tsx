@@ -6,8 +6,13 @@ import { useTranslation } from '../hooks/useTranslation'
 import { getFieldHistory, recordFieldEdit, restoreFieldEdit } from '../lib/text-edit-history'
 
 const icons = {
-  undo: Undo2, redo: Redo2, cut: Scissors, copy: Copy,
-  paste: ClipboardPaste, selectAll: TextCursorInput, delete: Trash2
+  undo: Undo2,
+  redo: Redo2,
+  cut: Scissors,
+  copy: Copy,
+  paste: ClipboardPaste,
+  selectAll: TextCursorInput,
+  delete: Trash2
 }
 
 interface MenuState {
@@ -18,11 +23,28 @@ interface MenuState {
 }
 
 function getEditableField(target: EventTarget | null): HTMLElement | null {
-  const field = target instanceof Element ? target.closest('input, textarea, [contenteditable]') : null
+  const field =
+    target instanceof Element ? target.closest('input, textarea, [contenteditable]') : null
   if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
     if (field.disabled || field.readOnly) return null
-    if (field instanceof HTMLInputElement &&
-      !['text', 'search', 'url', 'email', 'password', 'tel', 'number', 'date', 'time', 'datetime-local', 'month', 'week'].includes(field.type)) return null
+    if (
+      field instanceof HTMLInputElement &&
+      ![
+        'text',
+        'search',
+        'url',
+        'email',
+        'password',
+        'tel',
+        'number',
+        'date',
+        'time',
+        'datetime-local',
+        'month',
+        'week'
+      ].includes(field.type)
+    )
+      return null
     return field
   }
   return field instanceof HTMLElement && field.isContentEditable ? field : null
@@ -54,7 +76,8 @@ export default function TextContextMenu(): JSX.Element | null {
       field.focus({ preventScroll: true })
       const history = getFieldHistory(field)
       const hasValue = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
-      const hasSelection = document.queryCommandEnabled('copy') ||
+      const hasSelection =
+        document.queryCommandEnabled('copy') ||
         (hasValue && field.selectionStart !== field.selectionEnd)
       const bounds = field.getBoundingClientRect()
       const next: MenuState = {
@@ -73,9 +96,14 @@ export default function TextContextMenu(): JSX.Element | null {
       }
       setActive(null)
       setMenu(next)
-      void window.api.hasClipboardText?.().then((paste) => {
-        setMenu((current) => current === next ? { ...next, enabled: { ...next.enabled, paste } } : current)
-      }).catch(() => {})
+      void window.api
+        .hasClipboardText?.()
+        .then((paste) => {
+          setMenu((current) =>
+            current === next ? { ...next, enabled: { ...next.enabled, paste } } : current
+          )
+        })
+        .catch(() => {})
     }
     document.addEventListener('focusin', remember, true)
     document.addEventListener('beforeinput', remember, true)
@@ -96,18 +124,21 @@ export default function TextContextMenu(): JSX.Element | null {
     el.style.top = `${Math.max(4, Math.min(menu.y, window.innerHeight - el.offsetHeight - 4))}px`
   }, [menu])
 
-  const run = useCallback((command: TextEditCommand): void => {
-    if (!menu?.enabled[command] || !menu.field.isConnected) return
-    menu.field.focus({ preventScroll: true })
-    if (command === 'undo' || command === 'redo') {
-      restoreFieldEdit(menu.field, command)
-    } else if (window.api.runTextEdit) {
-      window.api.runTextEdit(command)
-    } else {
-      document.execCommand(command)
-    }
-    setMenu(null)
-  }, [menu])
+  const run = useCallback(
+    (command: TextEditCommand): void => {
+      if (!menu?.enabled[command] || !menu.field.isConnected) return
+      menu.field.focus({ preventScroll: true })
+      if (command === 'undo' || command === 'redo') {
+        restoreFieldEdit(menu.field, command)
+      } else if (window.api.runTextEdit) {
+        window.api.runTextEdit(command)
+      } else {
+        document.execCommand(command)
+      }
+      setMenu(null)
+    },
+    [menu]
+  )
 
   useEffect(() => {
     if (!menu) return
@@ -129,8 +160,12 @@ export default function TextContextMenu(): JSX.Element | null {
         const enabled = textEditCommands.filter((command) => menu.enabled[command])
         if (!enabled.length) return
         const index = active ? enabled.indexOf(active) : -1
-        const next = event.key === 'ArrowDown' ? (index + 1) % enabled.length
-          : (index <= 0 ? enabled.length - 1 : index - 1)
+        const next =
+          event.key === 'ArrowDown'
+            ? (index + 1) % enabled.length
+            : index <= 0
+              ? enabled.length - 1
+              : index - 1
         setActive(enabled[next])
       }
     }

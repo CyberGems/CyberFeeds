@@ -1,8 +1,17 @@
-import { useGitHubStar } from '../useGitHubStar';
+import { useGitHubStar } from '../useGitHubStar'
 import { useState, useEffect, useRef, useCallback, type MouseEvent } from 'react'
 import {
-  X, RefreshCw,
-  Bug, Tag, ClipboardCopy, Check, Gem, BookOpen, Star, Heart, Github
+  X,
+  RefreshCw,
+  Bug,
+  Tag,
+  ClipboardCopy,
+  Check,
+  Gem,
+  BookOpen,
+  Star,
+  Heart,
+  Github
 } from 'lucide-react'
 import { useUIStore } from '../store/ui.store'
 import { useSettingsStore } from '../store/settings.store'
@@ -61,7 +70,7 @@ export default function AboutModal({
   const [diagCopied, setDiagCopied] = useState(false)
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { t, language } = useTranslation()
-  const { giveStar, starState, starLabel } = useGitHubStar(() => window.api.starRepository(), t);
+  const { giveStar, starState, starLabel } = useGitHubStar(() => window.api.starRepository(), t)
 
   const appVersion = versions?.app || ''
 
@@ -220,7 +229,10 @@ export default function AboutModal({
           />
         </div>
 
-        <div className="modal-header" style={{ border: 'none', padding: '16px 16px 0', flexShrink: 0 }}>
+        <div
+          className="modal-header"
+          style={{ border: 'none', padding: '16px 16px 0', flexShrink: 0 }}
+        >
           <div style={{ flex: 1 }} />
           <Tooltip label={t.about.close} placement="left">
             <button
@@ -234,7 +246,10 @@ export default function AboutModal({
           </Tooltip>
         </div>
 
-        <div className="modal-body about-modal-body" style={{ textAlign: 'center', padding: '0 28px 16px', overflowY: 'auto' }}>
+        <div
+          className="modal-body about-modal-body"
+          style={{ textAlign: 'center', padding: '0 28px 16px', overflowY: 'auto' }}
+        >
           <div style={{ margin: '0 auto 16px', display: 'flex', justifyContent: 'center' }}>
             <img
               src={logoPng}
@@ -247,7 +262,9 @@ export default function AboutModal({
             />
           </div>
 
-          <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 4px' }}>
+          <h1
+            style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 4px' }}
+          >
             Cyber<span style={{ color: 'var(--accent)' }}>Feeds</span>
           </h1>
           <div
@@ -284,7 +301,14 @@ export default function AboutModal({
             )}
           </div>
 
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: 24 }}>
+          <p
+            style={{
+              fontSize: 13,
+              color: 'var(--text-secondary)',
+              lineHeight: 1.55,
+              marginBottom: 24
+            }}
+          >
             {t.about.desc}
           </p>
 
@@ -310,7 +334,9 @@ export default function AboutModal({
               <div className={`about-check-status ${status}`} role="status">
                 {status === 'latest' ? (
                   <>
-                    <div style={{ fontWeight: 600, color: 'var(--green)' }}>{t.about.upToDateHeadline}</div>
+                    <div style={{ fontWeight: 600, color: 'var(--green)' }}>
+                      {t.about.upToDateHeadline}
+                    </div>
                     <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>
                       {t.about.upToDateDetail.replace('{version}', appVersion || '…')}
                     </div>
@@ -353,7 +379,9 @@ export default function AboutModal({
                 <div style={{ height: 1, flex: 1, background: 'var(--accent-subtle)' }} />
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <div
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+              >
                 {suiteApps.map((app) => (
                   <Tooltip key={app.slug} label={app.pitch} placement="top">
                     <button
@@ -363,7 +391,11 @@ export default function AboutModal({
                       onClick={() => window.api.openExternal(`${SITE_URL}/apps/${app.slug}/`)}
                       aria-label={app.pitch}
                     >
-                      <img src={app.icon} alt="" style={{ width: 26, height: 26, borderRadius: 6, display: 'block' }} />
+                      <img
+                        src={app.icon}
+                        alt=""
+                        style={{ width: 26, height: 26, borderRadius: 6, display: 'block' }}
+                      />
                     </button>
                   </Tooltip>
                 ))}
@@ -439,7 +471,10 @@ export default function AboutModal({
                 <Bug size={14} />
               </button>
             </Tooltip>
-            <Tooltip label={diagCopied ? t.about.diagnosticsCopied : t.about.copyDiagnostics} placement="top">
+            <Tooltip
+              label={diagCopied ? t.about.diagnosticsCopied : t.about.copyDiagnostics}
+              placement="top"
+            >
               <button
                 type="button"
                 className="btn btn-ghost btn-icon"
@@ -468,7 +503,9 @@ export default function AboutModal({
                 className="btn btn-ghost btn-icon"
                 style={{ width: 28, height: 28 }}
                 onClick={() => void giveStar()}
-                aria-label={starLabel} aria-busy={starState === 'busy'} disabled={starState === 'busy' || starState === 'starred'}
+                aria-label={starLabel}
+                aria-busy={starState === 'busy'}
+                disabled={starState === 'busy' || starState === 'starred'}
               >
                 <Star size={14} fill={starState === 'starred' ? 'currentColor' : 'none'} />
               </button>

@@ -4,11 +4,7 @@
 export type FeedExampleCategory = 'reddit' | 'youtube' | 'news' | 'rss' | 'cybergems'
 
 export type FeedExampleLabelKey =
-  | 'redditTechnology'
-  | 'youtubeTed'
-  | 'bbcNews'
-  | 'githubBlog'
-  | 'cybergemsReleases'
+  'redditTechnology' | 'youtubeTed' | 'bbcNews' | 'githubBlog' | 'cybergemsReleases'
 
 export interface FeedExample {
   id: string

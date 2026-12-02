@@ -1,4 +1,12 @@
-import { useCallback, useState, useEffect, useLayoutEffect, useRef, cloneElement, isValidElement } from 'react'
+import {
+  useCallback,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  cloneElement,
+  isValidElement
+} from 'react'
 import type { ReactElement, ReactNode, MouseEvent as ReactMouseEvent, CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -24,7 +32,11 @@ function clamp(value: number, min: number, max: number): number {
 // Clona al hijo y le añade los handlers de hover sin envolverlo en otro nodo,
 // de modo que no altera los layouts flex existentes. Se reposiciona para no
 // salirse de la pantalla y la flecha se re-ancla al centro del elemento.
-export default function Tooltip({ label, placement = 'bottom', children }: TooltipProps): JSX.Element {
+export default function Tooltip({
+  label,
+  placement = 'bottom',
+  children
+}: TooltipProps): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number; arrow: CSSProperties } | null>(null)

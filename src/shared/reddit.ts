@@ -28,14 +28,21 @@ function ensureUrl(raw: string): URL | null {
 
 export function isRedditSourceUrl(raw: string | null | undefined): boolean {
   const url = raw ? ensureUrl(raw) : null
-  return !!url && (url.protocol === 'https:' || url.protocol === 'http:') &&
+  return (
+    !!url &&
+    (url.protocol === 'https:' || url.protocol === 'http:') &&
     (/(^|\.)reddit\.com$/i.test(url.hostname) || url.hostname === 'redd.it')
+  )
 }
 
-const REDDIT_REMOVAL_MARKER = /^\[\s*(?:deleted|removed(?: by (?:(?:a )?moderators?|reddit(?: on account of violating the content policy\.?)?))?)\s*\]/i
+const REDDIT_REMOVAL_MARKER =
+  /^\[\s*(?:deleted|removed(?: by (?:(?:a )?moderators?|reddit(?: on account of violating the content policy\.?)?))?)\s*\]/i
 const REDDIT_FEED_FOOTER = /^(?:submitted by\s+\/?u\/[\w-]+\s*)?(?:\[link\]\s*)?(?:\[comments\])?$/i
 
-export function hasRedditRemovalMarker(title: string | null | undefined, body: string | null | undefined): boolean {
+export function hasRedditRemovalMarker(
+  title: string | null | undefined,
+  body: string | null | undefined
+): boolean {
   const heading = title?.trim() ?? ''
   if (heading.match(REDDIT_REMOVAL_MARKER)?.[0] === heading) return true
 
@@ -51,8 +58,11 @@ export function isRemovedRedditListingItem(item: {
   removed_by_category?: string | null
 }): boolean {
   const category = item.removed_by_category
-  return item.removed === true || (typeof category === 'string' && category.trim() !== '') ||
+  return (
+    item.removed === true ||
+    (typeof category === 'string' && category.trim() !== '') ||
     hasRedditRemovalMarker(item.title, item.selftext)
+  )
 }
 
 /**
@@ -67,9 +77,7 @@ export function parseRedditFeedUrl(raw: string): RedditTarget | null {
   const path = u.pathname
 
   // /r/Name[/sort][/.rss|/rss|.rss|.json]/
-  const sub = path.match(
-    /^\/r\/([^/]+)(?:\/(hot|new|top|rising))?\/?(?:\.rss|rss|\.json)?\/?$/i
-  )
+  const sub = path.match(/^\/r\/([^/]+)(?:\/(hot|new|top|rising))?\/?(?:\.rss|rss|\.json)?\/?$/i)
   if (sub?.[1]) {
     return { kind: 'subreddit', name: sub[1], sort: sub[2]?.toLowerCase() }
   }
@@ -114,18 +122,12 @@ export function redditJsonApiUrl(target: RedditTarget): string {
 /** RSS URL variants to try (standard www.reddit.com RSS endpoint). */
 export function redditRssFallbackUrls(target: RedditTarget): string[] {
   if (target.kind === 'user') {
-    return [
-      `https://www.reddit.com/user/${target.name}/.rss`
-    ]
+    return [`https://www.reddit.com/user/${target.name}/.rss`]
   }
   const sort = target.sort ? `/${target.sort}` : ''
-  const urls = [
-    `https://www.reddit.com/r/${target.name}${sort}/.rss`
-  ]
+  const urls = [`https://www.reddit.com/r/${target.name}${sort}/.rss`]
   if (sort) {
-    urls.push(
-      `https://www.reddit.com/r/${target.name}/.rss`
-    )
+    urls.push(`https://www.reddit.com/r/${target.name}/.rss`)
   }
   return [...new Set(urls)]
 }
@@ -139,7 +141,7 @@ export function normalizeFeedUrl(raw: string): string {
 }
 
 function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms))
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 /**
@@ -161,7 +163,10 @@ export async function fetchWithRetry(
       const headers = new Headers(init.headers || {})
       if (!headers.has('User-Agent')) headers.set('User-Agent', FEED_USER_AGENT)
       if (!headers.has('Accept')) {
-        headers.set('Accept', 'application/atom+xml, application/rss+xml, application/xml, text/xml, */*')
+        headers.set(
+          'Accept',
+          'application/atom+xml, application/rss+xml, application/xml, text/xml, */*'
+        )
       }
 
       const resp = await fetch(url, {

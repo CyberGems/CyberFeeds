@@ -77,7 +77,8 @@ export default function App(): JSX.Element {
   if (bootReady && !settings.onboardingDone && feedCount === 0 && !onboardingActive) {
     setOnboardingActive(true)
   }
-  const showOnboarding = bootReady && (onboardingPreview || (onboardingActive && !settings.onboardingDone))
+  const showOnboarding =
+    bootReady && (onboardingPreview || (onboardingActive && !settings.onboardingDone))
 
   // Preview trigger for the wizard. Dev-only: production gets the real
   // first-run flow with no preview entry point.
@@ -113,10 +114,12 @@ export default function App(): JSX.Element {
   const focusNextNotice = useRef(false)
   const noticeTrigger = useRef<HTMLElement | null>(null)
   const updateVersion = updateStatus?.release.version
-  const updateNoticeStatus = updateVersion && (
-    updateVersion === manualUpdateVersion ||
-    (bootReady && settings.autoUpdate && updateVersion !== skippedUpdateVersion)
-  ) ? updateStatus : null
+  const updateNoticeStatus =
+    updateVersion &&
+    (updateVersion === manualUpdateVersion ||
+      (bootReady && settings.autoUpdate && updateVersion !== skippedUpdateVersion))
+      ? updateStatus
+      : null
   const stage = updateStatus?.state === 'installing' ? 'downloaded' : updateStatus?.state
   const updateStage = updateNoticeStatus ? `${updateVersion}:${stage}` : null
 
@@ -187,12 +190,14 @@ export default function App(): JSX.Element {
     })
 
     // Detect system username for welcoming greetings
-    window.api.getUserInfo?.().then((info) => {
-      if (info?.username) {
-        useUIStore.getState().setDetectedUserName(info.username)
-      }
-    }).catch(() => {})
-
+    window.api
+      .getUserInfo?.()
+      .then((info) => {
+        if (info?.username) {
+          useUIStore.getState().setDetectedUserName(info.username)
+        }
+      })
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -201,12 +206,15 @@ export default function App(): JSX.Element {
     const unsubscribe = window.api.onUpdateStatus((status) => {
       receivedEvent = true
       setUpdateStatus(status)
-      setManualUpdateVersion((version) => version === status?.release.version ? version : null)
+      setManualUpdateVersion((version) => (version === status?.release.version ? version : null))
       if (!status) setHiddenUpdateStage(null)
     })
-    void window.api.getUpdateStatus().then((snapshot) => {
-      if (active && !receivedEvent) setUpdateStatus(snapshot)
-    }).catch((error) => console.warn('[Updater] Could not read the update status:', error))
+    void window.api
+      .getUpdateStatus()
+      .then((snapshot) => {
+        if (active && !receivedEvent) setUpdateStatus(snapshot)
+      })
+      .catch((error) => console.warn('[Updater] Could not read the update status:', error))
     return () => {
       active = false
       unsubscribe()
@@ -485,7 +493,8 @@ export default function App(): JSX.Element {
       }
 
       if (!isEditableTarget(e.target)) {
-        const shortcuts = useSettingsStore.getState().settings?.shortcuts as KeyboardShortcuts | undefined
+        const shortcuts = useSettingsStore.getState().settings?.shortcuts as
+          KeyboardShortcuts | undefined
         if (shortcuts) {
           if (
             shortcuts.showHide?.enabled &&
@@ -505,7 +514,9 @@ export default function App(): JSX.Element {
           ) {
             e.preventDefault()
             e.stopPropagation()
-            useUIStore.setState((s) => ({ activePanel: s.activePanel === 'history' ? null : 'history' }))
+            useUIStore.setState((s) => ({
+              activePanel: s.activePanel === 'history' ? null : 'history'
+            }))
             return
           }
 
@@ -542,7 +553,9 @@ export default function App(): JSX.Element {
         e.preventDefault()
         e.stopPropagation()
         const searchInput = document.querySelector<HTMLInputElement>(
-          activePanel === 'history' ? '[data-notification-search]' : 'input[data-article-search="true"]'
+          activePanel === 'history'
+            ? '[data-notification-search]'
+            : 'input[data-article-search="true"]'
         )
         if (searchInput) {
           searchInput.focus()
@@ -583,9 +596,24 @@ export default function App(): JSX.Element {
       }
 
       if (e.key === 'Escape') {
-        if (useUIStore.getState().topbarMenuOpen || document.querySelector('[data-text-context-menu]')) return
-        if (e.target instanceof Element && e.target.closest('.form-select:open, [data-article-search-area], .update-notification-modal')) return
-        if (e.target instanceof HTMLInputElement && e.target.hasAttribute('data-notification-search') && e.target.value) return
+        if (
+          useUIStore.getState().topbarMenuOpen ||
+          document.querySelector('[data-text-context-menu]')
+        )
+          return
+        if (
+          e.target instanceof Element &&
+          e.target.closest(
+            '.form-select:open, [data-article-search-area], .update-notification-modal'
+          )
+        )
+          return
+        if (
+          e.target instanceof HTMLInputElement &&
+          e.target.hasAttribute('data-notification-search') &&
+          e.target.value
+        )
+          return
         if (activePanel) {
           if (activePanel === 'settings') {
             // Offer the Escape to the settings search first: while it has a
@@ -661,18 +689,13 @@ export default function App(): JSX.Element {
   return (
     <div id="root">
       {showOnboarding && (
-        <OnboardingWizard
-          preview={onboardingPreview}
-          onClose={() => setOnboardingPreview(false)}
-        />
+        <OnboardingWizard preview={onboardingPreview} onClose={() => setOnboardingPreview(false)} />
       )}
       <TopBar
         updateVersion={updateNoticeStatus?.release.version}
         onShowUpdate={() => handleShowUpdate()}
       />
-      {cleanupNotice && (
-        <CleanupBanner notice={cleanupNotice} onDismiss={dismissCleanupNotice} />
-      )}
+      {cleanupNotice && <CleanupBanner notice={cleanupNotice} onDismiss={dismissCleanupNotice} />}
       <div className="app-layout">
         {showSidebar && <Sidebar />}
         {showSidebar && (

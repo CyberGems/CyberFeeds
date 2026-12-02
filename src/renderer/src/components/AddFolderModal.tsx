@@ -34,7 +34,9 @@ export default function AddFolderModal(): JSX.Element {
         <div className="modal-header">
           <FolderPlus size={16} style={{ color: 'var(--accent)' }} />
           <h2>{t.addFolder.title}</h2>
-          <button className="btn btn-ghost btn-icon" onClick={closePanel}><X size={15} /></button>
+          <button className="btn btn-ghost btn-icon" onClick={closePanel}>
+            <X size={15} />
+          </button>
         </div>
         <div className="modal-body">
           <div className="form-group">
@@ -43,17 +45,30 @@ export default function AddFolderModal(): JSX.Element {
               className="form-input"
               placeholder={t.addFolder.placeholder}
               value={name}
-              onChange={e => { setName(e.target.value); setError('') }}
-              onKeyDown={e => e.key === 'Enter' && handleAdd()}
+              onChange={(e) => {
+                setName(e.target.value)
+                setError('')
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
               autoFocus
             />
           </div>
           {error && <div className="error-text">{error}</div>}
         </div>
         <div className="modal-footer">
-          <button className="btn btn-ghost" onClick={closePanel}>{t.sidebar.cancel}</button>
-          <button className="btn btn-primary" onClick={handleAdd} disabled={loading || !name.trim()}>
-            {loading ? <div className="spinner" style={{ width: 13, height: 13 }} /> : t.addFolder.createBtn}
+          <button className="btn btn-ghost" onClick={closePanel}>
+            {t.sidebar.cancel}
+          </button>
+          <button
+            className="btn btn-primary"
+            onClick={handleAdd}
+            disabled={loading || !name.trim()}
+          >
+            {loading ? (
+              <div className="spinner" style={{ width: 13, height: 13 }} />
+            ) : (
+              t.addFolder.createBtn
+            )}
           </button>
         </div>
       </div>

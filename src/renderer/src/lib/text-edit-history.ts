@@ -11,7 +11,8 @@ const HISTORY_LIMIT = 100
 
 function readField(field: HTMLElement): string {
   return field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
-    ? field.value : field.innerHTML
+    ? field.value
+    : field.innerHTML
 }
 
 export function getFieldHistory(field: HTMLElement): FieldHistory {
@@ -38,7 +39,8 @@ export function recordFieldEdit(field: HTMLElement, inputType: string): void {
   }
   if (history.value === value) return
 
-  const direction = inputType === 'historyUndo' ? 'undo' : inputType === 'historyRedo' ? 'redo' : null
+  const direction =
+    inputType === 'historyUndo' ? 'undo' : inputType === 'historyRedo' ? 'redo' : null
   if (direction) {
     const source = history[direction]
     const index = source.lastIndexOf(value)
@@ -68,13 +70,16 @@ export function restoreFieldEdit(field: HTMLElement, direction: UndoDirection): 
 
   if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
     // The native setter lets React observe a real change in controlled fields.
-    const prototype = field instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype
+    const prototype =
+      field instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype
     Object.getOwnPropertyDescriptor(prototype, 'value')?.set?.call(field, value)
   } else {
     field.innerHTML = value
   }
-  field.dispatchEvent(new InputEvent('input', {
-    bubbles: true,
-    inputType: direction === 'undo' ? 'historyUndo' : 'historyRedo'
-  }))
+  field.dispatchEvent(
+    new InputEvent('input', {
+      bubbles: true,
+      inputType: direction === 'undo' ? 'historyUndo' : 'historyRedo'
+    })
+  )
 }

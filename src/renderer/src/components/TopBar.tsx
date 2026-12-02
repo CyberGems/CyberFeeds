@@ -1,4 +1,13 @@
-import { memo, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, type ReactNode } from 'react'
+import {
+  memo,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+  useCallback,
+  type ReactNode
+} from 'react'
 import logoPng from '../../../../resources/icon.png'
 import {
   Inbox,
@@ -77,7 +86,9 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
   const [maximized, setMaximized] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [helpMenuOpen, setHelpMenuOpen] = useState(false)
-  useEffect(() => { if (!menuOpen) setHelpMenuOpen(false) }, [menuOpen])
+  useEffect(() => {
+    if (!menuOpen) setHelpMenuOpen(false)
+  }, [menuOpen])
   const [menuKeyboardIndex, setMenuKeyboardIndex] = useState<number | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -107,10 +118,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     return Moon
   }, [timeOfDay])
 
-  const formattedDate = useMemo(
-    () => formatWelcomeDate(now, locale),
-    [now, locale]
-  )
+  const formattedDate = useMemo(() => formatWelcomeDate(now, locale), [now, locale])
 
   const tickerItems = useMemo(() => {
     const items: Array<{ id: string; icon: LucideIcon; iconClass: string; text: string }> = [
@@ -193,34 +201,42 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     : t.topBar.notificationHistory
 
   const getMenuItems = useCallback(() => {
-    return Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('.topbar-menu-item') ?? [])
+    return Array.from(
+      menuRef.current?.querySelectorAll<HTMLButtonElement>('.topbar-menu-item') ?? []
+    )
   }, [])
 
-  const focusMenuItem = useCallback((index: number): boolean => {
-    const items = getMenuItems()
-    if (items.length === 0) return false
+  const focusMenuItem = useCallback(
+    (index: number): boolean => {
+      const items = getMenuItems()
+      if (items.length === 0) return false
 
-    const nextIndex = (index + items.length) % items.length
-    setMenuKeyboardIndex(nextIndex)
-    items[nextIndex]?.focus()
-    return true
-  }, [getMenuItems])
+      const nextIndex = (index + items.length) % items.length
+      setMenuKeyboardIndex(nextIndex)
+      items[nextIndex]?.focus()
+      return true
+    },
+    [getMenuItems]
+  )
 
-  const moveMenuFocus = useCallback((key: string): boolean => {
-    const items = getMenuItems()
-    if (items.length === 0) return false
+  const moveMenuFocus = useCallback(
+    (key: string): boolean => {
+      const items = getMenuItems()
+      if (items.length === 0) return false
 
-    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement)
-    const baseIndex = currentIndex < 0 ? menuKeyboardIndex : currentIndex
-    let nextIndex: number | null = null
-    if (key === 'ArrowDown') nextIndex = baseIndex === null ? 0 : baseIndex + 1
-    if (key === 'ArrowUp') nextIndex = baseIndex === null ? items.length - 1 : baseIndex - 1
-    if (key === 'Home') nextIndex = 0
-    if (key === 'End') nextIndex = items.length - 1
+      const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement)
+      const baseIndex = currentIndex < 0 ? menuKeyboardIndex : currentIndex
+      let nextIndex: number | null = null
+      if (key === 'ArrowDown') nextIndex = baseIndex === null ? 0 : baseIndex + 1
+      if (key === 'ArrowUp') nextIndex = baseIndex === null ? items.length - 1 : baseIndex - 1
+      if (key === 'Home') nextIndex = 0
+      if (key === 'End') nextIndex = items.length - 1
 
-    if (nextIndex === null) return false
-    return focusMenuItem(nextIndex)
-  }, [focusMenuItem, getMenuItems, menuKeyboardIndex])
+      if (nextIndex === null) return false
+      return focusMenuItem(nextIndex)
+    },
+    [focusMenuItem, getMenuItems, menuKeyboardIndex]
+  )
 
   useEffect(() => {
     setTopbarMenuOpen(menuOpen)
@@ -309,7 +325,10 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
 
   useEffect(() => {
     const isEditableTarget = (target: EventTarget | null): boolean => {
-      return target instanceof HTMLElement && Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
+      return (
+        target instanceof HTMLElement &&
+        Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
+      )
     }
 
     const handleTitlebarShortcut = (e: KeyboardEvent): void => {
@@ -381,8 +400,14 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
           onClick={() => openPanel('about')}
           aria-label={t.topBar.about}
         >
-          <img src={logoPng} alt="CyberFeeds" style={{ width: 16, height: 16, objectFit: 'contain', marginRight: 6 }} />
-          <span>Cyber<span className="brand-feeds">Feeds</span></span>
+          <img
+            src={logoPng}
+            alt="CyberFeeds"
+            style={{ width: 16, height: 16, objectFit: 'contain', marginRight: 6 }}
+          />
+          <span>
+            Cyber<span className="brand-feeds">Feeds</span>
+          </span>
         </button>
       </Tooltip>
       <div className="topbar-drag">
@@ -490,13 +515,13 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
               <span>{t.topBar.moreMenu.refreshAll}</span>
             </button>
 
-            <button
-              className="topbar-menu-item"
-              role="menuitem"
-              onClick={handleTogglePolling}
-            >
+            <button className="topbar-menu-item" role="menuitem" onClick={handleTogglePolling}>
               {settings.pollingEnabled ? <Pause size={14} /> : <Play size={14} />}
-              <span>{settings.pollingEnabled ? t.topBar.moreMenu.pauseFeeds : t.topBar.moreMenu.resumeFeeds}</span>
+              <span>
+                {settings.pollingEnabled
+                  ? t.topBar.moreMenu.pauseFeeds
+                  : t.topBar.moreMenu.resumeFeeds}
+              </span>
             </button>
 
             <button
@@ -513,79 +538,105 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
 
             <div className="topbar-menu-divider" />
 
-            <button type="button" className="topbar-menu-item" role="menuitem"
-              aria-haspopup="menu" aria-expanded={helpMenuOpen} onClick={() => setHelpMenuOpen(!helpMenuOpen)}>
-              <HelpCircle size={14} /><span>{t.topBar.help}</span><ChevronRight size={14} />
-            </button>
-            {helpMenuOpen && <div role="menu" aria-label={t.topBar.help}
-              onKeyDown={(event) => { if (event.key === 'ArrowLeft') { setHelpMenuOpen(false); (event.currentTarget.previousElementSibling as HTMLButtonElement)?.focus() } }}>
-              <button type="button" className="topbar-menu-item" role="menuitem"
-                onClick={() => { setMenuOpen(false); void window.api.starRepository().catch(console.error) }}>
-                <Star size={14} /><span>{t.githubStar.idle}</span>
-              </button>
-              <div className="topbar-menu-divider" />
             <button
+              type="button"
               className="topbar-menu-item"
               role="menuitem"
-              onClick={() => {
-                setMenuOpen(false)
-                window.api.openExternal(WIKI_URL)
-              }}
-            >
-              <Book size={14} />
-              <span>{t.topBar.moreMenu.docs}</span>
-            </button>
-
-            <button
-              className="topbar-menu-item"
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false)
-                window.api.openExternal(FAQ_URL)
-              }}
+              aria-haspopup="menu"
+              aria-expanded={helpMenuOpen}
+              onClick={() => setHelpMenuOpen(!helpMenuOpen)}
             >
               <HelpCircle size={14} />
-              <span>{t.topBar.moreMenu.faq}</span>
+              <span>{t.topBar.help}</span>
+              <ChevronRight size={14} />
             </button>
+            {helpMenuOpen && (
+              <div
+                role="menu"
+                aria-label={t.topBar.help}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowLeft') {
+                    setHelpMenuOpen(false)
+                    ;(event.currentTarget.previousElementSibling as HTMLButtonElement)?.focus()
+                  }
+                }}
+              >
+                <button
+                  type="button"
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    void window.api.starRepository().catch(console.error)
+                  }}
+                >
+                  <Star size={14} />
+                  <span>{t.githubStar.idle}</span>
+                </button>
+                <div className="topbar-menu-divider" />
+                <button
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    window.api.openExternal(WIKI_URL)
+                  }}
+                >
+                  <Book size={14} />
+                  <span>{t.topBar.moreMenu.docs}</span>
+                </button>
 
-            <button
-              className="topbar-menu-item"
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false)
-                window.api.openExternal(CHANGELOG_URL)
-              }}
-            >
-              <Tag size={14} />
-              <span>{t.topBar.moreMenu.changelog}</span>
-            </button>
+                <button
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    window.api.openExternal(FAQ_URL)
+                  }}
+                >
+                  <HelpCircle size={14} />
+                  <span>{t.topBar.moreMenu.faq}</span>
+                </button>
 
-            <button
-              className="topbar-menu-item"
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false)
-                window.api.openExternal(HOMEPAGE_URL)
-              }}
-            >
-              <Globe size={14} />
-              <span>{t.topBar.moreMenu.website}</span>
-            </button>
+                <button
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    window.api.openExternal(CHANGELOG_URL)
+                  }}
+                >
+                  <Tag size={14} />
+                  <span>{t.topBar.moreMenu.changelog}</span>
+                </button>
 
-            <div className="topbar-menu-divider" />
+                <button
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    window.api.openExternal(HOMEPAGE_URL)
+                  }}
+                >
+                  <Globe size={14} />
+                  <span>{t.topBar.moreMenu.website}</span>
+                </button>
 
-            <button
-              className="topbar-menu-item"
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false)
-                openPanel('about')
-              }}
-            >
-              <Info size={14} />
-              <span>{t.topBar.moreMenu.about}</span>
-            </button>
-            </div>}
+                <div className="topbar-menu-divider" />
+
+                <button
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    openPanel('about')
+                  }}
+                >
+                  <Info size={14} />
+                  <span>{t.topBar.moreMenu.about}</span>
+                </button>
+              </div>
+            )}
 
             <div className="topbar-menu-divider" />
 
@@ -620,13 +671,19 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
       <div className="divider" style={{ width: 1, height: 18, margin: '0 4px' }} />
 
       <div className="win-controls">
-        <Tooltip label={withShortcut(t.topBar.minimize, maximized ? undefined : 'Win+↓')} placement="bottom">
+        <Tooltip
+          label={withShortcut(t.topBar.minimize, maximized ? undefined : 'Win+↓')}
+          placement="bottom"
+        >
           <button className="win-btn" onClick={() => window.api.windowMinimize()}>
             <Minus size={13} />
           </button>
         </Tooltip>
         <Tooltip
-          label={withShortcut(maximized ? t.topBar.restore : t.topBar.maximize, maximized ? 'Win+↓' : 'Win+↑')}
+          label={withShortcut(
+            maximized ? t.topBar.restore : t.topBar.maximize,
+            maximized ? 'Win+↓' : 'Win+↑'
+          )}
           placement="bottom"
         >
           <button className="win-btn" onClick={() => window.api.windowMaximize()}>

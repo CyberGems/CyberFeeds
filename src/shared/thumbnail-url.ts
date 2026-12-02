@@ -5,5 +5,7 @@ export function decodeThumbnailEntities(url: string): string {
 }
 
 export function getThumbnailUrl(url: string): string {
-  return decodeThumbnailEntities(url).replace(/^http:\/\//i, 'https://').replace(/^\/\//, 'https://')
+  return decodeThumbnailEntities(url)
+    .replace(/^http:\/\//i, 'https://')
+    .replace(/^\/\//, 'https://')
 }

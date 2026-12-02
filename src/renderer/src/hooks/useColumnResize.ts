@@ -26,7 +26,9 @@ export function useColumnResize(
     try {
       const stored = localStorage.getItem(storageKey)
       if (stored) return Math.min(resolvedMax, Math.max(min, Number(stored)))
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     return Math.min(resolvedMax, Math.max(min, defaultWidth))
   })
 
@@ -35,35 +37,42 @@ export function useColumnResize(
     document.documentElement.style.setProperty(cssVar, `${width}px`)
   }, [width, cssVar])
 
-  const startDrag = useCallback((e: React.MouseEvent) => {
-    e.preventDefault()
-    const startX = e.clientX
-    const startW = width
+  const startDrag = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault()
+      const startX = e.clientX
+      const startW = width
 
-    // Visual feedback on the handle
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
+      // Visual feedback on the handle
+      document.body.style.cursor = 'col-resize'
+      document.body.style.userSelect = 'none'
 
-    const onMove = (me: MouseEvent): void => {
-      const newW = Math.min(resolveMax(max, min), Math.max(min, startW + me.clientX - startX))
-      // Direct DOM update — NO React re-render while dragging
-      document.documentElement.style.setProperty(cssVar, `${newW}px`)
-    }
+      const onMove = (me: MouseEvent): void => {
+        const newW = Math.min(resolveMax(max, min), Math.max(min, startW + me.clientX - startX))
+        // Direct DOM update — NO React re-render while dragging
+        document.documentElement.style.setProperty(cssVar, `${newW}px`)
+      }
 
-    const onUp = (me: MouseEvent): void => {
-      const newW = Math.min(resolveMax(max, min), Math.max(min, startW + me.clientX - startX))
-      document.body.style.cursor = ''
-      document.body.style.userSelect = ''
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', onUp)
-      // Commit to state + localStorage only on release
-      setWidth(newW)
-      try { localStorage.setItem(storageKey, String(newW)) } catch { /* ignore */ }
-    }
+      const onUp = (me: MouseEvent): void => {
+        const newW = Math.min(resolveMax(max, min), Math.max(min, startW + me.clientX - startX))
+        document.body.style.cursor = ''
+        document.body.style.userSelect = ''
+        window.removeEventListener('mousemove', onMove)
+        window.removeEventListener('mouseup', onUp)
+        // Commit to state + localStorage only on release
+        setWidth(newW)
+        try {
+          localStorage.setItem(storageKey, String(newW))
+        } catch {
+          /* ignore */
+        }
+      }
 
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', onUp)
-  }, [width, cssVar, min, max, storageKey])
+      window.addEventListener('mousemove', onMove)
+      window.addEventListener('mouseup', onUp)
+    },
+    [width, cssVar, min, max, storageKey]
+  )
 
   return { width, startDrag }
 }

@@ -96,9 +96,7 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
         </div>
 
         <div className="close-dialog-body">
-          <p className="close-dialog-desc">
-            {t.closeDialog.description}
-          </p>
+          <p className="close-dialog-desc">{t.closeDialog.description}</p>
 
           <button
             type="button"
@@ -109,12 +107,8 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
               <Download size={17} />
             </span>
             <span className="close-dialog-option-texts">
-              <span className="close-dialog-option-title">
-                {t.closeDialog.minimizeToTray}
-              </span>
-              <span className="close-dialog-option-desc">
-                {t.closeDialog.minimizeToTrayDesc}
-              </span>
+              <span className="close-dialog-option-title">{t.closeDialog.minimizeToTray}</span>
+              <span className="close-dialog-option-desc">{t.closeDialog.minimizeToTrayDesc}</span>
             </span>
             <kbd className="modal-key">
               <svg className="modal-key-glyph" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -136,16 +130,10 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
               <Power size={17} />
             </span>
             <span className="close-dialog-option-texts">
-              <span className="close-dialog-option-title">
-                {t.closeDialog.quit}
-              </span>
-              <span className="close-dialog-option-desc">
-                {t.closeDialog.quitDesc}
-              </span>
+              <span className="close-dialog-option-title">{t.closeDialog.quit}</span>
+              <span className="close-dialog-option-desc">{t.closeDialog.quitDesc}</span>
             </span>
-            <kbd className="modal-key">
-              {t.closeDialog.space}
-            </kbd>
+            <kbd className="modal-key">{t.closeDialog.space}</kbd>
           </button>
 
           <label className="close-dialog-checkbox-label">
@@ -155,9 +143,7 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
               onChange={(e) => setRemember(e.target.checked)}
               className="close-dialog-checkbox"
             />
-            <span className="close-dialog-checkbox-text">
-              {t.closeDialog.rememberChoice}
-            </span>
+            <span className="close-dialog-checkbox-text">{t.closeDialog.rememberChoice}</span>
           </label>
         </div>
       </div>

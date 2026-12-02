@@ -67,7 +67,9 @@ const api = {
   emptyTrash: () => ipcRenderer.invoke('articles:emptyTrash'),
   fetchArticleContent: (id: string) => ipcRenderer.invoke('articles:fetchContent', id),
   resolveArticleThumbnails: (ids: string[]) =>
-    ipcRenderer.invoke('articles:resolveThumbnails', ids) as Promise<{ id: string; thumbnail: string }[]>,
+    ipcRenderer.invoke('articles:resolveThumbnails', ids) as Promise<
+      { id: string; thumbnail: string }[]
+    >,
   getArticleById: (id: string) => ipcRenderer.invoke('articles:getById', id),
 
   // Settings
@@ -148,7 +150,8 @@ const api = {
 
   // Event listeners
   onCleanupCompleted: (cb: (data: { deletedArticles: number; purgedTrash: number }) => void) => {
-    const handler = (_: unknown, data: { deletedArticles: number; purgedTrash: number }): void => cb(data)
+    const handler = (_: unknown, data: { deletedArticles: number; purgedTrash: number }): void =>
+      cb(data)
     ipcRenderer.on('cleanup:completed', handler)
     return () => {
       ipcRenderer.removeListener('cleanup:completed', handler)
@@ -222,8 +225,10 @@ const api = {
   // Updates
   checkForUpdates: (): Promise<UpdateCheckResult> => ipcRenderer.invoke('update:check'),
   getUpdateStatus: (): Promise<PendingUpdate | null> => ipcRenderer.invoke('update:get-status'),
-  downloadUpdate: (version: string): Promise<void> => ipcRenderer.invoke('update:download', version),
-  cancelUpdateDownload: (version: string): Promise<void> => ipcRenderer.invoke('update:cancel-download', version),
+  downloadUpdate: (version: string): Promise<void> =>
+    ipcRenderer.invoke('update:download', version),
+  cancelUpdateDownload: (version: string): Promise<void> =>
+    ipcRenderer.invoke('update:cancel-download', version),
   installUpdate: (version: string): Promise<void> => ipcRenderer.invoke('update:install', version),
   onUpdateStatus: (cb: (status: PendingUpdate | null) => void) => {
     const handler = (_: unknown, status: PendingUpdate | null): void => cb(status)
@@ -336,8 +341,6 @@ const api = {
       targetLang: string
     } | null>,
 
-
-
   // System
   getUserInfo: () => ipcRenderer.invoke('system:getUserInfo') as Promise<{ username: string }>,
 
@@ -352,7 +355,8 @@ const api = {
     openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
     starRepository: () => ipcRenderer.invoke('github:star'),
     onShow: (cb: (snapshot?: import('../shared/types').TrayMenuSnapshot) => void): (() => void) => {
-      const handler = (_: unknown, snapshot?: import('../shared/types').TrayMenuSnapshot): void => cb(snapshot)
+      const handler = (_: unknown, snapshot?: import('../shared/types').TrayMenuSnapshot): void =>
+        cb(snapshot)
       ipcRenderer.on('tray:show', handler)
       return (): void => {
         ipcRenderer.removeListener('tray:show', handler)

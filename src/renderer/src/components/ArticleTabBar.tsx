@@ -1,5 +1,14 @@
 import React, { memo, useRef, useState, useEffect, useCallback, useMemo } from 'react'
-import { X, ExternalLink, Link2, XSquare, ChevronLeft, ChevronRight, ChevronDown, Search } from 'lucide-react'
+import {
+  X,
+  ExternalLink,
+  Link2,
+  XSquare,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Search
+} from 'lucide-react'
 import { useTabsStore, type ArticleTab } from '../store/tabs.store'
 import { useSettingsStore } from '../store/settings.store'
 import { FeedFavicon } from './ArticleList'
@@ -23,7 +32,10 @@ function prepareTabTitleScroll(tab: HTMLDivElement): void {
   title.toggleAttribute('data-overflow', distance > 1)
   if (distance > 1) {
     title.style.setProperty('--tab-title-shift', `${-distance}px`)
-    title.style.setProperty('--tab-title-duration', `${Math.min(8000, Math.max(500, distance / 48 * 1000))}ms`)
+    title.style.setProperty(
+      '--tab-title-duration',
+      `${Math.min(8000, Math.max(500, (distance / 48) * 1000))}ms`
+    )
   }
 }
 
@@ -221,10 +233,13 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     }, TAB_SCROLL_IDLE_MS)
   }, [])
 
-  const handleTabScroll = useCallback((e: React.UIEvent<HTMLDivElement>): void => {
-    pauseTabHover(e.currentTarget)
-    updateScrollState()
-  }, [pauseTabHover, updateScrollState])
+  const handleTabScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>): void => {
+      pauseTabHover(e.currentTarget)
+      updateScrollState()
+    },
+    [pauseTabHover, updateScrollState]
+  )
 
   const animateWheelScroll = useCallback(function animate(timestamp: number): void {
     const strip = scrollContainerRef.current
@@ -235,9 +250,10 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
       return
     }
 
-    const elapsed = wheelScrollLastFrame.current === null
-      ? 16
-      : Math.min(timestamp - wheelScrollLastFrame.current, 50)
+    const elapsed =
+      wheelScrollLastFrame.current === null
+        ? 16
+        : Math.min(timestamp - wheelScrollLastFrame.current, 50)
     wheelScrollLastFrame.current = timestamp
 
     const maxScrollLeft = strip.scrollWidth - strip.clientWidth
@@ -257,22 +273,25 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     wheelScrollRaf.current = requestAnimationFrame(animate)
   }, [])
 
-  const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>): void => {
-    if (!hasOverflow || !e.deltaY) return
-    const strip = e.currentTarget
-    const currentTarget = wheelScrollTarget.current ?? strip.scrollLeft
-    const maxScrollLeft = strip.scrollWidth - strip.clientWidth
-    const nextTarget = Math.max(0, Math.min(maxScrollLeft, currentTarget + e.deltaY))
-    if (nextTarget === currentTarget) return
+  const handleWheel = useCallback(
+    (e: React.WheelEvent<HTMLDivElement>): void => {
+      if (!hasOverflow || !e.deltaY) return
+      const strip = e.currentTarget
+      const currentTarget = wheelScrollTarget.current ?? strip.scrollLeft
+      const maxScrollLeft = strip.scrollWidth - strip.clientWidth
+      const nextTarget = Math.max(0, Math.min(maxScrollLeft, currentTarget + e.deltaY))
+      if (nextTarget === currentTarget) return
 
-    e.preventDefault()
-    wheelScrollTarget.current = nextTarget
-    pauseTabHover(strip)
-    if (wheelScrollRaf.current === null) {
-      wheelScrollLastFrame.current = null
-      wheelScrollRaf.current = requestAnimationFrame(animateWheelScroll)
-    }
-  }, [animateWheelScroll, hasOverflow, pauseTabHover])
+      e.preventDefault()
+      wheelScrollTarget.current = nextTarget
+      pauseTabHover(strip)
+      if (wheelScrollRaf.current === null) {
+        wheelScrollLastFrame.current = null
+        wheelScrollRaf.current = requestAnimationFrame(animateWheelScroll)
+      }
+    },
+    [animateWheelScroll, hasOverflow, pauseTabHover]
+  )
 
   const handleTabPointerEnter = useCallback((e: React.PointerEvent<HTMLDivElement>): void => {
     if (scrollIdleTimer.current) return
@@ -284,16 +303,19 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     }, TAB_TITLE_HOVER_MS)
   }, [])
 
-  useEffect(() => () => {
-    if (wheelScrollRaf.current !== null) cancelAnimationFrame(wheelScrollRaf.current)
-    if (scrollIdleTimer.current) clearTimeout(scrollIdleTimer.current)
-    if (titleHoverTimer.current) clearTimeout(titleHoverTimer.current)
-    wheelScrollRaf.current = null
-    wheelScrollTarget.current = null
-    wheelScrollLastFrame.current = null
-    scrollIdleTimer.current = null
-    titleHoverTimer.current = null
-  }, [])
+  useEffect(
+    () => () => {
+      if (wheelScrollRaf.current !== null) cancelAnimationFrame(wheelScrollRaf.current)
+      if (scrollIdleTimer.current) clearTimeout(scrollIdleTimer.current)
+      if (titleHoverTimer.current) clearTimeout(titleHoverTimer.current)
+      wheelScrollRaf.current = null
+      wheelScrollTarget.current = null
+      wheelScrollLastFrame.current = null
+      scrollIdleTimer.current = null
+      titleHoverTimer.current = null
+    },
+    []
+  )
 
   const handleContextMenu = useCallback((e: React.MouseEvent, tab: ArticleTab) => {
     e.preventDefault()
@@ -307,34 +329,36 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     setCtxMenu({ x, y, tab })
   }, [])
 
-  const toggleTabList = useCallback((e: React.MouseEvent): void => {
-    e.stopPropagation()
-    if (showTabList) {
-      setShowTabList(false)
-      return
-    }
-    window.dispatchEvent(
-      new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleTabBar' })
-    )
-    setCtxMenu(null)
-    if (counterBtnRef.current) {
-      const rect = counterBtnRef.current.getBoundingClientRect()
-      setDropdownPos({
-        top: rect.bottom + 5,
-        right: Math.max(8, window.innerWidth - rect.right)
-      })
-    }
-    setFilterQuery('')
-    setShowTabList(true)
-  }, [showTabList])
+  const toggleTabList = useCallback(
+    (e: React.MouseEvent): void => {
+      e.stopPropagation()
+      if (showTabList) {
+        setShowTabList(false)
+        return
+      }
+      window.dispatchEvent(
+        new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleTabBar' })
+      )
+      setCtxMenu(null)
+      if (counterBtnRef.current) {
+        const rect = counterBtnRef.current.getBoundingClientRect()
+        setDropdownPos({
+          top: rect.bottom + 5,
+          right: Math.max(8, window.innerWidth - rect.right)
+        })
+      }
+      setFilterQuery('')
+      setShowTabList(true)
+    },
+    [showTabList]
+  )
 
   const filteredTabs = useMemo(() => {
     if (!filterQuery.trim()) return tabs
     const q = filterQuery.toLowerCase()
     return tabs.filter(
       (t) =>
-        (t.title || '').toLowerCase().includes(q) ||
-        (t.feedTitle || '').toLowerCase().includes(q)
+        (t.title || '').toLowerCase().includes(q) || (t.feedTitle || '').toLowerCase().includes(q)
     )
   }, [tabs, filterQuery])
 
@@ -406,7 +430,15 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
             <Tooltip
               key={tab.id}
               label={
-                <div style={{ maxWidth: 360, whiteSpace: 'normal', lineHeight: 1.35, textAlign: 'center', wordBreak: 'break-word' }}>
+                <div
+                  style={{
+                    maxWidth: 360,
+                    whiteSpace: 'normal',
+                    lineHeight: 1.35,
+                    textAlign: 'center',
+                    wordBreak: 'break-word'
+                  }}
+                >
                   {tab.title}
                 </div>
               }
@@ -423,7 +455,9 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                 onPointerEnter={handleTabPointerEnter}
                 onPointerLeave={(e) => {
                   if (!scrollIdleTimer.current) {
-                    e.currentTarget.querySelector('.article-tab-title')?.removeAttribute('data-overflow')
+                    e.currentTarget
+                      .querySelector('.article-tab-title')
+                      ?.removeAttribute('data-overflow')
                   }
                 }}
                 onClick={() => setActiveTab(tab.id)}
@@ -529,7 +563,13 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                 <button
                   type="button"
                   onClick={() => setFilterQuery('')}
-                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--text-muted)',
+                    cursor: 'pointer',
+                    display: 'flex'
+                  }}
                 >
                   <X size={11} />
                 </button>
@@ -539,7 +579,14 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
 
           <div className="article-tabs-dropdown-list">
             {filteredTabs.length === 0 ? (
-              <div style={{ padding: '14px 8px', textAlign: 'center', fontSize: 11.5, color: 'var(--text-muted)' }}>
+              <div
+                style={{
+                  padding: '14px 8px',
+                  textAlign: 'center',
+                  fontSize: 11.5,
+                  color: 'var(--text-muted)'
+                }}
+              >
                 {t.articleTabs.noTabsFound}
               </div>
             ) : (

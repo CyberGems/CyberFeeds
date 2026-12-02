@@ -32,14 +32,35 @@ export interface PollOptions {
   concurrency?: number
 }
 
-let onNewArticlesCallback: ((feedId: string, insertedArticles: Article[], feedTitle: string, feedIcon?: string, options?: PollOptions, notifiableArticles?: Article[]) => void) | null = null
-let onAutoCleanupCallback: ((res: { deletedArticles: number; purgedTrash: number }) => void) | null = null
+let onNewArticlesCallback:
+  | ((
+      feedId: string,
+      insertedArticles: Article[],
+      feedTitle: string,
+      feedIcon?: string,
+      options?: PollOptions,
+      notifiableArticles?: Article[]
+    ) => void)
+  | null = null
+let onAutoCleanupCallback:
+  ((res: { deletedArticles: number; purgedTrash: number }) => void) | null = null
 
-export function setOnNewArticles(cb: (feedId: string, insertedArticles: Article[], feedTitle: string, feedIcon?: string, options?: PollOptions, notifiableArticles?: Article[]) => void): void {
+export function setOnNewArticles(
+  cb: (
+    feedId: string,
+    insertedArticles: Article[],
+    feedTitle: string,
+    feedIcon?: string,
+    options?: PollOptions,
+    notifiableArticles?: Article[]
+  ) => void
+): void {
   onNewArticlesCallback = cb
 }
 
-export function setOnAutoCleanup(cb: (res: { deletedArticles: number; purgedTrash: number }) => void): void {
+export function setOnAutoCleanup(
+  cb: (res: { deletedArticles: number; purgedTrash: number }) => void
+): void {
   onAutoCleanupCallback = cb
 }
 
@@ -62,7 +83,11 @@ function runPendingPoll(): void {
   void pollFeeds(undefined, undefined, options)
 }
 
-export async function pollFeeds(feeds?: Feed[], onComplete?: () => void, options: PollOptions = {}): Promise<void> {
+export async function pollFeeds(
+  feeds?: Feed[],
+  onComplete?: () => void,
+  options: PollOptions = {}
+): Promise<void> {
   if (isPolling) {
     pendingPoll = true
     pendingPollOptions = {
@@ -70,7 +95,9 @@ export async function pollFeeds(feeds?: Feed[], onComplete?: () => void, options
       ...options,
       // A silent import must not be followed by a normal poll that turns the
       // just-imported backlog into a notification storm.
-      suppressNotifications: Boolean(pendingPollOptions?.suppressNotifications || options.suppressNotifications),
+      suppressNotifications: Boolean(
+        pendingPollOptions?.suppressNotifications || options.suppressNotifications
+      ),
       suppressNotificationFeedIds: [
         ...new Set([
           ...(pendingPollOptions?.suppressNotificationFeedIds ?? []),
@@ -95,9 +122,11 @@ export async function pollFeeds(feeds?: Feed[], onComplete?: () => void, options
 
   if (!feeds && settings.pollOnlyWhenUnfocused) {
     const windows = BrowserWindow.getAllWindows()
-    const isAppFocused = windows.some(w => !w.isDestroyed() && w.isFocused())
+    const isAppFocused = windows.some((w) => !w.isDestroyed() && w.isFocused())
     if (isAppFocused) {
-      console.log('[Polling] Application is currently focused and pollOnlyWhenUnfocused is enabled, skipping background poll cycle.')
+      console.log(
+        '[Polling] Application is currently focused and pollOnlyWhenUnfocused is enabled, skipping background poll cycle.'
+      )
       isPolling = false
       setPollingBatchHold(false)
       onComplete?.()
@@ -105,18 +134,19 @@ export async function pollFeeds(feeds?: Feed[], onComplete?: () => void, options
     }
   }
 
-  const feedsToFetch = feeds || db.getFeeds().filter(f => !f.disabled)
+  const feedsToFetch = feeds || db.getFeeds().filter((f) => !f.disabled)
   const uninitializedFeedIds = !feeds
-    ? feedsToFetch.filter(feed => feed.lastFetched == null).map(feed => feed.id)
+    ? feedsToFetch.filter((feed) => feed.lastFetched == null).map((feed) => feed.id)
     : []
-  const pollOptions: PollOptions = uninitializedFeedIds.length > 0
-    ? {
-        ...options,
-        suppressNotificationFeedIds: [
-          ...new Set([...(options.suppressNotificationFeedIds ?? []), ...uninitializedFeedIds])
-        ]
-      }
-    : options
+  const pollOptions: PollOptions =
+    uninitializedFeedIds.length > 0
+      ? {
+          ...options,
+          suppressNotificationFeedIds: [
+            ...new Set([...(options.suppressNotificationFeedIds ?? []), ...uninitializedFeedIds])
+          ]
+        }
+      : options
   console.log(`[Polling] Starting poll cycle for ${feedsToFetch.length} feeds (Manual: ${!!feeds})`)
 
   if (feedsToFetch.length === 0) {
@@ -133,7 +163,7 @@ export async function pollFeeds(feeds?: Feed[], onComplete?: () => void, options
   const workerPath = getWorkerPath()
   const worker = new Worker(workerPath, {
     workerData: {
-      feeds: feedsToFetch.map(f => ({ id: f.id, url: f.url })),
+      feeds: feedsToFetch.map((f) => ({ id: f.id, url: f.url })),
       concurrency: (() => {
         const requestedConcurrency = Number(pollOptions.concurrency ?? 5)
         return Number.isFinite(requestedConcurrency)
@@ -158,111 +188,134 @@ export async function pollFeeds(feeds?: Feed[], onComplete?: () => void, options
 
   clearWatchdog()
   pollWatchdog = setTimeout(() => {
-    console.error(`[Polling] Watchdog triggered: worker did not complete within ${POLL_WATCHDOG_MS / 1000}s, terminating`)
+    console.error(
+      `[Polling] Watchdog triggered: worker did not complete within ${POLL_WATCHDOG_MS / 1000}s, terminating`
+    )
     worker.terminate()
     isPolling = false
     complete()
     runPendingPoll()
   }, POLL_WATCHDOG_MS)
 
-  worker.on('message', (result: { feedId: string; articles: ParsedArticle[]; error?: string; lastFetched: number; done?: boolean }) => {
-    if (result.done) {
-      console.log('[Polling] Cycle complete.')
-      clearWatchdog()
-      isPolling = false
-      worker.terminate()
-      // Auto cleanup after poll cycle
-      const settings = db.getSettings()
-      if (settings.autoCleanup && settings.cleanupReadDays > 0) {
-        try {
-          console.log(`[Polling] Running auto-cleanup (days: ${settings.cleanupReadDays}, scope: ${settings.cleanupScope || 'all'})`)
-          const res = db.cleanupOldArticles(settings.cleanupReadDays, settings.cleanupScope || 'all')
-          if (settings.cleanupShowBanner !== false && (res.deletedArticles > 0 || res.purgedTrash > 0)) {
-            onAutoCleanupCallback?.(res)
+  worker.on(
+    'message',
+    (result: {
+      feedId: string
+      articles: ParsedArticle[]
+      error?: string
+      lastFetched: number
+      done?: boolean
+    }) => {
+      if (result.done) {
+        console.log('[Polling] Cycle complete.')
+        clearWatchdog()
+        isPolling = false
+        worker.terminate()
+        // Auto cleanup after poll cycle
+        const settings = db.getSettings()
+        if (settings.autoCleanup && settings.cleanupReadDays > 0) {
+          try {
+            console.log(
+              `[Polling] Running auto-cleanup (days: ${settings.cleanupReadDays}, scope: ${settings.cleanupScope || 'all'})`
+            )
+            const res = db.cleanupOldArticles(
+              settings.cleanupReadDays,
+              settings.cleanupScope || 'all'
+            )
+            if (
+              settings.cleanupShowBanner !== false &&
+              (res.deletedArticles > 0 || res.purgedTrash > 0)
+            ) {
+              onAutoCleanupCallback?.(res)
+            }
+          } catch (err) {
+            console.error('[Polling] Cleanup error:', err)
           }
-        } catch (err) {
-          console.error('[Polling] Cleanup error:', err)
+        } else {
+          try {
+            db.purgeOldTrash(db.TRASH_RETENTION_DAYS)
+          } catch (err) {
+            console.error('[Polling] Trash cleanup error:', err)
+          }
         }
-      } else {
-        try {
-          db.purgeOldTrash(db.TRASH_RETENTION_DAYS)
-        } catch (err) {
-          console.error('[Polling] Trash cleanup error:', err)
-        }
+        complete()
+        if (pendingPoll) console.log('[Polling] Starting pending poll...')
+        runPendingPoll()
+        return
       }
-      complete()
-      if (pendingPoll) console.log('[Polling] Starting pending poll...')
-      runPendingPoll()
-      return
-    }
 
-    const { feedId, articles, error, lastFetched } = result
+      const { feedId, articles, error, lastFetched } = result
 
-    if (error) {
-      // Increment error count (leave lastFetched untouched so a future successful
-      // poll does not treat intervening articles as re-discoveries)
-      const feed = db.getFeedById(feedId)
-      if (feed) {
-        db.updateFeed({ id: feedId, errorCount: (feed.errorCount || 0) + 1 })
-      }
-      return
-    }
-
-    // Capture the previous lastFetched *before* updating — we need it to
-    // distinguish genuinely new articles from re-discoveries caused by
-    // auto-cleanup deleting old articles that the RSS feed still serves.
-    const prevFeed = db.getFeedById(feedId)
-    const prevLastFetched = prevFeed?.lastFetched ?? 0
-
-    // Reset error count on success
-    db.updateFeed({ id: feedId, errorCount: 0, lastFetched })
-
-    if (articles.length > 0) {
-      // The worker reports parsed fields only; read/starred state is set here.
-      const inserted = db.insertArticles(
-        articles.map((a) => ({ ...a, read: 0, starred: 0, deletedAt: null }))
-      )
-      console.log(`[Polling] Feed ${feedId}: ${articles.length} found, ${inserted.length} new.`)
-      if (inserted.length > 0 && onNewArticlesCallback) {
+      if (error) {
+        // Increment error count (leave lastFetched untouched so a future successful
+        // poll does not treat intervening articles as re-discoveries)
         const feed = db.getFeedById(feedId)
+        if (feed) {
+          db.updateFeed({ id: feedId, errorCount: (feed.errorCount || 0) + 1 })
+        }
+        return
+      }
 
-        // Filter out re-discovered articles: if the feed was fetched before,
-        // only notify about articles published after the previous fetch
-        // (with a 5-minute tolerance for clock skew / delayed publishing).
-        // Articles published before that window are re-inserts from cleanup
-        // and should be stored silently.
-        const CLOCK_TOLERANCE_MS = 5 * 60 * 1000
-        const notifiedIds = db.getNotifiedArticleIds(
-          inserted.map(a => a.id),
-          inserted.map(a => a.link).filter(Boolean)
+      // Capture the previous lastFetched *before* updating — we need it to
+      // distinguish genuinely new articles from re-discoveries caused by
+      // auto-cleanup deleting old articles that the RSS feed still serves.
+      const prevFeed = db.getFeedById(feedId)
+      const prevLastFetched = prevFeed?.lastFetched ?? 0
+
+      // Reset error count on success
+      db.updateFeed({ id: feedId, errorCount: 0, lastFetched })
+
+      if (articles.length > 0) {
+        // The worker reports parsed fields only; read/starred state is set here.
+        const inserted = db.insertArticles(
+          articles.map((a) => ({ ...a, read: 0, starred: 0, deletedAt: null }))
         )
-        const notifiable = prevLastFetched > 0
-          ? inserted.filter(a => {
-              if (notifiedIds.has(a.id) || (a.link && notifiedIds.has(a.link))) return false
-              const pub = typeof a.pubDate === 'number' && !isNaN(a.pubDate) ? a.pubDate : lastFetched
-              return pub >= prevLastFetched - CLOCK_TOLERANCE_MS
-            })
-          : inserted.filter(a => !notifiedIds.has(a.id) && (!a.link || !notifiedIds.has(a.link)))
+        console.log(`[Polling] Feed ${feedId}: ${articles.length} found, ${inserted.length} new.`)
+        if (inserted.length > 0 && onNewArticlesCallback) {
+          const feed = db.getFeedById(feedId)
 
-        if (notifiable.length < inserted.length) {
-          console.log(
-            `[Polling] Feed ${feedId}: suppressed ${inserted.length - notifiable.length} re-discovered article notification(s)`
+          // Filter out re-discovered articles: if the feed was fetched before,
+          // only notify about articles published after the previous fetch
+          // (with a 5-minute tolerance for clock skew / delayed publishing).
+          // Articles published before that window are re-inserts from cleanup
+          // and should be stored silently.
+          const CLOCK_TOLERANCE_MS = 5 * 60 * 1000
+          const notifiedIds = db.getNotifiedArticleIds(
+            inserted.map((a) => a.id),
+            inserted.map((a) => a.link).filter(Boolean)
+          )
+          const notifiable =
+            prevLastFetched > 0
+              ? inserted.filter((a) => {
+                  if (notifiedIds.has(a.id) || (a.link && notifiedIds.has(a.link))) return false
+                  const pub =
+                    typeof a.pubDate === 'number' && !isNaN(a.pubDate) ? a.pubDate : lastFetched
+                  return pub >= prevLastFetched - CLOCK_TOLERANCE_MS
+                })
+              : inserted.filter(
+                  (a) => !notifiedIds.has(a.id) && (!a.link || !notifiedIds.has(a.link))
+                )
+
+          if (notifiable.length < inserted.length) {
+            console.log(
+              `[Polling] Feed ${feedId}: suppressed ${inserted.length - notifiable.length} re-discovered article notification(s)`
+            )
+          }
+
+          onNewArticlesCallback(
+            feedId,
+            inserted,
+            feed?.title || '',
+            feed?.icon || undefined,
+            pollOptions,
+            notifiable
           )
         }
-
-        onNewArticlesCallback(
-          feedId,
-          inserted,
-          feed?.title || '',
-          feed?.icon || undefined,
-          pollOptions,
-          notifiable
-        )
+      } else {
+        console.log(`[Polling] Feed ${feedId}: No articles found.`)
       }
-    } else {
-      console.log(`[Polling] Feed ${feedId}: No articles found.`)
     }
-  })
+  )
 
   worker.on('error', (err) => {
     clearWatchdog()
@@ -302,11 +355,14 @@ export function startPolling(intervalMinutes: number, isInitialStartup = false):
   stopPolling()
   const settings = db.getSettings()
   const interval = Math.max(1, isNaN(intervalMinutes) ? 15 : intervalMinutes)
-  console.log(`[Polling] Initializing background polling every ${interval} minutes. (Startup: ${isInitialStartup})`)
-  
+  console.log(
+    `[Polling] Initializing background polling every ${interval} minutes. (Startup: ${isInitialStartup})`
+  )
+
   if (isInitialStartup) {
     if (settings.fetchOnStartup !== false) {
-      const delaySec = typeof settings.fetchOnStartupDelay === 'number' ? settings.fetchOnStartupDelay : 15
+      const delaySec =
+        typeof settings.fetchOnStartupDelay === 'number' ? settings.fetchOnStartupDelay : 15
       if (delaySec > 0) {
         console.log(`[Polling] Scheduling initial startup poll in ${delaySec}s...`)
         startupPollTimer = setTimeout(() => {
@@ -320,11 +376,14 @@ export function startPolling(intervalMinutes: number, isInitialStartup = false):
       console.log('[Polling] Initial startup poll is disabled by user setting.')
     }
   }
-  
-  pollingTimer = setInterval(() => {
-    console.log('[Polling] Interval triggered.')
-    pollFeeds()
-  }, interval * 60 * 1000)
+
+  pollingTimer = setInterval(
+    () => {
+      console.log('[Polling] Interval triggered.')
+      pollFeeds()
+    },
+    interval * 60 * 1000
+  )
 }
 
 export function stopPolling(): void {

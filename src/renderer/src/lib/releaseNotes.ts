@@ -64,10 +64,7 @@ function cleanItemText(raw: string): string {
     .trim()
 }
 
-export function parseChangelogPeek(
-  markdown?: string,
-  language: string = 'en'
-): ChangelogItem[] {
+export function parseChangelogPeek(markdown?: string, language: string = 'en'): ChangelogItem[] {
   if (!markdown) return []
   const scoped = extractReleaseSection(markdown, language)
   const normalized = normalizeReleaseContent(scoped)

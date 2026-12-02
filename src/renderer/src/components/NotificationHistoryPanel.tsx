@@ -139,11 +139,7 @@ const NotifCard = memo(function NotifCard({
         <div className="notif-title" style={{ fontSize: 13, fontWeight: 600 }}>
           {item.title}
         </div>
-        {item.body && (
-          <div className="notif-body">
-            {item.body}
-          </div>
-        )}
+        {item.body && <div className="notif-body">{item.body}</div>}
       </div>
       <div className="notif-actions" onClick={(e) => e.stopPropagation()}>
         {item.articleId && (
@@ -218,9 +214,12 @@ export default function NotificationHistoryPanel(): JSX.Element {
     if (found) {
       useTabsStore.getState().openTab(found, true)
     } else {
-      window.api.getArticleById(id).then((art) => {
-        if (art) useTabsStore.getState().openTab(art, true)
-      }).catch(() => {})
+      window.api
+        .getArticleById(id)
+        .then((art) => {
+          if (art) useTabsStore.getState().openTab(art, true)
+        })
+        .catch(() => {})
     }
   }, [])
 
@@ -363,9 +362,12 @@ export default function NotificationHistoryPanel(): JSX.Element {
   useEffect(() => {
     const sentinel = sentinelRef.current
     if (!hasMore || !sentinel) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setVisibleCount((count) => count + RENDER_BATCH)
-    }, { root: bodyRef.current, rootMargin: '200px' })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisibleCount((count) => count + RENDER_BATCH)
+      },
+      { root: bodyRef.current, rootMargin: '200px' }
+    )
     observer.observe(sentinel)
     return () => observer.disconnect()
   }, [hasMore, query])
@@ -466,9 +468,13 @@ export default function NotificationHistoryPanel(): JSX.Element {
           </button>
         )}
         <span className="notification-history-result-count" role="status">
-          {query && (totalItems === 1
-            ? t.notificationHistory.oneResult
-            : t.notificationHistory.results.replace('{count}', totalItems.toLocaleString(locale)))}
+          {query &&
+            (totalItems === 1
+              ? t.notificationHistory.oneResult
+              : t.notificationHistory.results.replace(
+                  '{count}',
+                  totalItems.toLocaleString(locale)
+                ))}
         </span>
       </div>
       <div className="panel-body" id="notification-history-results" ref={bodyRef}>

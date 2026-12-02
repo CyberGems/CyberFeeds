@@ -75,7 +75,7 @@ export default function ConfirmDialog({
 
   return (
     <div className="confirm-dialog-overlay" {...overlayDismiss}>
-      <div className="confirm-dialog" onClick={e => e.stopPropagation()}>
+      <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="confirm-dialog-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {getIcon()}

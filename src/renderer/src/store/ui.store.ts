@@ -1,12 +1,22 @@
 import { create } from 'zustand'
 import { useArticlesStore } from './articles.store'
 
-export type Panel = 'settings' | 'inbox' | 'history' | 'addFeed' | 'editFeed' | 'addFolder' | 'editFolder' | 'about' | 'doctor' | null
+export type Panel =
+  | 'settings'
+  | 'inbox'
+  | 'history'
+  | 'addFeed'
+  | 'editFeed'
+  | 'addFolder'
+  | 'editFolder'
+  | 'about'
+  | 'doctor'
+  | null
 export type QuickFilter = 'all' | 'unread' | 'today' | 'priority' | 'video'
 export type SettingsFocusField = 'userName' | 'maintenance' | null
 
 interface UIState {
-  selectedFeedId: string | null    // null = All Feeds
+  selectedFeedId: string | null // null = All Feeds
   selectedArticleId: string | null
   activePanel: Panel
   settingsInitialTab: string | null
@@ -43,7 +53,9 @@ interface UIState {
   setDetectedUserName: (v: string) => void
   setTopbarMenuOpen: (v: boolean) => void
   cleanupNotice: { deletedArticles: number; purgedTrash: number; manual?: boolean } | null
-  setCleanupNotice: (notice: { deletedArticles: number; purgedTrash: number; manual?: boolean } | null) => void
+  setCleanupNotice: (
+    notice: { deletedArticles: number; purgedTrash: number; manual?: boolean } | null
+  ) => void
   dismissCleanupNotice: () => void
 }
 
@@ -82,11 +94,8 @@ export const useUIStore = create<UIState>((set, get) => ({
       quickFilter: 'all',
       pendingFeedId: null,
       unreadOnly:
-        id === 'trash' || id === 'starred'
-          ? false
-          : (options?.unreadOnly ?? state.unreadOnly),
-      readOnly:
-        id === 'trash' || id === 'starred' ? false : (options?.readOnly ?? false)
+        id === 'trash' || id === 'starred' ? false : (options?.unreadOnly ?? state.unreadOnly),
+      readOnly: id === 'trash' || id === 'starred' ? false : (options?.readOnly ?? false)
     })),
   selectArticle: (id) => {
     const { selectedArticleId, selectedFeedId } = get()
@@ -95,45 +104,52 @@ export const useUIStore = create<UIState>((set, get) => ({
     if (id && selectedFeedId !== 'trash') {
       const { articles, markRead } = useArticlesStore.getState()
       if (!articles.find((article) => article.id === id)?.read) {
-        void markRead(id, true).catch((error) => console.error('[Articles] Failed to mark selected article as read:', error))
+        void markRead(id, true).catch((error) =>
+          console.error('[Articles] Failed to mark selected article as read:', error)
+        )
       }
     }
   },
-  openPanel: (panel, id) => set(() => ({
-    activePanel: panel,
-    settingsFocusField: null,
-    editFeedId: panel === 'editFeed' ? (id || null) : null,
-    editFolderId: panel === 'editFolder' ? (id || null) : null
-  })),
-  openSettingsTab: (tab) => set({
-    activePanel: 'settings',
-    settingsInitialTab: tab,
-    settingsFocusField: null,
-    editFeedId: null,
-    editFolderId: null
-  }),
-  openUserNameSettings: () => set({
-    activePanel: 'settings',
-    settingsInitialTab: 'general',
-    settingsFocusField: 'userName',
-    editFeedId: null,
-    editFolderId: null
-  }),
-  openMaintenanceSettings: () => set({
-    activePanel: 'settings',
-    settingsInitialTab: 'backupMaintenance',
-    settingsFocusField: 'maintenance',
-    editFeedId: null,
-    editFolderId: null
-  }),
-  closePanel: () => set({
-    activePanel: null,
-    settingsInitialTab: null,
-    settingsFocusField: null,
-    editFeedId: null,
-    editFolderId: null,
-    aboutAutoCheck: false
-  }),
+  openPanel: (panel, id) =>
+    set(() => ({
+      activePanel: panel,
+      settingsFocusField: null,
+      editFeedId: panel === 'editFeed' ? id || null : null,
+      editFolderId: panel === 'editFolder' ? id || null : null
+    })),
+  openSettingsTab: (tab) =>
+    set({
+      activePanel: 'settings',
+      settingsInitialTab: tab,
+      settingsFocusField: null,
+      editFeedId: null,
+      editFolderId: null
+    }),
+  openUserNameSettings: () =>
+    set({
+      activePanel: 'settings',
+      settingsInitialTab: 'general',
+      settingsFocusField: 'userName',
+      editFeedId: null,
+      editFolderId: null
+    }),
+  openMaintenanceSettings: () =>
+    set({
+      activePanel: 'settings',
+      settingsInitialTab: 'backupMaintenance',
+      settingsFocusField: 'maintenance',
+      editFeedId: null,
+      editFolderId: null
+    }),
+  closePanel: () =>
+    set({
+      activePanel: null,
+      settingsInitialTab: null,
+      settingsFocusField: null,
+      editFeedId: null,
+      editFolderId: null,
+      aboutAutoCheck: false
+    }),
   setUnreadOnly: (v) => set({ unreadOnly: v }),
   setReadOnly: (v) => set(v ? { readOnly: true, unreadOnly: false } : { readOnly: false }),
   setSearch: (v) => set({ search: v }),

@@ -1,4 +1,17 @@
-import { ipcMain, shell, dialog, screen, Menu, MenuItemConstructorOptions, BrowserWindow, clipboard, nativeImage, net, Session, WebContents } from 'electron'
+import {
+  ipcMain,
+  shell,
+  dialog,
+  screen,
+  Menu,
+  MenuItemConstructorOptions,
+  BrowserWindow,
+  clipboard,
+  nativeImage,
+  net,
+  Session,
+  WebContents
+} from 'electron'
 import crypto from 'crypto'
 import path from 'path'
 import fs from 'fs'
@@ -12,9 +25,21 @@ import { importOpml, exportOpml } from './opml'
 import { updateNotifierSettings, updateNotifierTheme, pruneFeedFilter } from './notifications'
 import { setAutoUpdate } from './updater'
 import { rebuildTrayMenu, rebuildGlobalShortcuts, refreshTrayTooltip } from './tray'
-import { performAutoBackup, listAutoBackups, restoreAutoBackup, deleteAutoBackup, getResolvedBackupDirectory, rescheduleAutoBackup } from './auto-backup'
+import {
+  performAutoBackup,
+  listAutoBackups,
+  restoreAutoBackup,
+  deleteAutoBackup,
+  getResolvedBackupDirectory,
+  rescheduleAutoBackup
+} from './auto-backup'
 import { getTranslations } from '../shared/translations'
-import { DEFAULT_LANGUAGE, alternateLanguage, isSupportedLanguage, resolveLanguage } from '../shared/languages'
+import {
+  DEFAULT_LANGUAGE,
+  alternateLanguage,
+  isSupportedLanguage,
+  resolveLanguage
+} from '../shared/languages'
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/types'
 
 /** Fields read from a parser item when building an article row. */
@@ -83,7 +108,9 @@ function loadSuiteReleaseIcons(): Record<string, string> {
         const buf = fs.readFileSync(path.join(dir, file))
         loaded[key] = `data:image/png;base64,${buf.toString('base64')}`
         break
-      } catch { /* try next candidate */ }
+      } catch {
+        /* try next candidate */
+      }
     }
   }
   cachedSuiteIcons = loaded
@@ -120,7 +147,9 @@ export function setAutoStart(autoStart: boolean, startMinimized: boolean): void 
       openAtLogin: autoStart,
       args: autoStart && startMinimized ? ['--hidden'] : []
     })
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 // The settings payload crosses the sandbox, and a few of its fields reach
@@ -131,19 +160,31 @@ export function setAutoStart(autoStart: boolean, startMinimized: boolean): void 
 const MAX_SETTINGS_PATH_LENGTH = 4096
 
 function isSafeSettingsPath(value: unknown): boolean {
-  return value === '' || (typeof value === 'string' && value.length <= MAX_SETTINGS_PATH_LENGTH && path.isAbsolute(value))
+  return (
+    value === '' ||
+    (typeof value === 'string' &&
+      value.length <= MAX_SETTINGS_PATH_LENGTH &&
+      path.isAbsolute(value))
+  )
 }
 
 function sanitizeIncomingSettings(settings: unknown): AppSettings | null {
   if (!settings || typeof settings !== 'object') return null
   const merged = { ...DEFAULT_SETTINGS, ...(settings as Partial<AppSettings>) } as AppSettings
-  if (!isSafeSettingsPath(merged.customBrowserPath)) merged.customBrowserPath = DEFAULT_SETTINGS.customBrowserPath
+  if (!isSafeSettingsPath(merged.customBrowserPath))
+    merged.customBrowserPath = DEFAULT_SETTINGS.customBrowserPath
   if (merged.notifications && !isSafeSettingsPath(merged.notifications.soundFile ?? '')) {
-    merged.notifications = { ...merged.notifications, soundFile: DEFAULT_SETTINGS.notifications.soundFile }
+    merged.notifications = {
+      ...merged.notifications,
+      soundFile: DEFAULT_SETTINGS.notifications.soundFile
+    }
   }
   if (merged.autoBackup) {
     if (!isSafeSettingsPath(merged.autoBackup.customPath ?? '')) {
-      merged.autoBackup = { ...merged.autoBackup, customPath: DEFAULT_SETTINGS.autoBackup.customPath }
+      merged.autoBackup = {
+        ...merged.autoBackup,
+        customPath: DEFAULT_SETTINGS.autoBackup.customPath
+      }
     }
   }
   const interval = merged.pollingInterval
@@ -161,14 +202,20 @@ export function openInConfiguredBrowser(url: string): void {
   if (typeof url !== 'string') return
   try {
     const parsed = new URL(url)
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:' && parsed.protocol !== 'mailto:') return
+    if (
+      parsed.protocol !== 'https:' &&
+      parsed.protocol !== 'http:' &&
+      parsed.protocol !== 'mailto:'
+    )
+      return
   } catch {
     return
   }
   let targetUrl = url
   if (typeof targetUrl === 'string' && targetUrl.includes('old.reddit.com/')) {
-    targetUrl = targetUrl.replace('https://old.reddit.com/', 'https://www.reddit.com/')
-                         .replace('http://old.reddit.com/', 'https://www.reddit.com/')
+    targetUrl = targetUrl
+      .replace('https://old.reddit.com/', 'https://www.reddit.com/')
+      .replace('http://old.reddit.com/', 'https://www.reddit.com/')
   }
   const settings = db.getSettings()
   if (settings.customBrowserPath) {
@@ -183,7 +230,9 @@ export function openInConfiguredBrowser(url: string): void {
   }
 }
 
-function uuid(): string { return crypto.randomUUID() }
+function uuid(): string {
+  return crypto.randomUUID()
+}
 
 // Content extractor worker (persistent, reused across requests)
 let extractorWorker: Worker | null = null
@@ -210,13 +259,17 @@ function getExtractorWorker(): Worker {
       resolve(result)
     }
   })
-  extractorWorker.on('error', () => { extractorWorker = null })
-  extractorWorker.on('exit', () => { extractorWorker = null })
+  extractorWorker.on('error', () => {
+    extractorWorker = null
+  })
+  extractorWorker.on('exit', () => {
+    extractorWorker = null
+  })
   return extractorWorker
 }
 
 function extractContent(url: string, thumbnailOnly = false): Promise<ExtractedContent> {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const reqId = uuid()
     pendingExtractions.set(reqId, resolve)
     getExtractorWorker().postMessage({ reqId, url, thumbnailOnly })
@@ -230,14 +283,19 @@ function extractContent(url: string, thumbnailOnly = false): Promise<ExtractedCo
   })
 }
 
-async function resolveArticleThumbnail(id: string): Promise<{ id: string; thumbnail: string } | undefined> {
+async function resolveArticleThumbnail(
+  id: string
+): Promise<{ id: string; thumbnail: string } | undefined> {
   const article = db.getArticleById(id)
   if (!article || article.deletedAt) return
   if (article.thumbnail) return { id, thumbnail: article.thumbnail }
 
   const url = URL.parse(article.link)
-  const existingImage = isRedditSourceUrl(article.link) ? redditMarkupThumbnail(article.content) : undefined
-  if (existingImage && db.fillArticleThumbnail(id, existingImage)) return { id, thumbnail: existingImage }
+  const existingImage = isRedditSourceUrl(article.link)
+    ? redditMarkupThumbnail(article.content)
+    : undefined
+  if (existingImage && db.fillArticleThumbnail(id, existingImage))
+    return { id, thumbnail: existingImage }
   if (!url || !isPublicThumbnailPage(url)) return
 
   const { thumbnail } = await extractContent(url.href, true)
@@ -246,7 +304,6 @@ async function resolveArticleThumbnail(id: string): Promise<{ id: string; thumbn
 }
 
 export function registerIpc(): void {
-
   // ─── Feeds ───────────────────────────────────────────────────────────────
 
   ipcMain.handle('feeds:getAll', () => db.getFeeds())
@@ -265,7 +322,9 @@ export function registerIpc(): void {
       }
 
       // Check for duplicate (including alternate Reddit and YouTube URL forms)
-      const existing = db.getFeeds().find(f => normalizeFeedUrl(f.url) === feedUrl || f.url === feedUrl)
+      const existing = db
+        .getFeeds()
+        .find((f) => normalizeFeedUrl(f.url) === feedUrl || f.url === feedUrl)
       if (existing) return { error: 'Feed already exists' }
 
       // Parse to get title (using robust fallback)
@@ -277,11 +336,14 @@ export function registerIpc(): void {
       const suiteIcon = getSuiteReleaseIcon(feedUrl)
       if (suiteIcon) {
         icon = suiteIcon
-      } else try {
-        const feedLink = parsed.link || channelPageUrl || feedUrl
-        const domain = new URL(feedLink).hostname
-        icon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
-      } catch { /* no icon */ }
+      } else
+        try {
+          const feedLink = parsed.link || channelPageUrl || feedUrl
+          const domain = new URL(feedLink).hostname
+          icon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
+        } catch {
+          /* no icon */
+        }
 
       const feed: Feed = {
         id: uuid(),
@@ -298,10 +360,22 @@ export function registerIpc(): void {
       if (Array.isArray(parsed.items) && parsed.items.length > 0) {
         const initialArticles = parsed.items.slice(0, 100).map((item: ParsedItem) => {
           const ytGuid = getYouTubeCanonicalGuid(item)
-          const guid = ytGuid || item.guid?.['#text'] || item.guid || item.id || item.link || item.title || String(Math.random())
+          const guid =
+            ytGuid ||
+            item.guid?.['#text'] ||
+            item.guid ||
+            item.id ||
+            item.link ||
+            item.title ||
+            String(Math.random())
           const id = crypto.createHash('sha1').update(`${feed.id}:${guid}`).digest('hex')
           const pubDate = item.pubDate ? new Date(item.pubDate).getTime() : Date.now()
-          let content = item['content:encoded'] || item.content?.['#text'] || item.content || item.description || ''
+          let content =
+            item['content:encoded'] ||
+            item.content?.['#text'] ||
+            item.content ||
+            item.description ||
+            ''
           let snippet = item.contentSnippet || item.snippet || ''
 
           let thumbnail: string | undefined = item.thumbnail
@@ -315,7 +389,8 @@ export function registerIpc(): void {
               (item.ytVideoId ? String(item.ytVideoId) : null)
             const ytDesc = extractYouTubeDescription(item)
             const views = extractYouTubeViews(item)
-            const authorName = typeof item.author === 'object' ? item.author?.name : (item.creator || item.author)
+            const authorName =
+              typeof item.author === 'object' ? item.author?.name : item.creator || item.author
 
             if (videoId) {
               link = `https://www.youtube.com/watch?v=${videoId}`
@@ -332,7 +407,11 @@ export function registerIpc(): void {
           }
 
           if (!snippet && content) {
-            snippet = String(content).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400)
+            snippet = String(content)
+              .replace(/<[^>]*>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, 400)
           }
 
           return {
@@ -343,7 +422,10 @@ export function registerIpc(): void {
             pubDate: isNaN(pubDate) ? Date.now() : pubDate,
             content: String(content || ''),
             snippet: String(snippet || ''),
-            author: typeof item.author === 'object' ? item.author?.name : (item.creator || item.author || undefined),
+            author:
+              typeof item.author === 'object'
+                ? item.author?.name
+                : item.creator || item.author || undefined,
             guid: String(guid),
             thumbnail
           }
@@ -380,18 +462,23 @@ export function registerIpc(): void {
       const suitePreviewIcon = getSuiteReleaseIcon(previewUrl)
       if (suitePreviewIcon) {
         icon = suitePreviewIcon
-      } else try {
-        const feedLink = parsed.link || channelPageUrl || previewUrl
-        const domain = new URL(feedLink).hostname
-        icon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
-      } catch { /* no icon */ }
+      } else
+        try {
+          const feedLink = parsed.link || channelPageUrl || previewUrl
+          const domain = new URL(feedLink).hostname
+          icon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
+        } catch {
+          /* no icon */
+        }
 
       return {
         title: parsed.title,
         description: parsed.description,
         link: parsed.link,
         icon,
-        items: (parsed.items || []).slice(0, 5).map(i => ({ title: i.title, pubDate: i.pubDate, link: i.link }))
+        items: (parsed.items || [])
+          .slice(0, 5)
+          .map((i) => ({ title: i.title, pubDate: i.pubDate, link: i.link }))
       }
     } catch (err) {
       return { error: err instanceof Error ? err.message : String(err) }
@@ -439,7 +526,7 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('feeds:fetchFolder', async (_, folderId: string) => {
-    const feeds = db.getFeeds().filter(f => f.folderId === folderId)
+    const feeds = db.getFeeds().filter((f) => f.folderId === folderId)
     if (feeds.length > 0) {
       await polling.pollFeedsAndWait(feeds)
     }
@@ -457,9 +544,9 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('feeds:togglePauseFolder', (_, folderId: string) => {
-    const feeds = db.getFeeds().filter(f => f.folderId === folderId)
+    const feeds = db.getFeeds().filter((f) => f.folderId === folderId)
     if (feeds.length === 0) return { ok: true }
-    
+
     // Toggle based on the first feed's state
     const targetState = !feeds[0].disabled
     for (const f of feeds) {
@@ -684,7 +771,9 @@ export function registerIpc(): void {
 
   // ─── Notification History ─────────────────────────────────────────────────
 
-  ipcMain.handle('notifications:getHistory', (_e, limit?: number) => db.getNotificationHistory(limit))
+  ipcMain.handle('notifications:getHistory', (_e, limit?: number) =>
+    db.getNotificationHistory(limit)
+  )
   ipcMain.handle('notifications:getTotalCount', () => db.getNotificationHistoryTotalCount())
 
   ipcMain.handle('notifications:clearHistory', () => {
@@ -712,9 +801,9 @@ export function registerIpc(): void {
     if (result.canceled || !result.filePaths[0]) return { canceled: true }
 
     const imported = importOpml(result.filePaths[0])
-    const existingUrls = new Set(db.getFeeds().map(feed => normalizeFeedUrl(feed.url)))
+    const existingUrls = new Set(db.getFeeds().map((feed) => normalizeFeedUrl(feed.url)))
     const folders = db.getFolders()
-    const foldersByName = new Map(folders.map(folder => [folder.name, folder]))
+    const foldersByName = new Map(folders.map((folder) => [folder.name, folder]))
     const newFeeds: Feed[] = []
 
     for (const item of imported.feeds) {
@@ -745,7 +834,9 @@ export function registerIpc(): void {
         try {
           const domain = new URL(item.link || feedUrl).hostname
           icon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
-        } catch { /* no icon */ }
+        } catch {
+          /* no icon */
+        }
 
         newFeeds.push({
           id: uuid(),
@@ -757,7 +848,9 @@ export function registerIpc(): void {
           errorCount: 0
         })
         existingUrls.add(feedUrl)
-      } catch { /* skip malformed entry */ }
+      } catch {
+        /* skip malformed entry */
+      }
     }
 
     db.addFeeds(newFeeds)
@@ -767,8 +860,9 @@ export function registerIpc(): void {
     // often contain a historical backlog that should not become hundreds of
     // desktop notifications or parallel image downloads.
     if (newFeeds.length > 0) {
-      void polling.pollFeeds(newFeeds, undefined, { suppressNotifications: true, concurrency: 2 })
-        .catch(error => console.error('[OPML] Initial sync failed:', error))
+      void polling
+        .pollFeeds(newFeeds, undefined, { suppressNotifications: true, concurrency: 2 })
+        .catch((error) => console.error('[OPML] Initial sync failed:', error))
     }
 
     return { added: newFeeds.length, total: imported.feeds.length }
@@ -821,8 +915,8 @@ export function registerIpc(): void {
 
     // Sort: primary first, rest in original order
     const sorted = [
-      ...all.filter(d => d.id === primaryId),
-      ...all.filter(d => d.id !== primaryId)
+      ...all.filter((d) => d.id === primaryId),
+      ...all.filter((d) => d.id !== primaryId)
     ]
 
     return sorted.map((d, i) => ({
@@ -856,7 +950,7 @@ export function registerIpc(): void {
   ipcMain.handle('app:scanFeeds', async () => {
     const feeds = db.getFeeds()
     const results: Array<{ id: string; title: string; status: 'ok' | 'error'; error?: string }> = []
-    
+
     for (const feed of feeds) {
       try {
         await robustParse(feed.url)
@@ -870,7 +964,8 @@ export function registerIpc(): void {
 
   ipcMain.handle('app:cleanup', (_, days?: number, scope?: import('./types').CleanupScope) => {
     const settings = db.getSettings()
-    const effectiveDays = typeof days === 'number' && days > 0 ? days : (settings.cleanupReadDays || 30)
+    const effectiveDays =
+      typeof days === 'number' && days > 0 ? days : settings.cleanupReadDays || 30
     const effectiveScope = scope || settings.cleanupScope || 'all'
     const result = db.cleanupOldArticles(effectiveDays, effectiveScope)
     rebuildTrayMenu()
@@ -947,9 +1042,7 @@ export function registerIpc(): void {
     const win = BrowserWindow.getFocusedWindow()
     const result = await dialog.showOpenDialog(win!, {
       title: 'Select Notification Sound',
-      filters: [
-        { name: 'Audio Files', extensions: ['wav', 'mp3', 'ogg'] }
-      ],
+      filters: [{ name: 'Audio Files', extensions: ['wav', 'mp3', 'ogg'] }],
       properties: ['openFile']
     })
     if (result.canceled || result.filePaths.length === 0) return null
@@ -971,7 +1064,9 @@ export function registerIpc(): void {
         cache: 'force-cache' as RequestCache,
         redirect: 'follow' as RequestRedirect
       }
-      const res = ses ? await ses.fetch(imageUrl, init) : await net.fetch(imageUrl, init as Parameters<typeof net.fetch>[1])
+      const res = ses
+        ? await ses.fetch(imageUrl, init)
+        : await net.fetch(imageUrl, init as Parameters<typeof net.fetch>[1])
       if (!res.ok) return { ok: false, error: `http-${res.status}` }
       const buf = Buffer.from(await res.arrayBuffer())
       const image = nativeImage.createFromBuffer(buf)
@@ -987,7 +1082,11 @@ export function registerIpc(): void {
 
   // Fast path: Chromium copyImageAt copies the original decoded image at a
   // viewport point (same as Chrome's "Copy Image") — no re-download.
-  function copyImageAtPoint(wc: WebContents, x: number, y: number): { ok: boolean; error?: string } {
+  function copyImageAtPoint(
+    wc: WebContents,
+    x: number,
+    y: number
+  ): { ok: boolean; error?: string } {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return { ok: false, error: 'bad-point' }
     wc.copyImageAt(Math.round(x), Math.round(y))
     return { ok: true }
@@ -1083,86 +1182,87 @@ export function registerIpc(): void {
     }
   })
 
-  ipcMain.handle('showReadOnlyContextMenu', (event, linkUrl?: string, selectedText?: string, imageUrl?: string, titleText?: string) => {
-    const t = getTranslations(db.getSettings().language).mainProcess.webviewCtx
-    const wc = event.sender
-    const template: MenuItemConstructorOptions[] = []
-    const query = typeof selectedText === 'string' ? selectedText.trim() : ''
-    const hasSelection = query.length > 0
-    const title = typeof titleText === 'string' ? titleText.trim() : ''
+  ipcMain.handle(
+    'showReadOnlyContextMenu',
+    (event, linkUrl?: string, selectedText?: string, imageUrl?: string, titleText?: string) => {
+      const t = getTranslations(db.getSettings().language).mainProcess.webviewCtx
+      const wc = event.sender
+      const template: MenuItemConstructorOptions[] = []
+      const query = typeof selectedText === 'string' ? selectedText.trim() : ''
+      const hasSelection = query.length > 0
+      const title = typeof titleText === 'string' ? titleText.trim() : ''
 
-    if (title) {
-      template.push({
-        label: t.copyTitle,
-        icon: getMenuIcon('copy-title'),
-        click: () => {
-          clipboard.writeText(title)
-        }
-      })
-    }
-
-    if (linkUrl) {
-      if (template.length > 0) template.push({ type: 'separator' })
-      template.push(
-        {
-          label: t.openLink,
-          icon: getMenuIcon('open-link'),
-          click: () => openInConfiguredBrowser(linkUrl)
-        },
-        {
-          label: t.copyLinkAddress,
-          icon: getMenuIcon('copy-link'),
+      if (title) {
+        template.push({
+          label: t.copyTitle,
+          icon: getMenuIcon('copy-title'),
           click: () => {
-            clipboard.writeText(linkUrl)
+            clipboard.writeText(title)
           }
-        }
-      )
-
-      if (hasSelection) {
-        template.push(
-          { type: 'separator' },
-          { role: 'copy', label: t.copy, icon: getMenuIcon('copy') }
-        )
+        })
       }
-    } else if (hasSelection) {
-      template.push({ role: 'copy', label: t.copy, icon: getMenuIcon('copy') })
-    }
 
-    if (hasSelection) {
-      template.push({
-        label: t.searchGoogle,
-        icon: getMenuIcon('search-google'),
-        click: () => {
-          const q = encodeURIComponent(query.slice(0, 500))
-          openInConfiguredBrowser(`https://www.google.com/search?q=${q}`)
-        }
-      })
-    }
+      if (linkUrl) {
+        if (template.length > 0) template.push({ type: 'separator' })
+        template.push(
+          {
+            label: t.openLink,
+            icon: getMenuIcon('open-link'),
+            click: () => openInConfiguredBrowser(linkUrl)
+          },
+          {
+            label: t.copyLinkAddress,
+            icon: getMenuIcon('copy-link'),
+            click: () => {
+              clipboard.writeText(linkUrl)
+            }
+          }
+        )
 
-    // "Copy image" option when right-clicking on an <img>
-    if (imageUrl) {
-      if (template.length > 0) template.push({ type: 'separator' })
-      template.push({
-        label: t.copyImage,
-        icon: getMenuIcon('copy-image'),
-        click: () => {
-          copyImageFromPage(wc, imageUrl, '.viewer-content').catch((err) =>
-            console.error('[CopyImage] Failed:', err)
+        if (hasSelection) {
+          template.push(
+            { type: 'separator' },
+            { role: 'copy', label: t.copy, icon: getMenuIcon('copy') }
           )
         }
-      })
-    }
+      } else if (hasSelection) {
+        template.push({ role: 'copy', label: t.copy, icon: getMenuIcon('copy') })
+      }
 
-    if (template.length > 0) {
-      template.push({ type: 'separator' })
-    }
+      if (hasSelection) {
+        template.push({
+          label: t.searchGoogle,
+          icon: getMenuIcon('search-google'),
+          click: () => {
+            const q = encodeURIComponent(query.slice(0, 500))
+            openInConfiguredBrowser(`https://www.google.com/search?q=${q}`)
+          }
+        })
+      }
 
-    template.push(
-      { role: 'selectAll', label: t.selectAll, icon: getMenuIcon('select-all') }
-    )
-    const menu = Menu.buildFromTemplate(template)
-    menu.popup()
-  })
+      // "Copy image" option when right-clicking on an <img>
+      if (imageUrl) {
+        if (template.length > 0) template.push({ type: 'separator' })
+        template.push({
+          label: t.copyImage,
+          icon: getMenuIcon('copy-image'),
+          click: () => {
+            copyImageFromPage(wc, imageUrl, '.viewer-content').catch((err) =>
+              console.error('[CopyImage] Failed:', err)
+            )
+          }
+        })
+      }
+
+      if (template.length > 0) {
+        template.push({ type: 'separator' })
+      }
+
+      template.push({ role: 'selectAll', label: t.selectAll, icon: getMenuIcon('select-all') })
+      const menu = Menu.buildFromTemplate(template)
+      menu.popup()
+    }
+  )
 
   // ─── Keyboard Shortcuts ─────────────────────────────────────────────────────
 
@@ -1180,7 +1280,6 @@ export function registerIpc(): void {
   ipcMain.handle('shortcuts:reset', () => {
     // Always read latest settings from DB; do not rely on cached defaults.
     const settings = db.getSettings()
-
 
     // Explicit reset payload to guarantee expected defaults even if the
     // main-process build has stale DEFAULT_SETTINGS cached.
@@ -1245,9 +1344,15 @@ export function registerIpc(): void {
             })
             if (altResp.ok) {
               const altData = await altResp.json()
-              if (Array.isArray(altData) && Array.isArray(altData[0]) && typeof altData[0][0] === 'string') {
+              if (
+                Array.isArray(altData) &&
+                Array.isArray(altData[0]) &&
+                typeof altData[0][0] === 'string'
+              ) {
                 const altTranslated = altData
-                  .map((item) => (Array.isArray(item) && typeof item[0] === 'string' ? item[0] : ''))
+                  .map((item) =>
+                    Array.isArray(item) && typeof item[0] === 'string' ? item[0] : ''
+                  )
                   .join('')
                 return {
                   translation: altTranslated,
@@ -1302,7 +1407,6 @@ export function registerIpc(): void {
   })
 }
 
-
 function detectInstalledBrowsers(): import('../shared/types').DetectedBrowser[] {
   const platform = process.platform
   const found: import('../shared/types').DetectedBrowser[] = []
@@ -1328,7 +1432,9 @@ function detectInstalledBrowsers(): import('../shared/types').DetectedBrowser[] 
         paths: [
           path.join(progFiles, 'Google', 'Chrome', 'Application', 'chrome.exe'),
           path.join(progFilesX86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-          localAppData ? path.join(localAppData, 'Google', 'Chrome', 'Application', 'chrome.exe') : ''
+          localAppData
+            ? path.join(localAppData, 'Google', 'Chrome', 'Application', 'chrome.exe')
+            : ''
         ]
       },
       {
@@ -1344,7 +1450,9 @@ function detectInstalledBrowsers(): import('../shared/types').DetectedBrowser[] 
         name: 'Brave',
         paths: [
           path.join(progFiles, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe'),
-          localAppData ? path.join(localAppData, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe') : ''
+          localAppData
+            ? path.join(localAppData, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe')
+            : ''
         ]
       },
       {
@@ -1366,9 +1474,7 @@ function detectInstalledBrowsers(): import('../shared/types').DetectedBrowser[] 
       {
         id: 'opera-gx',
         name: 'Opera GX',
-        paths: [
-          localAppData ? path.join(localAppData, 'Programs', 'Opera GX', 'launcher.exe') : ''
-        ]
+        paths: [localAppData ? path.join(localAppData, 'Programs', 'Opera GX', 'launcher.exe') : '']
       },
       {
         id: 'opera',

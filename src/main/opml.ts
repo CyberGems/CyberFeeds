@@ -30,10 +30,15 @@ export function importOpml(filePath: string): OpmlImportResult {
     const htmlUrl = outline['@_htmlUrl'] || outline['htmlUrl']
 
     if (xmlUrl) {
-      feeds.push({ title: String(text || xmlUrl), url: String(xmlUrl), link: htmlUrl ? String(htmlUrl) : undefined, folderName })
+      feeds.push({
+        title: String(text || xmlUrl),
+        url: String(xmlUrl),
+        link: htmlUrl ? String(htmlUrl) : undefined,
+        folderName
+      })
     } else if (outline.outline) {
       const children = Array.isArray(outline.outline) ? outline.outline : [outline.outline]
-      children.forEach(child => processOutline(child, text ? String(text) : undefined))
+      children.forEach((child) => processOutline(child, text ? String(text) : undefined))
     }
   }
 
@@ -79,7 +84,7 @@ export function exportOpml(feeds: Feed[], folders: Folder[]): string {
     outlines.push({
       '@_text': folder.name,
       '@_title': folder.name,
-      outline: folderFeeds.map(feed => ({
+      outline: folderFeeds.map((feed) => ({
         '@_text': feed.title,
         '@_title': feed.title,
         '@_type': 'rss',

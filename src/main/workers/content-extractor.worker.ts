@@ -27,72 +27,103 @@ const TIMEOUT_MS = 12000
 const MAX_SIZE = 5 * 1024 * 1024 // 5MB
 const MAX_HEAD_SIZE = 256 * 1024
 
-function fetchUrl(url: string, thumbnailOnly = false, redirects = 0): Promise<{ html: string; url: string }> {
+function fetchUrl(
+  url: string,
+  thumbnailOnly = false,
+  redirects = 0
+): Promise<{ html: string; url: string }> {
   return new Promise((resolve, reject) => {
     if (thumbnailOnly && !isPublicThumbnailPage(new URL(url))) {
       reject(new Error('Unsupported thumbnail page URL'))
       return
     }
     const client = url.startsWith('https') ? https : http
-    const req = client.get(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
-        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5',
-        'Accept-Encoding': 'identity'
+    const req = client.get(
+      url,
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.5',
+          'Accept-Encoding': 'identity'
+        },
+        timeout: TIMEOUT_MS,
+        ...(thumbnailOnly
+          ? { signal: AbortSignal.timeout(4500), agent: false, lookup: lookupThumbnailHost }
+          : {})
       },
-      timeout: TIMEOUT_MS,
-      ...(thumbnailOnly ? { signal: AbortSignal.timeout(4500), agent: false, lookup: lookupThumbnailHost } : {})
-    }, (res) => {
-      if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        const next = URL.parse(res.headers.location, url)
-        res.destroy()
-        if (!next || !['https:', 'http:'].includes(next.protocol) || redirects >= 3 ||
-          (thumbnailOnly && !isPublicThumbnailPage(next))) {
-          reject(new Error('Unsupported article redirect'))
-          return
-        }
-        fetchUrl(next.href, thumbnailOnly, redirects + 1).then(resolve, reject)
-        return
-      }
-      if (res.statusCode && res.statusCode >= 400) {
-        reject(new Error(`HTTP ${res.statusCode}`))
-        req.destroy()
-        return
-      }
-      const contentType = res.headers['content-type']
-      if (thumbnailOnly && contentType && !/^(?:text\/html|application\/xhtml\+xml)\b/i.test(contentType)) {
-        resolve({ html: '', url })
-        res.destroy()
-        return
-      }
-      const chunks: Buffer[] = []
-      let size = 0
-      let headTail = ''
-      res.on('data', (chunk: Buffer) => {
-        if (thumbnailOnly) {
-          const headChunk = chunk.subarray(0, MAX_HEAD_SIZE - size)
-          chunks.push(headChunk)
-          size += headChunk.length
-          const boundary = headTail + headChunk.toString('utf-8')
-          if (/<\/head\s*>/i.test(boundary) || size >= MAX_HEAD_SIZE) {
-            const head = Buffer.concat(chunks, size).toString('utf-8')
-            const end = head.search(/<\/head\s*>/i)
-            resolve({ html: end < 0 ? head : head.slice(0, end), url })
-            res.destroy()
+      (res) => {
+        if (
+          res.statusCode &&
+          res.statusCode >= 300 &&
+          res.statusCode < 400 &&
+          res.headers.location
+        ) {
+          const next = URL.parse(res.headers.location, url)
+          res.destroy()
+          if (
+            !next ||
+            !['https:', 'http:'].includes(next.protocol) ||
+            redirects >= 3 ||
+            (thumbnailOnly && !isPublicThumbnailPage(next))
+          ) {
+            reject(new Error('Unsupported article redirect'))
+            return
           }
-          headTail = boundary.slice(-16)
+          fetchUrl(next.href, thumbnailOnly, redirects + 1).then(resolve, reject)
           return
         }
-        size += chunk.length
-        if (size > MAX_SIZE) { req.destroy(); reject(new Error('Response too large')); return }
-        chunks.push(chunk)
-      })
-      res.on('end', () => resolve({ html: Buffer.concat(chunks).toString('utf-8'), url }))
-      res.on('error', reject)
-    })
+        if (res.statusCode && res.statusCode >= 400) {
+          reject(new Error(`HTTP ${res.statusCode}`))
+          req.destroy()
+          return
+        }
+        const contentType = res.headers['content-type']
+        if (
+          thumbnailOnly &&
+          contentType &&
+          !/^(?:text\/html|application\/xhtml\+xml)\b/i.test(contentType)
+        ) {
+          resolve({ html: '', url })
+          res.destroy()
+          return
+        }
+        const chunks: Buffer[] = []
+        let size = 0
+        let headTail = ''
+        res.on('data', (chunk: Buffer) => {
+          if (thumbnailOnly) {
+            const headChunk = chunk.subarray(0, MAX_HEAD_SIZE - size)
+            chunks.push(headChunk)
+            size += headChunk.length
+            const boundary = headTail + headChunk.toString('utf-8')
+            if (/<\/head\s*>/i.test(boundary) || size >= MAX_HEAD_SIZE) {
+              const head = Buffer.concat(chunks, size).toString('utf-8')
+              const end = head.search(/<\/head\s*>/i)
+              resolve({ html: end < 0 ? head : head.slice(0, end), url })
+              res.destroy()
+            }
+            headTail = boundary.slice(-16)
+            return
+          }
+          size += chunk.length
+          if (size > MAX_SIZE) {
+            req.destroy()
+            reject(new Error('Response too large'))
+            return
+          }
+          chunks.push(chunk)
+        })
+        res.on('end', () => resolve({ html: Buffer.concat(chunks).toString('utf-8'), url }))
+        res.on('error', reject)
+      }
+    )
     req.on('error', reject)
-    req.on('timeout', () => { req.destroy(); reject(new Error('Timeout')) })
+    req.on('timeout', () => {
+      req.destroy()
+      reject(new Error('Timeout'))
+    })
   })
 }
 
@@ -163,29 +194,49 @@ function extractArticle(html: string, baseUrl: string): string {
   // Detect JWPlayer configs & embed containers before noise removal
   try {
     const jwMatch =
-      html.match(/"(?:floating_player_playlist_id|player_playlist_id|media_id|playlist_id)"\s*:\s*"([a-zA-Z0-9]{8})"/i) ||
+      html.match(
+        /"(?:floating_player_playlist_id|player_playlist_id|media_id|playlist_id)"\s*:\s*"([a-zA-Z0-9]{8})"/i
+      ) ||
       html.match(/cdn\.jwplayer\.com\/(?:v2\/playlists|players|manifests)\/([a-zA-Z0-9]{8})/i) ||
       html.match(/content\.jwplatform\.com\/(?:players|videos|manifests)\/([a-zA-Z0-9]{8})/i)
 
     const jwId = jwMatch ? jwMatch[1] : null
 
-    document.querySelectorAll('.jwplayer, #jwplayer--floatingVideo, [class*="jwPlayer"], [class*="jwplayer"]').forEach((el: Element) => {
-      const mediaId = el.getAttribute('data-media-id') || el.getAttribute('data-playlist-id') || jwId
-      if (mediaId) {
-        const iframe = document.createElement('iframe')
-        iframe.className = 'reader-embed-player reader-jwplayer-player'
-        iframe.setAttribute('src', `https://cdn.jwplayer.com/players/${mediaId}.html`)
-        iframe.setAttribute('frameborder', '0')
-        iframe.setAttribute('allowfullscreen', '')
-        iframe.setAttribute('loading', 'lazy')
-        el.replaceWith(iframe)
-      }
-    })
-  } catch { /* ignore */ }
+    document
+      .querySelectorAll(
+        '.jwplayer, #jwplayer--floatingVideo, [class*="jwPlayer"], [class*="jwplayer"]'
+      )
+      .forEach((el: Element) => {
+        const mediaId =
+          el.getAttribute('data-media-id') || el.getAttribute('data-playlist-id') || jwId
+        if (mediaId) {
+          const iframe = document.createElement('iframe')
+          iframe.className = 'reader-embed-player reader-jwplayer-player'
+          iframe.setAttribute('src', `https://cdn.jwplayer.com/players/${mediaId}.html`)
+          iframe.setAttribute('frameborder', '0')
+          iframe.setAttribute('allowfullscreen', '')
+          iframe.setAttribute('loading', 'lazy')
+          el.replaceWith(iframe)
+        }
+      })
+  } catch {
+    /* ignore */
+  }
 
   // Remove noise (preserve containers holding valid media/iframes)
-  const noise = ['script', 'style', 'noscript', 'nav', 'header', 'footer', 'aside', '[role="navigation"]', '[role="banner"]', '[role="complementary"]']
-  noise.forEach(sel => {
+  const noise = [
+    'script',
+    'style',
+    'noscript',
+    'nav',
+    'header',
+    'footer',
+    'aside',
+    '[role="navigation"]',
+    '[role="banner"]',
+    '[role="complementary"]'
+  ]
+  noise.forEach((sel) => {
     try {
       document.querySelectorAll(sel).forEach((el: Element) => {
         if (el.querySelector('iframe, video, audio, .reader-embed-player')) {
@@ -193,7 +244,9 @@ function extractArticle(html: string, baseUrl: string): string {
         }
         el.remove()
       })
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   })
 
   // Filter iframes: preserve legitimate video and audio embeds, remove ad/tracking iframes
@@ -204,7 +257,9 @@ function extractArticle(html: string, baseUrl: string): string {
         rawSrc = `https:${rawSrc}`
         iframe.setAttribute('src', rawSrc)
       }
-      const isAllowed = ALLOWED_IFRAME_DOMAINS.some(domain => rawSrc.toLowerCase().includes(domain))
+      const isAllowed = ALLOWED_IFRAME_DOMAINS.some((domain) =>
+        rawSrc.toLowerCase().includes(domain)
+      )
       if (!isAllowed) {
         iframe.remove()
       } else {
@@ -213,7 +268,10 @@ function extractArticle(html: string, baseUrl: string): string {
         }
         if (rawSrc.includes('youtube.com') || rawSrc.includes('youtube-nocookie.com')) {
           if (!iframe.getAttribute('allow')) {
-            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share')
+            iframe.setAttribute(
+              'allow',
+              'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+            )
           }
           if (!iframe.getAttribute('referrerpolicy')) {
             iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
@@ -224,16 +282,25 @@ function extractArticle(html: string, baseUrl: string): string {
         }
       }
     })
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 
   // Find best candidate
-  const candidates = [...document.querySelectorAll('article, main, [role="main"], .post, .article, .content, .entry, section, div')]
+  const candidates = [
+    ...document.querySelectorAll(
+      'article, main, [role="main"], .post, .article, .content, .entry, section, div'
+    )
+  ]
   let best: Element | null = null
   let bestScore = -Infinity
 
   for (const el of candidates) {
     const score = scoreCandidate(el)
-    if (score > bestScore) { bestScore = score; best = el }
+    if (score > bestScore) {
+      bestScore = score
+      best = el
+    }
   }
 
   const content = best || document.body
@@ -242,7 +309,11 @@ function extractArticle(html: string, baseUrl: string): string {
   // Normalize image src attributes
   const origin = new URL(baseUrl).origin
   content.querySelectorAll('img').forEach((img: Element) => {
-    const src = img.getAttribute('data-src') || img.getAttribute('data-lazy-src') || img.getAttribute('data-original') || img.getAttribute('src')
+    const src =
+      img.getAttribute('data-src') ||
+      img.getAttribute('data-lazy-src') ||
+      img.getAttribute('data-original') ||
+      img.getAttribute('src')
     if (src) {
       try {
         const abs = new URL(src, baseUrl).href
@@ -263,7 +334,11 @@ function extractArticle(html: string, baseUrl: string): string {
   content.querySelectorAll('a').forEach((a: Element) => {
     const href = a.getAttribute('href')
     if (href && !href.startsWith('http')) {
-      try { a.setAttribute('href', new URL(href, baseUrl).href) } catch { /* ignore */ }
+      try {
+        a.setAttribute('href', new URL(href, baseUrl).href)
+      } catch {
+        /* ignore */
+      }
     }
   })
 
@@ -291,23 +366,30 @@ parentPort!.on('message', async (req: ExtractRequest) => {
         let title = 'YouTube Video'
         let author = ''
         try {
-          const oembedRes = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`)
+          const oembedRes = await fetch(
+            `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`
+          )
           if (oembedRes.ok) {
             const data = (await oembedRes.json()) as any
             title = data.title || title
             author = data.author_name || author
           }
-        } catch { /* ignore */ }
+        } catch {
+          /* ignore */
+        }
 
         let description = ''
         try {
           const { html } = await fetchUrl(`https://www.youtube.com/watch?v=${videoId}`)
-          const descMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i) ||
-                            html.match(/<meta\s+property=["']og:description["']\s+content=["']([^"']*)["']/i)
+          const descMatch =
+            html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i) ||
+            html.match(/<meta\s+property=["']og:description["']\s+content=["']([^"']*)["']/i)
           if (descMatch && descMatch[1]) {
             description = descMatch[1]
           }
-        } catch { /* ignore */ }
+        } catch {
+          /* ignore */
+        }
 
         const extracted = buildYouTubeArticleContent({
           videoId,

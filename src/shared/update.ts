@@ -8,7 +8,13 @@ interface UpdateRelease {
 
 export type PendingUpdate = { release: UpdateRelease } & (
   | { state: 'available'; downloadFailed?: boolean }
-  | { state: 'downloading'; percent: number; transferred?: number; total?: number; cancelling?: boolean }
+  | {
+      state: 'downloading'
+      percent: number
+      transferred?: number
+      total?: number
+      cancelling?: boolean
+    }
   | { state: 'downloaded'; installFailed?: boolean }
   | { state: 'installing' }
 )

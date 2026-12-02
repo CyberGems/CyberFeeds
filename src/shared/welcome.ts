@@ -64,8 +64,8 @@ export function getGreetingText(
     timeOfDay === 'morning'
       ? welcomeDict.goodMorning
       : timeOfDay === 'afternoon'
-      ? welcomeDict.goodAfternoon
-      : welcomeDict.goodEvening
+        ? welcomeDict.goodAfternoon
+        : welcomeDict.goodEvening
 
   const cleanName = name.trim()
   if (cleanName) {

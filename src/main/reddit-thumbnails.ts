@@ -9,9 +9,14 @@ export function redditImageUrl(value: unknown): string | undefined {
   const cleaned = decodeThumbnailEntities(value)
   if (!/^(?:https?:)?\/\//i.test(cleaned)) return undefined
   const url = URL.parse(cleaned, 'https://www.reddit.com')
-  if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) return undefined
+  if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password)
+    return undefined
   if (/(^|\.)(redditstatic\.com|styles\.redditmedia\.com)$/.test(url.hostname)) return undefined
-  if (/(?:default[_-](?:avatar|gallery|removal|thumbnail)|shreddit[_-]og[_-]image|reddit[_-]logo)/i.test(url.pathname)) {
+  if (
+    /(?:default[_-](?:avatar|gallery|removal|thumbnail)|shreddit[_-]og[_-]image|reddit[_-]logo)/i.test(
+      url.pathname
+    )
+  ) {
     return undefined
   }
   url.protocol = 'https:'
@@ -22,8 +27,11 @@ function directImage(value: unknown): string | undefined {
   const url = redditImageUrl(value)
   if (!url) return undefined
   const image = new URL(url)
-  if (['i.redd.it', 'preview.redd.it', 'external-preview.redd.it'].includes(image.hostname) ||
-    /\.(?:jpe?g|png|gif|webp|avif)$/i.test(image.pathname)) return url
+  if (
+    ['i.redd.it', 'preview.redd.it', 'external-preview.redd.it'].includes(image.hostname) ||
+    /\.(?:jpe?g|png|gif|webp|avif)$/i.test(image.pathname)
+  )
+    return url
   return undefined
 }
 
@@ -34,7 +42,8 @@ export function redditMarkupThumbnail(html: string | null | undefined): string |
     const width = Number(image.getAttribute('width'))
     const height = Number(image.getAttribute('height'))
     if ((width > 0 && width < 64) || (height > 0 && height < 64)) continue
-    const url = redditImageUrl(image.getAttribute('data-src')) ?? redditImageUrl(image.getAttribute('src'))
+    const url =
+      redditImageUrl(image.getAttribute('data-src')) ?? redditImageUrl(image.getAttribute('src'))
     if (url) return url
   }
   for (const link of document.querySelectorAll('a[href]')) {
@@ -68,7 +77,9 @@ export function redditListingThumbnail(post: {
   over_18?: boolean
   spoiler?: boolean
 }): string | undefined {
-  const thumbnail = /^https?:\/\//i.test(post.thumbnail ?? '') ? redditImageUrl(post.thumbnail) : undefined
+  const thumbnail = /^https?:\/\//i.test(post.thumbnail ?? '')
+    ? redditImageUrl(post.thumbnail)
+    : undefined
   // Respect previews Reddit has already chosen to blur for these posts.
   if (post.over_18 || post.spoiler) return thumbnail
 
@@ -80,7 +91,10 @@ export function redditListingThumbnail(post: {
     const url = redditImageUrl(image.s?.u) ?? redditImageUrl(image.p?.at(-1)?.u)
     if (url) return url
   }
-  return redditImageUrl(post.preview?.images?.[0]?.source?.url) ??
+  return (
+    redditImageUrl(post.preview?.images?.[0]?.source?.url) ??
     directImage(post.url_overridden_by_dest ?? post.url) ??
-    redditMarkupThumbnail(post.selftext_html) ?? thumbnail
+    redditMarkupThumbnail(post.selftext_html) ??
+    thumbnail
+  )
 }

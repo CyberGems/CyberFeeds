@@ -16,11 +16,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import { useSettingsStore } from '../store/settings.store'
 import { useUIStore } from '../store/ui.store'
 import { useFeedsStore } from '../store/feeds.store'
-import {
-  getEffectiveUserName,
-  getGreetingText,
-  formatWelcomeDate
-} from '@shared/welcome'
+import { getEffectiveUserName, getGreetingText, formatWelcomeDate } from '@shared/welcome'
 import { useTimeOfDay } from '../hooks/useTimeOfDay'
 import {
   INTERFACE_SCALE_MAX,
@@ -33,11 +29,7 @@ import logoPng from '../../../../resources/icon.png'
 const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
   const { t, locale } = useTranslation()
   const { settings, update } = useSettingsStore()
-  const {
-    detectedUserName,
-    openUserNameSettings,
-    openSettingsTab
-  } = useUIStore()
+  const { detectedUserName, openUserNameSettings, openSettingsTab } = useUIStore()
   const { unreadCounts, feeds } = useFeedsStore()
 
   const { timeOfDay, now } = useTimeOfDay()
@@ -56,10 +48,7 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
     [timeOfDay, t.welcome]
   )
 
-  const formattedDate = useMemo(
-    () => formatWelcomeDate(now, locale),
-    [now, locale]
-  )
+  const formattedDate = useMemo(() => formatWelcomeDate(now, locale), [now, locale])
 
   const totalUnread = useMemo(() => {
     return Object.entries(unreadCounts)
@@ -73,7 +62,6 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
     [locale, totalUnread]
   )
 
-
   const TimeIcon = useMemo(() => {
     if (timeOfDay === 'morning') return Coffee
     if (timeOfDay === 'afternoon') return Sun
@@ -81,9 +69,12 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
   }, [timeOfDay])
 
   const interfaceScale = normalizeInterfaceScale(settings.interfaceScale)
-  const adjustInterfaceScale = useCallback((amount: number): void => {
-    update({ interfaceScale: normalizeInterfaceScale(interfaceScale + amount) })
-  }, [interfaceScale, update])
+  const adjustInterfaceScale = useCallback(
+    (amount: number): void => {
+      update({ interfaceScale: normalizeInterfaceScale(interfaceScale + amount) })
+    },
+    [interfaceScale, update]
+  )
 
   return (
     <div className="welcome-lounge" role="region" aria-label={greeting}>
@@ -149,16 +140,12 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
                   <div className="welcome-unread-summary">
                     <span className="welcome-unread-count">{formattedUnreadTotal}</span>
                     <span className="welcome-unread-label">
-                      {totalUnread === 1
-                        ? t.welcome.pendingSingular
-                        : t.welcome.pendingPlural}
+                      {totalUnread === 1 ? t.welcome.pendingSingular : t.welcome.pendingPlural}
                     </span>
                   </div>
                 </>
               ) : (
-                <p className="welcome-card-main-text caught-up-text">
-                  {t.welcome.allCaughtUpDesc}
-                </p>
+                <p className="welcome-card-main-text caught-up-text">{t.welcome.allCaughtUpDesc}</p>
               )}
               {totalFeeds > 0 && (
                 <span className="welcome-card-meta">
@@ -181,29 +168,27 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
               <div className="welcome-shortcuts-list">
                 <div className="welcome-shortcut-item">
                   <div className="welcome-key-group">
-                    <kbd className="welcome-kbd" aria-label={t.welcome.previousArticle}>↑</kbd>
+                    <kbd className="welcome-kbd" aria-label={t.welcome.previousArticle}>
+                      ↑
+                    </kbd>
                     <span className="welcome-kbd-sep">/</span>
-                    <kbd className="welcome-kbd" aria-label={t.welcome.nextArticle}>↓</kbd>
+                    <kbd className="welcome-kbd" aria-label={t.welcome.nextArticle}>
+                      ↓
+                    </kbd>
                     <span className="welcome-kbd-sep">·</span>
                     <kbd className="welcome-kbd">J</kbd>
                     <span className="welcome-kbd-sep">/</span>
                     <kbd className="welcome-kbd">K</kbd>
                   </div>
-                  <span className="welcome-shortcut-desc">
-                    {t.welcome.navigateArticles}
-                  </span>
+                  <span className="welcome-shortcut-desc">{t.welcome.navigateArticles}</span>
                 </div>
                 <div className="welcome-shortcut-item">
                   <kbd className="welcome-kbd">Enter</kbd>
-                  <span className="welcome-shortcut-desc">
-                    {t.welcome.openAndRead}
-                  </span>
+                  <span className="welcome-shortcut-desc">{t.welcome.openAndRead}</span>
                 </div>
                 <div className="welcome-shortcut-item">
                   <kbd className="welcome-kbd">M</kbd>
-                  <span className="welcome-shortcut-desc">
-                    {t.welcome.markAsRead}
-                  </span>
+                  <span className="welcome-shortcut-desc">{t.welcome.markAsRead}</span>
                 </div>
               </div>
               <button

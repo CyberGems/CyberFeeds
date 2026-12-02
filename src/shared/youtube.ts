@@ -19,7 +19,9 @@ export function extractYouTubeVideoId(input: string): string | null {
   if (ytPrefix) return ytPrefix[1]
 
   // https://www.youtube.com/watch?v=VIDEO_ID or /shorts/VIDEO_ID or /embed/VIDEO_ID
-  const urlMatch = str.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i)
+  const urlMatch = str.match(
+    /(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i
+  )
   if (urlMatch) return urlMatch[1]
 
   // Pure 11-char ID
@@ -30,7 +32,14 @@ export function extractYouTubeVideoId(input: string): string | null {
 
 /** Get canonical YouTube GUID: always 'yt:video:VIDEO_ID' */
 export function getYouTubeCanonicalGuid(item: any): string | null {
-  const raw = item.guid?.['#text'] || item.guid || item.id || item['yt:videoId'] || item.link?.['@_href'] || item.link || ''
+  const raw =
+    item.guid?.['#text'] ||
+    item.guid ||
+    item.id ||
+    item['yt:videoId'] ||
+    item.link?.['@_href'] ||
+    item.link ||
+    ''
   const videoId = extractYouTubeVideoId(String(raw))
   if (videoId) return `yt:video:${videoId}`
   return null
@@ -106,30 +115,37 @@ export async function resolveYouTubeFeedUrl(rawUrl: string): Promise<string | nu
   }
 
   try {
-    const resp = await fetchWithRetry(targetUrl, {
-      headers: {
-        'User-Agent': FEED_USER_AGENT,
-        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
-      }
-    }, { timeoutMs: 5000, retries: 2 })
+    const resp = await fetchWithRetry(
+      targetUrl,
+      {
+        headers: {
+          'User-Agent': FEED_USER_AGENT,
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+        }
+      },
+      { timeoutMs: 5000, retries: 2 }
+    )
 
     if (!resp.ok) return null
     const text = await resp.text()
 
     // 1. Check for standard RSS link tag in HTML header
-    const rssTagMatch = text.match(/<link[^>]+href=["'](https:\/\/www\.youtube\.com\/feeds\/videos\.xml\?channel_id=UC[a-zA-Z0-9_-]+)["']/i) ||
-                        text.match(/<link[^>]+href=["']([^"']*\/feeds\/videos\.xml\?[^"']+)["']/i)
+    const rssTagMatch =
+      text.match(
+        /<link[^>]+href=["'](https:\/\/www\.youtube\.com\/feeds\/videos\.xml\?channel_id=UC[a-zA-Z0-9_-]+)["']/i
+      ) || text.match(/<link[^>]+href=["']([^"']*\/feeds\/videos\.xml\?[^"']+)["']/i)
     if (rssTagMatch && rssTagMatch[1]) {
       const href = rssTagMatch[1]
       return href.startsWith('http') ? href : `https://www.youtube.com${href}`
     }
 
     // 2. Extract channelId / externalId from YouTube JSON / meta tags
-    const idMatch = text.match(/"channelId":"(UC[a-zA-Z0-9_-]+)"/) ||
-                    text.match(/"externalId":"(UC[a-zA-Z0-9_-]+)"/) ||
-                    text.match(/<meta[^>]+itemprop=["']channelId["'][^>]+content=["'](UC[a-zA-Z0-9_-]+)["']/i) ||
-                    text.match(/<meta[^>]+itemprop=["']identifier["'][^>]+content=["'](UC[a-zA-Z0-9_-]+)["']/i) ||
-                    text.match(/channel_id=(UC[a-zA-Z0-9_-]+)/)
+    const idMatch =
+      text.match(/"channelId":"(UC[a-zA-Z0-9_-]+)"/) ||
+      text.match(/"externalId":"(UC[a-zA-Z0-9_-]+)"/) ||
+      text.match(/<meta[^>]+itemprop=["']channelId["'][^>]+content=["'](UC[a-zA-Z0-9_-]+)["']/i) ||
+      text.match(/<meta[^>]+itemprop=["']identifier["'][^>]+content=["'](UC[a-zA-Z0-9_-]+)["']/i) ||
+      text.match(/channel_id=(UC[a-zA-Z0-9_-]+)/)
 
     if (idMatch && idMatch[1]) {
       return `https://www.youtube.com/feeds/videos.xml?channel_id=${idMatch[1]}`
@@ -209,11 +225,7 @@ export function extractYouTubeViews(item: unknown): number | null {
     const target = Array.isArray(stat) ? stat[0] : stat
     if (!target || typeof target !== 'object') continue
 
-    const viewsRaw =
-      target['@_views'] ||
-      target['$']?.views ||
-      target.views ||
-      target['@_count']
+    const viewsRaw = target['@_views'] || target['$']?.views || target.views || target['@_count']
 
     if (viewsRaw !== undefined && viewsRaw !== null) {
       const num = parseInt(String(viewsRaw), 10)
@@ -222,20 +234,13 @@ export function extractYouTubeViews(item: unknown): number | null {
   }
 
   // Also check direct statistics candidate
-  const directStats = [
-    obj['media:statistics'],
-    obj.mediaStatistics
-  ]
+  const directStats = [obj['media:statistics'], obj.mediaStatistics]
   for (let stat of directStats) {
     if (!stat) continue
     if (Array.isArray(stat)) stat = stat[0]
     if (!stat || typeof stat !== 'object') continue
 
-    const viewsRaw =
-      stat['@_views'] ||
-      stat['$']?.views ||
-      stat.views ||
-      stat['@_count']
+    const viewsRaw = stat['@_views'] || stat['$']?.views || stat.views || stat['@_count']
 
     if (viewsRaw !== undefined && viewsRaw !== null) {
       const num = parseInt(String(viewsRaw), 10)
@@ -327,9 +332,10 @@ export function buildYouTubeArticleContent(params: {
     metaItems.push(`<span>${escapeHtml(viewsText)}</span>`)
   }
 
-  const metaHtml = metaItems.length > 0
-    ? `<div class="yt-article-meta" style="display: flex; gap: 12px; margin-bottom: 12px; font-size: 13px; color: var(--text-muted);">${metaItems.join(' • ')}</div>`
-    : ''
+  const metaHtml =
+    metaItems.length > 0
+      ? `<div class="yt-article-meta" style="display: flex; gap: 12px; margin-bottom: 12px; font-size: 13px; color: var(--text-muted);">${metaItems.join(' • ')}</div>`
+      : ''
 
   const playerHtml = `
 <div class="yt-player-container" style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; margin-bottom: 16px; border-radius: 8px; overflow: hidden; background: #000;">
@@ -377,10 +383,9 @@ export function articleHasVideo(article: {
   mediaType?: string
 }): boolean {
   if (article.link && VIDEO_LINK_REGEX.test(article.link)) return true
-  if (article.enclosureType?.startsWith('video/') || article.mediaType?.startsWith('video/')) return true
+  if (article.enclosureType?.startsWith('video/') || article.mediaType?.startsWith('video/'))
+    return true
   if (article.content && VIDEO_CONTENT_REGEX.test(article.content)) return true
   if (article.snippet && VIDEO_CONTENT_REGEX.test(article.snippet)) return true
   return false
 }
-
-

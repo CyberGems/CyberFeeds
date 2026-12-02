@@ -39,7 +39,7 @@ export function useAlert(): UseAlertResult {
 
   const handleClose = useCallback(() => {
     state.resolve?.()
-    setState(prev => ({ ...prev, isOpen: false }))
+    setState((prev) => ({ ...prev, isOpen: false }))
   }, [state.resolve])
 
   return {

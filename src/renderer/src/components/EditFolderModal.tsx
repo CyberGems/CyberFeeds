@@ -11,7 +11,7 @@ export default function EditFolderModal(): JSX.Element | null {
   const { t } = useTranslation()
   const overlayDismiss = useOverlayDismiss(closePanel)
 
-  const folder = folders.find(f => f.id === editFolderId)
+  const folder = folders.find((f) => f.id === editFolderId)
 
   // The panel mounts this component when it opens, so the folder being renamed
   // is already known: the initial value is read once at mount.
@@ -41,7 +41,9 @@ export default function EditFolderModal(): JSX.Element | null {
         <div className="modal-header">
           <Edit2 size={16} style={{ color: 'var(--accent)' }} />
           <h2>{t.editFolder.title}</h2>
-          <button className="btn btn-ghost btn-icon" onClick={closePanel}><X size={15} /></button>
+          <button className="btn btn-ghost btn-icon" onClick={closePanel}>
+            <X size={15} />
+          </button>
         </div>
         <div className="modal-body">
           <div className="form-group">
@@ -50,17 +52,30 @@ export default function EditFolderModal(): JSX.Element | null {
               className="form-input"
               placeholder={t.editFolder.placeholder}
               value={name}
-              onChange={e => { setName(e.target.value); setError('') }}
-              onKeyDown={e => e.key === 'Enter' && handleSave()}
+              onChange={(e) => {
+                setName(e.target.value)
+                setError('')
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && handleSave()}
               autoFocus
             />
           </div>
           {error && <div className="error-text">{error}</div>}
         </div>
         <div className="modal-footer">
-          <button className="btn btn-ghost" onClick={closePanel}>{t.sidebar.cancel}</button>
-          <button className="btn btn-primary" onClick={handleSave} disabled={loading || !name.trim()}>
-            {loading ? <div className="spinner" style={{ width: 13, height: 13 }} /> : t.editFolder.saveBtn}
+          <button className="btn btn-ghost" onClick={closePanel}>
+            {t.sidebar.cancel}
+          </button>
+          <button
+            className="btn btn-primary"
+            onClick={handleSave}
+            disabled={loading || !name.trim()}
+          >
+            {loading ? (
+              <div className="spinner" style={{ width: 13, height: 13 }} />
+            ) : (
+              t.editFolder.saveBtn
+            )}
           </button>
         </div>
       </div>

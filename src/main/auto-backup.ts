@@ -87,7 +87,9 @@ function pruneOldBackups(dir: string, maxBackups: number): void {
   }
 }
 
-export async function performAutoBackup(trigger: string = 'manual'): Promise<{ ok: boolean; filePath?: string; error?: string }> {
+export async function performAutoBackup(
+  trigger: string = 'manual'
+): Promise<{ ok: boolean; filePath?: string; error?: string }> {
   if (isBackingUp) {
     return { ok: false, error: 'Backup in progress' }
   }
@@ -193,7 +195,9 @@ export async function listAutoBackups(): Promise<AutoBackupFileInfo[]> {
   }
 }
 
-export async function restoreAutoBackup(filePath: string): Promise<{ ok: boolean; error?: string }> {
+export async function restoreAutoBackup(
+  filePath: string
+): Promise<{ ok: boolean; error?: string }> {
   try {
     if (!fs.existsSync(filePath)) {
       return { ok: false, error: 'Backup file not found' }
@@ -236,7 +240,10 @@ export function rescheduleAutoBackup(): void {
   }
 
   // Check hourly
-  checkIntervalTimer = setInterval(() => {
-    void checkAndRunScheduledBackup(false)
-  }, 60 * 60 * 1000)
+  checkIntervalTimer = setInterval(
+    () => {
+      void checkAndRunScheduledBackup(false)
+    },
+    60 * 60 * 1000
+  )
 }

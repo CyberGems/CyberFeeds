@@ -69,7 +69,10 @@ function makeId(feedId: string, guid: string): string {
 }
 
 function cleanHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  return html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 function truncate(str: string, max: number): string {
@@ -82,11 +85,23 @@ function isValidImage(url: string): boolean {
   if (!url || typeof url !== 'string') return false
   const lower = url.toLowerCase()
   // Skip known placeholders
-  if (lower.includes('default_avatar') || lower.includes('self') || lower.includes('removed') || lower.includes('default_removal')) return false
+  if (
+    lower.includes('default_avatar') ||
+    lower.includes('self') ||
+    lower.includes('removed') ||
+    lower.includes('default_removal')
+  )
+    return false
   // Must look like an image URL
   if (lower.match(/\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?|$)/)) return true
   // CDNs like i.redd.it, i.ytimg.com, thumbs.redditmedia.com are valid
-  if (lower.includes('i.redd.it') || lower.includes('i.ytimg.com') || lower.includes('thumbs.redditmedia.com') || lower.includes('redditstatic.com')) return true
+  if (
+    lower.includes('i.redd.it') ||
+    lower.includes('i.ytimg.com') ||
+    lower.includes('thumbs.redditmedia.com') ||
+    lower.includes('redditstatic.com')
+  )
+    return true
   return false
 }
 
@@ -155,8 +170,13 @@ function extractThumbnail(item: any): string | undefined {
 
   // 8. og:image meta tag in content
   const rawContent = item['content:encoded'] || item.content || ''
-  const ogMatch = rawContent.match(/<meta\s+(?:property|"og:image")\s*=\s*"(og:image)"\s+content\s*=\s*"([^"]+)"/i)
-    || rawContent.match(/<meta\s+content\s*=\s*"([^"]+)"\s+(?:property|"og:image")\s*=\s*"(og:image)"/i)
+  const ogMatch =
+    rawContent.match(
+      /<meta\s+(?:property|"og:image")\s*=\s*"(og:image)"\s+content\s*=\s*"([^"]+)"/i
+    ) ||
+    rawContent.match(
+      /<meta\s+content\s*=\s*"([^"]+)"\s+(?:property|"og:image")\s*=\s*"(og:image)"/i
+    )
   if (ogMatch && isValidImage(ogMatch[1])) return ogMatch[1]
 
   // 9. <img> with src or data-src (Reddit uses data-src for lazy loading)
@@ -165,7 +185,9 @@ function extractThumbnail(item: any): string | undefined {
 
   // 10. YouTube fallback: extract video ID from link and construct thumbnail URL
   const link = item.link || ''
-  const ytMatch = link.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&?/]+)/)
+  const ytMatch = link.match(
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&?/]+)/
+  )
   if (ytMatch) {
     return `https://i.ytimg.com/vi/${ytMatch[1]}/maxresdefault.jpg`
   }
@@ -199,31 +221,34 @@ async function fetchRedditJson(feedId: string, jsonUrl: string): Promise<FeedRes
   const data = await resp.json()
   const posts = data.data?.children || []
 
-  const articles: ParsedArticle[] = posts.filter((post: any) => post?.data && !isRemovedRedditListingItem(post.data)).map((post: any) => {
-    const d = post.data
-    const rawGuid = d.name || (d.id ? `t3_${d.id}` : '') || d.permalink || d.url
-    const guid = getRedditGuid(rawGuid) || rawGuid
-    const id = makeId(feedId, guid)
-    const pubDate = d.created ? Math.floor(d.created * 1000) : lastFetched
+  const articles: ParsedArticle[] = posts
+    .filter((post: any) => post?.data && !isRemovedRedditListingItem(post.data))
+    .map((post: any) => {
+      const d = post.data
+      const rawGuid = d.name || (d.id ? `t3_${d.id}` : '') || d.permalink || d.url
+      const guid = getRedditGuid(rawGuid) || rawGuid
+      const id = makeId(feedId, guid)
+      const pubDate = d.created ? Math.floor(d.created * 1000) : lastFetched
 
-    const thumbnail = redditListingThumbnail(d)
+      const thumbnail = redditListingThumbnail(d)
 
-    // Build content from selftext + link
-    const content = d.selftext_html || d.selftext || (d.url ? `<a href="${d.url}">${d.url}</a>` : '')
+      // Build content from selftext + link
+      const content =
+        d.selftext_html || d.selftext || (d.url ? `<a href="${d.url}">${d.url}</a>` : '')
 
-    return {
-      id,
-      feedId,
-      title: d.title?.trim() || '(No title)',
-      link: `https://www.reddit.com${d.permalink}`,
-      pubDate: isNaN(pubDate) ? lastFetched : pubDate,
-      content,
-      snippet: truncate(cleanHtml(content), 300),
-      author: d.author || undefined,
-      guid,
-      thumbnail
-    }
-  })
+      return {
+        id,
+        feedId,
+        title: d.title?.trim() || '(No title)',
+        link: `https://www.reddit.com${d.permalink}`,
+        pubDate: isNaN(pubDate) ? lastFetched : pubDate,
+        content,
+        snippet: truncate(cleanHtml(content), 300),
+        author: d.author || undefined,
+        guid,
+        thumbnail
+      }
+    })
 
   return { feedId, articles, lastFetched }
 }
@@ -242,29 +267,35 @@ async function fetchRedditWithFallbacks(feedId: string, url: string): Promise<Fe
       const feed = await parser.parseString(text)
       const lastFetched = Date.now()
       const items = (feed.items || []).slice(0, 100)
-      const articles: ParsedArticle[] = items.filter((item: any) =>
-        !hasRedditRemovalMarker(item.title, item.contentSnippet || cleanHtml(item['content:encoded'] || item.content || ''))
-      ).map((item: any) => {
-        const rawGuid = item.guid || item.id || item.link || item.title || String(Math.random())
-        const guid = getRedditGuid(rawGuid) || rawGuid
-        const id = makeId(feedId, guid)
-        const rawContent = item['content:encoded'] || item.content || item.contentSnippet || ''
-        const rawSnippet = item.contentSnippet || cleanHtml(rawContent)
-        const pubDate = item.pubDate ? new Date(item.pubDate).getTime() : lastFetched
-        const thumbnail = redditFeedThumbnail(item)
-        return {
-          id,
-          feedId,
-          title: item.title?.trim() || '(No title)',
-          link: item.link || '',
-          pubDate: isNaN(pubDate) ? lastFetched : pubDate,
-          content: rawContent,
-          snippet: truncate(cleanHtml(rawSnippet), 300),
-          author: item.creator || item.author || undefined,
-          guid,
-          thumbnail
-        }
-      })
+      const articles: ParsedArticle[] = items
+        .filter(
+          (item: any) =>
+            !hasRedditRemovalMarker(
+              item.title,
+              item.contentSnippet || cleanHtml(item['content:encoded'] || item.content || '')
+            )
+        )
+        .map((item: any) => {
+          const rawGuid = item.guid || item.id || item.link || item.title || String(Math.random())
+          const guid = getRedditGuid(rawGuid) || rawGuid
+          const id = makeId(feedId, guid)
+          const rawContent = item['content:encoded'] || item.content || item.contentSnippet || ''
+          const rawSnippet = item.contentSnippet || cleanHtml(rawContent)
+          const pubDate = item.pubDate ? new Date(item.pubDate).getTime() : lastFetched
+          const thumbnail = redditFeedThumbnail(item)
+          return {
+            id,
+            feedId,
+            title: item.title?.trim() || '(No title)',
+            link: item.link || '',
+            pubDate: isNaN(pubDate) ? lastFetched : pubDate,
+            content: rawContent,
+            snippet: truncate(cleanHtml(rawSnippet), 300),
+            author: item.creator || item.author || undefined,
+            guid,
+            thumbnail
+          }
+        })
       if (items.length > 0) return { feedId, articles, lastFetched }
     } catch (err) {
       console.warn(`[Worker] Reddit RSS fallback failed for ${rssUrl}:`, err)
@@ -308,18 +339,30 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
       const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
       const parsed = xmlParser.parse(text)
       const channel = parsed.rss?.channel || parsed.feed || parsed
-      const rawItems = Array.isArray(channel.item) ? channel.item :
-                       Array.isArray(channel.entry) ? channel.entry :
-                       channel.item ? [channel.item] :
-                       channel.entry ? [channel.entry] : []
+      const rawItems = Array.isArray(channel.item)
+        ? channel.item
+        : Array.isArray(channel.entry)
+          ? channel.entry
+          : channel.item
+            ? [channel.item]
+            : channel.entry
+              ? [channel.entry]
+              : []
       const items: any[] = []
       rawItems.forEach((item: any) => {
         const title = item.title?.['#text'] || item.title || 'Untitled'
         const link = item.link?.['@_href'] || item.link || ''
         const ytDesc = extractYouTubeDescription(item)
-        const content = ytDesc || item['content:encoded'] || item.content?.['#text'] || item.content || item.description || ''
+        const content =
+          ytDesc ||
+          item['content:encoded'] ||
+          item.content?.['#text'] ||
+          item.content ||
+          item.description ||
+          ''
         const pubDate = item.pubDate || item.published || item.updated || ''
-        const guid = getYouTubeCanonicalGuid(item) || item.guid?.['#text'] || item.guid || item.id || link
+        const guid =
+          getYouTubeCanonicalGuid(item) || item.guid?.['#text'] || item.guid || item.id || link
         items.push({
           ...item,
           title,
@@ -335,72 +378,101 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
       try {
         feed = await parser.parseURL(targetUrl)
       } catch (err) {
-      console.error(`[Worker] Standard RSS parsing failed for ${targetUrl}, trying robust fallback...`, err)
-      const resp = await fetchWithTimeout(targetUrl)
-      let text = await resp.text()
+        console.error(
+          `[Worker] Standard RSS parsing failed for ${targetUrl}, trying robust fallback...`,
+          err
+        )
+        const resp = await fetchWithTimeout(targetUrl)
+        let text = await resp.text()
 
-      if (text.trim().toLowerCase().startsWith('<!doctype html') || text.trim().toLowerCase().startsWith('<html')) {
-        const rssLinkMatch = text.match(/<link[^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+href=["']([^"']+)["']/i) ||
-                             text.match(/<link[^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+rel=["']alternate["'][^>]+href=["']([^"']+)["']/i) ||
-                             text.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["']/i)
-        if (rssLinkMatch && rssLinkMatch[2]) {
-          let discoveredUrl = rssLinkMatch[2]
-          if (!discoveredUrl.startsWith('http')) {
-            const baseUrl = new URL(targetUrl)
-            discoveredUrl = new URL(discoveredUrl, baseUrl.origin).href
-          }
-          const subResp = await fetchWithTimeout(discoveredUrl)
-          if (subResp.ok) text = await subResp.text()
-        } else {
-          const lowerUrl = targetUrl.toLowerCase()
-          if (lowerUrl.endsWith('/rss') || lowerUrl.endsWith('/rss/')) {
-            const guessUrl = lowerUrl.endsWith('/') ? `${targetUrl}feed` : `${targetUrl}/feed`
-            const guessResp = await fetchWithTimeout(guessUrl)
-            if (guessResp.ok) text = await guessResp.text()
+        if (
+          text.trim().toLowerCase().startsWith('<!doctype html') ||
+          text.trim().toLowerCase().startsWith('<html')
+        ) {
+          const rssLinkMatch =
+            text.match(
+              /<link[^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+href=["']([^"']+)["']/i
+            ) ||
+            text.match(
+              /<link[^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+rel=["']alternate["'][^>]+href=["']([^"']+)["']/i
+            ) ||
+            text.match(
+              /<link[^>]+href=["']([^"']+)["'][^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["']/i
+            )
+          if (rssLinkMatch && rssLinkMatch[2]) {
+            let discoveredUrl = rssLinkMatch[2]
+            if (!discoveredUrl.startsWith('http')) {
+              const baseUrl = new URL(targetUrl)
+              discoveredUrl = new URL(discoveredUrl, baseUrl.origin).href
+            }
+            const subResp = await fetchWithTimeout(discoveredUrl)
+            if (subResp.ok) text = await subResp.text()
+          } else {
+            const lowerUrl = targetUrl.toLowerCase()
+            if (lowerUrl.endsWith('/rss') || lowerUrl.endsWith('/rss/')) {
+              const guessUrl = lowerUrl.endsWith('/') ? `${targetUrl}feed` : `${targetUrl}/feed`
+              const guessResp = await fetchWithTimeout(guessUrl)
+              if (guessResp.ok) text = await guessResp.text()
+            }
           }
         }
-      }
 
-      const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
-      const parsed = xmlParser.parse(text)
-      const channel = parsed.rss?.channel || parsed.feed || parsed
-      const rawItems = Array.isArray(channel.item) ? channel.item : 
-                       Array.isArray(channel.entry) ? channel.entry : 
-                       channel.item ? [channel.item] : 
-                       channel.entry ? [channel.entry] : []
-      
-      const items: any[] = []
-      rawItems.forEach((item: any) => {
-        const title = item.title?.['#text'] || item.title || 'Untitled'
-        const link = item.link?.['@_href'] || item.link || ''
-        const ytDesc = extractYouTubeDescription(item)
-        const content = ytDesc || item['content:encoded'] || item.content?.['#text'] || item.content || item.description || ''
-        const pubDate = item.pubDate || item.published || item.updated || ''
-        const guid = getYouTubeCanonicalGuid(item) || item.guid?.['#text'] || item.guid || item.id || link
-        items.push({
-          ...item,
-          title,
-          link,
-          content,
-          contentSnippet: truncate(cleanHtml(content), 400),
-          pubDate,
-          guid
+        const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
+        const parsed = xmlParser.parse(text)
+        const channel = parsed.rss?.channel || parsed.feed || parsed
+        const rawItems = Array.isArray(channel.item)
+          ? channel.item
+          : Array.isArray(channel.entry)
+            ? channel.entry
+            : channel.item
+              ? [channel.item]
+              : channel.entry
+                ? [channel.entry]
+                : []
+
+        const items: any[] = []
+        rawItems.forEach((item: any) => {
+          const title = item.title?.['#text'] || item.title || 'Untitled'
+          const link = item.link?.['@_href'] || item.link || ''
+          const ytDesc = extractYouTubeDescription(item)
+          const content =
+            ytDesc ||
+            item['content:encoded'] ||
+            item.content?.['#text'] ||
+            item.content ||
+            item.description ||
+            ''
+          const pubDate = item.pubDate || item.published || item.updated || ''
+          const guid =
+            getYouTubeCanonicalGuid(item) || item.guid?.['#text'] || item.guid || item.id || link
+          items.push({
+            ...item,
+            title,
+            link,
+            content,
+            contentSnippet: truncate(cleanHtml(content), 400),
+            pubDate,
+            guid
+          })
         })
-      })
 
-      if (items.length === 0) {
-        if (text.trim().toLowerCase().startsWith('<!doctype html') || text.trim().toLowerCase().startsWith('<html')) {
-          throw new Error('The URL provided is a webpage, not an RSS feed.')
+        if (items.length === 0) {
+          if (
+            text.trim().toLowerCase().startsWith('<!doctype html') ||
+            text.trim().toLowerCase().startsWith('<html')
+          ) {
+            throw new Error('The URL provided is a webpage, not an RSS feed.')
+          }
+          throw err
         }
-        throw err
+        feed = { items }
       }
-      feed = { items }
     }
-  }
 
-    const articles: ParsedArticle[] = (feed.items || []).slice(0, 100).map(item => {
+    const articles: ParsedArticle[] = (feed.items || []).slice(0, 100).map((item) => {
       const ytGuid = getYouTubeCanonicalGuid(item)
-      const guid = ytGuid || item.guid || item.id || item.link || item.title || String(Math.random())
+      const guid =
+        ytGuid || item.guid || item.id || item.link || item.title || String(Math.random())
       const id = makeId(feedId, guid)
       let rawContent = item['content:encoded'] || item.content || item.contentSnippet || ''
       let rawSnippet = item.contentSnippet || cleanHtml(rawContent)
@@ -417,7 +489,8 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
           (item.ytVideoId ? String(item.ytVideoId) : null)
         const ytDesc = extractYouTubeDescription(item)
         const views = extractYouTubeViews(item)
-        const authorName = typeof item.author === 'object' ? item.author?.name : (item.creator || item.author)
+        const authorName =
+          typeof item.author === 'object' ? item.author?.name : item.creator || item.author
 
         if (videoId) {
           link = `https://www.youtube.com/watch?v=${videoId}`
@@ -445,7 +518,10 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
         pubDate: isNaN(pubDate) ? lastFetched : pubDate,
         content: rawContent,
         snippet: truncate(cleanHtml(rawSnippet), 400),
-        author: typeof item.author === 'object' ? item.author?.name : (item.creator || item.author || undefined),
+        author:
+          typeof item.author === 'object'
+            ? item.author?.name
+            : item.creator || item.author || undefined,
         guid,
         thumbnail
       }
@@ -463,7 +539,7 @@ async function run(): Promise<void> {
   // Process in batches for controlled concurrency
   for (let i = 0; i < feeds.length; i += concurrency) {
     const batch = feeds.slice(i, i + concurrency)
-    const results = await Promise.all(batch.map(f => fetchFeed(f.id, f.url)))
+    const results = await Promise.all(batch.map((f) => fetchFeed(f.id, f.url)))
     for (const result of results) {
       parentPort!.postMessage(result)
     }
@@ -472,6 +548,6 @@ async function run(): Promise<void> {
   parentPort!.postMessage({ done: true })
 }
 
-run().catch(err => {
+run().catch((err) => {
   parentPort!.postMessage({ error: String(err), done: true })
 })

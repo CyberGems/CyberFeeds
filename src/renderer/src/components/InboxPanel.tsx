@@ -49,15 +49,21 @@ export default function InboxPanel(): JSX.Element {
     })
   }, [])
 
-  const handleStar = useCallback(async (id: string, starred: boolean): Promise<void> => {
-    setArticles((prev) => prev.map((a) => (a.id === id ? { ...a, starred: starred ? 1 : 0 } : a)))
-    await starArticle(id, starred)
-  }, [starArticle])
+  const handleStar = useCallback(
+    async (id: string, starred: boolean): Promise<void> => {
+      setArticles((prev) => prev.map((a) => (a.id === id ? { ...a, starred: starred ? 1 : 0 } : a)))
+      await starArticle(id, starred)
+    },
+    [starArticle]
+  )
 
-  const handleMarkRead = useCallback(async (id: string, read: boolean): Promise<void> => {
-    setArticles((prev) => prev.map((a) => (a.id === id ? { ...a, read: read ? 1 : 0 } : a)))
-    await markRead(id, read)
-  }, [markRead])
+  const handleMarkRead = useCallback(
+    async (id: string, read: boolean): Promise<void> => {
+      setArticles((prev) => prev.map((a) => (a.id === id ? { ...a, read: read ? 1 : 0 } : a)))
+      await markRead(id, read)
+    },
+    [markRead]
+  )
 
   // Group by feed, memoized
   const grouped = useMemo(
@@ -134,26 +140,32 @@ export default function InboxPanel(): JSX.Element {
                           onClick={(e) => {
                             if (e.ctrlKey || e.metaKey) {
                               e.stopPropagation()
-                              useTabsStore.getState().openTab(
-                                { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
-                                false
-                              )
+                              useTabsStore
+                                .getState()
+                                .openTab(
+                                  { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
+                                  false
+                                )
                               return
                             }
-                            useTabsStore.getState().openTab(
-                              { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
-                              true
-                            )
+                            useTabsStore
+                              .getState()
+                              .openTab(
+                                { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
+                                true
+                              )
                             closePanel()
                           }}
                           onAuxClick={(e) => {
                             if (e.button === 1) {
                               e.preventDefault()
                               e.stopPropagation()
-                              useTabsStore.getState().openTab(
-                                { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
-                                false
-                              )
+                              useTabsStore
+                                .getState()
+                                .openTab(
+                                  { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
+                                  false
+                                )
                             }
                           }}
                         >

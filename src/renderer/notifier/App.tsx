@@ -1,6 +1,20 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, useCallback } from 'react'
-import { X, ExternalLink, ChevronDown, Bell, BellOff, Clock, Check, Eye, Settings } from 'lucide-react'
-import type { NotificationDisplayMode, NotificationHistoryItem, NotificationSettings } from '@shared/types'
+import {
+  X,
+  ExternalLink,
+  ChevronDown,
+  Bell,
+  BellOff,
+  Clock,
+  Check,
+  Eye,
+  Settings
+} from 'lucide-react'
+import type {
+  NotificationDisplayMode,
+  NotificationHistoryItem,
+  NotificationSettings
+} from '@shared/types'
 import type { TranslationCatalog } from '@shared/translations'
 import { getTranslations } from '@shared/translations'
 import { intlLocale, isSupportedLanguage, resolveLanguage } from '@shared/languages'
@@ -116,7 +130,7 @@ type Action =
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'SET_STACK': {
-      const isNewBatch = action.isNewBatch ?? (state.stack.length === 0)
+      const isNewBatch = action.isNewBatch ?? state.stack.length === 0
       return {
         stack: action.stack,
         settings: action.settings,
@@ -164,11 +178,14 @@ export default function NotifierApp(): JSX.Element {
       receivedThemeUpdate = true
       applyNotifierTheme(theme)
     })
-    void window.api.getSettings().then((settings: { theme?: string }) => {
-      if (!receivedThemeUpdate) applyNotifierTheme(settings.theme)
-    }).catch(() => {
-      applyNotifierTheme(undefined)
-    })
+    void window.api
+      .getSettings()
+      .then((settings: { theme?: string }) => {
+        if (!receivedThemeUpdate) applyNotifierTheme(settings.theme)
+      })
+      .catch(() => {
+        applyNotifierTheme(undefined)
+      })
     return unsubscribe
   }, [])
   const stackLengthRef = useRef(0)
@@ -265,8 +282,8 @@ export default function NotifierApp(): JSX.Element {
   const requestResume = useCallback((): void => {
     if (!isHovering.current) return
     const seq = ++hoverSeqRef.current
-    void window.api.isCursorOverNotifierWindow
-      ?.()
+    void window.api
+      .isCursorOverNotifierWindow?.()
       .then((over) => {
         if (seq !== hoverSeqRef.current) return
         if (!over && isHovering.current) resumeTimer()
@@ -379,7 +396,8 @@ export default function NotifierApp(): JSX.Element {
         const displayMode: NotificationDisplayMode =
           resolvedDisplayMode === 'compact' || resolvedDisplayMode === 'detailed'
             ? resolvedDisplayMode
-            : payloadSettings.displayMode === 'compact' || payloadSettings.displayMode === 'detailed'
+            : payloadSettings.displayMode === 'compact' ||
+                payloadSettings.displayMode === 'detailed'
               ? payloadSettings.displayMode
               : 'detailed'
         const isNewBatch = stackLengthRef.current === 0
@@ -483,8 +501,8 @@ export default function NotifierApp(): JSX.Element {
     const id = setInterval(() => {
       if (!isHovering.current) return
       const seq = hoverSeqRef.current
-      void window.api.isCursorOverNotifierWindow
-        ?.()
+      void window.api
+        .isCursorOverNotifierWindow?.()
         .then((over) => {
           if (seq !== hoverSeqRef.current) return
           if (!over && isHovering.current) resumeTimer()
@@ -590,37 +608,46 @@ export default function NotifierApp(): JSX.Element {
       clearTimeout(timer2)
       clearTimeout(timer3)
     }
-  }, [state.stack, state.settings?.maxStack, state.displayMode, computeBelowCount, measureAndResize])
+  }, [
+    state.stack,
+    state.settings?.maxStack,
+    state.displayMode,
+    computeBelowCount,
+    measureAndResize
+  ])
 
   const [dismissingIds, setDismissingIds] = useState<Set<string>>(() => new Set())
 
-  const handleDismiss = useCallback((id: string, onAfterDismiss?: () => void): void => {
-    setDismissingIds((prev) => {
-      if (prev.has(id)) return prev
-      const next = new Set(prev)
-      next.add(id)
-      return next
-    })
-
-    setTimeout(() => {
-      dispatch({ type: 'DISMISS', id })
+  const handleDismiss = useCallback(
+    (id: string, onAfterDismiss?: () => void): void => {
       setDismissingIds((prev) => {
+        if (prev.has(id)) return prev
         const next = new Set(prev)
-        next.delete(id)
+        next.add(id)
         return next
       })
-      if (state.stack.length <= 1) {
-        hoverSeqRef.current += 1
-        isHovering.current = false
-        setIsHovered(false)
-        stopCountdown()
-        window.api.setHover(false)
-        initialCursorPos.current = null
-      }
-      window.api.dismissNotification(id)
-      onAfterDismiss?.()
-    }, 200)
-  }, [state.stack.length, stopCountdown])
+
+      setTimeout(() => {
+        dispatch({ type: 'DISMISS', id })
+        setDismissingIds((prev) => {
+          const next = new Set(prev)
+          next.delete(id)
+          return next
+        })
+        if (state.stack.length <= 1) {
+          hoverSeqRef.current += 1
+          isHovering.current = false
+          setIsHovered(false)
+          stopCountdown()
+          window.api.setHover(false)
+          initialCursorPos.current = null
+        }
+        window.api.dismissNotification(id)
+        onAfterDismiss?.()
+      }, 200)
+    },
+    [state.stack.length, stopCountdown]
+  )
 
   const handleViewInApp = (item: NotificationHistoryItem): void => {
     if (item.feedId) {
@@ -861,152 +888,150 @@ export default function NotifierApp(): JSX.Element {
             paddingRight: scrollbarW > 0 ? 0 : 16
           }}
         >
-        {state.stack.map((item) => (
-          <div
-            key={item.id}
-            data-notif-item="true"
-            className={`notif-card ${isCompact ? 'is-compact' : ''} ${dismissingIds.has(item.id) ? 'dismissing' : ''}`}
-            onClick={() => handleOpen(item)}
-          >
-            {!isCompact && item.thumbnail && state.settings?.showThumbnails && (
-              <div className="notif-thumbnail">
-                <img
-                  src={decodeThumbnailEntities(item.thumbnail)}
-                  alt=""
-                  loading="lazy"
-                  onError={(e) => {
-                    ;(e.target as HTMLImageElement).parentElement!.style.display = 'none'
-                  }}
-                />
-              </div>
-            )}
-            <div className="notif-header">
-              <FeedIcon icon={item.icon} feedName={item.feedName} />
-              <div style={{ flex: 1, minWidth: 0, display: 'inline-flex' }}>
-                <Tooltip label={item.feedName} placement="top">
-                  <span className="notif-feed" style={{ flex: '0 1 auto' }}>
-                    {item.feedName}
-                  </span>
+          {state.stack.map((item) => (
+            <div
+              key={item.id}
+              data-notif-item="true"
+              className={`notif-card ${isCompact ? 'is-compact' : ''} ${dismissingIds.has(item.id) ? 'dismissing' : ''}`}
+              onClick={() => handleOpen(item)}
+            >
+              {!isCompact && item.thumbnail && state.settings?.showThumbnails && (
+                <div className="notif-thumbnail">
+                  <img
+                    src={decodeThumbnailEntities(item.thumbnail)}
+                    alt=""
+                    loading="lazy"
+                    onError={(e) => {
+                      ;(e.target as HTMLImageElement).parentElement!.style.display = 'none'
+                    }}
+                  />
+                </div>
+              )}
+              <div className="notif-header">
+                <FeedIcon icon={item.icon} feedName={item.feedName} />
+                <div style={{ flex: 1, minWidth: 0, display: 'inline-flex' }}>
+                  <Tooltip label={item.feedName} placement="top">
+                    <span className="notif-feed" style={{ flex: '0 1 auto' }}>
+                      {item.feedName}
+                    </span>
+                  </Tooltip>
+                </div>
+                <Tooltip label={t.notifier.dismissTooltip} placement="bottom">
+                  <button
+                    type="button"
+                    className="notif-close"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleDismiss(item.id)
+                    }}
+                  >
+                    <X size={12} />
+                  </button>
                 </Tooltip>
               </div>
-              <Tooltip label={t.notifier.dismissTooltip} placement="bottom">
-                <button
-                  type="button"
-                  className="notif-close"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleDismiss(item.id)
-                  }}
-                >
-                  <X size={12} />
-                </button>
-              </Tooltip>
-            </div>
-            <Tooltip label={cardOpenTooltip} placement="bottom">
-              <div className="notif-content-wrap">
-                <div className="notif-title-row">
-                  <div className="notif-title">{item.title}</div>
-                </div>
-                {!isCompact && item.body && (
-                  <div className="notif-body">
-                    {item.body}
+              <Tooltip label={cardOpenTooltip} placement="bottom">
+                <div className="notif-content-wrap">
+                  <div className="notif-title-row">
+                    <div className="notif-title">{item.title}</div>
                   </div>
-                )}
-              </div>
-            </Tooltip>
-            <div className="notif-actions" onClick={(e) => e.stopPropagation()}>
-              <Tooltip label={t.notifier.markReadTooltip} placement="bottom">
-                <button
-                  type="button"
-                  className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
-                  aria-label={t.notifier.markRead}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                  onClick={() => {
-                    window.api.markNotificationRead(item.articleId || '')
-                    handleDismiss(item.id)
-                  }}
-                >
-                  <Check size={11} />
-                  <span className="notif-action-label">{t.notifier.markRead}</span>
-                </button>
+                  {!isCompact && item.body && <div className="notif-body">{item.body}</div>}
+                </div>
               </Tooltip>
-              {item.feedId && (
+              <div className="notif-actions" onClick={(e) => e.stopPropagation()}>
+                <Tooltip label={t.notifier.markReadTooltip} placement="bottom">
+                  <button
+                    type="button"
+                    className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
+                    aria-label={t.notifier.markRead}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                    onClick={() => {
+                      window.api.markNotificationRead(item.articleId || '')
+                      handleDismiss(item.id)
+                    }}
+                  >
+                    <Check size={11} />
+                    <span className="notif-action-label">{t.notifier.markRead}</span>
+                  </button>
+                </Tooltip>
+                {item.feedId && (
+                  <Tooltip
+                    label={
+                      confirmMuteFeedId === item.feedId
+                        ? t.notifier.confirmMuteTooltip
+                        : t.notifier.muteTooltip
+                    }
+                    placement="bottom"
+                  >
+                    <button
+                      type="button"
+                      className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
+                      aria-label={
+                        confirmMuteFeedId === item.feedId ? t.notifier.confirmMute : t.notifier.mute
+                      }
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        ...(confirmMuteFeedId === item.feedId
+                          ? {
+                              borderColor: '#e3b341',
+                              color: '#e3b341',
+                              background: 'rgba(227, 179, 65, 0.15)',
+                              fontWeight: 600
+                            }
+                          : {})
+                      }}
+                      onClick={() => handleMuteClick(item.feedId!)}
+                    >
+                      <BellOff size={11} />
+                      <span className="notif-action-label">
+                        {confirmMuteFeedId === item.feedId
+                          ? t.notifier.confirmMute
+                          : t.notifier.mute}
+                      </span>
+                    </button>
+                  </Tooltip>
+                )}
+                {item.feedId && (
+                  <Tooltip label={t.notifier.viewTooltip} placement="bottom">
+                    <button
+                      type="button"
+                      className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
+                      aria-label={t.notifier.view}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      onClick={() => handleViewInApp(item)}
+                    >
+                      <Eye size={11} />
+                      <span className="notif-action-label">{t.notifier.view}</span>
+                    </button>
+                  </Tooltip>
+                )}
+                {item.link && (
+                  <Tooltip label={t.notifier.openTooltip} placement="bottom">
+                    <button
+                      type="button"
+                      className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
+                      aria-label={t.notifier.open}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      onClick={() => handleOpenInBrowser(item)}
+                    >
+                      <ExternalLink size={11} />
+                      <span className="notif-action-label">{t.notifier.open}</span>
+                    </button>
+                  </Tooltip>
+                )}
                 <Tooltip
-                  label={
-                    confirmMuteFeedId === item.feedId
-                      ? t.notifier.confirmMuteTooltip
-                      : t.notifier.muteTooltip
-                  }
+                  label={t.notifier.receivedAt.replace(
+                    '{time}',
+                    formatAbsoluteTime(getReceivedAt(item), intlLocale(lang))
+                  )}
                   placement="bottom"
                 >
-                  <button
-                    type="button"
-                    className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
-                    aria-label={
-                      confirmMuteFeedId === item.feedId ? t.notifier.confirmMute : t.notifier.mute
-                    }
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      ...(confirmMuteFeedId === item.feedId
-                        ? {
-                            borderColor: '#e3b341',
-                            color: '#e3b341',
-                            background: 'rgba(227, 179, 65, 0.15)',
-                            fontWeight: 600
-                          }
-                        : {})
-                    }}
-                    onClick={() => handleMuteClick(item.feedId!)}
-                  >
-                    <BellOff size={11} />
-                    <span className="notif-action-label">
-                      {confirmMuteFeedId === item.feedId ? t.notifier.confirmMute : t.notifier.mute}
-                    </span>
-                  </button>
+                  <span className="notif-time">{formatReceivedAt(getReceivedAt(item), t)}</span>
                 </Tooltip>
-              )}
-              {item.feedId && (
-                <Tooltip label={t.notifier.viewTooltip} placement="bottom">
-                  <button
-                    type="button"
-                    className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
-                    aria-label={t.notifier.view}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                    onClick={() => handleViewInApp(item)}
-                  >
-                    <Eye size={11} />
-                    <span className="notif-action-label">{t.notifier.view}</span>
-                  </button>
-                </Tooltip>
-              )}
-              {item.link && (
-                <Tooltip label={t.notifier.openTooltip} placement="bottom">
-                  <button
-                    type="button"
-                    className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
-                    aria-label={t.notifier.open}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                    onClick={() => handleOpenInBrowser(item)}
-                  >
-                    <ExternalLink size={11} />
-                    <span className="notif-action-label">{t.notifier.open}</span>
-                  </button>
-                </Tooltip>
-              )}
-              <Tooltip
-                label={t.notifier.receivedAt.replace(
-                  '{time}',
-                  formatAbsoluteTime(getReceivedAt(item), intlLocale(lang))
-                )}
-                placement="bottom"
-              >
-                <span className="notif-time">{formatReceivedAt(getReceivedAt(item), t)}</span>
-              </Tooltip>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
         </div>
         {/* "More" floating indicator with gradient fade over the peek area - excludes scrollbar area */}
         {showMoreIndicator && (

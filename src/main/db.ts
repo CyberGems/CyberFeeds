@@ -1,7 +1,17 @@
 import Database from 'better-sqlite3'
 import { app } from 'electron'
 import path from 'path'
-import type { Folder, Feed, Article, AppSettings, BackupData, NotificationHistoryItem, WindowState, CleanupScope, KeyboardShortcuts } from './types'
+import type {
+  Folder,
+  Feed,
+  Article,
+  AppSettings,
+  BackupData,
+  NotificationHistoryItem,
+  WindowState,
+  CleanupScope,
+  KeyboardShortcuts
+} from './types'
 import { DEFAULT_SETTINGS } from './types'
 import { hasRedditRemovalMarker, isRedditSourceUrl } from '../shared/reddit'
 import { normalizeSearchText } from '../shared/search-text'
@@ -26,10 +36,14 @@ export function initDb(): void {
 }
 
 function createVisibilityViews(): void {
-  db.function('reddit_removal_marker', { deterministic: true }, (title: string | null, body: string | null) =>
-    Number(hasRedditRemovalMarker(title, body)))
+  db.function(
+    'reddit_removal_marker',
+    { deterministic: true },
+    (title: string | null, body: string | null) => Number(hasRedditRemovalMarker(title, body))
+  )
   db.function('reddit_source', { deterministic: true }, (url: string | null) =>
-    Number(isRedditSourceUrl(url)))
+    Number(isRedditSourceUrl(url))
+  )
 
   // Hide placeholders stored by older versions while retaining the underlying rows.
   // Check feed provenance only when the article or notification has a removal marker.
@@ -51,14 +65,38 @@ function createVisibilityViews(): void {
 }
 
 function migrate(): void {
-  try { db.exec('ALTER TABLE articles ADD COLUMN thumbnail TEXT') } catch { /* already exists */ }
-  try { db.exec('ALTER TABLE articles ADD COLUMN deletedAt INTEGER') } catch { /* already exists */ }
-  try { db.exec('ALTER TABLE notification_history ADD COLUMN thumbnail TEXT') } catch { /* already exists */ }
+  try {
+    db.exec('ALTER TABLE articles ADD COLUMN thumbnail TEXT')
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec('ALTER TABLE articles ADD COLUMN deletedAt INTEGER')
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec('ALTER TABLE notification_history ADD COLUMN thumbnail TEXT')
+  } catch {
+    /* already exists */
+  }
   // Receipt time of the notification (distinct from the article publication time).
   // Legacy rows keep NULL and fall back to `createdAt` when queried.
-  try { db.exec('ALTER TABLE notification_history ADD COLUMN receivedAt INTEGER') } catch { /* already exists */ }
-  try { db.exec('ALTER TABLE feeds ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0') } catch { /* already exists */ }
-  try { db.exec('CREATE INDEX IF NOT EXISTS idx_articles_deleted ON articles(deletedAt)') } catch { /* already exists */ }
+  try {
+    db.exec('ALTER TABLE notification_history ADD COLUMN receivedAt INTEGER')
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec('ALTER TABLE feeds ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0')
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec('CREATE INDEX IF NOT EXISTS idx_articles_deleted ON articles(deletedAt)')
+  } catch {
+    /* already exists */
+  }
   try {
     // Deduplicate any existing duplicate articles (keeping the earliest)
     db.exec(`
@@ -74,7 +112,9 @@ function migrate(): void {
         END
       );
     `)
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   try {
     // Deduplicate notification history
     db.exec(`
@@ -85,31 +125,59 @@ function migrate(): void {
         GROUP BY feedName, link, title
       );
     `)
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   try {
     const shortcuts = JSON.stringify(DEFAULT_SETTINGS.shortcuts)
-    db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run('shortcuts', shortcuts)
-  } catch { /* already exists */ }
+    db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run(
+      'shortcuts',
+      shortcuts
+    )
+  } catch {
+    /* already exists */
+  }
   try {
     const mig = db.prepare('SELECT value FROM settings WHERE key = ?').get('mig_poll_unfocused_v2')
     if (!mig) {
-      const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as { value: string } | undefined
+      const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as
+        { value: string } | undefined
       if (row) {
         const parsed = JSON.parse(row.value)
         parsed.pollOnlyWhenUnfocused = false
         db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(JSON.stringify(parsed), 'app')
       }
-      db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('mig_poll_unfocused_v2', '1')
+      db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
+        'mig_poll_unfocused_v2',
+        '1'
+      )
     }
-  } catch { /* ignore */ }
-  try { db.exec('ALTER TABLE articles ADD COLUMN hasVideo INTEGER NOT NULL DEFAULT 0') } catch { /* already exists */ }
-  try { db.exec('CREATE INDEX IF NOT EXISTS idx_articles_has_video ON articles(hasVideo, pubDate DESC)') } catch { /* already exists */ }
+  } catch {
+    /* ignore */
+  }
   try {
-    const migVideo = db.prepare('SELECT value FROM settings WHERE key = ?').get('mig_articles_has_video_v1')
+    db.exec('ALTER TABLE articles ADD COLUMN hasVideo INTEGER NOT NULL DEFAULT 0')
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec('CREATE INDEX IF NOT EXISTS idx_articles_has_video ON articles(hasVideo, pubDate DESC)')
+  } catch {
+    /* already exists */
+  }
+  try {
+    const migVideo = db
+      .prepare('SELECT value FROM settings WHERE key = ?')
+      .get('mig_articles_has_video_v1')
     if (!migVideo) {
       const videoClause = buildVideoClause()
-      db.prepare(`UPDATE articles SET hasVideo = 1 WHERE deletedAt IS NULL ${videoClause.sql}`).run(...videoClause.params)
-      db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('mig_articles_has_video_v1', '1')
+      db.prepare(`UPDATE articles SET hasVideo = 1 WHERE deletedAt IS NULL ${videoClause.sql}`).run(
+        ...videoClause.params
+      )
+      db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
+        'mig_articles_has_video_v1',
+        '1'
+      )
     }
   } catch (err) {
     console.warn('[DB] Failed to run mig_articles_has_video_v1:', err)
@@ -208,11 +276,21 @@ function createSchema(): void {
       FROM notification_history
       WHERE articleId IS NOT NULL OR link IS NOT NULL;
     `)
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 
   // Mixed-DPI restore: remember which monitor the window was on
-  try { db.exec('ALTER TABLE window_state ADD COLUMN displayId INTEGER') } catch { /* already exists */ }
-  try { db.exec('ALTER TABLE window_state ADD COLUMN displayBounds TEXT') } catch { /* already exists */ }
+  try {
+    db.exec('ALTER TABLE window_state ADD COLUMN displayId INTEGER')
+  } catch {
+    /* already exists */
+  }
+  try {
+    db.exec('ALTER TABLE window_state ADD COLUMN displayBounds TEXT')
+  } catch {
+    /* already exists */
+  }
 
   // Seed default settings if empty
   const count = (db.prepare('SELECT COUNT(*) as c FROM settings').get() as { c: number }).c
@@ -230,7 +308,9 @@ export function getFolders(): Folder[] {
 
 export function addFolder(folder: Folder): void {
   db.prepare('INSERT INTO folders (id, name, sortOrder) VALUES (?, ?, ?)').run(
-    folder.id, folder.name, folder.sortOrder
+    folder.id,
+    folder.name,
+    folder.sortOrder
   )
 }
 
@@ -262,10 +342,22 @@ export function getFeeds(): Feed[] {
 }
 
 export function addFeed(feed: Feed): void {
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO feeds (id, title, url, link, folderId, icon, lastFetched, errorCount, disabled)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(feed.id, feed.title, feed.url, feed.link ?? null, feed.folderId, feed.icon ?? null, feed.lastFetched ?? null, feed.errorCount, feed.disabled ? 1 : 0)
+  `
+  ).run(
+    feed.id,
+    feed.title,
+    feed.url,
+    feed.link ?? null,
+    feed.folderId,
+    feed.icon ?? null,
+    feed.lastFetched ?? null,
+    feed.errorCount,
+    feed.disabled ? 1 : 0
+  )
 }
 
 export function addFeeds(feeds: Feed[]): void {
@@ -335,7 +427,9 @@ export function getFeedById(id: string): Feed | undefined {
  * The browser will resolve the actual favicon images lazily.
  */
 export function backfillFavicons(): void {
-  const feeds = db.prepare('SELECT id, url, link FROM feeds WHERE icon IS NULL OR icon = ?').all('') as Feed[]
+  const feeds = db
+    .prepare('SELECT id, url, link FROM feeds WHERE icon IS NULL OR icon = ?')
+    .all('') as Feed[]
   if (feeds.length === 0) return
 
   const stmt = db.prepare('UPDATE feeds SET icon = ? WHERE id = ?')
@@ -346,7 +440,9 @@ export function backfillFavicons(): void {
         const domain = new URL(base).hostname
         const icon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
         stmt.run(icon, feed.id)
-      } catch { /* skip invalid URLs */ }
+      } catch {
+        /* skip invalid URLs */
+      }
     }
   })
   update()
@@ -466,7 +562,8 @@ function buildSearchClause(search: string): { sql: string; params: string[] } {
   }
 }
 
-const ARTICLE_FILTER_SOURCE = 'FROM visible_articles a LEFT JOIN feeds f ON a.feedId = f.id WHERE 1=1'
+const ARTICLE_FILTER_SOURCE =
+  'FROM visible_articles a LEFT JOIN feeds f ON a.feedId = f.id WHERE 1=1'
 
 function buildArticleFilters(query: ArticleQuery): { sql: string; params: (string | number)[] } {
   const {
@@ -485,10 +582,19 @@ function buildArticleFilters(query: ArticleQuery): { sql: string; params: (strin
   const params: (string | number)[] = []
 
   sql += trashOnly ? ' AND a.deletedAt IS NOT NULL' : ' AND a.deletedAt IS NULL'
-  if (feedId) { sql += ' AND a.feedId = ?'; params.push(feedId) }
-  if (unreadOnly) { sql += ' AND a.read = 0' }
-  if (readOnly) { sql += ' AND a.read = 1' }
-  if (starredOnly) { sql += ' AND a.starred = 1' }
+  if (feedId) {
+    sql += ' AND a.feedId = ?'
+    params.push(feedId)
+  }
+  if (unreadOnly) {
+    sql += ' AND a.read = 0'
+  }
+  if (readOnly) {
+    sql += ' AND a.read = 1'
+  }
+  if (starredOnly) {
+    sql += ' AND a.starred = 1'
+  }
   if (search) {
     const searchClause = buildSearchClause(search)
     sql += searchClause.sql
@@ -562,7 +668,9 @@ export interface FeedArticleCounts {
 }
 
 export function getUnreadCountByFeed(): FeedArticleCounts {
-  const rows = db.prepare(`
+  const rows = db
+    .prepare(
+      `
     SELECT feedId,
            COUNT(*) as total,
            SUM(CASE WHEN starred = 1 THEN 1 ELSE 0 END) as starred,
@@ -570,7 +678,9 @@ export function getUnreadCountByFeed(): FeedArticleCounts {
     FROM visible_articles
     WHERE deletedAt IS NULL
     GROUP BY feedId
-  `).all() as { feedId: string; total: number; starred: number; unread: number }[]
+  `
+    )
+    .all() as { feedId: string; total: number; starred: number; unread: number }[]
 
   const unread: Record<string, number> = {}
   const total: Record<string, number> = {}
@@ -586,12 +696,15 @@ export function getUnreadCountByFeed(): FeedArticleCounts {
   return { unread, total, starred, all }
 }
 
-export function insertArticles(articles: Omit<Article, 'feedTitle' | 'feedIcon'>[]): Omit<Article, 'feedTitle' | 'feedIcon'>[] {
+export function insertArticles(
+  articles: Omit<Article, 'feedTitle' | 'feedIcon'>[]
+): Omit<Article, 'feedTitle' | 'feedIcon'>[] {
   const currentSettings = getSettings()
   const muteKeywords = (currentSettings.filters?.muteKeywords ?? [])
     .map((k) => normalizeSearchText(k.trim()))
     .filter(Boolean)
-  const isAutoReadMute = currentSettings.filters?.muteAction === 'autoRead' && muteKeywords.length > 0
+  const isAutoReadMute =
+    currentSettings.filters?.muteAction === 'autoRead' && muteKeywords.length > 0
 
   const stmt = db.prepare(`
     INSERT OR IGNORE INTO articles (id, feedId, title, link, pubDate, content, snippet, author, thumbnail, read, starred, guid, hasVideo)
@@ -601,13 +714,18 @@ export function insertArticles(articles: Omit<Article, 'feedTitle' | 'feedIcon'>
   db.transaction(() => {
     for (const a of articles) {
       try {
-        if (hasRedditRemovalMarker(a.title, a.snippet) &&
-          (isRedditSourceUrl(a.link) || isRedditSourceUrl(getFeedById(a.feedId)?.url))) continue
+        if (
+          hasRedditRemovalMarker(a.title, a.snippet) &&
+          (isRedditSourceUrl(a.link) || isRedditSourceUrl(getFeedById(a.feedId)?.url))
+        )
+          continue
         let initialRead = 0
         if (isAutoReadMute) {
           const title = normalizeSearchText(a.title)
           const snippet = normalizeSearchText(a.snippet)
-          initialRead = muteKeywords.some((kw) => title.includes(kw) || snippet.includes(kw)) ? 1 : 0
+          initialRead = muteKeywords.some((kw) => title.includes(kw) || snippet.includes(kw))
+            ? 1
+            : 0
         }
         const hasVid = articleHasVideo(a) ? 1 : 0
         const result = stmt.run(
@@ -639,17 +757,25 @@ export function insertArticles(articles: Omit<Article, 'feedTitle' | 'feedIcon'>
 }
 
 export function markArticleRead(id: string, read: boolean): void {
-  db.prepare('UPDATE articles SET read = ? WHERE id = ? AND deletedAt IS NULL').run(read ? 1 : 0, id)
+  db.prepare('UPDATE articles SET read = ? WHERE id = ? AND deletedAt IS NULL').run(
+    read ? 1 : 0,
+    id
+  )
 }
 
 export function deleteArticle(id: string): void {
-  db.prepare('UPDATE articles SET deletedAt = ? WHERE id = ? AND deletedAt IS NULL').run(Date.now(), id)
+  db.prepare('UPDATE articles SET deletedAt = ? WHERE id = ? AND deletedAt IS NULL').run(
+    Date.now(),
+    id
+  )
 }
 
 export function deleteArticles(ids: string[]): void {
   if (ids.length === 0) return
   const placeholders = ids.map(() => '?').join(', ')
-  db.prepare(`UPDATE articles SET deletedAt = ? WHERE id IN (${placeholders}) AND deletedAt IS NULL`).run(Date.now(), ...ids)
+  db.prepare(
+    `UPDATE articles SET deletedAt = ? WHERE id IN (${placeholders}) AND deletedAt IS NULL`
+  ).run(Date.now(), ...ids)
 }
 
 export function restoreArticle(id: string): void {
@@ -659,7 +785,9 @@ export function restoreArticle(id: string): void {
 export function restoreArticles(ids: string[]): void {
   if (ids.length === 0) return
   const placeholders = ids.map(() => '?').join(', ')
-  db.prepare(`UPDATE articles SET deletedAt = NULL WHERE id IN (${placeholders}) AND deletedAt IS NOT NULL`).run(...ids)
+  db.prepare(
+    `UPDATE articles SET deletedAt = NULL WHERE id IN (${placeholders}) AND deletedAt IS NOT NULL`
+  ).run(...ids)
 }
 
 export function restoreAllTrash(): void {
@@ -673,7 +801,9 @@ export function purgeArticle(id: string): void {
 export function purgeArticles(ids: string[]): void {
   if (ids.length === 0) return
   const placeholders = ids.map(() => '?').join(', ')
-  db.prepare(`DELETE FROM articles WHERE id IN (${placeholders}) AND deletedAt IS NOT NULL`).run(...ids)
+  db.prepare(`DELETE FROM articles WHERE id IN (${placeholders}) AND deletedAt IS NOT NULL`).run(
+    ...ids
+  )
 }
 
 export function emptyTrash(): void {
@@ -681,7 +811,11 @@ export function emptyTrash(): void {
 }
 
 export function getTrashCount(): number {
-  return (db.prepare('SELECT COUNT(*) as c FROM visible_articles WHERE deletedAt IS NOT NULL').get() as { c: number }).c
+  return (
+    db.prepare('SELECT COUNT(*) as c FROM visible_articles WHERE deletedAt IS NOT NULL').get() as {
+      c: number
+    }
+  ).c
 }
 
 export function markAllRead(feedId?: string): void {
@@ -718,22 +852,35 @@ export function unstarAllArticles(): void {
 }
 
 export function starArticle(id: string, starred: boolean): void {
-  db.prepare('UPDATE articles SET starred = ? WHERE id = ? AND deletedAt IS NULL').run(starred ? 1 : 0, id)
+  db.prepare('UPDATE articles SET starred = ? WHERE id = ? AND deletedAt IS NULL').run(
+    starred ? 1 : 0,
+    id
+  )
 }
 
 export function getArticleById(id: string): Article | undefined {
-  return db.prepare(`
+  return db
+    .prepare(
+      `
     SELECT a.*, f.title as feedTitle, f.icon as feedIcon
     FROM visible_articles a LEFT JOIN feeds f ON a.feedId = f.id
     WHERE a.id = ?
-  `).get(id) as Article | undefined
+  `
+    )
+    .get(id) as Article | undefined
 }
 
 export function fillArticleThumbnail(id: string, thumbnail: string): boolean {
-  return db.prepare(`
+  return (
+    db
+      .prepare(
+        `
     UPDATE articles SET thumbnail = ?
     WHERE id = ? AND deletedAt IS NULL AND (thumbnail IS NULL OR thumbnail = '')
-  `).run(thumbnail, id).changes > 0
+  `
+      )
+      .run(thumbnail, id).changes > 0
+  )
 }
 
 export function cleanupOldArticles(
@@ -743,9 +890,11 @@ export function cleanupOldArticles(
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000
   let query = 'DELETE FROM articles WHERE deletedAt IS NULL AND starred = 0 AND pubDate < ?'
   if (scope === 'read') {
-    query = 'DELETE FROM articles WHERE deletedAt IS NULL AND read = 1 AND starred = 0 AND pubDate < ?'
+    query =
+      'DELETE FROM articles WHERE deletedAt IS NULL AND read = 1 AND starred = 0 AND pubDate < ?'
   } else if (scope === 'unread') {
-    query = 'DELETE FROM articles WHERE deletedAt IS NULL AND read = 0 AND starred = 0 AND pubDate < ?'
+    query =
+      'DELETE FROM articles WHERE deletedAt IS NULL AND read = 0 AND starred = 0 AND pubDate < ?'
   }
   const result = db.prepare(query).run(cutoff)
   const purgedTrash = purgeOldTrash(TRASH_RETENTION_DAYS)
@@ -766,19 +915,25 @@ export function cleanupOldArticles(
 
 export function purgeOldTrash(days: number): number {
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000
-  const result = db.prepare('DELETE FROM articles WHERE deletedAt IS NOT NULL AND deletedAt < ?').run(cutoff)
+  const result = db
+    .prepare('DELETE FROM articles WHERE deletedAt IS NOT NULL AND deletedAt < ?')
+    .run(cutoff)
   return result.changes
 }
 
 export function getTodayArticles(): Article[] {
   const startOfDay = new Date()
   startOfDay.setHours(0, 0, 0, 0)
-  return db.prepare(`
+  return db
+    .prepare(
+      `
     SELECT a.*, f.title as feedTitle, f.icon as feedIcon
     FROM visible_articles a LEFT JOIN feeds f ON a.feedId = f.id
     WHERE a.deletedAt IS NULL AND a.pubDate >= ?
     ORDER BY a.pubDate DESC
-  `).all(startOfDay.getTime()) as Article[]
+  `
+    )
+    .all(startOfDay.getTime()) as Article[]
 }
 
 // ─── Notification History ──────────────────────────────────────────────────
@@ -788,28 +943,40 @@ export function getNotificationHistory(limit?: number): NotificationHistoryItem[
     typeof limit === 'number' ? limit : (getSettings().notifications?.historyLimit ?? 1000)
   if (effectiveLimit === 0) {
     return db
-      .prepare('SELECT * FROM visible_notification_history ORDER BY COALESCE(receivedAt, createdAt) DESC')
+      .prepare(
+        'SELECT * FROM visible_notification_history ORDER BY COALESCE(receivedAt, createdAt) DESC'
+      )
       .all() as NotificationHistoryItem[]
   }
   return db
-    .prepare('SELECT * FROM visible_notification_history ORDER BY COALESCE(receivedAt, createdAt) DESC LIMIT ?')
+    .prepare(
+      'SELECT * FROM visible_notification_history ORDER BY COALESCE(receivedAt, createdAt) DESC LIMIT ?'
+    )
     .all(effectiveLimit) as NotificationHistoryItem[]
 }
 
 export function getNotificationHistoryTotalCount(): number {
-  const row = db.prepare('SELECT COUNT(*) as c FROM visible_notification_history').get() as { c: number }
+  const row = db.prepare('SELECT COUNT(*) as c FROM visible_notification_history').get() as {
+    c: number
+  }
   return row ? row.c : 0
 }
 
-export function getRecentNotifications(limit = 15): (NotificationHistoryItem & { feedId?: string })[] {
-  return db.prepare(`
+export function getRecentNotifications(
+  limit = 15
+): (NotificationHistoryItem & { feedId?: string })[] {
+  return db
+    .prepare(
+      `
     SELECT nh.*, COALESCE(a.feedId, '') as feedId, COALESCE(nh.icon, f.icon, '') as icon
     FROM visible_notification_history nh
     LEFT JOIN articles a ON nh.articleId = a.id
     LEFT JOIN feeds f ON a.feedId = f.id
     ORDER BY COALESCE(nh.receivedAt, nh.createdAt) DESC
     LIMIT ?
-  `).all(limit) as (NotificationHistoryItem & { feedId?: string })[]
+  `
+    )
+    .all(limit) as (NotificationHistoryItem & { feedId?: string })[]
 }
 
 export function pruneNotificationHistory(limit: number): void {
@@ -819,7 +986,9 @@ export function pruneNotificationHistory(limit: number): void {
     const excess = total - limit
     const lastChecked = getNotificationsLastChecked()
     // First try deleting oldest seen notifications so unseen ones stay intact
-    const deletedSeen = db.prepare(`
+    const deletedSeen = db
+      .prepare(
+        `
       DELETE FROM notification_history
       WHERE id IN (
         SELECT id FROM visible_notification_history
@@ -827,16 +996,20 @@ export function pruneNotificationHistory(limit: number): void {
         ORDER BY COALESCE(receivedAt, createdAt) ASC
         LIMIT ?
       )
-    `).run(lastChecked, excess).changes
+    `
+      )
+      .run(lastChecked, excess).changes
 
     const remainingExcess = excess - deletedSeen
     if (remainingExcess > 0) {
       // If there were not enough seen notifications, prune oldest overall to respect the hard limit
-      db.prepare(`
+      db.prepare(
+        `
         DELETE FROM notification_history WHERE id IN (
           SELECT id FROM visible_notification_history ORDER BY COALESCE(receivedAt, createdAt) ASC LIMIT ?
         )
-      `).run(remainingExcess)
+      `
+      ).run(remainingExcess)
     }
   }
 }
@@ -871,11 +1044,7 @@ export function addNotificationHistoryBatch(items: NotificationHistoryItem[]): v
         recAt
       )
       if (item.articleId || item.link) {
-        dedupeStmt.run(
-          item.articleId ?? null,
-          item.link ?? null,
-          recAt
-        )
+        dedupeStmt.run(item.articleId ?? null, item.link ?? null, recAt)
       }
     }
   })()
@@ -885,12 +1054,16 @@ export function addNotificationHistoryBatch(items: NotificationHistoryItem[]): v
   }
   // Cap persistent deduplication tracking to at most 10,000 items
   try {
-    db.prepare(`
+    db.prepare(
+      `
       DELETE FROM notified_articles WHERE id NOT IN (
         SELECT id FROM notified_articles ORDER BY notifiedAt DESC LIMIT 10000
       )
-    `).run()
-  } catch { /* ignore */ }
+    `
+    ).run()
+  } catch {
+    /* ignore */
+  }
 }
 
 export function clearNotificationHistory(): void {
@@ -903,18 +1076,23 @@ export function clearNotificationHistory(): void {
  * re-notifying articles (e.g. from feeds with no pubDate or re-discovered items),
  * even if the user clears their visible notification history log.
  */
-export function getNotifiedArticleIds(candidateIds: string[], candidateLinks: string[]): Set<string> {
+export function getNotifiedArticleIds(
+  candidateIds: string[],
+  candidateLinks: string[]
+): Set<string> {
   const notified = new Set<string>()
   if (candidateIds.length === 0 && candidateLinks.length === 0) return notified
 
   if (candidateIds.length > 0) {
     const idPlaceholders = candidateIds.map(() => '?').join(', ')
     const rows = db
-      .prepare(`
+      .prepare(
+        `
         SELECT articleId FROM notified_articles WHERE articleId IN (${idPlaceholders})
         UNION
         SELECT articleId FROM notification_history WHERE articleId IN (${idPlaceholders})
-      `)
+      `
+      )
       .all(...candidateIds, ...candidateIds) as { articleId: string }[]
     for (const r of rows) {
       if (r.articleId) notified.add(r.articleId)
@@ -924,11 +1102,13 @@ export function getNotifiedArticleIds(candidateIds: string[], candidateLinks: st
   if (candidateLinks.length > 0) {
     const linkPlaceholders = candidateLinks.map(() => '?').join(', ')
     const rows = db
-      .prepare(`
+      .prepare(
+        `
         SELECT link FROM notified_articles WHERE link IN (${linkPlaceholders})
         UNION
         SELECT link FROM notification_history WHERE link IN (${linkPlaceholders})
-      `)
+      `
+      )
       .all(...candidateLinks, ...candidateLinks) as { link: string }[]
     for (const r of rows) {
       if (r.link) notified.add(r.link)
@@ -940,19 +1120,26 @@ export function getNotifiedArticleIds(candidateIds: string[], candidateLinks: st
 
 /** Timestamp the user last opened the notification history (mirrors the main-window badge). */
 export function getNotificationsLastChecked(): number {
-  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('notificationsLastChecked') as { value: string } | undefined
+  const row = db
+    .prepare('SELECT value FROM settings WHERE key = ?')
+    .get('notificationsLastChecked') as { value: string } | undefined
   return row ? Number(row.value) || 0 : 0
 }
 
 export function setNotificationsLastChecked(ts: number): void {
-  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('notificationsLastChecked', String(ts))
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
+    'notificationsLastChecked',
+    String(ts)
+  )
 }
 
 /** Count of notifications newer than the last "checked" time, same number as the top-bar badge. */
 export function getUnseenNotificationCount(): number {
   const lastChecked = getNotificationsLastChecked()
   const row = db
-    .prepare('SELECT COUNT(*) as c FROM visible_notification_history WHERE COALESCE(receivedAt, createdAt) > ?')
+    .prepare(
+      'SELECT COUNT(*) as c FROM visible_notification_history WHERE COALESCE(receivedAt, createdAt) > ?'
+    )
     .get(lastChecked) as { c: number }
   return row ? row.c : 0
 }
@@ -972,8 +1159,7 @@ export function getUnseenNotificationCount(): number {
 function normalizeShortcutsOnLoad(parsed?: Partial<KeyboardShortcuts>): KeyboardShortcuts {
   const merged: KeyboardShortcuts = { ...DEFAULT_SETTINGS.shortcuts, ...parsed }
   const others = [merged.notifications, merged.settings, merged.fetch]
-  const comboFree = (combo: string): boolean =>
-    others.every((s) => s?.accelerator !== combo)
+  const comboFree = (combo: string): boolean => others.every((s) => s?.accelerator !== combo)
 
   if (merged.showHide) {
     if (
@@ -991,7 +1177,8 @@ function normalizeShortcutsOnLoad(parsed?: Partial<KeyboardShortcuts>): Keyboard
 }
 
 export function getSettings(): AppSettings {
-  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as { value: string } | undefined
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as
+    { value: string } | undefined
   if (!row) return DEFAULT_SETTINGS
   try {
     const parsed = JSON.parse(row.value) as Partial<AppSettings>
@@ -1019,8 +1206,14 @@ export function getSettings(): AppSettings {
 }
 
 export function saveSettings(settings: AppSettings): void {
-  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('app', JSON.stringify(settings))
-  if (typeof settings.notifications?.historyLimit === 'number' && settings.notifications.historyLimit > 0) {
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
+    'app',
+    JSON.stringify(settings)
+  )
+  if (
+    typeof settings.notifications?.historyLimit === 'number' &&
+    settings.notifications.historyLimit > 0
+  ) {
     pruneNotificationHistory(settings.notifications.historyLimit)
   }
 }
@@ -1034,8 +1227,7 @@ export function getWindowState(): WindowState {
     maximized?: number
   }
   const row = db.prepare('SELECT * FROM window_state WHERE id = 1').get() as
-    | WindowStateRow
-    | undefined
+    WindowStateRow | undefined
   if (!row) return { width: 1280, height: 800, maximized: true }
   let displayBounds: { x: number; y: number; width: number; height: number } | null = null
   if (row.displayBounds) {
@@ -1057,9 +1249,11 @@ export function getWindowState(): WindowState {
 }
 
 export function saveWindowState(state: WindowState): void {
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE window_state SET x=?, y=?, width=?, height=?, maximized=?, displayId=?, displayBounds=? WHERE id=1
-  `).run(
+  `
+  ).run(
     state.x ?? null,
     state.y ?? null,
     state.width,
@@ -1098,17 +1292,33 @@ export function restoreBackupData(data: Partial<BackupData>): void {
     // Restore folders
     if (Array.isArray(data.folders)) {
       for (const f of data.folders) {
-        db.prepare('INSERT INTO folders (id, name, sortOrder) VALUES (?, ?, ?)').run(f.id, f.name, f.sortOrder)
+        db.prepare('INSERT INTO folders (id, name, sortOrder) VALUES (?, ?, ?)').run(
+          f.id,
+          f.name,
+          f.sortOrder
+        )
       }
     }
 
     // Restore feeds
     if (Array.isArray(data.feeds)) {
       for (const f of data.feeds) {
-        db.prepare(`
+        db.prepare(
+          `
           INSERT INTO feeds (id, title, url, link, folderId, icon, lastFetched, errorCount, disabled)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(f.id, f.title, f.url, f.link, f.folderId, f.icon, f.lastFetched, f.errorCount, f.disabled ? 1 : 0)
+        `
+        ).run(
+          f.id,
+          f.title,
+          f.url,
+          f.link,
+          f.folderId,
+          f.icon,
+          f.lastFetched,
+          f.errorCount,
+          f.disabled ? 1 : 0
+        )
       }
     }
 
@@ -1119,7 +1329,20 @@ export function restoreBackupData(data: Partial<BackupData>): void {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       for (const a of data.starredArticles) {
-        stmt.run(a.id, a.feedId, a.title, a.link, a.pubDate, a.content, a.snippet, a.author, a.thumbnail, a.read, a.starred, a.guid)
+        stmt.run(
+          a.id,
+          a.feedId,
+          a.title,
+          a.link,
+          a.pubDate,
+          a.content,
+          a.snippet,
+          a.author,
+          a.thumbnail,
+          a.read,
+          a.starred,
+          a.guid
+        )
       }
     }
 

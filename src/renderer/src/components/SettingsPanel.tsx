@@ -1,10 +1,43 @@
 import { useState, useEffect, useMemo, useRef, useCallback, type KeyboardEvent } from 'react'
 import {
-  Settings, Bell, Sliders, Palette, Database, Zap,
-  Stethoscope, Keyboard, X, Upload, Download, FolderOpen, RotateCcw, Trash2,
-  Languages, RefreshCw, Search, ExternalLink, Power, LayoutDashboard, Type,
-  Clock, Volume2, BellOff, Save, Wrench, Monitor, BookOpen, Sparkles,
-  Filter, Ban, Star, Plus, ShieldCheck, History, HardDrive, Layers, CheckCircle
+  Settings,
+  Bell,
+  Sliders,
+  Palette,
+  Database,
+  Zap,
+  Stethoscope,
+  Keyboard,
+  X,
+  Upload,
+  Download,
+  FolderOpen,
+  RotateCcw,
+  Trash2,
+  Languages,
+  RefreshCw,
+  Search,
+  ExternalLink,
+  Power,
+  LayoutDashboard,
+  Type,
+  Clock,
+  Volume2,
+  BellOff,
+  Save,
+  Wrench,
+  Monitor,
+  BookOpen,
+  Sparkles,
+  Filter,
+  Ban,
+  Star,
+  Plus,
+  ShieldCheck,
+  History,
+  HardDrive,
+  Layers,
+  CheckCircle
 } from 'lucide-react'
 import { useUIStore } from '../store/ui.store'
 import { useSettingsStore } from '../store/settings.store'
@@ -54,7 +87,8 @@ interface AppVersionInfo {
   app: string
 }
 
-type ActiveTab = 'general' | 'appearance' | 'filters' | 'notifications' | 'keyboard' | 'backupMaintenance'
+type ActiveTab =
+  'general' | 'appearance' | 'filters' | 'notifications' | 'keyboard' | 'backupMaintenance'
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 /* Settings sections keep their own hue as a restrained icon accent. */
@@ -159,7 +193,13 @@ interface HotkeyRecorderProps {
   t: ReturnType<typeof useTranslation>['t']
 }
 
-function HotkeyRecorder({ actionKey, value, onChange, shortcuts, t }: HotkeyRecorderProps): JSX.Element {
+function HotkeyRecorder({
+  actionKey,
+  value,
+  onChange,
+  shortcuts,
+  t
+}: HotkeyRecorderProps): JSX.Element {
   const [recording, setRecording] = useState(false)
   const [tempValue, setTempValue] = useState('')
   const [formatError, setFormatError] = useState(false)
@@ -185,7 +225,13 @@ function HotkeyRecorder({ actionKey, value, onChange, shortcuts, t }: HotkeyReco
       return
     }
 
-    if ((key === 'Backspace' || key === 'Delete') && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) {
+    if (
+      (key === 'Backspace' || key === 'Delete') &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.shiftKey &&
+      !e.metaKey
+    ) {
       onChange('')
       setRecording(false)
       setFormatError(false)
@@ -235,7 +281,10 @@ function HotkeyRecorder({ actionKey, value, onChange, shortcuts, t }: HotkeyReco
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <Tooltip label={value ? formatDisplay(value) : t.settings.keyboard.emptyHint} placement="bottom">
+      <Tooltip
+        label={value ? formatDisplay(value) : t.settings.keyboard.emptyHint}
+        placement="bottom"
+      >
         <input
           type="text"
           className={inputClass}
@@ -338,11 +387,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const [autoBackupsList, setAutoBackupsList] = useState<AutoBackupFileInfo[]>([])
   const [loadingAutoBackups, setLoadingAutoBackups] = useState(false)
   const [isCleaning, setIsCleaning] = useState(false)
-  const [cleanupStatus, setCleanupStatus] = useState<{ deletedArticles: number; purgedTrash: number } | null>(null)
+  const [cleanupStatus, setCleanupStatus] = useState<{
+    deletedArticles: number
+    purgedTrash: number
+  } | null>(null)
   const [runningAutoBackup, setRunningAutoBackup] = useState(false)
   const [actionFile, setActionFile] = useState<string | null>(null)
   const [appVersion, setAppVersion] = useState('')
-  const [detectedBrowsers, setDetectedBrowsers] = useState<import('../../../shared/types').DetectedBrowser[]>([])
+  const [detectedBrowsers, setDetectedBrowsers] = useState<
+    import('../../../shared/types').DetectedBrowser[]
+  >([])
   const { t } = useTranslation()
 
   // ─── Settings search ──────────────────────────────────────────────────────
@@ -385,16 +439,34 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       return out
     }
     return [
-      { id: 'general', strings: grab((st) => [st.general, t.about.autoUpdates, t.about.autoUpdatesHint]) },
-      { id: 'appearance', strings: grab((st) => [st.general.layout, st.general.theme, st.general.themes, st.fontSizes]) },
+      {
+        id: 'general',
+        strings: grab((st) => [st.general, t.about.autoUpdates, t.about.autoUpdatesHint])
+      },
+      {
+        id: 'appearance',
+        strings: grab((st) => [
+          st.general.layout,
+          st.general.theme,
+          st.general.themes,
+          st.fontSizes
+        ])
+      },
       { id: 'filters', strings: grab((st) => st.filters) },
       { id: 'notifications', strings: grab((st) => st.notifications) },
       { id: 'keyboard', strings: grab((st) => st.keyboard) },
-      { id: 'backupMaintenance', strings: grab((st) => [st.autoBackup, st.backupData, st.maintenance, st.backup]) }
+      {
+        id: 'backupMaintenance',
+        strings: grab((st) => [st.autoBackup, st.backupData, st.maintenance, st.backup])
+      }
     ]
   }, [t])
 
-  const searchOtherTabsList = useMemo((): Array<{ id: ActiveTab; label: string; count: number }> => {
+  const searchOtherTabsList = useMemo((): Array<{
+    id: ActiveTab
+    label: string
+    count: number
+  }> => {
     const q = searchQuery.trim().toLowerCase()
     if (!q) return []
     return searchTabStrings
@@ -420,66 +492,70 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     return matched
   }, [searchQuery, searchTabStrings, searchMatchCount, activeTab])
 
-  const runSettingsSearch = useCallback((keepPosition: boolean): void => {
-    const container = contentRef.current
-    const registry = CSS.highlights
-    if (!registry) return
-    const q = searchQuery.trim()
-    if (!container || !q) {
-      searchRangesRef.current = []
-      registry.delete('cf-settings-matches')
-      registry.delete('cf-settings-current')
-      if (container) {
-        for (const child of Array.from(container.children) as HTMLElement[]) {
-          child.removeAttribute('data-search-hidden')
+  const runSettingsSearch = useCallback(
+    (keepPosition: boolean): void => {
+      const container = contentRef.current
+      const registry = CSS.highlights
+      if (!registry) return
+      const q = searchQuery.trim()
+      if (!container || !q) {
+        searchRangesRef.current = []
+        registry.delete('cf-settings-matches')
+        registry.delete('cf-settings-current')
+        if (container) {
+          for (const child of Array.from(container.children) as HTMLElement[]) {
+            child.removeAttribute('data-search-hidden')
+          }
+        }
+        setSearchMatchCount(0)
+        setSearchMatchPosition(0)
+        return
+      }
+      const ranges: Range[] = []
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
+      const lower = q.toLowerCase()
+      let node = walker.nextNode()
+      while (node) {
+        const text = node.nodeValue ?? ''
+        if (text.trim()) {
+          let idx = text.toLowerCase().indexOf(lower)
+          while (idx !== -1) {
+            const range = new Range()
+            range.setStart(node, idx)
+            range.setEnd(node, idx + q.length)
+            ranges.push(range)
+            idx = text.toLowerCase().indexOf(lower, idx + q.length)
+          }
+        }
+        node = walker.nextNode()
+      }
+      // Filter mode: hide every direct child (settings card) without a match so
+      // only the relevant cards remain visible while searching.
+      const visibleChildren = new Set<Element>()
+      for (const range of ranges) {
+        let el = range.startContainer.parentElement as HTMLElement | null
+        while (el && el !== container) {
+          if (el.parentElement === container) visibleChildren.add(el)
+          el = el.parentElement
         }
       }
-      setSearchMatchCount(0)
-      setSearchMatchPosition(0)
-      return
-    }
-    const ranges: Range[] = []
-    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
-    const lower = q.toLowerCase()
-    let node = walker.nextNode()
-    while (node) {
-      const text = node.nodeValue ?? ''
-      if (text.trim()) {
-        let idx = text.toLowerCase().indexOf(lower)
-        while (idx !== -1) {
-          const range = new Range()
-          range.setStart(node, idx)
-          range.setEnd(node, idx + q.length)
-          ranges.push(range)
-          idx = text.toLowerCase().indexOf(lower, idx + q.length)
-        }
+      for (const child of Array.from(container.children) as HTMLElement[]) {
+        child.toggleAttribute('data-search-hidden', !visibleChildren.has(child))
       }
-      node = walker.nextNode()
-    }
-    // Filter mode: hide every direct child (settings card) without a match so
-    // only the relevant cards remain visible while searching.
-    const visibleChildren = new Set<Element>()
-    for (const range of ranges) {
-      let el = range.startContainer.parentElement as HTMLElement | null
-      while (el && el !== container) {
-        if (el.parentElement === container) visibleChildren.add(el)
-        el = el.parentElement
-      }
-    }
-    for (const child of Array.from(container.children) as HTMLElement[]) {
-      child.toggleAttribute('data-search-hidden', !visibleChildren.has(child))
-    }
-    searchRangesRef.current = ranges
-    registry.set('cf-settings-matches', new Highlight(...ranges))
-    const previous = searchCurrentMatchRef.current
-    const currentIdx = keepPosition && previous > 0 ? Math.min(previous - 1, ranges.length - 1) : 0
-    setSearchMatchCount(ranges.length)
-    setSearchMatchPosition(ranges.length ? currentIdx + 1 : 0)
-    // Apply the current highlight here: the position (and therefore the
-    // effect that used to own this) often stays at 1 across queries, which
-    // left stale ranges from the previous query painted on screen.
-    applySearchHighlight(ranges, currentIdx)
-  }, [searchQuery, setSearchMatchPosition])
+      searchRangesRef.current = ranges
+      registry.set('cf-settings-matches', new Highlight(...ranges))
+      const previous = searchCurrentMatchRef.current
+      const currentIdx =
+        keepPosition && previous > 0 ? Math.min(previous - 1, ranges.length - 1) : 0
+      setSearchMatchCount(ranges.length)
+      setSearchMatchPosition(ranges.length ? currentIdx + 1 : 0)
+      // Apply the current highlight here: the position (and therefore the
+      // effect that used to own this) often stays at 1 across queries, which
+      // left stale ranges from the previous query painted on screen.
+      applySearchHighlight(ranges, currentIdx)
+    },
+    [searchQuery, setSearchMatchPosition]
+  )
 
   // Refresh highlight + scroll on explicit navigation (Enter/Shift+Enter)
   useEffect(() => {
@@ -508,14 +584,17 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   }, [searchQuery, runSettingsSearch])
 
   // Global highlights are document-scoped: clear them when the modal closes
-  useEffect(() => () => {
-    try {
-      CSS.highlights?.delete('cf-settings-matches')
-      CSS.highlights?.delete('cf-settings-current')
-    } catch {
-      /* ignore */
-    }
-  }, [])
+  useEffect(
+    () => () => {
+      try {
+        CSS.highlights?.delete('cf-settings-matches')
+        CSS.highlights?.delete('cf-settings-current')
+      } catch {
+        /* ignore */
+      }
+    },
+    []
+  )
 
   // Focus the search bar as soon as the modal opens
   useEffect(() => {
@@ -536,13 +615,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     return () => window.removeEventListener('cf-settings-search-escape', onEscape)
   }, [searchQuery])
 
-  const goToSearchMatch = useCallback((direction: 1 | -1): void => {
-    const ranges = searchRangesRef.current
-    const total = ranges.length
-    if (total === 0) return
-    const next = (((searchCurrentMatchRef.current - 1 + direction) % total) + total) % total
-    setSearchMatchPosition(next + 1)
-  }, [setSearchMatchPosition])
+  const goToSearchMatch = useCallback(
+    (direction: 1 | -1): void => {
+      const ranges = searchRangesRef.current
+      const total = ranges.length
+      if (total === 0) return
+      const next = (((searchCurrentMatchRef.current - 1 + direction) % total) + total) % total
+      setSearchMatchPosition(next + 1)
+    },
+    [setSearchMatchPosition]
+  )
 
   const focusSettingsSearch = useCallback((): void => {
     searchInputRef.current?.focus()
@@ -650,7 +732,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   useEffect(() => {
     return () => {
       if (peekTimer.current) clearTimeout(peekTimer.current)
-      document.querySelectorAll('.panel-overlay.is-peeking').forEach((el) => el.classList.remove('is-peeking'))
+      document
+        .querySelectorAll('.panel-overlay.is-peeking')
+        .forEach((el) => el.classList.remove('is-peeking'))
     }
   }, [])
 
@@ -676,12 +760,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
   useEffect(() => {
     window.api.getDisplays().then((raw: DisplayInfo[]) => {
-      setDisplays(raw.map(d => ({
-        id: d.id,
-        label: d.label,
-        bounds: d.bounds,
-        isPrimary: d.isPrimary
-      })))
+      setDisplays(
+        raw.map((d) => ({
+          id: d.id,
+          label: d.label,
+          bounds: d.bounds,
+          isPrimary: d.isPrimary
+        }))
+      )
     })
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
@@ -690,64 +776,73 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   }, [])
 
   useEffect(() => {
-    window.api.getVersions()
+    window.api
+      .getVersions()
       .then((versions) => setAppVersion((versions as AppVersionInfo).app))
       .catch(() => setAppVersion(''))
   }, [])
 
   useEffect(() => {
-    window.api.detectBrowsers?.().then((list) => {
-      if (Array.isArray(list)) setDetectedBrowsers(list)
-    }).catch(() => {})
+    window.api
+      .detectBrowsers?.()
+      .then((list) => {
+        if (Array.isArray(list)) setDetectedBrowsers(list)
+      })
+      .catch(() => {})
   }, [])
 
-  const persist = useCallback((next: AppSettings, debounceMs = 0) => {
-    setLocal(next)
-    localRef.current = next
+  const persist = useCallback(
+    (next: AppSettings, debounceMs = 0) => {
+      setLocal(next)
+      localRef.current = next
 
-    if (debounceTimer.current) clearTimeout(debounceTimer.current)
+      if (debounceTimer.current) clearTimeout(debounceTimer.current)
 
-    const run = async (): Promise<void> => {
-      const toSave = localRef.current
-      const gen = ++saveGen.current
+      const run = async (): Promise<void> => {
+        const toSave = localRef.current
+        const gen = ++saveGen.current
 
-      // Only show "Saving…" if the write actually takes a moment — fast IPC
-      // saves would otherwise flash and look like a glitch before "Saved".
-      const slowTimer = setTimeout(() => {
-        if (gen === saveGen.current) setSaveStatus('saving')
-      }, 450)
+        // Only show "Saving…" if the write actually takes a moment — fast IPC
+        // saves would otherwise flash and look like a glitch before "Saved".
+        const slowTimer = setTimeout(() => {
+          if (gen === saveGen.current) setSaveStatus('saving')
+        }, 450)
 
-      try {
-        await save(toSave)
-        clearTimeout(slowTimer)
-        if (gen !== saveGen.current) return
-        setSaveStatus('saved')
-        setSavePulse((p) => p + 1)
-        if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
-        feedbackTimer.current = setTimeout(() => {
-          if (gen === saveGen.current) {
-            setSaveStatus('idle')
-            setSavePulse(0)
-          }
-        }, 2200)
-      } catch {
-        clearTimeout(slowTimer)
-        if (gen !== saveGen.current) return
-        setSaveStatus('error')
-        if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
-        feedbackTimer.current = setTimeout(() => {
-          if (gen === saveGen.current) setSaveStatus('idle')
-        }, 2500)
+        try {
+          await save(toSave)
+          clearTimeout(slowTimer)
+          if (gen !== saveGen.current) return
+          setSaveStatus('saved')
+          setSavePulse((p) => p + 1)
+          if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
+          feedbackTimer.current = setTimeout(() => {
+            if (gen === saveGen.current) {
+              setSaveStatus('idle')
+              setSavePulse(0)
+            }
+          }, 2200)
+        } catch {
+          clearTimeout(slowTimer)
+          if (gen !== saveGen.current) return
+          setSaveStatus('error')
+          if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
+          feedbackTimer.current = setTimeout(() => {
+            if (gen === saveGen.current) setSaveStatus('idle')
+          }, 2500)
+        }
       }
-    }
 
-    if (debounceMs > 0) {
-      // Keep current feedback stable while coalescing slider/number edits.
-      debounceTimer.current = setTimeout(() => { void run() }, debounceMs)
-    } else {
-      void run()
-    }
-  }, [save])
+      if (debounceMs > 0) {
+        // Keep current feedback stable while coalescing slider/number edits.
+        debounceTimer.current = setTimeout(() => {
+          void run()
+        }, debounceMs)
+      } else {
+        void run()
+      }
+    },
+    [save]
+  )
 
   const update = (partial: Partial<AppSettings>, debounceMs = 0): void => {
     persist({ ...localRef.current, ...partial }, debounceMs)
@@ -918,7 +1013,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       } else {
         await alert({
           title: t.settings.autoBackup.dialogs.runFailTitle,
-          message: t.settings.autoBackup.dialogs.runFailMsg.replace('{error}', result.error || 'Unknown error'),
+          message: t.settings.autoBackup.dialogs.runFailMsg.replace(
+            '{error}',
+            result.error || 'Unknown error'
+          ),
           variant: 'error'
         })
       }
@@ -930,7 +1028,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const handlePickBackupFolder = async (): Promise<void> => {
     const folder = await window.api.pickBackupFolder()
     if (folder) {
-      const nextBackup = { ...(local.autoBackup || DEFAULT_SETTINGS.autoBackup), customPath: folder }
+      const nextBackup = {
+        ...(local.autoBackup || DEFAULT_SETTINGS.autoBackup),
+        customPath: folder
+      }
       update({ autoBackup: nextBackup })
       setTimeout(() => void fetchAutoBackups(), 100)
     }
@@ -970,7 +1071,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     } else {
       await alert({
         title: t.settings.autoBackup.dialogs.restoreFailTitle,
-        message: t.settings.autoBackup.dialogs.restoreFailMsg.replace('{error}', result.error || 'Unknown error'),
+        message: t.settings.autoBackup.dialogs.restoreFailMsg.replace(
+          '{error}',
+          result.error || 'Unknown error'
+        ),
         variant: 'error'
       })
     }
@@ -995,7 +1099,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     } else {
       await alert({
         title: t.settings.autoBackup.dialogs.deleteFailTitle,
-        message: t.settings.autoBackup.dialogs.deleteFailMsg.replace('{error}', result.error || 'Unknown error'),
+        message: t.settings.autoBackup.dialogs.deleteFailMsg.replace(
+          '{error}',
+          result.error || 'Unknown error'
+        ),
         variant: 'error'
       })
     }
@@ -1022,13 +1129,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const handleImportOpml = async (): Promise<void> => {
     setOpmlImporting(true)
     try {
-      const result = await window.api.importOpml() as { canceled?: boolean; added?: number }
+      const result = (await window.api.importOpml()) as { canceled?: boolean; added?: number }
       if (result.canceled) return
 
       await loadAll()
       await alert({
         title: t.settings.backupData.opmlImportSuccessTitle,
-        message: t.settings.backupData.opmlImportSuccessMsg.replace('{count}', String(result.added ?? 0)),
+        message: t.settings.backupData.opmlImportSuccessMsg.replace(
+          '{count}',
+          String(result.added ?? 0)
+        ),
         variant: 'success'
       })
     } catch (error) {
@@ -1047,7 +1157,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
   const handleExportOpml = async (): Promise<void> => {
     try {
-      const result = await window.api.exportOpml() as { canceled?: boolean; ok?: boolean }
+      const result = (await window.api.exportOpml()) as { canceled?: boolean; ok?: boolean }
       if (result.canceled || !result.ok) return
 
       await alert({
@@ -1111,7 +1221,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       const result = await deleteAllFeeds()
       await alert({
         title: t.settings.backupData.deleteFeedsSuccessTitle,
-        message: t.settings.backupData.deleteFeedsSuccessMsg.replace('{count}', String(result.deleted)),
+        message: t.settings.backupData.deleteFeedsSuccessMsg.replace(
+          '{count}',
+          String(result.deleted)
+        ),
         variant: 'success'
       })
       window.location.reload()
@@ -1159,13 +1272,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   ]
 
   const statusVisible = saveStatus !== 'idle'
-  const statusClass =
-    saveStatus === 'saved' ? 'is-saved' :
-    saveStatus === 'error' ? 'is-error' : ''
+  const statusClass = saveStatus === 'saved' ? 'is-saved' : saveStatus === 'error' ? 'is-error' : ''
   const statusText =
-    saveStatus === 'saving' ? t.settings.saving :
-    saveStatus === 'saved' ? t.settings.saved :
-    saveStatus === 'error' ? t.settings.saveError : ''
+    saveStatus === 'saving'
+      ? t.settings.saving
+      : saveStatus === 'saved'
+        ? t.settings.saved
+        : saveStatus === 'error'
+          ? t.settings.saveError
+          : ''
 
   return (
     <div
@@ -1231,7 +1346,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
             <div className="settings-nav-search-empty">{t.settings.search.noMatches}</div>
           )}
           <div className="settings-nav-items">
-            {navItems.map(item => {
+            {navItems.map((item) => {
               if (searchMatchedTabs && !searchMatchedTabs.has(item.id) && item.id !== activeTab) {
                 return null
               }
@@ -1262,7 +1377,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               {statusVisible && <span className="settings-save-dot" />}
               {statusText}
             </div>
-            <button type="button" className="btn btn-secondary settings-nav-close" onClick={closePanel}>
+            <button
+              type="button"
+              className="btn btn-secondary settings-nav-close"
+              onClick={closePanel}
+            >
               {t.settings.close}
               <kbd className="modal-key">Esc</kbd>
             </button>
@@ -1280,16 +1399,26 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
           {activeTab === 'general' && (
             <>
               <div className="settings-card">
-                <CardTitle icon={Languages} accent={TAB_META.general.accent}>{t.settings.general.language}</CardTitle>
+                <CardTitle icon={Languages} accent={TAB_META.general.accent}>
+                  {t.settings.general.language}
+                </CardTitle>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <select
                     className="form-select"
                     aria-label={t.settings.general.language}
                     value={local.language || DEFAULT_LANGUAGE}
-                    onChange={e => update({ language: isSupportedLanguage(e.target.value) ? e.target.value : DEFAULT_LANGUAGE })}
+                    onChange={(e) =>
+                      update({
+                        language: isSupportedLanguage(e.target.value)
+                          ? e.target.value
+                          : DEFAULT_LANGUAGE
+                      })
+                    }
                   >
                     {LANGUAGE_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -1299,7 +1428,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   real first-run flow with no preview entry point. */}
               {import.meta.env.DEV && (
                 <div className="settings-card">
-                  <CardTitle icon={Zap} accent={TAB_META.general.accent}>{t.onboarding.settingsPreviewTitle}</CardTitle>
+                  <CardTitle icon={Zap} accent={TAB_META.general.accent}>
+                    {t.onboarding.settingsPreviewTitle}
+                  </CardTitle>
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--text-muted)' }}>
                       {t.onboarding.settingsPreviewHint}
@@ -1316,9 +1447,18 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               )}
 
               <div className="settings-card">
-                <CardTitle icon={Sparkles} accent={TAB_META.general.accent}>{t.settings.general.personalizationTitle}</CardTitle>
+                <CardTitle icon={Sparkles} accent={TAB_META.general.accent}>
+                  {t.settings.general.personalizationTitle}
+                </CardTitle>
                 <div className="form-group" style={{ marginBottom: 14 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: 6
+                    }}
+                  >
                     <label className="form-label" style={{ margin: 0 }}>
                       {t.settings.general.userName}
                     </label>
@@ -1328,7 +1468,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                           type="button"
                           className="btn btn-ghost btn-xs"
                           onClick={() => update({ userName: '' })}
-                          style={{ fontSize: 11, padding: '2px 7px', height: 'auto', color: 'var(--text-muted)' }}
+                          style={{
+                            fontSize: 11,
+                            padding: '2px 7px',
+                            height: 'auto',
+                            color: 'var(--text-muted)'
+                          }}
                           title={t.settings.general.leaveNameEmpty}
                         >
                           {t.settings.general.leaveNameEmpty}
@@ -1339,7 +1484,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                           type="button"
                           className="btn btn-ghost btn-xs"
                           onClick={() => update({ userName: t.settings.general.defaultUserName })}
-                          style={{ fontSize: 11, padding: '2px 7px', height: 'auto', color: 'var(--text-muted)' }}
+                          style={{
+                            fontSize: 11,
+                            padding: '2px 7px',
+                            height: 'auto',
+                            color: 'var(--text-muted)'
+                          }}
                           title={t.settings.general.useDefaultUserName}
                         >
                           {t.settings.general.useDefaultUserName}
@@ -1393,14 +1543,27 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 <div style={{ borderTop: '1px solid var(--border-muted)', paddingTop: 12 }}>
                   <label
                     className="toggle"
-                    style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', userSelect: 'none' }}
-                    onClick={() => update({ showWelcomeGreeting: local.showWelcomeGreeting === false })}
+                    style={{
+                      margin: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      cursor: 'pointer',
+                      userSelect: 'none'
+                    }}
+                    onClick={() =>
+                      update({ showWelcomeGreeting: local.showWelcomeGreeting === false })
+                    }
                   >
-                    <div className={`toggle-track ${local.showWelcomeGreeting !== false ? 'on' : ''}`}>
+                    <div
+                      className={`toggle-track ${local.showWelcomeGreeting !== false ? 'on' : ''}`}
+                    >
                       <div className="toggle-thumb" />
                     </div>
                     <div>
-                      <span style={{ fontSize: 13, color: 'var(--text-primary)', display: 'block' }}>
+                      <span
+                        style={{ fontSize: 13, color: 'var(--text-primary)', display: 'block' }}
+                      >
                         {t.settings.general.showWelcomeGreeting}
                       </span>
                       <span className="form-hint" style={{ marginTop: 2, display: 'block' }}>
@@ -1412,8 +1575,18 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               </div>
 
               <div className="settings-card">
-                <CardTitle icon={RefreshCw} accent={TAB_META.general.accent}>{t.settings.general.pollingTitle}</CardTitle>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+                <CardTitle icon={RefreshCw} accent={TAB_META.general.accent}>
+                  {t.settings.general.pollingTitle}
+                </CardTitle>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    marginBottom: 14
+                  }}
+                >
                   <span style={{ fontSize: 13, color: 'var(--text-primary)' }}>
                     {t.settings.general.pollingInterval}
                   </span>
@@ -1425,15 +1598,42 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       min={1}
                       max={1440}
                       value={local.pollingInterval}
-                      onChange={e => update({ pollingInterval: Number(e.target.value) }, 300)}
+                      onChange={(e) => update({ pollingInterval: Number(e.target.value) }, 300)}
                     />
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>min</span>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, borderTop: '1px solid var(--border-muted)', paddingTop: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                    <label className="toggle" style={{ margin: 0, flex: 1, minWidth: 200, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                    borderTop: '1px solid var(--border-muted)',
+                    paddingTop: 12
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      flexWrap: 'wrap'
+                    }}
+                  >
+                    <label
+                      className="toggle"
+                      style={{
+                        margin: 0,
+                        flex: 1,
+                        minWidth: 200,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        cursor: 'pointer'
+                      }}
+                    >
                       <div
                         className={`toggle-track ${local.fetchOnStartup !== false ? 'on' : ''}`}
                         onClick={() => update({ fetchOnStartup: local.fetchOnStartup === false })}
@@ -1449,7 +1649,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       aria-label={t.settings.general.fetchOnStartup}
                       disabled={local.fetchOnStartup === false}
                       value={local.fetchOnStartupDelay ?? 15}
-                      onChange={e => update({ fetchOnStartupDelay: Number(e.target.value) })}
+                      onChange={(e) => update({ fetchOnStartupDelay: Number(e.target.value) })}
                       style={{
                         width: 'auto',
                         minWidth: 140,
@@ -1471,7 +1671,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
                   <label
                     className="toggle"
-                    style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', userSelect: 'none' }}
+                    style={{
+                      margin: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      cursor: 'pointer',
+                      userSelect: 'none'
+                    }}
                     onClick={() => update({ pollOnlyWhenUnfocused: !local.pollOnlyWhenUnfocused })}
                   >
                     <div className={`toggle-track ${local.pollOnlyWhenUnfocused ? 'on' : ''}`}>
@@ -1488,11 +1695,22 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               </div>
 
               <div className="settings-card">
-                <CardTitle icon={Search} accent={TAB_META.general.accent}>{t.settings.general.searchTitle}</CardTitle>
+                <CardTitle icon={Search} accent={TAB_META.general.accent}>
+                  {t.settings.general.searchTitle}
+                </CardTitle>
                 <label
                   className="toggle"
-                  style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', userSelect: 'none' }}
-                  onClick={() => update({ instantSearch: local.instantSearch === false ? true : false })}
+                  style={{
+                    margin: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    cursor: 'pointer',
+                    userSelect: 'none'
+                  }}
+                  onClick={() =>
+                    update({ instantSearch: local.instantSearch === false ? true : false })
+                  }
                 >
                   <div className={`toggle-track ${local.instantSearch !== false ? 'on' : ''}`}>
                     <div className="toggle-thumb" />
@@ -1507,13 +1725,26 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               </div>
 
               <div className="settings-card">
-                <CardTitle icon={BookOpen} accent={TAB_META.general.accent}>{t.settings.general.readingTitle}</CardTitle>
+                <CardTitle icon={BookOpen} accent={TAB_META.general.accent}>
+                  {t.settings.general.readingTitle}
+                </CardTitle>
                 <label
                   className="toggle"
-                  style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', userSelect: 'none' }}
-                  onClick={() => update({ selectionToolbarEnabled: local.selectionToolbarEnabled === false })}
+                  style={{
+                    margin: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    cursor: 'pointer',
+                    userSelect: 'none'
+                  }}
+                  onClick={() =>
+                    update({ selectionToolbarEnabled: local.selectionToolbarEnabled === false })
+                  }
                 >
-                  <div className={`toggle-track ${local.selectionToolbarEnabled !== false ? 'on' : ''}`}>
+                  <div
+                    className={`toggle-track ${local.selectionToolbarEnabled !== false ? 'on' : ''}`}
+                  >
                     <div className="toggle-thumb" />
                   </div>
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
@@ -1526,7 +1757,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
                 <label
                   className="toggle"
-                  style={{ margin: '14px 0 0', display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', userSelect: 'none' }}
+                  style={{
+                    margin: '14px 0 0',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    cursor: 'pointer',
+                    userSelect: 'none'
+                  }}
                   onClick={() => update({ autoPlayYouTube: !local.autoPlayYouTube })}
                 >
                   <div className={`toggle-track ${local.autoPlayYouTube ? 'on' : ''}`}>
@@ -1542,7 +1780,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               </div>
 
               <div className="settings-card">
-                <CardTitle icon={ExternalLink} accent={TAB_META.general.accent}>{t.settings.general.linksOpenIn}</CardTitle>
+                <CardTitle icon={ExternalLink} accent={TAB_META.general.accent}>
+                  {t.settings.general.linksOpenIn}
+                </CardTitle>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <select
                     className="form-select"
@@ -1550,11 +1790,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     value={
                       !local.customBrowserPath
                         ? 'default'
-                        : detectedBrowsers.some(b => b.path.toLowerCase() === local.customBrowserPath.toLowerCase())
+                        : detectedBrowsers.some(
+                              (b) => b.path.toLowerCase() === local.customBrowserPath.toLowerCase()
+                            )
                           ? local.customBrowserPath
                           : 'custom'
                     }
-                    onChange={async e => {
+                    onChange={async (e) => {
                       const val = e.target.value
                       if (val === 'default') {
                         update({ customBrowserPath: '' })
@@ -1572,7 +1814,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <option value="default">{t.settings.general.openOptions.default}</option>
                     {detectedBrowsers.length > 0 && (
                       <optgroup label={t.settings.general.openOptions.detectedGroup}>
-                        {detectedBrowsers.map(b => (
+                        {detectedBrowsers.map((b) => (
                           <option key={b.path} value={b.path}>
                             {b.name}
                           </option>
@@ -1597,24 +1839,30 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         borderRadius: 'var(--radius-sm)',
                         background: 'var(--bg-2)',
                         cursor: 'pointer'
-                    }}
+                      }}
                     >
                       {t.settings.general.pickBtn}
                     </button>
                   </Tooltip>
                 </div>
                 {local.customBrowserPath && (
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 8, wordBreak: 'break-all' }}>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color: 'var(--text-muted)',
+                      marginTop: 8,
+                      wordBreak: 'break-all'
+                    }}
+                  >
                     {local.customBrowserPath}
                   </div>
                 )}
               </div>
 
-
-
-
               <div className="settings-card">
-                <CardTitle icon={Layers} accent={TAB_META.general.accent}>{t.settings.general.articleTabsTitle}</CardTitle>
+                <CardTitle icon={Layers} accent={TAB_META.general.accent}>
+                  {t.settings.general.articleTabsTitle}
+                </CardTitle>
                 <label className="toggle" style={{ marginBottom: 14 }}>
                   <div
                     className={`toggle-track ${local.openArticlesInTabs !== false ? 'on' : ''}`}
@@ -1643,7 +1891,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   <div style={{ fontSize: 13, color: 'var(--text-primary)', marginBottom: 4 }}>
                     {t.settings.general.articleTabsSession}
                   </div>
-                  <div className="form-hint" style={{ marginTop: 0, marginBottom: 10, fontSize: 12, lineHeight: 1.45 }}>
+                  <div
+                    className="form-hint"
+                    style={{ marginTop: 0, marginBottom: 10, fontSize: 12, lineHeight: 1.45 }}
+                  >
                     {t.settings.general.articleTabsSessionHint}
                   </div>
                   <select
@@ -1651,7 +1902,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     aria-label={t.settings.general.articleTabsSession}
                     disabled={local.openArticlesInTabs === false}
                     value={local.articleTabsSession || 'restore'}
-                    onChange={(e) => update({ articleTabsSession: e.target.value as 'restore' | 'clean' })}
+                    onChange={(e) =>
+                      update({ articleTabsSession: e.target.value as 'restore' | 'clean' })
+                    }
                     style={{ width: '100%', fontSize: 12 }}
                   >
                     <option value="restore">{t.settings.general.articleTabsSessionRestore}</option>
@@ -1661,7 +1914,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               </div>
 
               <div className="settings-card">
-                <CardTitle icon={Power} accent={TAB_META.general.accent}>{t.settings.general.systemTitle}</CardTitle>
+                <CardTitle icon={Power} accent={TAB_META.general.accent}>
+                  {t.settings.general.systemTitle}
+                </CardTitle>
                 <label className="toggle">
                   <div
                     className={`toggle-track ${local.autoStart ? 'on' : ''}`}
@@ -1669,12 +1924,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   >
                     <div className="toggle-thumb" />
                   </div>
-                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.general.startWithWindows}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {t.settings.general.startWithWindows}
+                  </span>
                 </label>
                 <label className={`toggle ${!local.autoStart ? 'disabled' : ''}`}>
                   <div
                     className={`toggle-track ${local.startMinimized && local.autoStart ? 'on' : ''}`}
-                    onClick={() => { if (local.autoStart) update({ startMinimized: !local.startMinimized }) }}
+                    onClick={() => {
+                      if (local.autoStart) update({ startMinimized: !local.startMinimized })
+                    }}
                   >
                     <div className="toggle-thumb" />
                   </div>
@@ -1690,11 +1949,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 <label className="toggle" style={{ marginBottom: 0 }}>
                   <div
                     className={`toggle-track ${local.minimizeToTray ? 'on' : ''}`}
-                    onClick={() => update({ minimizeToTray: !local.minimizeToTray, closeChoiceRemembered: true })}
+                    onClick={() =>
+                      update({ minimizeToTray: !local.minimizeToTray, closeChoiceRemembered: true })
+                    }
                   >
                     <div className="toggle-thumb" />
                   </div>
-                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.general.minimizeToTray}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {t.settings.general.minimizeToTray}
+                  </span>
                   {local.closeChoiceRemembered && (
                     <button
                       type="button"
@@ -1723,8 +1986,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <span className="toggle-thumb" aria-hidden="true" />
                   </button>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>{t.about.autoUpdates}</div>
-                    <div id="settings-update-notifications-desc" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{t.about.autoUpdatesHint}</div>
+                    <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
+                      {t.about.autoUpdates}
+                    </div>
+                    <div
+                      id="settings-update-notifications-desc"
+                      style={{ fontSize: 11, color: 'var(--text-secondary)' }}
+                    >
+                      {t.about.autoUpdatesHint}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1734,9 +2004,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
           {activeTab === 'appearance' && (
             <>
               <div className="settings-card">
-                <CardTitle icon={Palette} accent={TAB_META.appearance.accent}>{t.settings.general.theme}</CardTitle>
-                <div className="theme-picker" role="radiogroup" aria-label={t.settings.general.theme}>
-                  {themes.map(theme => (
+                <CardTitle icon={Palette} accent={TAB_META.appearance.accent}>
+                  {t.settings.general.theme}
+                </CardTitle>
+                <div
+                  className="theme-picker"
+                  role="radiogroup"
+                  aria-label={t.settings.general.theme}
+                >
+                  {themes.map((theme) => (
                     <button
                       key={theme.id}
                       type="button"
@@ -1745,7 +2021,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       className={`theme-option${local.theme === theme.id ? ' is-active' : ''}`}
                       onClick={() => {
                         document.documentElement.setAttribute('data-theme', theme.id)
-                        try { localStorage.setItem('cyberfeeds-theme', theme.id) } catch { /* ignore */ }
+                        try {
+                          localStorage.setItem('cyberfeeds-theme', theme.id)
+                        } catch {
+                          /* ignore */
+                        }
                         update({ theme: theme.id })
                       }}
                     >
@@ -1759,17 +2039,21 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               </div>
 
               <div className="settings-card">
-                <CardTitle icon={LayoutDashboard} accent={TAB_META.appearance.accent}>{t.settings.general.layout}</CardTitle>
+                <CardTitle icon={LayoutDashboard} accent={TAB_META.appearance.accent}>
+                  {t.settings.general.layout}
+                </CardTitle>
                 <select
                   className="form-select"
                   aria-label={t.settings.general.layout}
                   value={local.layout}
-                  onChange={e => update({ layout: e.target.value as AppSettings['layout'] })}
+                  onChange={(e) => update({ layout: e.target.value as AppSettings['layout'] })}
                 >
                   <option value="three-panel">{t.settings.general.layouts.threePanel}</option>
                   <option value="two-panel">{t.settings.general.layouts.twoPanel}</option>
                   <option value="one-panel">{t.settings.general.layouts.onePanel}</option>
-                  <option value="horizontal-split">{t.settings.general.layouts.horizontalSplit}</option>
+                  <option value="horizontal-split">
+                    {t.settings.general.layouts.horizontalSplit}
+                  </option>
                 </select>
                 <label className="toggle" style={{ marginTop: 12, marginBottom: 0 }}>
                   <div
@@ -1778,15 +2062,22 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   >
                     <div className="toggle-thumb" />
                   </div>
-                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.general.showThumbnails}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {t.settings.general.showThumbnails}
+                  </span>
                 </label>
               </div>
 
               <div className="settings-card">
-                <CardTitle icon={Monitor} accent={TAB_META.appearance.accent}>{t.settings.fontSizes.interfaceScaleTitle}</CardTitle>
+                <CardTitle icon={Monitor} accent={TAB_META.appearance.accent}>
+                  {t.settings.fontSizes.interfaceScaleTitle}
+                </CardTitle>
                 <div className="form-group" style={{ marginBottom: 8 }}>
                   <label className="form-label">
-                    {t.settings.fontSizes.interfaceScale.replace('{size}', String(normalizeInterfaceScale(local.interfaceScale)))}
+                    {t.settings.fontSizes.interfaceScale.replace(
+                      '{size}',
+                      String(normalizeInterfaceScale(local.interfaceScale))
+                    )}
                   </label>
                   <input
                     type="range"
@@ -1794,23 +2085,34 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     max={INTERFACE_SCALE_MAX}
                     step={INTERFACE_SCALE_STEP}
                     value={normalizeInterfaceScale(local.interfaceScale)}
-                    onPointerDown={e => startPeeking(e.currentTarget)}
-                    onMouseDown={e => startPeeking(e.currentTarget)}
-                    onTouchStart={e => startPeeking(e.currentTarget)}
-                    onInput={e => startPeeking(e.currentTarget)}
-                    onKeyDown={e => {
-                      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) {
+                    onPointerDown={(e) => startPeeking(e.currentTarget)}
+                    onMouseDown={(e) => startPeeking(e.currentTarget)}
+                    onTouchStart={(e) => startPeeking(e.currentTarget)}
+                    onInput={(e) => startPeeking(e.currentTarget)}
+                    onKeyDown={(e) => {
+                      if (
+                        [
+                          'ArrowLeft',
+                          'ArrowRight',
+                          'ArrowUp',
+                          'ArrowDown',
+                          'PageUp',
+                          'PageDown',
+                          'Home',
+                          'End'
+                        ].includes(e.key)
+                      ) {
                         startPeeking(e.currentTarget)
                       }
                     }}
-                    onBlur={e => {
+                    onBlur={(e) => {
                       const overlay = e.currentTarget.closest('.panel-overlay')
                       if (overlay) {
                         if (peekTimer.current) clearTimeout(peekTimer.current)
                         overlay.classList.remove('is-peeking')
                       }
                     }}
-                    onChange={e => {
+                    onChange={(e) => {
                       const scale = normalizeInterfaceScale(e.target.value)
                       window.api.setZoomFactor(interfaceScaleToZoomFactor(scale))
                       update({ interfaceScale: scale }, 400)
@@ -1824,11 +2126,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               </div>
 
               <div className="settings-card">
-                <CardTitle icon={Type} accent={TAB_META.appearance.accent}>{t.settings.fontSizes.title}</CardTitle>
+                <CardTitle icon={Type} accent={TAB_META.appearance.accent}>
+                  {t.settings.fontSizes.title}
+                </CardTitle>
                 <p className="settings-card-hint">{t.settings.fontSizes.explanation}</p>
                 <div className="form-group">
                   <label className="form-label">
-                    {t.settings.fontSizes.sidebar.replace('{size}', String(local.sidebarFontSize ?? 13))}
+                    {t.settings.fontSizes.sidebar.replace(
+                      '{size}',
+                      String(local.sidebarFontSize ?? 13)
+                    )}
                   </label>
                   <input
                     type="range"
@@ -1836,23 +2143,34 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     max={16}
                     step={1}
                     value={local.sidebarFontSize ?? 13}
-                    onPointerDown={e => startPeeking(e.currentTarget)}
-                    onMouseDown={e => startPeeking(e.currentTarget)}
-                    onTouchStart={e => startPeeking(e.currentTarget)}
-                    onInput={e => startPeeking(e.currentTarget)}
-                    onKeyDown={e => {
-                      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) {
+                    onPointerDown={(e) => startPeeking(e.currentTarget)}
+                    onMouseDown={(e) => startPeeking(e.currentTarget)}
+                    onTouchStart={(e) => startPeeking(e.currentTarget)}
+                    onInput={(e) => startPeeking(e.currentTarget)}
+                    onKeyDown={(e) => {
+                      if (
+                        [
+                          'ArrowLeft',
+                          'ArrowRight',
+                          'ArrowUp',
+                          'ArrowDown',
+                          'PageUp',
+                          'PageDown',
+                          'Home',
+                          'End'
+                        ].includes(e.key)
+                      ) {
                         startPeeking(e.currentTarget)
                       }
                     }}
-                    onBlur={e => {
+                    onBlur={(e) => {
                       const overlay = e.currentTarget.closest('.panel-overlay')
                       if (overlay) {
                         if (peekTimer.current) clearTimeout(peekTimer.current)
                         overlay.classList.remove('is-peeking')
                       }
                     }}
-                    onChange={e => {
+                    onChange={(e) => {
                       const v = Number(e.target.value)
                       document.documentElement.style.setProperty('--sidebar-font-size', `${v}px`)
                       update({ sidebarFontSize: v }, 400)
@@ -1862,7 +2180,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">
-                    {t.settings.fontSizes.articleList.replace('{size}', String(local.listFontSize ?? 13))}
+                    {t.settings.fontSizes.articleList.replace(
+                      '{size}',
+                      String(local.listFontSize ?? 13)
+                    )}
                   </label>
                   <input
                     type="range"
@@ -1870,23 +2191,34 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     max={16}
                     step={1}
                     value={local.listFontSize ?? 13}
-                    onPointerDown={e => startPeeking(e.currentTarget)}
-                    onMouseDown={e => startPeeking(e.currentTarget)}
-                    onTouchStart={e => startPeeking(e.currentTarget)}
-                    onInput={e => startPeeking(e.currentTarget)}
-                    onKeyDown={e => {
-                      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) {
+                    onPointerDown={(e) => startPeeking(e.currentTarget)}
+                    onMouseDown={(e) => startPeeking(e.currentTarget)}
+                    onTouchStart={(e) => startPeeking(e.currentTarget)}
+                    onInput={(e) => startPeeking(e.currentTarget)}
+                    onKeyDown={(e) => {
+                      if (
+                        [
+                          'ArrowLeft',
+                          'ArrowRight',
+                          'ArrowUp',
+                          'ArrowDown',
+                          'PageUp',
+                          'PageDown',
+                          'Home',
+                          'End'
+                        ].includes(e.key)
+                      ) {
                         startPeeking(e.currentTarget)
                       }
                     }}
-                    onBlur={e => {
+                    onBlur={(e) => {
                       const overlay = e.currentTarget.closest('.panel-overlay')
                       if (overlay) {
                         if (peekTimer.current) clearTimeout(peekTimer.current)
                         overlay.classList.remove('is-peeking')
                       }
                     }}
-                    onChange={e => {
+                    onChange={(e) => {
                       const v = Number(e.target.value)
                       document.documentElement.style.setProperty('--list-font-size', `${v}px`)
                       update({ listFontSize: v }, 400)
@@ -1896,7 +2228,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 </div>
                 <div className="form-group" style={{ marginTop: 14, marginBottom: 0 }}>
                   <label className="form-label">
-                    {t.settings.fontSizes.reader.replace('{size}', String(local.readingFontSize ?? 16))}
+                    {t.settings.fontSizes.reader.replace(
+                      '{size}',
+                      String(local.readingFontSize ?? 16)
+                    )}
                   </label>
                   <input
                     type="range"
@@ -1904,7 +2239,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     max={24}
                     step={1}
                     value={local.readingFontSize ?? 16}
-                    onChange={e => {
+                    onChange={(e) => {
                       const size = Number(e.target.value)
                       useSettingsStore.setState((state) => ({
                         settings: { ...state.settings, readingFontSize: size }
@@ -1931,7 +2266,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 </CardTitle>
                 <label
                   className="toggle"
-                  style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', userSelect: 'none' }}
+                  style={{
+                    margin: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    cursor: 'pointer',
+                    userSelect: 'none'
+                  }}
                   onClick={() => update({ showSuitePromo: local.showSuitePromo === false })}
                 >
                   <div className={`toggle-track ${local.showSuitePromo !== false ? 'on' : ''}`}>
@@ -1961,7 +2303,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   {t.settings.filters.priorityDesc}
                 </p>
 
-                <form onSubmit={handleAddPriorityKeyword} style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+                <form
+                  onSubmit={handleAddPriorityKeyword}
+                  style={{ display: 'flex', gap: 8, marginBottom: 14 }}
+                >
                   <input
                     type="text"
                     className="form-input"
@@ -2014,8 +2359,22 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   {t.settings.filters.muteDesc}
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14, paddingBottom: 14, borderBottom: '1px solid var(--border-muted)' }}>
-                  <label className="form-label" htmlFor="settings-mute-action" style={{ margin: 0, fontSize: 13 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    marginBottom: 14,
+                    paddingBottom: 14,
+                    borderBottom: '1px solid var(--border-muted)'
+                  }}
+                >
+                  <label
+                    className="form-label"
+                    htmlFor="settings-mute-action"
+                    style={{ margin: 0, fontSize: 13 }}
+                  >
                     {t.settings.filters.muteAction}
                   </label>
                   <select
@@ -2030,7 +2389,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   </select>
                 </div>
 
-                <form onSubmit={handleAddMuteKeyword} style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+                <form
+                  onSubmit={handleAddMuteKeyword}
+                  style={{ display: 'flex', gap: 8, marginBottom: 14 }}
+                >
                   <input
                     type="text"
                     className="form-input"
@@ -2086,55 +2448,81 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   >
                     <div className="toggle-thumb" />
                   </div>
-                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.notifications.enable}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {t.settings.notifications.enable}
+                  </span>
                 </label>
 
                 <label className="toggle" style={{ marginBottom: 14 }}>
                   <div
                     className={`toggle-track ${local.notifications.showThumbnails ? 'on' : ''}`}
-                    onClick={() => updateNotif({ showThumbnails: !local.notifications.showThumbnails })}
+                    onClick={() =>
+                      updateNotif({ showThumbnails: !local.notifications.showThumbnails })
+                    }
                   >
                     <div className="toggle-thumb" />
                   </div>
-                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.notifications.showThumbnails}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {t.settings.notifications.showThumbnails}
+                  </span>
                 </label>
 
                 <div className="form-group">
-                  <label className="form-label" htmlFor="settings-notification-display-mode">{t.settings.notifications.displayMode}</label>
+                  <label className="form-label" htmlFor="settings-notification-display-mode">
+                    {t.settings.notifications.displayMode}
+                  </label>
                   <select
                     id="settings-notification-display-mode"
                     className="form-select"
                     value={local.notifications.displayMode || 'automatic'}
-                    onChange={e => updateNotif({ displayMode: e.target.value as AppSettings['notifications']['displayMode'] })}
+                    onChange={(e) =>
+                      updateNotif({
+                        displayMode: e.target.value as AppSettings['notifications']['displayMode']
+                      })
+                    }
                   >
-                    <option value="automatic">{t.settings.notifications.displayModes.automatic}</option>
-                    <option value="detailed">{t.settings.notifications.displayModes.detailed}</option>
+                    <option value="automatic">
+                      {t.settings.notifications.displayModes.automatic}
+                    </option>
+                    <option value="detailed">
+                      {t.settings.notifications.displayModes.detailed}
+                    </option>
                     <option value="compact">{t.settings.notifications.displayModes.compact}</option>
                   </select>
                   <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
-                    {t.settings.notifications.displayModeHints?.[local.notifications.displayMode || 'automatic'] || t.settings.notifications.displayModeHint}
+                    {t.settings.notifications.displayModeHints?.[
+                      local.notifications.displayMode || 'automatic'
+                    ] || t.settings.notifications.displayModeHint}
                   </p>
                 </div>
 
                 <label className="toggle" style={{ marginBottom: 14 }}>
                   <div
                     className={`toggle-track ${local.notifications.disableOnFullscreen ? 'on' : ''}`}
-                    onClick={() => updateNotif({ disableOnFullscreen: !local.notifications.disableOnFullscreen })}
+                    onClick={() =>
+                      updateNotif({ disableOnFullscreen: !local.notifications.disableOnFullscreen })
+                    }
                   >
                     <div className="toggle-thumb" />
                   </div>
-                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.notifications.disableOnFullscreen}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {t.settings.notifications.disableOnFullscreen}
+                  </span>
                 </label>
 
                 <div style={{ marginBottom: 14 }}>
                   <label className="toggle" style={{ marginBottom: 6 }}>
                     <div
                       className={`toggle-track ${local.notifications.closeOnViewInApp ? 'on' : ''}`}
-                      onClick={() => updateNotif({ closeOnViewInApp: !local.notifications.closeOnViewInApp })}
+                      onClick={() =>
+                        updateNotif({ closeOnViewInApp: !local.notifications.closeOnViewInApp })
+                      }
                     >
                       <div className="toggle-thumb" />
                     </div>
-                    <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.notifications.closeOnViewInApp}</span>
+                    <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                      {t.settings.notifications.closeOnViewInApp}
+                    </span>
                   </label>
                   <p className="settings-card-hint" style={{ margin: '0 0 0 46px' }}>
                     {t.settings.notifications.closeOnViewInAppHint}
@@ -2167,7 +2555,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
               {/* Card 2: Display & Position */}
               <div className="settings-card">
-                <CardTitle icon={Monitor} accent={TAB_META.notifications.accent}>{t.settings.notifications.displayAndPositionTitle}</CardTitle>
+                <CardTitle icon={Monitor} accent={TAB_META.notifications.accent}>
+                  {t.settings.notifications.displayAndPositionTitle}
+                </CardTitle>
                 <div className="form-group">
                   <label className="form-label" htmlFor="settings-notification-monitor">
                     {t.settings.notifications.displayMonitor}
@@ -2176,9 +2566,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     id="settings-notification-monitor"
                     className="form-select"
                     value={local.notifications.displayId}
-                    onChange={e => {
+                    onChange={(e) => {
                       const selectedId = Number(e.target.value)
-                      const selectedDisplay = displays.find(d => d.id === selectedId)
+                      const selectedDisplay = displays.find((d) => d.id === selectedId)
                       updateNotif({
                         displayId: selectedId,
                         displayBounds: selectedDisplay?.bounds
@@ -2186,8 +2576,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     }}
                   >
                     <option value={-1}>{t.settings.notifications.activeDisplay}</option>
-                    {displays.map(d => (
-                      <option key={d.id} value={d.id}>{d.label}</option>
+                    {displays.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.label}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -2195,7 +2587,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label">{t.settings.notifications.position}</label>
                   <div className="notif-placement-row">
-                    <div className="position-monitor" role="group" aria-label={t.settings.notifications.position}>
+                    <div
+                      className="position-monitor"
+                      role="group"
+                      aria-label={t.settings.notifications.position}
+                    >
                       {positionCells.map((cell, idx) => {
                         if (!cell.id) {
                           return (
@@ -2206,7 +2602,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         }
                         const isActive = local.notifications.position === cell.id
                         return (
-                          <Tooltip key={cell.id} label={t.settings.notifications.positions[cell.id]} placement="top">
+                          <Tooltip
+                            key={cell.id}
+                            label={t.settings.notifications.positions[cell.id]}
+                            placement="top"
+                          >
                             <button
                               type="button"
                               className={`position-cell${isActive ? ' is-active' : ''}`}
@@ -2237,7 +2637,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       }}
                     >
                       {testing ? <Zap size={15} /> : <Bell size={15} />}
-                      {testing ? t.settings.notifications.sendingBtn : t.settings.notifications.previewBtn}
+                      {testing
+                        ? t.settings.notifications.sendingBtn
+                        : t.settings.notifications.previewBtn}
                     </button>
                   </div>
                 </div>
@@ -2245,7 +2647,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
               {/* Card 3: Timing & Stacking */}
               <div className="settings-card">
-                <CardTitle icon={Clock} accent={TAB_META.notifications.accent}>{t.settings.notifications.timingTitle}</CardTitle>
+                <CardTitle icon={Clock} accent={TAB_META.notifications.accent}>
+                  {t.settings.notifications.timingTitle}
+                </CardTitle>
                 <div className="form-group">
                   <label className="form-label">{t.settings.notifications.duration}</label>
                   <input
@@ -2255,7 +2659,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     max={60}
                     step={0.5}
                     value={local.notifications.duration ? local.notifications.duration / 1000 : 6}
-                    onChange={e => {
+                    onChange={(e) => {
                       const val = Number(e.target.value)
                       if (!isNaN(val) && val > 0) {
                         updateNotif({ duration: Math.round(val * 1000) }, 300)
@@ -2268,18 +2672,25 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   <label className="toggle" style={{ marginBottom: 6 }}>
                     <div
                       className={`toggle-track ${local.notifications.alwaysPauseOnHover ? 'on' : ''}`}
-                      onClick={() => updateNotif({ alwaysPauseOnHover: !local.notifications.alwaysPauseOnHover })}
+                      onClick={() =>
+                        updateNotif({ alwaysPauseOnHover: !local.notifications.alwaysPauseOnHover })
+                      }
                     >
                       <div className="toggle-thumb" />
                     </div>
-                    <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.notifications.alwaysPauseOnHover}</span>
+                    <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                      {t.settings.notifications.alwaysPauseOnHover}
+                    </span>
                   </label>
                   <p className="settings-card-hint" style={{ margin: '0 0 0 46px' }}>
                     {t.settings.notifications.alwaysPauseOnHoverHint}
                   </p>
                 </div>
 
-                <div className="form-group" style={{ borderTop: '1px solid var(--border-muted)', paddingTop: 14 }}>
+                <div
+                  className="form-group"
+                  style={{ borderTop: '1px solid var(--border-muted)', paddingTop: 14 }}
+                >
                   <label className="form-label">{t.settings.notifications.maxStack}</label>
                   <input
                     className="form-input"
@@ -2287,7 +2698,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     min={1}
                     max={10}
                     value={local.notifications.maxStack}
-                    onChange={e => updateNotif({ maxStack: Number(e.target.value) }, 300)}
+                    onChange={(e) => updateNotif({ maxStack: Number(e.target.value) }, 300)}
                   />
                   <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
                     {t.settings.notifications.maxStackHint}
@@ -2307,7 +2718,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         ? local.notifications.maxHeight
                         : 65
                     }
-                    onChange={e => {
+                    onChange={(e) => {
                       const value = Number(e.target.value)
                       if (Number.isFinite(value) && value >= 35 && value <= 90) {
                         updateNotif({ maxHeight: value }, 300)
@@ -2320,12 +2731,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" htmlFor="settings-notification-history-limit">{t.settings.notifications.historyLimit}</label>
+                  <label className="form-label" htmlFor="settings-notification-history-limit">
+                    {t.settings.notifications.historyLimit}
+                  </label>
                   <select
                     id="settings-notification-history-limit"
                     className="form-select"
                     value={local.notifications.historyLimit ?? 1000}
-                    onChange={e => updateNotif({ historyLimit: Number(e.target.value) })}
+                    onChange={(e) => updateNotif({ historyLimit: Number(e.target.value) })}
                   >
                     <option value={100}>100</option>
                     <option value={200}>200</option>
@@ -2341,12 +2754,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 </div>
 
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" htmlFor="settings-notification-snooze-duration">{t.settings.notifications.snoozeDuration}</label>
+                  <label className="form-label" htmlFor="settings-notification-snooze-duration">
+                    {t.settings.notifications.snoozeDuration}
+                  </label>
                   <select
                     id="settings-notification-snooze-duration"
                     className="form-select"
                     value={local.notifications.snoozeMinutes ?? 30}
-                    onChange={e => updateNotif({ snoozeMinutes: Number(e.target.value) })}
+                    onChange={(e) => updateNotif({ snoozeMinutes: Number(e.target.value) })}
                   >
                     <option value={15}>15m</option>
                     <option value={30}>30m</option>
@@ -2361,7 +2776,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
               {/* Card 4: Sound */}
               <div className="settings-card">
-                <CardTitle icon={Volume2} accent={TAB_META.notifications.accent}>{t.settings.notifications.soundTitle}</CardTitle>
+                <CardTitle icon={Volume2} accent={TAB_META.notifications.accent}>
+                  {t.settings.notifications.soundTitle}
+                </CardTitle>
                 <label className="toggle" style={{ marginBottom: 14 }}>
                   <div
                     className={`toggle-track ${local.notifications.soundEnabled ? 'on' : ''}`}
@@ -2369,10 +2786,19 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   >
                     <div className="toggle-thumb" />
                   </div>
-                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t.settings.notifications.soundEnabled}</span>
+                  <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {t.settings.notifications.soundEnabled}
+                  </span>
                 </label>
 
-                <div className="form-group" style={{ marginBottom: 0, opacity: local.notifications.soundEnabled ? 1 : 0.5, pointerEvents: local.notifications.soundEnabled ? 'auto' : 'none' }}>
+                <div
+                  className="form-group"
+                  style={{
+                    marginBottom: 0,
+                    opacity: local.notifications.soundEnabled ? 1 : 0.5,
+                    pointerEvents: local.notifications.soundEnabled ? 'auto' : 'none'
+                  }}
+                >
                   <label className="form-label">{t.settings.notifications.alertSound}</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <button
@@ -2387,7 +2813,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     >
                       {t.settings.notifications.browseBtn}
                     </button>
-                    <span style={{ fontSize: 12, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        color: 'var(--text-secondary)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        flex: 1
+                      }}
+                    >
                       {local.notifications.soundFile
                         ? local.notifications.soundFile.split(/[\\/]/).pop()
                         : t.settings.notifications.systemDefaultSound}
@@ -2432,7 +2867,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       >
                         {mutedCount === 1
                           ? t.settings.notifications.mutedCountOne
-                          : t.settings.notifications.mutedCount.replace('{count}', String(mutedCount))}
+                          : t.settings.notifications.mutedCount.replace(
+                              '{count}',
+                              String(mutedCount)
+                            )}
                       </span>
                     ) : undefined
                   }
@@ -2484,7 +2922,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <HotkeyRecorder
                       actionKey={key}
                       value={shortcut.accelerator}
-                      onChange={newVal => {
+                      onChange={(newVal) => {
                         const cur = localRef.current.shortcuts
                         const newShortcuts = { ...cur }
                         newShortcuts[key as keyof KeyboardShortcuts] = {
@@ -2516,7 +2954,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                             alignItems: 'center',
                             justifyContent: 'center',
                             flexShrink: 0
-                        }}
+                          }}
                           onClick={() => {
                             const cur = localRef.current.shortcuts
                             const newShortcuts = { ...cur }
@@ -2547,11 +2985,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     </span>
                   ) : (
                     <Tooltip
-                      label={!shortcut.accelerator.trim()
-                        ? t.settings.keyboard.scopeRequiresShortcut
-                        : shortcut.global
-                          ? t.settings.keyboard.scopeGlobalHint
-                          : t.settings.keyboard.scopeAppHint}
+                      label={
+                        !shortcut.accelerator.trim()
+                          ? t.settings.keyboard.scopeRequiresShortcut
+                          : shortcut.global
+                            ? t.settings.keyboard.scopeGlobalHint
+                            : t.settings.keyboard.scopeAppHint
+                      }
                       placement="bottom"
                     >
                       <label
@@ -2578,8 +3018,18 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         >
                           <div className="toggle-thumb" />
                         </button>
-                        <span style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'inline-block', width: 42, textAlign: 'left' }}>
-                          {shortcut.global ? t.settings.keyboard.scopeGlobal : t.settings.keyboard.scopeApp}
+                        <span
+                          style={{
+                            fontSize: 11,
+                            color: 'var(--text-secondary)',
+                            display: 'inline-block',
+                            width: 42,
+                            textAlign: 'left'
+                          }}
+                        >
+                          {shortcut.global
+                            ? t.settings.keyboard.scopeGlobal
+                            : t.settings.keyboard.scopeApp}
                         </span>
                       </label>
                     </Tooltip>
@@ -2592,7 +3042,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 className="btn btn-secondary"
                 style={{ fontSize: 11, marginTop: 12 }}
                 onClick={async () => {
-                  const result = await window.api.resetShortcuts() as { ok?: boolean; shortcuts?: KeyboardShortcuts }
+                  const result = (await window.api.resetShortcuts()) as {
+                    ok?: boolean
+                    shortcuts?: KeyboardShortcuts
+                  }
                   if (result?.shortcuts) {
                     persist({ ...localRef.current, shortcuts: result.shortcuts })
                   }
@@ -2629,17 +3082,23 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 {(local.autoBackup || DEFAULT_SETTINGS.autoBackup).enabled && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div className="form-group" style={{ marginBottom: 0 }}>
-                      <label className="form-label" htmlFor="settings-backup-frequency">{t.settings.autoBackup.frequency}</label>
+                      <label className="form-label" htmlFor="settings-backup-frequency">
+                        {t.settings.autoBackup.frequency}
+                      </label>
                       <select
                         id="settings-backup-frequency"
                         className="form-select"
                         value={(local.autoBackup || DEFAULT_SETTINGS.autoBackup).frequency}
                         onChange={(e) => {
                           const cur = local.autoBackup || DEFAULT_SETTINGS.autoBackup
-                          update({ autoBackup: { ...cur, frequency: e.target.value as AutoBackupFrequency } })
+                          update({
+                            autoBackup: { ...cur, frequency: e.target.value as AutoBackupFrequency }
+                          })
                         }}
                       >
-                        <option value="onStartup">{t.settings.autoBackup.frequencies.onStartup}</option>
+                        <option value="onStartup">
+                          {t.settings.autoBackup.frequencies.onStartup}
+                        </option>
                         <option value="daily">{t.settings.autoBackup.frequencies.daily}</option>
                         <option value="weekly">{t.settings.autoBackup.frequencies.weekly}</option>
                         <option value="monthly">{t.settings.autoBackup.frequencies.monthly}</option>
@@ -2656,36 +3115,71 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         value={(local.autoBackup || DEFAULT_SETTINGS.autoBackup).maxBackups}
                         onChange={(e) => {
                           const cur = local.autoBackup || DEFAULT_SETTINGS.autoBackup
-                          update({ autoBackup: { ...cur, maxBackups: Math.max(1, Number(e.target.value) || 3) } }, 300)
+                          update(
+                            {
+                              autoBackup: {
+                                ...cur,
+                                maxBackups: Math.max(1, Number(e.target.value) || 3)
+                              }
+                            },
+                            300
+                          )
                         }}
                       />
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3, display: 'block' }}>
+                      <span
+                        style={{
+                          fontSize: 11,
+                          color: 'var(--text-muted)',
+                          marginTop: 3,
+                          display: 'block'
+                        }}
+                      >
                         {t.settings.autoBackup.maxBackupsHint}
                       </span>
                     </div>
 
                     <div className="form-group" style={{ marginBottom: 0 }}>
                       <label className="form-label">{t.settings.autoBackup.backupLocation}</label>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
+                      <div
+                        style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}
+                      >
                         <input
                           className="form-input"
                           type="text"
                           readOnly
-                          value={(local.autoBackup || DEFAULT_SETTINGS.autoBackup).customPath || t.settings.autoBackup.defaultLocation}
+                          value={
+                            (local.autoBackup || DEFAULT_SETTINGS.autoBackup).customPath ||
+                            t.settings.autoBackup.defaultLocation
+                          }
                           style={{ flex: 1, opacity: 0.85, cursor: 'default' }}
                         />
                       </div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                        <button type="button" className="btn btn-secondary" style={{ fontSize: 12 }} onClick={handlePickBackupFolder}>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          style={{ fontSize: 12 }}
+                          onClick={handlePickBackupFolder}
+                        >
                           <FolderOpen size={13} />
                           {t.settings.autoBackup.browseFolder}
                         </button>
-                        <button type="button" className="btn btn-secondary" style={{ fontSize: 12 }} onClick={handleOpenBackupFolder}>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          style={{ fontSize: 12 }}
+                          onClick={handleOpenBackupFolder}
+                        >
                           <HardDrive size={13} />
                           {t.settings.autoBackup.openFolder}
                         </button>
                         {!!(local.autoBackup || DEFAULT_SETTINGS.autoBackup).customPath && (
-                          <button type="button" className="btn btn-secondary" style={{ fontSize: 12 }} onClick={handleResetBackupFolder}>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            style={{ fontSize: 12 }}
+                            onClick={handleResetBackupFolder}
+                          >
                             <RotateCcw size={13} />
                             {t.settings.autoBackup.resetLocation}
                           </button>
@@ -2693,28 +3187,37 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       </div>
                     </div>
 
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      background: 'var(--bg-1)',
-                      border: '1px solid var(--border-muted)',
-                      borderRadius: 'var(--radius)',
-                      padding: '10px 12px',
-                      marginTop: 4
-                    }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        background: 'var(--bg-1)',
+                        border: '1px solid var(--border-muted)',
+                        borderRadius: 'var(--radius)',
+                        padding: '10px 12px',
+                        marginTop: 4
+                      }}
+                    >
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                         <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                           {t.settings.autoBackup.status.lastBackup.replace(
                             '{time}',
-                            formatBackupTime((local.autoBackup || DEFAULT_SETTINGS.autoBackup).lastBackupTime)
+                            formatBackupTime(
+                              (local.autoBackup || DEFAULT_SETTINGS.autoBackup).lastBackupTime
+                            )
                           )}
                         </span>
                         {autoBackupsList.length > 0 && (
                           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                             {t.settings.autoBackup.status.backupCount
                               .replace('{count}', String(autoBackupsList.length))
-                              .replace('{size}', formatFileSize(autoBackupsList.reduce((acc, f) => acc + f.sizeBytes, 0)))}
+                              .replace(
+                                '{size}',
+                                formatFileSize(
+                                  autoBackupsList.reduce((acc, f) => acc + f.sizeBytes, 0)
+                                )
+                              )}
                           </span>
                         )}
                       </div>
@@ -2725,24 +3228,39 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         onClick={handleRunAutoBackup}
                         disabled={runningAutoBackup}
                       >
-                        {runningAutoBackup ? <div className="spinner" style={{ width: 13, height: 13 }} /> : <Save size={13} />}
-                        {runningAutoBackup ? t.settings.autoBackup.runningBackup : t.settings.autoBackup.runNowBtn}
+                        {runningAutoBackup ? (
+                          <div className="spinner" style={{ width: 13, height: 13 }} />
+                        ) : (
+                          <Save size={13} />
+                        )}
+                        {runningAutoBackup
+                          ? t.settings.autoBackup.runningBackup
+                          : t.settings.autoBackup.runNowBtn}
                       </button>
                     </div>
 
                     {/* Available Automatic Backups List */}
                     <div style={{ marginTop: 8 }}>
-                      <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                      <label
+                        className="form-label"
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}
+                      >
                         <History size={13} />
                         {t.settings.autoBackup.recentBackups}
                       </label>
 
                       {loadingAutoBackups ? (
                         <div style={{ padding: '12px 0', textAlign: 'center' }}>
-                          <div className="spinner" style={{ width: 16, height: 16, margin: '0 auto' }} />
+                          <div
+                            className="spinner"
+                            style={{ width: 16, height: 16, margin: '0 auto' }}
+                          />
                         </div>
                       ) : autoBackupsList.length === 0 ? (
-                        <p className="settings-card-hint" style={{ margin: 0, fontStyle: 'italic' }}>
+                        <p
+                          className="settings-card-hint"
+                          style={{ margin: 0, fontStyle: 'italic' }}
+                        >
                           {t.settings.autoBackup.status.noBackups}
                         </p>
                       ) : (
@@ -2755,7 +3273,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                                 </div>
                                 <div className="auto-backup-meta">
                                   <span>{formatBackupTime(item.timestamp)}</span>
-                                  <span className="auto-backup-badge">{formatFileSize(item.sizeBytes)}</span>
+                                  <span className="auto-backup-badge">
+                                    {formatFileSize(item.sizeBytes)}
+                                  </span>
                                 </div>
                               </div>
                               <div className="auto-backup-actions">
@@ -2776,7 +3296,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                                 <button
                                   type="button"
                                   className="btn btn-secondary"
-                                  style={{ fontSize: 11, padding: '4px 6px', height: 26, color: 'var(--red)' }}
+                                  style={{
+                                    fontSize: 11,
+                                    padding: '4px 6px',
+                                    height: 26,
+                                    color: 'var(--red)'
+                                  }}
                                   onClick={() => handleDeleteAutoBackup(item)}
                                   disabled={actionFile === item.filePath}
                                   title={t.settings.autoBackup.deleteBtn}
@@ -2803,8 +3328,17 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <Upload size={14} />
                     {t.settings.backup.exportBtn}
                   </button>
-                  <button type="button" className="btn btn-secondary" onClick={handleImportBackup} disabled={importing}>
-                    {importing ? <div className="spinner" style={{ width: 13, height: 13 }} /> : <Download size={14} />}
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleImportBackup}
+                    disabled={importing}
+                  >
+                    {importing ? (
+                      <div className="spinner" style={{ width: 13, height: 13 }} />
+                    ) : (
+                      <Download size={14} />
+                    )}
                     {t.settings.backup.importBtn}
                   </button>
                 </div>
@@ -2816,8 +3350,17 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 </CardTitle>
                 <p className="settings-card-hint">{t.settings.backupData.opmlExplanation}</p>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button type="button" className="btn btn-secondary" onClick={handleImportOpml} disabled={opmlImporting}>
-                    {opmlImporting ? <div className="spinner" style={{ width: 13, height: 13 }} /> : <Download size={14} />}
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleImportOpml}
+                    disabled={opmlImporting}
+                  >
+                    {opmlImporting ? (
+                      <div className="spinner" style={{ width: 13, height: 13 }} />
+                    ) : (
+                      <Download size={14} />
+                    )}
                     {t.settings.backupData.importOpml}
                   </button>
                   <button type="button" className="btn btn-secondary" onClick={handleExportOpml}>
@@ -2835,7 +3378,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 <p className="settings-card-hint">{t.settings.maintenance.trashRetention}</p>
 
                 <div className="form-group" style={{ marginTop: 14 }}>
-                  <label className="form-label" htmlFor="settings-cleanup-scope">{t.settings.maintenance.scopeLabel}</label>
+                  <label className="form-label" htmlFor="settings-cleanup-scope">
+                    {t.settings.maintenance.scopeLabel}
+                  </label>
                   <select
                     id="settings-cleanup-scope"
                     className="form-select"
@@ -2855,14 +3400,30 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     type="number"
                     min={1}
                     value={local.cleanupReadDays}
-                    onChange={(e) => update({ cleanupReadDays: Math.max(1, Number(e.target.value)) }, 300)}
+                    onChange={(e) =>
+                      update({ cleanupReadDays: Math.max(1, Number(e.target.value)) }, 300)
+                    }
                   />
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, margin: '14px 0 16px 0' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                    margin: '14px 0 16px 0'
+                  }}
+                >
                   <label
                     className="toggle"
-                    style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', userSelect: 'none' }}
+                    style={{
+                      margin: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      cursor: 'pointer',
+                      userSelect: 'none'
+                    }}
                     onClick={() => update({ autoCleanup: !local.autoCleanup })}
                   >
                     <div className={`toggle-track ${local.autoCleanup ? 'on' : ''}`}>
@@ -2875,10 +3436,23 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
                   <label
                     className="toggle"
-                    style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', userSelect: 'none' }}
-                    onClick={() => update({ cleanupShowBanner: local.cleanupShowBanner === false ? true : false })}
+                    style={{
+                      margin: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      cursor: 'pointer',
+                      userSelect: 'none'
+                    }}
+                    onClick={() =>
+                      update({
+                        cleanupShowBanner: local.cleanupShowBanner === false ? true : false
+                      })
+                    }
                   >
-                    <div className={`toggle-track ${local.cleanupShowBanner !== false ? 'on' : ''}`}>
+                    <div
+                      className={`toggle-track ${local.cleanupShowBanner !== false ? 'on' : ''}`}
+                    >
                       <div className="toggle-thumb" />
                     </div>
                     <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
@@ -2896,9 +3470,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     onClick={async () => {
                       setIsCleaning(true)
                       try {
-                        const res = await window.api.cleanup(local.cleanupReadDays, local.cleanupScope ?? 'all')
+                        const res = await window.api.cleanup(
+                          local.cleanupReadDays,
+                          local.cleanupScope ?? 'all'
+                        )
                         if (res?.ok) {
-                          setCleanupStatus({ deletedArticles: res.deletedArticles, purgedTrash: res.purgedTrash })
+                          setCleanupStatus({
+                            deletedArticles: res.deletedArticles,
+                            purgedTrash: res.purgedTrash
+                          })
                           await Promise.all([
                             useFeedsStore.getState().loadAll(),
                             useArticlesStore.getState().refresh()
@@ -2919,7 +3499,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     }}
                   >
                     {isCleaning && <RefreshCw size={13} className="spin" />}
-                    {isCleaning ? t.settings.maintenance.runningClean : t.settings.maintenance.runCleanBtn}
+                    {isCleaning
+                      ? t.settings.maintenance.runningClean
+                      : t.settings.maintenance.runCleanBtn}
                   </button>
                 </div>
 
@@ -2982,7 +3564,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}
+                  style={{
+                    fontSize: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    marginBottom: 14
+                  }}
                   onClick={() => window.api.openDataFolder()}
                 >
                   <FolderOpen size={14} />
@@ -3008,7 +3596,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   {t.settings.backupData.dangerSection}
                 </CardTitle>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 14,
+                      flexWrap: 'wrap'
+                    }}
+                  >
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 600 }}>
                         {t.settings.backupData.resetSettingsTitle}
@@ -3017,13 +3613,28 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         {t.settings.backupData.resetSettingsExplanation}
                       </p>
                     </div>
-                    <button type="button" className="btn btn-danger" style={{ fontSize: 12 }} onClick={handleResetSettings}>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      style={{ fontSize: 12 }}
+                      onClick={handleResetSettings}
+                    >
                       <RotateCcw size={14} />
                       {t.settings.backupData.resetSettingsButton}
                     </button>
                   </div>
 
-                  <div style={{ borderTop: '1px solid var(--border-muted)', paddingTop: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+                  <div
+                    style={{
+                      borderTop: '1px solid var(--border-muted)',
+                      paddingTop: 14,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 14,
+                      flexWrap: 'wrap'
+                    }}
+                  >
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 600 }}>
                         {t.settings.backupData.deleteFeedsTitle}
@@ -3051,14 +3662,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       </div>
       <footer className="settings-app-footer">
         <Tooltip label={t.topBar.about} placement="top">
-          <button
-            type="button"
-            className="settings-footer-brand"
-            onClick={handleOpenAbout}
-          >
+          <button type="button" className="settings-footer-brand" onClick={handleOpenAbout}>
             <span className="settings-footer-brand-line">
               <img src={logoPng} alt="" aria-hidden="true" draggable={false} />
-              <span>CyberFeeds <span className="settings-footer-version">v{appVersion || '1.20.0'}</span></span>
+              <span>
+                CyberFeeds{' '}
+                <span className="settings-footer-version">v{appVersion || '1.20.0'}</span>
+              </span>
             </span>
             <span className="settings-footer-copyright">© 2026 CyberGems</span>
           </button>

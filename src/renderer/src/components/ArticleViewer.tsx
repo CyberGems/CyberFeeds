@@ -1,6 +1,22 @@
 import { memo, useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import DOMPurify from 'dompurify'
-import { ExternalLink, Star, FileText, Share2, Check, ArrowUp, BookOpen, Play, X, Search, ChevronUp, ChevronDown, Copy, Link2, Image as ImageIcon } from 'lucide-react'
+import {
+  ExternalLink,
+  Star,
+  FileText,
+  Share2,
+  Check,
+  ArrowUp,
+  BookOpen,
+  Play,
+  X,
+  Search,
+  ChevronUp,
+  ChevronDown,
+  Copy,
+  Link2,
+  Image as ImageIcon
+} from 'lucide-react'
 import { useUIStore } from '../store/ui.store'
 import { useArticlesStore } from '../store/articles.store'
 import { useSettingsStore } from '../store/settings.store'
@@ -107,7 +123,10 @@ function removeDuplicateFeaturedImage(html: string, thumbnail: string, baseUrl: 
  * formatted paragraphs, running automatic background scraping is unnecessary, wastes
  * bandwidth, and destroys/restarts active video playback.
  */
-function isContentAlreadyFull(content: string | undefined | null, _snippet?: string | null): boolean {
+function isContentAlreadyFull(
+  content: string | undefined | null,
+  _snippet?: string | null
+): boolean {
   if (!content) return false
   const trimmed = content.trim()
   if (trimmed.length < 300) return false
@@ -120,8 +139,12 @@ function isContentAlreadyFull(content: string | undefined | null, _snippet?: str
   // If the content references video platforms/players but lacks an embedded player,
   // do not consider it full so auto-scraping can fetch the real embedded player.
   const hasVideoReference =
-    /(?:youtube\.com\/embed|youtube-nocookie\.com\/embed|player\.vimeo\.com|rumble\.com\/embed|dailymotion\.com\/embed|player\.twitch\.tv|bitchute\.com\/embed|streamable\.com\/[eo]\/|tiktok\.com\/embed|jwplayer|jwplatform|wp-block-embed|Rumble\s*\(|rumble_[a-zA-Z0-9]+)/i.test(trimmed) ||
-    /<p\b[^>]*>\s*<a\b[^>]*\bhref=["'](?:https?:)?\/\/(?:www\.)?(?:youtube\.com\/watch|youtu\.be\/)/i.test(trimmed)
+    /(?:youtube\.com\/embed|youtube-nocookie\.com\/embed|player\.vimeo\.com|rumble\.com\/embed|dailymotion\.com\/embed|player\.twitch\.tv|bitchute\.com\/embed|streamable\.com\/[eo]\/|tiktok\.com\/embed|jwplayer|jwplatform|wp-block-embed|Rumble\s*\(|rumble_[a-zA-Z0-9]+)/i.test(
+      trimmed
+    ) ||
+    /<p\b[^>]*>\s*<a\b[^>]*\bhref=["'](?:https?:)?\/\/(?:www\.)?(?:youtube\.com\/watch|youtu\.be\/)/i.test(
+      trimmed
+    )
   if (hasVideoReference) {
     return false
   }
@@ -147,7 +170,10 @@ function transformDynamicEmbeds(html: string): string {
       // Must not match -src in data-lazy-src / data-src
       const hasValidSrc = /(?:^|\s)src=["'][^"'\s]+["']/i.test(attrs)
       if (!hasValidSrc) {
-        const newAttrs = attrs.replace(/\b(?:data-lazy-src|data-src|data-original|data-url)=["']([^"'\s]+)["']/i, 'src="$1"')
+        const newAttrs = attrs.replace(
+          /\b(?:data-lazy-src|data-src|data-original|data-url)=["']([^"'\s]+)["']/i,
+          'src="$1"'
+        )
         if (newAttrs !== attrs) {
           return `<${tagName}${newAttrs}>`
         }
@@ -165,7 +191,8 @@ function transformDynamicEmbeds(html: string): string {
   // 2. Rumble script embed loaders:
   // Extracts Rumble("play", { video: "xyz", div: "rumble_xyz" })
   const rumbleVideoMap = new Map<string, string>()
-  const scriptRegex = /Rumble\s*\(\s*["']play["']\s*,\s*\{[^}]*["']video["']\s*:\s*["']([a-zA-Z0-9]+)["'][^}]*["']div["']\s*:\s*["']([^"']+)["']/gi
+  const scriptRegex =
+    /Rumble\s*\(\s*["']play["']\s*,\s*\{[^}]*["']video["']\s*:\s*["']([a-zA-Z0-9]+)["'][^}]*["']div["']\s*:\s*["']([^"']+)["']/gi
   let match: RegExpExecArray | null
   while ((match = scriptRegex.exec(result)) !== null) {
     const videoId = match[1]
@@ -174,14 +201,19 @@ function transformDynamicEmbeds(html: string): string {
   }
 
   // Replace <div id="rumble_xyz"> with responsive Rumble embed iframe
-  result = result.replace(/<div\s+id=["'](rumble_[a-zA-Z0-9]+)["'][^>]*>\s*<\/div>/gi, (_, divId) => {
-    const videoId = rumbleVideoMap.get(divId) || divId.replace(/^rumble_/, '')
-    return `<iframe class="reader-embed-player reader-rumble-player" src="https://rumble.com/embed/${videoId}/?pub=4" frameborder="0" allowfullscreen loading="lazy"></iframe>`
-  })
+  result = result.replace(
+    /<div\s+id=["'](rumble_[a-zA-Z0-9]+)["'][^>]*>\s*<\/div>/gi,
+    (_, divId) => {
+      const videoId = rumbleVideoMap.get(divId) || divId.replace(/^rumble_/, '')
+      return `<iframe class="reader-embed-player reader-rumble-player" src="https://rumble.com/embed/${videoId}/?pub=4" frameborder="0" allowfullscreen loading="lazy"></iframe>`
+    }
+  )
 
   // 3. JWPlayer dynamic video containers & scripts
   const jwMatch =
-    result.match(/"(?:floating_player_playlist_id|player_playlist_id|media_id|playlist_id)"\s*:\s*"([a-zA-Z0-9]{8})"/i) ||
+    result.match(
+      /"(?:floating_player_playlist_id|player_playlist_id|media_id|playlist_id)"\s*:\s*"([a-zA-Z0-9]{8})"/i
+    ) ||
     result.match(/cdn\.jwplayer\.com\/(?:v2\/playlists|players|manifests)\/([a-zA-Z0-9]{8})/i) ||
     result.match(/content\.jwplatform\.com\/(?:players|videos|manifests)\/([a-zA-Z0-9]{8})/i)
 
@@ -219,7 +251,10 @@ function transformDynamicEmbeds(html: string): string {
         })
       }
       if (!tag.includes('allow=')) {
-        tag = tag.replace('<iframe', '<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"')
+        tag = tag.replace(
+          '<iframe',
+          '<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
+        )
       }
       if (!tag.includes('allowfullscreen')) {
         tag = tag.replace('<iframe', '<iframe allowfullscreen')
@@ -230,7 +265,10 @@ function transformDynamicEmbeds(html: string): string {
       if (!tag.includes('class=')) {
         tag = tag.replace('<iframe', '<iframe class="reader-embed-player reader-youtube-player"')
       } else if (!tag.includes('reader-embed-player')) {
-        tag = tag.replace(/class=["']([^"']*)["']/, 'class="$1 reader-embed-player reader-youtube-player"')
+        tag = tag.replace(
+          /class=["']([^"']*)["']/,
+          'class="$1 reader-embed-player reader-youtube-player"'
+        )
       }
       return tag
     }
@@ -349,21 +387,24 @@ function highlightMatches(container: HTMLElement, query: string): HTMLElement[] 
   const matchedElements: HTMLElement[] = []
 
   const textNodes: Text[] = []
-  const walker = document.createTreeWalker(
-    container,
-    NodeFilter.SHOW_TEXT,
-    {
-      acceptNode(node) {
-        const parent = node.parentElement
-        if (!parent) return NodeFilter.FILTER_REJECT
-        const tag = parent.tagName.toUpperCase()
-        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'MARK' || tag === 'IFRAME' || tag === 'VIDEO' || tag === 'BUTTON') {
-          return NodeFilter.FILTER_REJECT
-        }
-        return NodeFilter.FILTER_ACCEPT
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement
+      if (!parent) return NodeFilter.FILTER_REJECT
+      const tag = parent.tagName.toUpperCase()
+      if (
+        tag === 'SCRIPT' ||
+        tag === 'STYLE' ||
+        tag === 'MARK' ||
+        tag === 'IFRAME' ||
+        tag === 'VIDEO' ||
+        tag === 'BUTTON'
+      ) {
+        return NodeFilter.FILTER_REJECT
       }
+      return NodeFilter.FILTER_ACCEPT
     }
-  )
+  })
 
   let currentNode = walker.nextNode()
   while (currentNode) {
@@ -463,7 +504,8 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const contentRef = useRef<HTMLDivElement>(null)
   const scrollRaf = useRef<number | undefined>(undefined)
   const pendingFullHtmlRef = useRef<string | null>(null)
-  const ytVideoId = (article && isYouTubeUrl(article.link)) ? extractYouTubeVideoId(article.link) : null
+  const ytVideoId =
+    article && isYouTubeUrl(article.link) ? extractYouTubeVideoId(article.link) : null
   const isYt = Boolean(ytVideoId || (article && isYouTubeUrl(article.link)))
 
   const [showStickyTitle, setShowStickyTitle] = useState(false)
@@ -577,7 +619,10 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
       .then((result) => {
         setLoading(false)
         if (result?.html) {
-          const textOnly = result.html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+          const textOnly = result.html
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
           const minLength = Math.max(120, (article.snippet || '').length)
           if (textOnly.length >= minLength) {
             setFullHtml(result.html)
@@ -622,14 +667,23 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
         if (!active) return
         setLoading(false)
         if (result?.html) {
-          const textOnly = result.html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-          const currentContentText = (article.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+          const textOnly = result.html
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+          const currentContentText = (article.content || '')
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
           const minLength = Math.max(120, (article.snippet || '').length, currentContentText.length)
           if (textOnly.length >= minLength) {
             const hasMedia = Boolean(contentRef.current?.querySelector('iframe, video'))
             const sel = window.getSelection()
             const hasActiveSelection = Boolean(
-              sel && !sel.isCollapsed && contentRef.current && contentRef.current.contains(sel.anchorNode)
+              sel &&
+              !sel.isCollapsed &&
+              contentRef.current &&
+              contentRef.current.contains(sel.anchorNode)
             )
             if (hasActiveSelection || hasMedia) {
               pendingFullHtmlRef.current = result.html
@@ -686,7 +740,8 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
       video.style.display = 'none'
 
       const sourceEl = video.querySelector('source')
-      const rawSrc = video.currentSrc || video.getAttribute('src') || sourceEl?.getAttribute('src') || ''
+      const rawSrc =
+        video.currentSrc || video.getAttribute('src') || sourceEl?.getAttribute('src') || ''
       const targetUrl = rawSrc || article?.link || ''
 
       const card = document.createElement('div')
@@ -759,7 +814,11 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
         if (readerBody && readerBody.contains(target)) {
           target.style.display = 'none'
           const figure = target.closest('figure')
-          if (figure && figure.querySelectorAll('img:not([style*="display: none"])').length === 0 && !figure.textContent?.trim()) {
+          if (
+            figure &&
+            figure.querySelectorAll('img:not([style*="display: none"])').length === 0 &&
+            !figure.textContent?.trim()
+          ) {
             figure.style.display = 'none'
           }
         }
@@ -838,7 +897,9 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const goToNextMatch = useCallback(() => {
     const root = contentRef.current
     const readerBody = root?.querySelector('.reader-body') as HTMLElement | null
-    const total = readerBody ? readerBody.querySelectorAll('mark.reader-search-match').length : matchCount
+    const total = readerBody
+      ? readerBody.querySelectorAll('mark.reader-search-match').length
+      : matchCount
     if (total === 0) return
     goToMatch(currentMatchIndex + 1)
   }, [matchCount, currentMatchIndex, goToMatch])
@@ -846,7 +907,9 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const goToPrevMatch = useCallback(() => {
     const root = contentRef.current
     const readerBody = root?.querySelector('.reader-body') as HTMLElement | null
-    const total = readerBody ? readerBody.querySelectorAll('mark.reader-search-match').length : matchCount
+    const total = readerBody
+      ? readerBody.querySelectorAll('mark.reader-search-match').length
+      : matchCount
     if (total === 0) return
     goToMatch(currentMatchIndex - 1)
   }, [matchCount, currentMatchIndex, goToMatch])
@@ -882,24 +945,30 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     }
   }, [searchOpen, closeSearch, openSearch])
 
-  const handleSearchChange = useCallback((val: string) => {
-    setSearchQuery(val)
-    executeSearch(val)
-  }, [executeSearch])
+  const handleSearchChange = useCallback(
+    (val: string) => {
+      setSearchQuery(val)
+      executeSearch(val)
+    },
+    [executeSearch]
+  )
 
-  const handleSearchKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      if (e.shiftKey) {
-        goToPrevMatch()
-      } else {
-        goToNextMatch()
+  const handleSearchKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        if (e.shiftKey) {
+          goToPrevMatch()
+        } else {
+          goToNextMatch()
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault()
+        closeSearch()
       }
-    } else if (e.key === 'Escape') {
-      e.preventDefault()
-      closeSearch()
-    }
-  }, [goToNextMatch, goToPrevMatch, closeSearch])
+    },
+    [goToNextMatch, goToPrevMatch, closeSearch]
+  )
 
   useEffect(() => {
     if (!article) return
@@ -914,8 +983,8 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
       if (isEditableTarget(e.target) || useUIStore.getState().activePanel) return
 
       if (
-        ((e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key.toLowerCase() === 'f') ||
-          e.key === 'F3')
+        (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key.toLowerCase() === 'f') ||
+        e.key === 'F3'
       ) {
         e.preventDefault()
         openSearch()
@@ -965,79 +1034,82 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
 
   const isReddit = Boolean(article?.link?.includes('reddit.com'))
   const articleThumbnail = article?.thumbnail ? getThumbnailUrl(article.thumbnail) : undefined
-  const ytThumbnail = ytVideoId ? (articleThumbnail || getYouTubeThumbnailUrl(ytVideoId)) : null
-  const rawHtml = article ? (fullHtml || article.content || `<p>${article.snippet}</p>`) : ''
+  const ytThumbnail = ytVideoId ? articleThumbnail || getYouTubeThumbnailUrl(ytVideoId) : null
+  const rawHtml = article ? fullHtml || article.content || `<p>${article.snippet}</p>` : ''
   const transformedHtml = transformDynamicEmbeds(rawHtml)
   const cleanedHtml = ytVideoId
     ? transformedHtml.replace(/<div\s+class=["']yt-player-container["'][\s\S]*?<\/div>/gi, '')
     : transformedHtml
-  const effectiveThumb = article ? (ytThumbnail || articleThumbnail) : null
-  const bodyHtml = effectiveThumb && article
-    ? removeDuplicateFeaturedImage(cleanedHtml, effectiveThumb, article.link)
-    : cleanedHtml
+  const effectiveThumb = article ? ytThumbnail || articleThumbnail : null
+  const bodyHtml =
+    effectiveThumb && article
+      ? removeDuplicateFeaturedImage(cleanedHtml, effectiveThumb, article.link)
+      : cleanedHtml
 
   const safeHtml = useMemo(() => {
     if (!bodyHtml) return ''
-    return stripUnplayableMedia(DOMPurify.sanitize(bodyHtml, {
-      ALLOWED_TAGS: [
-        'p',
-        'h1',
-        'h2',
-        'h3',
-        'h4',
-        'h5',
-        'h6',
-        'a',
-        'strong',
-        'em',
-        'ul',
-        'ol',
-        'li',
-        'blockquote',
-        'pre',
-        'code',
-        'img',
-        'figure',
-        'figcaption',
-        'video',
-        'source',
-        'picture',
-        'iframe',
-        'br',
-        'hr',
-        'table',
-        'thead',
-        'tbody',
-        'tr',
-        'th',
-        'td',
-        'span',
-        'div',
-        'section',
-        'article'
-      ],
-      ALLOWED_ATTR: [
-        'href',
-        'src',
-        'srcset',
-        'alt',
-        'title',
-        'class',
-        'id',
-        'width',
-        'height',
-        'controls',
-        'type',
-        'media',
-        'allow',
-        'allowfullscreen',
-        'frameborder',
-        'sandbox',
-        'referrerpolicy',
-        'loading'
-      ],
-      FORCE_BODY: true
-    }))
+    return stripUnplayableMedia(
+      DOMPurify.sanitize(bodyHtml, {
+        ALLOWED_TAGS: [
+          'p',
+          'h1',
+          'h2',
+          'h3',
+          'h4',
+          'h5',
+          'h6',
+          'a',
+          'strong',
+          'em',
+          'ul',
+          'ol',
+          'li',
+          'blockquote',
+          'pre',
+          'code',
+          'img',
+          'figure',
+          'figcaption',
+          'video',
+          'source',
+          'picture',
+          'iframe',
+          'br',
+          'hr',
+          'table',
+          'thead',
+          'tbody',
+          'tr',
+          'th',
+          'td',
+          'span',
+          'div',
+          'section',
+          'article'
+        ],
+        ALLOWED_ATTR: [
+          'href',
+          'src',
+          'srcset',
+          'alt',
+          'title',
+          'class',
+          'id',
+          'width',
+          'height',
+          'controls',
+          'type',
+          'media',
+          'allow',
+          'allowfullscreen',
+          'frameborder',
+          'sandbox',
+          'referrerpolicy',
+          'loading'
+        ],
+        FORCE_BODY: true
+      })
+    )
   }, [bodyHtml])
 
   if (!article) {
@@ -1263,408 +1335,421 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
 
       <div className="viewer-body-container">
         <div className={`viewer-sticky-header ${showStickyTitle ? 'is-visible' : ''}`}>
-        <Tooltip
-          label={article.feedTitle ? `${article.feedTitle} · ${article.title}` : article.title}
-          placement="bottom"
-        >
-          <div
-            className="viewer-sticky-header-content"
-            onClick={scrollToTop}
-            role="button"
-            tabIndex={showStickyTitle ? 0 : -1}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                scrollToTop()
-              }
-            }}
-            onContextMenu={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              window.dispatchEvent(
-                new CustomEvent('cyberfeeds:close-context-menus', { detail: 'viewer' })
-              )
-              setCtx({
-                x: e.clientX,
-                y: e.clientY,
-                linkUrl: article.link,
-                isTitle: true,
-                selectedText: window.getSelection()?.toString() || ''
-              })
-            }}
+          <Tooltip
+            label={article.feedTitle ? `${article.feedTitle} · ${article.title}` : article.title}
+            placement="bottom"
           >
-            {(article.feedIcon || article.feedTitle) && (
-              <FeedFavicon icon={article.feedIcon} title="" size={15} />
-            )}
-            <span className="viewer-sticky-title-text">{article.title}</span>
-          </div>
-        </Tooltip>
-
-        <Tooltip label={t.articleViewer.scrollToTop} placement="bottom">
-          <button
-            className="viewer-sticky-back-to-top"
-            onClick={scrollToTop}
-            aria-label={t.articleViewer.scrollToTop}
-          >
-            <ArrowUp size={12} />
-            <span>{t.articleViewer.backToTop}</span>
-          </button>
-        </Tooltip>
-      </div>
-
-      <div
-        className="viewer-content"
-        ref={contentRef}
-        tabIndex={-1}
-        onScroll={handleContentScroll}
-        onMouseDown={(e) => {
-          if (e.button === 2) {
-            const selection = window.getSelection()
-            if (selection && selection.toString()) {
-              e.preventDefault()
-            }
-          }
-        }}
-        onContextMenu={(e) => {
-          e.preventDefault()
-          window.dispatchEvent(
-            new CustomEvent('cyberfeeds:close-context-menus', { detail: 'viewer' })
-          )
-          const target = e.target as HTMLElement
-          const a = target.closest('a')
-          let linkUrl = ''
-          if (a) {
-            if (a.closest('.reader-title')) {
-              linkUrl = article.link
-            } else if (a.href && !a.href.startsWith('javascript:') && !a.href.startsWith('#')) {
-              linkUrl = a.href
-            }
-          }
-          // Detect right-click on an image
-          let imageUrl = ''
-          const img = target.tagName === 'IMG'
-            ? (target as HTMLImageElement)
-            : target.querySelector('img') || target.closest('.reader-featured-image')?.querySelector('img')
-          if (img && (img as HTMLImageElement).src) {
-            imageUrl = (img as HTMLImageElement).src
-          }
-          // Detect right-click on title
-          const titleEl = target.closest('.reader-title')
-          const isTitle = Boolean(titleEl)
-          const selectedText = window.getSelection()?.toString() ?? ''
-          setCtx({
-            x: e.clientX,
-            y: e.clientY,
-            linkUrl: isTitle ? article.link : linkUrl,
-            imageUrl,
-            isTitle,
-            selectedText
-          })
-        }}
-      >
-        <div className="reader-wrap" style={{ maxWidth: settings.readingMaxWidth || 720 }}>
-          <h1 className="reader-title">
-            <Tooltip label={t.articleViewer.openDefaultBrowser} placement="bottom">
-              <a
-                role="link"
-                tabIndex={0}
-                draggable={false}
-                onClick={(e) => {
+            <div
+              className="viewer-sticky-header-content"
+              onClick={scrollToTop}
+              role="button"
+              tabIndex={showStickyTitle ? 0 : -1}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
-                  const selection = window.getSelection()?.toString()
-                  if (selection && selection.trim().length > 0) return
-                  window.api.openExternal(article.link)
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    window.api.openExternal(article.link)
-                  }
-                }}
-                onMouseOver={() => setHoveredLink(article.link)}
-                onMouseLeave={() => setHoveredLink(null)}
-                style={{ color: 'inherit', textDecoration: 'none' }}
-              >
-                {article.title}
-              </a>
-            </Tooltip>
-          </h1>
-          <div className="reader-meta">
-            {(article.feedIcon || article.feedTitle) && (
-              <FeedFavicon icon={article.feedIcon} title={article.feedTitle} size={15} />
-            )}
-            {article.feedTitle && <span style={{ fontWeight: 500 }}>{article.feedTitle}</span>}
-            {article.author && article.author.trim().toLowerCase() !== article.feedTitle?.trim().toLowerCase() && (
-              <>
-                <span>·</span>
-                <span>{article.author}</span>
-              </>
-            )}
-            <span>·</span>
-            <span>{formatFullDate(article.pubDate, locale)}</span>
-          </div>
+                  scrollToTop()
+                }
+              }}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                window.dispatchEvent(
+                  new CustomEvent('cyberfeeds:close-context-menus', { detail: 'viewer' })
+                )
+                setCtx({
+                  x: e.clientX,
+                  y: e.clientY,
+                  linkUrl: article.link,
+                  isTitle: true,
+                  selectedText: window.getSelection()?.toString() || ''
+                })
+              }}
+            >
+              {(article.feedIcon || article.feedTitle) && (
+                <FeedFavicon icon={article.feedIcon} title="" size={15} />
+              )}
+              <span className="viewer-sticky-title-text">{article.title}</span>
+            </div>
+          </Tooltip>
 
-          {ytVideoId ? (
-            isPlayingVideo ? (
-              <div
-                className="reader-youtube-player-wrapper"
-                style={{
-                  margin: '20px 0'
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    alignItems: 'center',
-                    gap: '6px',
-                    marginBottom: '8px'
-                  }}
-                >
-                  <button
-                    className="btn btn-ghost"
-                    onClick={() => {
-                      setIsPlayingVideo(false)
-                      update({ autoPlayYouTube: false })
-                    }}
-                    style={{
-                      fontSize: '12px',
-                      padding: '4px 10px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      color: 'var(--text-secondary)'
-                    }}
-                    title={t.articleViewer.closePlayer}
-                  >
-                    <X size={13} />
-                    <span>{t.articleViewer.closePlayer}</span>
-                  </button>
-                </div>
-                <div
-                  className="reader-youtube-player"
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    paddingBottom: '56.25%',
-                    height: 0,
-                    borderRadius: '8px',
-                    overflow: 'hidden',
-                    background: '#000',
-                    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
-                    border: '1px solid var(--border)'
-                  }}
-                >
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${ytVideoId}?autoplay=0&rel=0`}
-                    title={article.title}
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '100%',
-                      height: '100%',
-                      border: 0
-                    }}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                </div>
-              </div>
-            ) : settings.showArticleThumbnails && ytThumbnail ? (
-              <div
-                className="reader-featured-image reader-youtube-thumbnail-wrapper"
-                style={{
-                  position: 'relative',
-                  margin: '20px 0',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                  border: '1px solid var(--border)',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
-                  backgroundColor: '#000'
-                }}
-                onClick={() => {
-                  setIsPlayingVideo(true)
-                  update({ autoPlayYouTube: true })
-                }}
-                title={t.articleViewer.playVideoInApp}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
+          <Tooltip label={t.articleViewer.scrollToTop} placement="bottom">
+            <button
+              className="viewer-sticky-back-to-top"
+              onClick={scrollToTop}
+              aria-label={t.articleViewer.scrollToTop}
+            >
+              <ArrowUp size={12} />
+              <span>{t.articleViewer.backToTop}</span>
+            </button>
+          </Tooltip>
+        </div>
+
+        <div
+          className="viewer-content"
+          ref={contentRef}
+          tabIndex={-1}
+          onScroll={handleContentScroll}
+          onMouseDown={(e) => {
+            if (e.button === 2) {
+              const selection = window.getSelection()
+              if (selection && selection.toString()) {
+                e.preventDefault()
+              }
+            }
+          }}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            window.dispatchEvent(
+              new CustomEvent('cyberfeeds:close-context-menus', { detail: 'viewer' })
+            )
+            const target = e.target as HTMLElement
+            const a = target.closest('a')
+            let linkUrl = ''
+            if (a) {
+              if (a.closest('.reader-title')) {
+                linkUrl = article.link
+              } else if (a.href && !a.href.startsWith('javascript:') && !a.href.startsWith('#')) {
+                linkUrl = a.href
+              }
+            }
+            // Detect right-click on an image
+            let imageUrl = ''
+            const img =
+              target.tagName === 'IMG'
+                ? (target as HTMLImageElement)
+                : target.querySelector('img') ||
+                  target.closest('.reader-featured-image')?.querySelector('img')
+            if (img && (img as HTMLImageElement).src) {
+              imageUrl = (img as HTMLImageElement).src
+            }
+            // Detect right-click on title
+            const titleEl = target.closest('.reader-title')
+            const isTitle = Boolean(titleEl)
+            const selectedText = window.getSelection()?.toString() ?? ''
+            setCtx({
+              x: e.clientX,
+              y: e.clientY,
+              linkUrl: isTitle ? article.link : linkUrl,
+              imageUrl,
+              isTitle,
+              selectedText
+            })
+          }}
+        >
+          <div className="reader-wrap" style={{ maxWidth: settings.readingMaxWidth || 720 }}>
+            <h1 className="reader-title">
+              <Tooltip label={t.articleViewer.openDefaultBrowser} placement="bottom">
+                <a
+                  role="link"
+                  tabIndex={0}
+                  draggable={false}
+                  onClick={(e) => {
                     e.preventDefault()
-                    setIsPlayingVideo(true)
-                    update({ autoPlayYouTube: true })
-                  }
-                }}
-              >
-                <img
-                  src={ytThumbnail}
-                  alt={article.title}
-                  style={{
-                    width: '100%',
-                    display: 'block',
-                    maxHeight: '480px',
-                    objectFit: 'cover'
+                    const selection = window.getSelection()?.toString()
+                    if (selection && selection.trim().length > 0) return
+                    window.api.openExternal(article.link)
                   }}
-                  onError={(e) => {
-                    const el = (e.target as HTMLElement).closest('.reader-featured-image') as HTMLElement | null
-                    if (el) el.remove()
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      window.api.openExternal(article.link)
+                    }
                   }}
-                />
+                  onMouseOver={() => setHoveredLink(article.link)}
+                  onMouseLeave={() => setHoveredLink(null)}
+                  style={{ color: 'inherit', textDecoration: 'none' }}
+                >
+                  {article.title}
+                </a>
+              </Tooltip>
+            </h1>
+            <div className="reader-meta">
+              {(article.feedIcon || article.feedTitle) && (
+                <FeedFavicon icon={article.feedIcon} title={article.feedTitle} size={15} />
+              )}
+              {article.feedTitle && <span style={{ fontWeight: 500 }}>{article.feedTitle}</span>}
+              {article.author &&
+                article.author.trim().toLowerCase() !== article.feedTitle?.trim().toLowerCase() && (
+                  <>
+                    <span>·</span>
+                    <span>{article.author}</span>
+                  </>
+                )}
+              <span>·</span>
+              <span>{formatFullDate(article.pubDate, locale)}</span>
+            </div>
+
+            {ytVideoId ? (
+              isPlayingVideo ? (
                 <div
-                  className="reader-youtube-play-overlay"
+                  className="reader-youtube-player-wrapper"
                   style={{
-                    position: 'absolute',
-                    inset: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'rgba(0, 0, 0, 0.28)'
+                    margin: '20px 0'
                   }}
                 >
                   <div
-                    className="reader-youtube-play-btn"
                     style={{
-                      width: '68px',
-                      height: '48px',
-                      background: '#ff0000',
-                      borderRadius: '12px',
                       display: 'flex',
+                      justifyContent: 'flex-end',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.5)'
+                      gap: '6px',
+                      marginBottom: '8px'
                     }}
                   >
-                    <Play size={22} fill="#ffffff" color="#ffffff" style={{ marginLeft: 2 }} />
+                    <button
+                      className="btn btn-ghost"
+                      onClick={() => {
+                        setIsPlayingVideo(false)
+                        update({ autoPlayYouTube: false })
+                      }}
+                      style={{
+                        fontSize: '12px',
+                        padding: '4px 10px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        color: 'var(--text-secondary)'
+                      }}
+                      title={t.articleViewer.closePlayer}
+                    >
+                      <X size={13} />
+                      <span>{t.articleViewer.closePlayer}</span>
+                    </button>
+                  </div>
+                  <div
+                    className="reader-youtube-player"
+                    style={{
+                      position: 'relative',
+                      width: '100%',
+                      paddingBottom: '56.25%',
+                      height: 0,
+                      borderRadius: '8px',
+                      overflow: 'hidden',
+                      background: '#000',
+                      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.25)',
+                      border: '1px solid var(--border)'
+                    }}
+                  >
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${ytVideoId}?autoplay=0&rel=0`}
+                      title={article.title}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        border: 0
+                      }}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                    />
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div style={{ margin: '20px 0' }}>
-                <button
-                  className="btn btn-primary"
+              ) : settings.showArticleThumbnails && ytThumbnail ? (
+                <div
+                  className="reader-featured-image reader-youtube-thumbnail-wrapper"
+                  style={{
+                    position: 'relative',
+                    margin: '20px 0',
+                    borderRadius: '8px',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                    border: '1px solid var(--border)',
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    backgroundColor: '#000'
+                  }}
                   onClick={() => {
                     setIsPlayingVideo(true)
                     update({ autoPlayYouTube: true })
                   }}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '9px 18px',
-                    fontSize: '14px',
-                    fontWeight: 500,
-                    borderRadius: 'var(--radius)',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease'
+                  title={t.articleViewer.playVideoInApp}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setIsPlayingVideo(true)
+                      update({ autoPlayYouTube: true })
+                    }
                   }}
                 >
-                  <Play size={16} fill="currentColor" />
-                  <span>{t.articleViewer.playVideoInApp}</span>
-                </button>
-              </div>
-            )
-          ) : (
-            article.thumbnail && settings.showArticleThumbnails && (
-              <div
-                className="reader-featured-image"
-                style={{
-                  margin: '20px 0',
-                  borderRadius: '8px',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                  border: '1px solid var(--border)',
-                  overflow: 'hidden'
-                }}
-              >
-                <img
-                  src={articleThumbnail}
-                  alt={article.title}
+                  <img
+                    src={ytThumbnail}
+                    alt={article.title}
+                    style={{
+                      width: '100%',
+                      display: 'block',
+                      maxHeight: '480px',
+                      objectFit: 'cover'
+                    }}
+                    onError={(e) => {
+                      const el = (e.target as HTMLElement).closest(
+                        '.reader-featured-image'
+                      ) as HTMLElement | null
+                      if (el) el.remove()
+                    }}
+                  />
+                  <div
+                    className="reader-youtube-play-overlay"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: 'rgba(0, 0, 0, 0.28)'
+                    }}
+                  >
+                    <div
+                      className="reader-youtube-play-btn"
+                      style={{
+                        width: '68px',
+                        height: '48px',
+                        background: '#ff0000',
+                        borderRadius: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.5)'
+                      }}
+                    >
+                      <Play size={22} fill="#ffffff" color="#ffffff" style={{ marginLeft: 2 }} />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ margin: '20px 0' }}>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => {
+                      setIsPlayingVideo(true)
+                      update({ autoPlayYouTube: true })
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '9px 18px',
+                      fontSize: '14px',
+                      fontWeight: 500,
+                      borderRadius: 'var(--radius)',
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease'
+                    }}
+                  >
+                    <Play size={16} fill="currentColor" />
+                    <span>{t.articleViewer.playVideoInApp}</span>
+                  </button>
+                </div>
+              )
+            ) : (
+              article.thumbnail &&
+              settings.showArticleThumbnails && (
+                <div
+                  className="reader-featured-image"
                   style={{
-                    width: '100%',
-                    height: 'auto',
-                    maxHeight: '520px',
-                    objectFit: 'cover',
-                    display: 'block'
+                    margin: '20px 0',
+                    borderRadius: '8px',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                    border: '1px solid var(--border)',
+                    overflow: 'hidden'
                   }}
-                  onError={(e) => {
-                    const el = (e.target as HTMLElement).closest('.reader-featured-image') as HTMLElement | null
-                    if (el) el.remove()
-                  }}
-                />
-              </div>
-            )
-          )}
+                >
+                  <img
+                    src={articleThumbnail}
+                    alt={article.title}
+                    style={{
+                      width: '100%',
+                      height: 'auto',
+                      maxHeight: '520px',
+                      objectFit: 'cover',
+                      display: 'block'
+                    }}
+                    onError={(e) => {
+                      const el = (e.target as HTMLElement).closest(
+                        '.reader-featured-image'
+                      ) as HTMLElement | null
+                      if (el) el.remove()
+                    }}
+                  />
+                </div>
+              )
+            )}
 
-          {showSummary && summary && (
-            <div
-              style={{
-                background: 'var(--accent-subtle)',
-                border: '1px solid var(--accent)',
-                borderRadius: 'var(--radius)',
-                padding: '12px 16px',
-                marginBottom: 20,
-                fontSize: 14,
-                lineHeight: 1.6,
-                color: 'var(--text-primary)'
-              }}
-            >
-              <strong
-                style={{ color: 'var(--accent)', display: 'block', marginBottom: 6, fontSize: 12 }}
-              >
-                {t.articleViewer.quickSummary}
-              </strong>
-              {summary}
-              <button
-                onClick={() => setShowSummary(false)}
+            {showSummary && summary && (
+              <div
                 style={{
-                  display: 'block',
-                  marginTop: 8,
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--text-muted)',
-                  cursor: 'pointer',
-                  fontSize: 11
-                }}
-              >
-                {t.articleViewer.dismiss}
-              </button>
-            </div>
-          )}
-
-          <ArticleBody
-            html={safeHtml}
-            fontSize={settings.readingFontSize || 15}
-            onLinkHover={setHoveredLink}
-          />
-          {!fullHtml && !loading && !isYt && !isReddit && (
-            <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-              <button
-                className="btn btn-ghost has-label"
-                onClick={fetchFullContent}
-                style={{
-                  fontSize: 13,
-                  padding: '8px 16px',
                   background: 'var(--accent-subtle)',
                   border: '1px solid var(--accent)',
-                  color: 'var(--text-primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  borderRadius: 'var(--radius)'
+                  borderRadius: 'var(--radius)',
+                  padding: '12px 16px',
+                  marginBottom: 20,
+                  fontSize: 14,
+                  lineHeight: 1.6,
+                  color: 'var(--text-primary)'
                 }}
               >
-                <FileText size={14} />
-                {t.articleViewer.loadFull}
-              </button>
-            </div>
-          )}
+                <strong
+                  style={{
+                    color: 'var(--accent)',
+                    display: 'block',
+                    marginBottom: 6,
+                    fontSize: 12
+                  }}
+                >
+                  {t.articleViewer.quickSummary}
+                </strong>
+                {summary}
+                <button
+                  onClick={() => setShowSummary(false)}
+                  style={{
+                    display: 'block',
+                    marginTop: 8,
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--text-muted)',
+                    cursor: 'pointer',
+                    fontSize: 11
+                  }}
+                >
+                  {t.articleViewer.dismiss}
+                </button>
+              </div>
+            )}
+
+            <ArticleBody
+              html={safeHtml}
+              fontSize={settings.readingFontSize || 15}
+              onLinkHover={setHoveredLink}
+            />
+            {!fullHtml && !loading && !isYt && !isReddit && (
+              <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
+                <button
+                  className="btn btn-ghost has-label"
+                  onClick={fetchFullContent}
+                  style={{
+                    fontSize: 13,
+                    padding: '8px 16px',
+                    background: 'var(--accent-subtle)',
+                    border: '1px solid var(--accent)',
+                    color: 'var(--text-primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    borderRadius: 'var(--radius)'
+                  }}
+                >
+                  <FileText size={14} />
+                  {t.articleViewer.loadFull}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
 
       {showScrollTop && (
         <Tooltip label={t.articleViewer.backToTop} placement="bottom">
@@ -1705,9 +1790,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
         </div>
       )}
 
-      {settings.selectionToolbarEnabled !== false && (
-        <SelectionFlyout containerRef={contentRef} />
-      )}
+      {settings.selectionToolbarEnabled !== false && <SelectionFlyout containerRef={contentRef} />}
 
       {ctx && article && (
         <div
@@ -1786,7 +1869,9 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
 
           {ctx.imageUrl && (
             <>
-              {(ctx.linkUrl || ctx.isTitle || (ctx.selectedText && ctx.selectedText.trim().length > 0)) && (
+              {(ctx.linkUrl ||
+                ctx.isTitle ||
+                (ctx.selectedText && ctx.selectedText.trim().length > 0)) && (
                 <div className="ctx-divider" />
               )}
               <div
@@ -1803,24 +1888,27 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             </>
           )}
 
-          {!ctx.isTitle && !ctx.linkUrl && !ctx.imageUrl && (!ctx.selectedText || ctx.selectedText.trim().length === 0) && (
-            <div
-              className="ctx-item"
-              onClick={() => {
-                const selection = window.getSelection()
-                const range = document.createRange()
-                if (contentRef.current) {
-                  range.selectNodeContents(contentRef.current)
-                  selection?.removeAllRanges()
-                  selection?.addRange(range)
-                }
-                setCtx(null)
-              }}
-            >
-              <FileText size={14} />
-              {t.mainProcess.webviewCtx.selectAll}
-            </div>
-          )}
+          {!ctx.isTitle &&
+            !ctx.linkUrl &&
+            !ctx.imageUrl &&
+            (!ctx.selectedText || ctx.selectedText.trim().length === 0) && (
+              <div
+                className="ctx-item"
+                onClick={() => {
+                  const selection = window.getSelection()
+                  const range = document.createRange()
+                  if (contentRef.current) {
+                    range.selectNodeContents(contentRef.current)
+                    selection?.removeAllRanges()
+                    selection?.addRange(range)
+                  }
+                  setCtx(null)
+                }}
+              >
+                <FileText size={14} />
+                {t.mainProcess.webviewCtx.selectAll}
+              </div>
+            )}
         </div>
       )}
     </div>

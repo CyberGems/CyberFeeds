@@ -21,7 +21,9 @@ export default function AddFeedModal(): JSX.Element {
   const urlRef = React.useRef<HTMLInputElement>(null)
   const { t } = useTranslation()
 
-  useEffect(() => { urlRef.current?.focus() }, [])
+  useEffect(() => {
+    urlRef.current?.focus()
+  }, [])
   const { folders, addFeed } = useFeedsStore()
   const { closePanel, selectFeed, setPendingFeedId } = useUIStore()
   const overlayDismiss = useOverlayDismiss(closePanel)
@@ -83,7 +85,9 @@ export default function AddFeedModal(): JSX.Element {
         <div className="modal-header">
           <Globe size={16} style={{ color: 'var(--accent)' }} />
           <h2>{t.addFeed.title}</h2>
-          <button className="btn btn-ghost btn-icon" onClick={closePanel}><X size={15} /></button>
+          <button className="btn btn-ghost btn-icon" onClick={closePanel}>
+            <X size={15} />
+          </button>
         </div>
         <div className="modal-body">
           <div className="form-group">
@@ -95,11 +99,24 @@ export default function AddFeedModal(): JSX.Element {
                 style={{ flex: 1 }}
                 placeholder={t.addFeed.urlPlaceholder || 'https://example.com/feed.xml'}
                 value={url}
-                onChange={e => { setUrl(e.target.value); setPreview(null); setError('') }}
-                onKeyDown={e => e.key === 'Enter' && handlePreview()}
+                onChange={(e) => {
+                  setUrl(e.target.value)
+                  setPreview(null)
+                  setError('')
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && handlePreview()}
               />
-              <button className="btn btn-secondary" onClick={handlePreview} disabled={previewing || !url} style={{ flexShrink: 0 }}>
-                {previewing ? <div className="spinner" style={{ width: 13, height: 13 }} /> : t.addFeed.previewBtn}
+              <button
+                className="btn btn-secondary"
+                onClick={handlePreview}
+                disabled={previewing || !url}
+                style={{ flexShrink: 0 }}
+              >
+                {previewing ? (
+                  <div className="spinner" style={{ width: 13, height: 13 }} />
+                ) : (
+                  t.addFeed.previewBtn
+                )}
               </button>
             </div>
           </div>
@@ -107,20 +124,23 @@ export default function AddFeedModal(): JSX.Element {
             <button
               type="button"
               className="add-feed-examples-toggle"
-              onClick={() => setShowExamples(value => !value)}
+              onClick={() => setShowExamples((value) => !value)}
               aria-expanded={showExamples}
             >
               <span>{t.addFeed.examplesToggle}</span>
               <ChevronDown
                 size={13}
-                style={{ transform: showExamples ? 'rotate(180deg)' : undefined, transition: 'transform 0.15s' }}
+                style={{
+                  transform: showExamples ? 'rotate(180deg)' : undefined,
+                  transition: 'transform 0.15s'
+                }}
               />
             </button>
             {showExamples && (
               <div className="add-feed-examples-panel">
                 <div className="add-feed-examples-hint">{t.addFeed.examplesHint}</div>
                 <div className="add-feed-examples-grid">
-                  {FEED_EXAMPLES.map(example => (
+                  {FEED_EXAMPLES.map((example) => (
                     <button
                       key={example.id}
                       type="button"
@@ -132,7 +152,9 @@ export default function AddFeedModal(): JSX.Element {
                         <FeedExampleIcon category={example.category} />
                       </span>
                       <span className="add-feed-example-copy">
-                        <span className="add-feed-example-label">{t.addFeed.examples[example.labelKey]}</span>
+                        <span className="add-feed-example-label">
+                          {t.addFeed.examples[example.labelKey]}
+                        </span>
                         <span className="add-feed-example-category">
                           {t.addFeed.exampleCategories[example.category]}
                         </span>
@@ -144,17 +166,41 @@ export default function AddFeedModal(): JSX.Element {
             )}
           </div>
           <div className="form-group">
-            <label className="form-label" htmlFor="add-feed-folder">{t.addFeed.folderLabel}</label>
-            <select id="add-feed-folder" className="form-select" value={folderId} onChange={e => setFolderId(e.target.value)}>
+            <label className="form-label" htmlFor="add-feed-folder">
+              {t.addFeed.folderLabel}
+            </label>
+            <select
+              id="add-feed-folder"
+              className="form-select"
+              value={folderId}
+              onChange={(e) => setFolderId(e.target.value)}
+            >
               <option value="">{t.addFeed.noFolder}</option>
-              {[...folders].sort((a, b) => a.name.localeCompare(b.name)).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+              {[...folders]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
             </select>
           </div>
 
-          {error && <div className="error-text" style={{ marginBottom: 10 }}>{error}</div>}
+          {error && (
+            <div className="error-text" style={{ marginBottom: 10 }}>
+              {error}
+            </div>
+          )}
 
           {preview && (
-            <div style={{ background: 'var(--bg-2)', borderRadius: 'var(--radius)', padding: 12, marginBottom: 12 }}>
+            <div
+              style={{
+                background: 'var(--bg-2)',
+                borderRadius: 'var(--radius)',
+                padding: 12,
+                marginBottom: 12
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                 <div
                   style={{
@@ -173,7 +219,12 @@ export default function AddFeedModal(): JSX.Element {
                   <FeedFavicon icon={preview.icon} title={preview.title} size={26} />
                 </div>
                 <div className="form-group" style={{ flex: 1, minWidth: 0, marginBottom: 12 }}>
-                  <label className="form-label" style={{ fontSize: 11, opacity: 0.7, color: 'var(--accent)' }}>{t.addFeed.editNameLabel}</label>
+                  <label
+                    className="form-label"
+                    style={{ fontSize: 11, opacity: 0.7, color: 'var(--accent)' }}
+                  >
+                    {t.addFeed.editNameLabel}
+                  </label>
                   <input
                     ref={customTitleRef}
                     className="form-input"
@@ -194,10 +245,43 @@ export default function AddFeedModal(): JSX.Element {
                   />
                 </div>
               </div>
-              {preview.description && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8, opacity: 0.8 }}>{preview.description}</div>}
-              <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 4, fontWeight: 700 }}>{t.addFeed.previewItemsLabel}</div>
+              {preview.description && (
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: 'var(--text-secondary)',
+                    marginBottom: 8,
+                    opacity: 0.8
+                  }}
+                >
+                  {preview.description}
+                </div>
+              )}
+              <div
+                style={{
+                  fontSize: 10,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  color: 'var(--text-muted)',
+                  marginBottom: 4,
+                  fontWeight: 700
+                }}
+              >
+                {t.addFeed.previewItemsLabel}
+              </div>
               {preview.items?.map((item, i) => (
-                <div key={i} style={{ fontSize: 11, color: 'var(--text-muted)', padding: '4px 0', borderTop: i > 0 ? '1px solid var(--border-muted)' : undefined, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div
+                  key={i}
+                  style={{
+                    fontSize: 11,
+                    color: 'var(--text-muted)',
+                    padding: '4px 0',
+                    borderTop: i > 0 ? '1px solid var(--border-muted)' : undefined,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
+                  }}
+                >
                   • {item.title}
                 </div>
               ))}
@@ -205,9 +289,15 @@ export default function AddFeedModal(): JSX.Element {
           )}
         </div>
         <div className="modal-footer">
-          <button className="btn btn-ghost" onClick={closePanel}>{t.sidebar.cancel}</button>
+          <button className="btn btn-ghost" onClick={closePanel}>
+            {t.sidebar.cancel}
+          </button>
           <button className="btn btn-primary" onClick={handleAdd} disabled={loading || !url}>
-            {loading ? <div className="spinner" style={{ width: 13, height: 13 }} /> : t.addFeed.title}
+            {loading ? (
+              <div className="spinner" style={{ width: 13, height: 13 }} />
+            ) : (
+              t.addFeed.title
+            )}
           </button>
         </div>
       </div>

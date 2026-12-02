@@ -14,12 +14,15 @@ export function useOverlayDismiss(onDismiss: () => void): {
     startedOnOverlay.current = e.target === e.currentTarget
   }, [])
 
-  const onClick = useCallback((e: MouseEvent<HTMLElement>) => {
-    if (startedOnOverlay.current && e.target === e.currentTarget) {
-      onDismiss()
-    }
-    startedOnOverlay.current = false
-  }, [onDismiss])
+  const onClick = useCallback(
+    (e: MouseEvent<HTMLElement>) => {
+      if (startedOnOverlay.current && e.target === e.currentTarget) {
+        onDismiss()
+      }
+      startedOnOverlay.current = false
+    },
+    [onDismiss]
+  )
 
   return { onMouseDown, onClick }
 }

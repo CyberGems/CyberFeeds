@@ -214,7 +214,9 @@ export function TrayMenu(): React.JSX.Element {
     cancelFlyoutTimers()
     setActiveFlyout(null)
     if (previous && cardRef.current) {
-      cardRef.current.querySelector<HTMLButtonElement>(`[data-flyout-trigger="${previous}"]`)?.focus()
+      cardRef.current
+        .querySelector<HTMLButtonElement>(`[data-flyout-trigger="${previous}"]`)
+        ?.focus()
     }
   }, [cancelFlyoutTimers])
 
@@ -609,7 +611,12 @@ export function TrayMenu(): React.JSX.Element {
                 type="button"
                 role="menuitem"
                 className="tray-item tray-sub-item"
-                onClick={() => void window.api.trayMenu.hide().then(() => window.api.trayMenu.starRepository()).catch(console.error)}
+                onClick={() =>
+                  void window.api.trayMenu
+                    .hide()
+                    .then(() => window.api.trayMenu.starRepository())
+                    .catch(console.error)
+                }
               >
                 <span className="tray-item-icon">
                   <Star size={14} />

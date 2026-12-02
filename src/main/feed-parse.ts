@@ -49,23 +49,30 @@ function uiLang(): string {
 
 function mapRedditListing(data: any, targetTitle: string, targetLink: string): any {
   const posts = data?.data?.children || []
-  const items = posts.filter((post: any) => post?.data && !isRemovedRedditListingItem(post.data)).map((post: any) => {
-    const d = post.data || {}
-    const permalink = d.permalink ? `https://www.reddit.com${d.permalink}` : (d.url || '')
-    const content = d.selftext_html || d.selftext || (d.url ? `<a href="${d.url}">${d.url}</a>` : '')
-    const pubDate = d.created ? new Date(d.created * 1000).toISOString() : ''
-    return {
-      title: d.title?.trim() || '(No title)',
-      link: permalink,
-      content,
-      contentSnippet: String(content).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300),
-      pubDate,
-      isoDate: pubDate,
-      guid: d.permalink || d.id || permalink,
-      thumbnail: redditListingThumbnail(d),
-      creator: d.author || undefined
-    }
-  })
+  const items = posts
+    .filter((post: any) => post?.data && !isRemovedRedditListingItem(post.data))
+    .map((post: any) => {
+      const d = post.data || {}
+      const permalink = d.permalink ? `https://www.reddit.com${d.permalink}` : d.url || ''
+      const content =
+        d.selftext_html || d.selftext || (d.url ? `<a href="${d.url}">${d.url}</a>` : '')
+      const pubDate = d.created ? new Date(d.created * 1000).toISOString() : ''
+      return {
+        title: d.title?.trim() || '(No title)',
+        link: permalink,
+        content,
+        contentSnippet: String(content)
+          .replace(/<[^>]*>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 300),
+        pubDate,
+        isoDate: pubDate,
+        guid: d.permalink || d.id || permalink,
+        thumbnail: redditListingThumbnail(d),
+        creator: d.author || undefined
+      }
+    })
   return {
     title: targetTitle,
     description: '',
@@ -105,15 +112,15 @@ async function parseRedditFeed(url: string): Promise<any> {
       }
       const feed = await rssParser.parseString(text)
       if (feed?.items?.length) {
-        const sanitizedItems = feed.items.filter((item: any) =>
-          !hasRedditRemovalMarker(item.title, item.contentSnippet)
-        ).map((item: any) => ({
-          ...item,
-          thumbnail: redditFeedThumbnail(item),
-          link: (item.link || '')
-            .replace('https://old.reddit.com/', 'https://www.reddit.com/')
-            .replace('http://old.reddit.com/', 'https://www.reddit.com/')
-        }))
+        const sanitizedItems = feed.items
+          .filter((item: any) => !hasRedditRemovalMarker(item.title, item.contentSnippet))
+          .map((item: any) => ({
+            ...item,
+            thumbnail: redditFeedThumbnail(item),
+            link: (item.link || '')
+              .replace('https://old.reddit.com/', 'https://www.reddit.com/')
+              .replace('http://old.reddit.com/', 'https://www.reddit.com/')
+          }))
         return {
           title: feed.title || title,
           description: feed.description || '',
@@ -192,7 +199,8 @@ export async function robustParse(url: string): Promise<any> {
               title: item.title?.trim() || '(No title)',
               description: ytDesc,
               views,
-              author: typeof item.author === 'object' ? item.author?.name : (item.creator || item.author)
+              author:
+                typeof item.author === 'object' ? item.author?.name : item.creator || item.author
             })
             item.contentSnippet = ytDesc || item.contentSnippet
           }
@@ -211,11 +219,21 @@ export async function robustParse(url: string): Promise<any> {
     }
     let text = await resp.text()
 
-    if (text.trim().toLowerCase().startsWith('<!doctype html') || text.trim().toLowerCase().startsWith('<html')) {
+    if (
+      text.trim().toLowerCase().startsWith('<!doctype html') ||
+      text.trim().toLowerCase().startsWith('<html')
+    ) {
       console.log(`[Discovery] HTML detected at ${targetUrl}, searching for RSS links...`)
-      const rssLinkMatch = text.match(/<link[^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+href=["']([^"']+)["']/i) ||
-                           text.match(/<link[^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+rel=["']alternate["'][^>]+href=["']([^"']+)["']/i) ||
-                           text.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["']/i)
+      const rssLinkMatch =
+        text.match(
+          /<link[^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+href=["']([^"']+)["']/i
+        ) ||
+        text.match(
+          /<link[^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+rel=["']alternate["'][^>]+href=["']([^"']+)["']/i
+        ) ||
+        text.match(
+          /<link[^>]+href=["']([^"']+)["'][^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["']/i
+        )
 
       if (rssLinkMatch && rssLinkMatch[2]) {
         let discoveredUrl = rssLinkMatch[2]
@@ -252,7 +270,7 @@ export async function robustParse(url: string): Promise<any> {
       if (!linkObj) return ''
       if (typeof linkObj === 'string') return linkObj
       if (Array.isArray(linkObj)) {
-        const alt = linkObj.find(l => l['@_rel'] === 'alternate') || linkObj[0]
+        const alt = linkObj.find((l) => l['@_rel'] === 'alternate') || linkObj[0]
         return extractLinkString(alt)
       }
       return linkObj['@_href'] || linkObj['#text'] || ''
@@ -261,10 +279,15 @@ export async function robustParse(url: string): Promise<any> {
     const channelLink = extractLinkString(channel.link)
     const isYtFeed = isYouTubeUrl(targetUrl) || isYouTubeUrl(channelLink)
 
-    const rawItems = Array.isArray(channel.item) ? channel.item :
-                     Array.isArray(channel.entry) ? channel.entry :
-                     channel.item ? [channel.item] :
-                     channel.entry ? [channel.entry] : []
+    const rawItems = Array.isArray(channel.item)
+      ? channel.item
+      : Array.isArray(channel.entry)
+        ? channel.entry
+        : channel.item
+          ? [channel.item]
+          : channel.entry
+            ? [channel.entry]
+            : []
 
     const items = rawItems.map((item: any) => {
       const title = item.title?.['#text'] || item.title || 'Untitled'
@@ -274,7 +297,8 @@ export async function robustParse(url: string): Promise<any> {
       const ytDesc = isYt ? extractYouTubeDescription(item) : ''
       const videoId = (ytGuid ? extractYouTubeVideoId(ytGuid) : null) || extractYouTubeVideoId(link)
 
-      let content = item['content:encoded'] || item.content?.['#text'] || item.content || item.description || ''
+      let content =
+        item['content:encoded'] || item.content?.['#text'] || item.content || item.description || ''
       if (isYt && videoId) {
         content = buildYouTubeArticleContent({
           videoId,
@@ -299,7 +323,10 @@ export async function robustParse(url: string): Promise<any> {
     })
 
     if (items.length === 0) {
-      if (text.trim().toLowerCase().startsWith('<!doctype html') || text.trim().toLowerCase().startsWith('<html')) {
+      if (
+        text.trim().toLowerCase().startsWith('<!doctype html') ||
+        text.trim().toLowerCase().startsWith('<html')
+      ) {
         throw new Error(getTranslations(uiLang()).feedErrors.notAFeedUrl)
       }
       throw err

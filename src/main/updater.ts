@@ -10,7 +10,8 @@ const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR)
 let autoUpdateEnabled = false
 let currentStatus: PendingUpdate | null = null
 let activeCheck: Promise<UpdateCheckResult> | null = null
-let activeDownload: { token: CancellationToken; requests: Set<Electron.ClientRequest> } | null = null
+let activeDownload: { token: CancellationToken; requests: Set<Electron.ClientRequest> } | null =
+  null
 
 function broadcast(status: PendingUpdate | null): void {
   currentStatus = status
@@ -53,7 +54,8 @@ function checkForUpdates(): Promise<UpdateCheckResult> {
   }
   if (activeCheck) return activeCheck
 
-  activeCheck = autoUpdater.checkForUpdates()
+  activeCheck = autoUpdater
+    .checkForUpdates()
     .then<UpdateCheckResult>((result) => {
       if (!result?.isUpdateAvailable) {
         broadcast(null)
@@ -63,7 +65,10 @@ function checkForUpdates(): Promise<UpdateCheckResult> {
       const { version, releaseNotes } = result.updateInfo
       if (currentStatus?.release.version !== version) {
         const notes = Array.isArray(releaseNotes)
-          ? releaseNotes.map((release) => release.note?.trim()).filter(Boolean).join('\n\n')
+          ? releaseNotes
+              .map((release) => release.note?.trim())
+              .filter(Boolean)
+              .join('\n\n')
           : releaseNotes?.trim()
         broadcast({
           state: 'available',
@@ -86,13 +91,17 @@ function checkForUpdates(): Promise<UpdateCheckResult> {
       console.warn('[Updater] Check failed:', error)
       return { ok: false, error: error instanceof Error ? error.message : String(error) }
     })
-    .finally(() => { activeCheck = null })
+    .finally(() => {
+      activeCheck = null
+    })
 
   return activeCheck
 }
 
 function connectDownloadCancellation(): void {
-  const { httpExecutor } = autoUpdater as typeof autoUpdater & { httpExecutor: ElectronHttpExecutor }
+  const { httpExecutor } = autoUpdater as typeof autoUpdater & {
+    httpExecutor: ElectronHttpExecutor
+  }
   const createRequest = httpExecutor.createRequest.bind(httpExecutor)
   httpExecutor.createRequest = (options, onResponse) => {
     const download = activeDownload
@@ -105,7 +114,9 @@ function connectDownloadCancellation(): void {
       response.once('error', forgetRequest)
       onResponse(response)
     })
-    function forgetRequest(): void { download?.requests.delete(request) }
+    function forgetRequest(): void {
+      download?.requests.delete(request)
+    }
 
     download.requests.add(request)
     request.once('abort', forgetRequest)
@@ -139,10 +150,7 @@ export function initUpdater(settings: AppSettings): void {
       return await Promise.race([
         checkForUpdates(),
         new Promise<UpdateCheckResult>((resolve) => {
-          timeout = setTimeout(
-            () => resolve({ ok: false, error: 'Update check timed out' }),
-            20000
-          )
+          timeout = setTimeout(() => resolve({ ok: false, error: 'Update check timed out' }), 20000)
         })
       ])
     } finally {
@@ -153,7 +161,11 @@ export function initUpdater(settings: AppSettings): void {
   ipcMain.handle('update:download', async (_event, version: string) => {
     // Let an in-flight check finish selecting its installer before validating the request.
     await activeCheck
-    if (isPortable || currentStatus?.state !== 'available' || currentStatus.release.version !== version) {
+    if (
+      isPortable ||
+      currentStatus?.state !== 'available' ||
+      currentStatus.release.version !== version
+    ) {
       return
     }
 
@@ -178,7 +190,11 @@ export function initUpdater(settings: AppSettings): void {
   })
 
   ipcMain.handle('update:cancel-download', (_event, version: string) => {
-    if (currentStatus?.state !== 'downloading' || currentStatus.release.version !== version || !activeDownload) {
+    if (
+      currentStatus?.state !== 'downloading' ||
+      currentStatus.release.version !== version ||
+      !activeDownload
+    ) {
       return
     }
     broadcast({ ...currentStatus, cancelling: true })
@@ -188,7 +204,11 @@ export function initUpdater(settings: AppSettings): void {
   })
 
   ipcMain.handle('update:install', (_event, version: string) => {
-    if (isPortable || currentStatus?.state !== 'downloaded' || currentStatus.release.version !== version) {
+    if (
+      isPortable ||
+      currentStatus?.state !== 'downloaded' ||
+      currentStatus.release.version !== version
+    ) {
       return
     }
     const { release } = currentStatus

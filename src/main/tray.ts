@@ -1,4 +1,13 @@
-import { Tray, app, BrowserWindow, nativeImage, globalShortcut, screen, ipcMain, shell } from 'electron'
+import {
+  Tray,
+  app,
+  BrowserWindow,
+  nativeImage,
+  globalShortcut,
+  screen,
+  ipcMain,
+  shell
+} from 'electron'
 import path from 'path'
 import { is } from '@electron-toolkit/utils'
 import { pollFeeds } from './polling'
@@ -244,7 +253,11 @@ function getInitialAnchor(eventBounds?: Electron.Rectangle): Electron.Rectangle 
     return Math.abs(cx - cursor.x) <= 80 && Math.abs(cy - cursor.y) <= 80
   }
 
-  if (eventBounds && typeof eventBounds.x === 'number' && (eventBounds.width || eventBounds.height)) {
+  if (
+    eventBounds &&
+    typeof eventBounds.x === 'number' &&
+    (eventBounds.width || eventBounds.height)
+  ) {
     const r = {
       x: eventBounds.x,
       y: eventBounds.y,
@@ -352,8 +365,7 @@ function calculateTrayMenuGeometry(
       : 'left'
 
   const mainWindowX = cardX - shadowPad
-  const rawWindowX =
-    flyoutSide === 'left' ? mainWindowX - TRAY_MENU_FLYOUT_SPAN : mainWindowX
+  const rawWindowX = flyoutSide === 'left' ? mainWindowX - TRAY_MENU_FLYOUT_SPAN : mainWindowX
   const minWindowX = work.x - shadowPad
   const maxWindowX = Math.max(minWindowX, work.x + work.width + shadowPad - windowW)
   const windowX = Math.min(Math.max(rawWindowX, minWindowX), maxWindowX)
@@ -435,9 +447,10 @@ function ensureTrayWindow(): BrowserWindow {
     console.error('[Tray] Tray window renderer gone:', details.reason, 'exitCode', details.exitCode)
   })
 
-  const load = is.dev && process.env['ELECTRON_RENDERER_URL']
-    ? win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/tray/index.html`)
-    : win.loadFile(path.join(__dirname, '../renderer/tray/index.html'))
+  const load =
+    is.dev && process.env['ELECTRON_RENDERER_URL']
+      ? win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/tray/index.html`)
+      : win.loadFile(path.join(__dirname, '../renderer/tray/index.html'))
   load.catch((error) => {
     console.error('[Tray] the tray menu failed to load:', error)
   })
@@ -499,7 +512,10 @@ function applyTrayBounds(win: BrowserWindow, geo: Electron.Rectangle): void {
 
 function revealTrayMenuWin(): void {
   if (!trayWindow || trayWindow.isDestroyed()) return
-  if (trayMenuShowFallback) { clearTimeout(trayMenuShowFallback); trayMenuShowFallback = null }
+  if (trayMenuShowFallback) {
+    clearTimeout(trayMenuShowFallback)
+    trayMenuShowFallback = null
+  }
   trayMenuShowPending = false
   if (trayMenuPendingGeo) {
     applyTrayBounds(trayWindow, trayMenuPendingGeo)
@@ -537,11 +553,19 @@ function showTrayMenu(eventBounds?: Electron.Rectangle): void {
     const stale = trayWindow
     trayWindow = null
     trayWindowLoaded = false
-    try { stale.destroy() } catch { /* ignore */ }
+    try {
+      stale.destroy()
+    } catch {
+      /* ignore */
+    }
   }
 
   trayMenuAnchor = getInitialAnchor(eventBounds)
-  const geo = calculateTrayMenuGeometry(trayMenuAnchor, currentTraySize.width, currentTraySize.height)
+  const geo = calculateTrayMenuGeometry(
+    trayMenuAnchor,
+    currentTraySize.width,
+    currentTraySize.height
+  )
   const win = ensureTrayWindow()
   if (win.isDestroyed()) return
 
@@ -564,8 +588,14 @@ export function hideTrayMenu(): void {
     clearTimeout(trayMenuHideTimer)
     trayMenuHideTimer = null
   }
-  if (trayMenuShowFallback) { clearTimeout(trayMenuShowFallback); trayMenuShowFallback = null }
-  if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null }
+  if (trayMenuShowFallback) {
+    clearTimeout(trayMenuShowFallback)
+    trayMenuShowFallback = null
+  }
+  if (trayMenuPrewarmTimer) {
+    clearTimeout(trayMenuPrewarmTimer)
+    trayMenuPrewarmTimer = null
+  }
   trayMenuShowPending = false
   trayMenuPendingGeo = null
   const win = trayWindow
@@ -690,30 +720,33 @@ function registerTrayIpc(): void {
     hideTrayMenu()
   })
 
-  ipcMain.handle('tray:reportSize', (event, size: { width: number; height: number; prepared?: boolean }) => {
-    if (!size || typeof size.width !== 'number' || typeof size.height !== 'number') return
-    const newWidth = TRAY_MENU_WINDOW_WIDTH
-    const newHeight = Math.max(200, Math.min(800, Math.round(size.height)))
+  ipcMain.handle(
+    'tray:reportSize',
+    (event, size: { width: number; height: number; prepared?: boolean }) => {
+      if (!size || typeof size.width !== 'number' || typeof size.height !== 'number') return
+      const newWidth = TRAY_MENU_WINDOW_WIDTH
+      const newHeight = Math.max(200, Math.min(800, Math.round(size.height)))
 
-    const sizeChanged =
-      Math.abs(newWidth - currentTraySize.width) >= 4 ||
-      Math.abs(newHeight - currentTraySize.height) >= 4
+      const sizeChanged =
+        Math.abs(newWidth - currentTraySize.width) >= 4 ||
+        Math.abs(newHeight - currentTraySize.height) >= 4
 
-    if (sizeChanged) {
-      currentTraySize = { width: newWidth, height: newHeight }
+      if (sizeChanged) {
+        currentTraySize = { width: newWidth, height: newHeight }
+      }
+
+      if (!trayWindow || trayWindow.isDestroyed() || event.sender !== trayWindow.webContents) return
+
+      if (trayMenuShowPending && size.prepared) {
+        const geo = calculateTrayMenuGeometry(trayMenuAnchor, newWidth, newHeight)
+        trayMenuPendingGeo = { x: geo.x, y: geo.y, width: geo.width, height: geo.height }
+        revealTrayMenuWin()
+      } else if (trayWindow.isVisible() && sizeChanged) {
+        const geo = calculateTrayMenuGeometry(trayMenuAnchor, newWidth, newHeight)
+        applyTrayBounds(trayWindow, geo)
+      }
     }
-
-    if (!trayWindow || trayWindow.isDestroyed() || event.sender !== trayWindow.webContents) return
-
-    if (trayMenuShowPending && size.prepared) {
-      const geo = calculateTrayMenuGeometry(trayMenuAnchor, newWidth, newHeight)
-      trayMenuPendingGeo = { x: geo.x, y: geo.y, width: geo.width, height: geo.height }
-      revealTrayMenuWin()
-    } else if (trayWindow.isVisible() && sizeChanged) {
-      const geo = calculateTrayMenuGeometry(trayMenuAnchor, newWidth, newHeight)
-      applyTrayBounds(trayWindow, geo)
-    }
-  })
+  )
 }
 
 export function createTray(mainWindow: BrowserWindow): Tray {
@@ -801,7 +834,9 @@ function registerGlobalShortcuts(): void {
     if (ok) {
       registeredGlobalShortcuts.push(shortcuts.showHide.accelerator)
     } else {
-      console.warn(`[Shortcuts] Failed to register global shortcut: ${shortcuts.showHide.accelerator}`)
+      console.warn(
+        `[Shortcuts] Failed to register global shortcut: ${shortcuts.showHide.accelerator}`
+      )
     }
   }
 
@@ -815,7 +850,9 @@ function registerGlobalShortcuts(): void {
     if (ok) {
       registeredGlobalShortcuts.push(shortcuts.notifications.accelerator)
     } else {
-      console.warn(`[Shortcuts] Failed to register global shortcut: ${shortcuts.notifications.accelerator}`)
+      console.warn(
+        `[Shortcuts] Failed to register global shortcut: ${shortcuts.notifications.accelerator}`
+      )
     }
   }
 
@@ -829,7 +866,9 @@ function registerGlobalShortcuts(): void {
     if (ok) {
       registeredGlobalShortcuts.push(shortcuts.settings.accelerator)
     } else {
-      console.warn(`[Shortcuts] Failed to register global shortcut: ${shortcuts.settings.accelerator}`)
+      console.warn(
+        `[Shortcuts] Failed to register global shortcut: ${shortcuts.settings.accelerator}`
+      )
     }
   }
 
@@ -874,9 +913,18 @@ export function destroyTray(): void {
     clearInterval(animTimer)
     animTimer = null
   }
-  if (trayMenuHideTimer) { clearTimeout(trayMenuHideTimer); trayMenuHideTimer = null }
-  if (trayMenuShowFallback) { clearTimeout(trayMenuShowFallback); trayMenuShowFallback = null }
-  if (trayMenuPrewarmTimer) { clearTimeout(trayMenuPrewarmTimer); trayMenuPrewarmTimer = null }
+  if (trayMenuHideTimer) {
+    clearTimeout(trayMenuHideTimer)
+    trayMenuHideTimer = null
+  }
+  if (trayMenuShowFallback) {
+    clearTimeout(trayMenuShowFallback)
+    trayMenuShowFallback = null
+  }
+  if (trayMenuPrewarmTimer) {
+    clearTimeout(trayMenuPrewarmTimer)
+    trayMenuPrewarmTimer = null
+  }
   trayMenuShowPending = false
   trayMenuPendingGeo = null
   trayWindowLoaded = false

@@ -37,7 +37,10 @@ const THEME_IDS = ['dark', 'grayscale', 'light'] as const
 // onboardingDone is false). A full-window takeover in three steps: welcome
 // (language + theme with live preview), first feeds (suggestions shared with
 // the Add Feed modal) and a short summary. Esc skips, Enter advances.
-export default function OnboardingWizard({ preview = false, onClose }: OnboardingWizardProps): JSX.Element {
+export default function OnboardingWizard({
+  preview = false,
+  onClose
+}: OnboardingWizardProps): JSX.Element {
   const { t } = useTranslation()
   const { settings, update, save } = useSettingsStore()
   const feedCount = useFeedsStore((s) => s.feeds.length)
@@ -162,7 +165,12 @@ export default function OnboardingWizard({ preview = false, onClose }: Onboardin
         : t.onboarding.startReading
 
   return (
-    <div className="onboarding-overlay" role="dialog" aria-modal="true" aria-label={t.onboarding.welcomeTitle}>
+    <div
+      className="onboarding-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.onboarding.welcomeTitle}
+    >
       <div className="onboarding-brand">
         <img src={logoPng} alt="" aria-hidden="true" />
         <span>CyberFeeds</span>
@@ -173,9 +181,18 @@ export default function OnboardingWizard({ preview = false, onClose }: Onboardin
       <div className="onboarding-body">
         <div className="onboarding-dots" aria-hidden="true">
           {([1, 2, 3] as const).map((n) => (
-            <div key={n} className={`onboarding-dot${step === n ? ' active' : ''}${step > n ? ' done' : ''}`}>
+            <div
+              key={n}
+              className={`onboarding-dot${step === n ? ' active' : ''}${step > n ? ' done' : ''}`}
+            >
               <i />
-              <em>{n === 1 ? t.onboarding.dotWelcome : n === 2 ? t.onboarding.dotFeeds : t.onboarding.dotReady}</em>
+              <em>
+                {n === 1
+                  ? t.onboarding.dotWelcome
+                  : n === 2
+                    ? t.onboarding.dotFeeds
+                    : t.onboarding.dotReady}
+              </em>
             </div>
           ))}
         </div>
@@ -277,7 +294,11 @@ export default function OnboardingWizard({ preview = false, onClose }: Onboardin
               </div>
             </div>
             <div className="onboarding-auxrow">
-              <button type="button" className="onboarding-aux" onClick={() => void handleImportOpml()}>
+              <button
+                type="button"
+                className="onboarding-aux"
+                onClick={() => void handleImportOpml()}
+              >
                 <FileUp size={14} aria-hidden="true" />
                 <span>{t.onboarding.importOpml}</span>
               </button>
@@ -301,7 +322,9 @@ export default function OnboardingWizard({ preview = false, onClose }: Onboardin
               )}
             </p>
             {tally.existed > 0 && (
-              <p className="onboarding-note">{t.onboarding.existedNote.replace('{n}', String(tally.existed))}</p>
+              <p className="onboarding-note">
+                {t.onboarding.existedNote.replace('{n}', String(tally.existed))}
+              </p>
             )}
             {tally.failed > 0 && (
               <p className="onboarding-note onboarding-note-warn">
@@ -357,12 +380,21 @@ export default function OnboardingWizard({ preview = false, onClose }: Onboardin
         </button>
         <div className="onboarding-navbtns">
           {step > 1 && (
-            <button type="button" className="btn onboarding-back" onClick={() => setStep((s) => (s === 3 ? 2 : 1) as 1 | 2)}>
+            <button
+              type="button"
+              className="btn onboarding-back"
+              onClick={() => setStep((s) => (s === 3 ? 2 : 1) as 1 | 2)}
+            >
               <ArrowLeft size={15} aria-hidden="true" />
               {t.onboarding.back}
             </button>
           )}
-          <button type="button" className="btn btn-primary" onClick={() => void handlePrimary()} disabled={adding}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void handlePrimary()}
+            disabled={adding}
+          >
             {step === 2 && selectedCount + (urlInput.trim() ? 1 : 0) > 0 ? (
               <Check size={15} aria-hidden="true" />
             ) : (

@@ -1,4 +1,4 @@
-import { createGitHubStarAction } from './github-star';
+import { createGitHubStarAction } from './github-star'
 import { app, BrowserWindow, screen, ipcMain, session, dialog, shell } from 'electron'
 
 import path from 'path'
@@ -49,8 +49,10 @@ if (is.dev) {
 initLogger()
 
 // Single instance lock
-const starRepository = createGitHubStarAction(() => shell.openExternal('https://github.com/CyberGems/CyberFeeds'));
-ipcMain.handle('github:star', () => starRepository());
+const starRepository = createGitHubStarAction(() =>
+  shell.openExternal('https://github.com/CyberGems/CyberFeeds')
+)
+ipcMain.handle('github:star', () => starRepository())
 
 const gotTheLock = app.requestSingleInstanceLock()
 
@@ -359,7 +361,9 @@ function createMainWindow(): BrowserWindow {
       watchdogTimer = null
       if (win.isDestroyed() || uiReadyAcked) return
       watchdogBreachCount += 1
-      console.error(`[Recovery] Renderer did not signal first paint (breach ${watchdogBreachCount})`)
+      console.error(
+        `[Recovery] Renderer did not signal first paint (breach ${watchdogBreachCount})`
+      )
       if (watchdogBreachCount === 1) {
         try {
           win.webContents.reload()
@@ -528,17 +532,19 @@ function createMainWindow(): BrowserWindow {
   // invisible forever, so once the load settles the reveal is forced after
   // a grace period. revealWindow keeps a --hidden autostart hidden on
   // purpose.
-  const load = is.dev && process.env['ELECTRON_RENDERER_URL']
-    ? win.loadURL(process.env['ELECTRON_RENDERER_URL'])
-    : win.loadFile(path.join(__dirname, '../renderer/index.html'))
-  load.then(() => {
-    setTimeout(() => {
-      if (!win.isDestroyed() && !win.isVisible()) {
-        console.warn('[Recovery] the window never reported its first paint; revealing it anyway')
-        revealWindow()
-      }
-    }, 3000)
-  })
+  const load =
+    is.dev && process.env['ELECTRON_RENDERER_URL']
+      ? win.loadURL(process.env['ELECTRON_RENDERER_URL'])
+      : win.loadFile(path.join(__dirname, '../renderer/index.html'))
+  load
+    .then(() => {
+      setTimeout(() => {
+        if (!win.isDestroyed() && !win.isVisible()) {
+          console.warn('[Recovery] the window never reported its first paint; revealing it anyway')
+          revealWindow()
+        }
+      }, 3000)
+    })
     .catch((error) => {
       console.error('[Recovery] the main window failed to load:', error)
     })
@@ -546,166 +552,177 @@ function createMainWindow(): BrowserWindow {
   return win
 }
 
-app.whenReady().then(() => {
-  if (!gotTheLock) return
+app
+  .whenReady()
+  .then(() => {
+    if (!gotTheLock) return
 
-  // Clear regenerable GPU caches after an unclean shutdown or a recovery
-  // relaunch, before any window exists (deleting them while Chromium runs
-  // them is unsafe). Corrupted caches are the cause of the black-window
-  // state seen after power cuts.
-  startupRecovery()
+    // Clear regenerable GPU caches after an unclean shutdown or a recovery
+    // relaunch, before any window exists (deleting them while Chromium runs
+    // them is unsafe). Corrupted caches are the cause of the black-window
+    // state seen after power cuts.
+    startupRecovery()
 
-  initDb()
-  backfillFavicons() // Assign Google S2 favicon URLs to any feeds missing icons
-  const settings = getSettings()
+    initDb()
+    backfillFavicons() // Assign Google S2 favicon URLs to any feeds missing icons
+    const settings = getSettings()
 
-  // Ensure YouTube iframe embeds receive proper Referer and clean User-Agent headers.
-  // In Electron (served via file:// or localhost), Chromium omits or strips the Referer header,
-  // causing YouTube embeds to fail with Error 153 (Video Player Configuration Error).
-  session.defaultSession.webRequest.onBeforeSendHeaders(
-    {
-      urls: [
-        '*://*.youtube.com/*',
-        '*://*.youtube-nocookie.com/*',
-        '*://*.googlevideo.com/*'
-      ]
-    },
-    (details, callback) => {
-      details.requestHeaders['Referer'] = 'https://cyberfeeds.app/'
-      if (details.requestHeaders['User-Agent']) {
-        details.requestHeaders['User-Agent'] = details.requestHeaders['User-Agent'].replace(/Electron\/[0-9.]+\s*/i, '')
+    // Ensure YouTube iframe embeds receive proper Referer and clean User-Agent headers.
+    // In Electron (served via file:// or localhost), Chromium omits or strips the Referer header,
+    // causing YouTube embeds to fail with Error 153 (Video Player Configuration Error).
+    session.defaultSession.webRequest.onBeforeSendHeaders(
+      {
+        urls: ['*://*.youtube.com/*', '*://*.youtube-nocookie.com/*', '*://*.googlevideo.com/*']
+      },
+      (details, callback) => {
+        details.requestHeaders['Referer'] = 'https://cyberfeeds.app/'
+        if (details.requestHeaders['User-Agent']) {
+          details.requestHeaders['User-Agent'] = details.requestHeaders['User-Agent'].replace(
+            /Electron\/[0-9.]+\s*/i,
+            ''
+          )
+        }
+        callback({ cancel: false, requestHeaders: details.requestHeaders })
       }
-      callback({ cancel: false, requestHeaders: details.requestHeaders })
-    }
-  )
+    )
 
-  registerIpc()
-  registerNotifierIpc()
-  initNotifier(settings.notifications)
+    registerIpc()
+    registerNotifierIpc()
+    initNotifier(settings.notifications)
 
-  mainWindow = createMainWindow()
-  createTray(mainWindow)
+    mainWindow = createMainWindow()
+    createTray(mainWindow)
 
-  // Wire new-article notifications
-  setOnNewArticles((feedId, inserted, feedTitle, feedIcon, options, notifiable) => {
-    const toNotify = notifiable ?? inserted
-    const suppressForFeed = options?.suppressNotificationFeedIds?.includes(feedId) ?? false
-    if (!options?.suppressNotifications && !suppressForFeed && toNotify.length > 0) {
-      const items: NotificationHistoryItem[] = toNotify.map((article) => ({
-        id: crypto.randomUUID(),
-        title: article.title,
-        body: article.snippet,
-        link: article.link,
-        feedName: feedTitle,
-        icon: feedIcon,
-        thumbnail: article.thumbnail,
-        createdAt: typeof article.pubDate === 'number' && !isNaN(article.pubDate) && article.pubDate > 0 ? article.pubDate : Date.now(),
-        // Receipt time: when we actually discovered/raised the notification.
-        // Publication time can be far in the past for backfilled feeds.
-        receivedAt: Date.now(),
-        feedId: feedId,
-        articleId: article.id
-      }))
-      showNotificationsBatch(items)
-    }
-    if (inserted.length > 0) {
+    // Wire new-article notifications
+    setOnNewArticles((feedId, inserted, feedTitle, feedIcon, options, notifiable) => {
+      const toNotify = notifiable ?? inserted
+      const suppressForFeed = options?.suppressNotificationFeedIds?.includes(feedId) ?? false
+      if (!options?.suppressNotifications && !suppressForFeed && toNotify.length > 0) {
+        const items: NotificationHistoryItem[] = toNotify.map((article) => ({
+          id: crypto.randomUUID(),
+          title: article.title,
+          body: article.snippet,
+          link: article.link,
+          feedName: feedTitle,
+          icon: feedIcon,
+          thumbnail: article.thumbnail,
+          createdAt:
+            typeof article.pubDate === 'number' && !isNaN(article.pubDate) && article.pubDate > 0
+              ? article.pubDate
+              : Date.now(),
+          // Receipt time: when we actually discovered/raised the notification.
+          // Publication time can be far in the past for backfilled feeds.
+          receivedAt: Date.now(),
+          feedId: feedId,
+          articleId: article.id
+        }))
+        showNotificationsBatch(items)
+      }
+      if (inserted.length > 0) {
+        rebuildTrayMenu()
+      }
+      // Tell renderer to refresh article count
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('articles:updated', { feedId, count: inserted.length })
+      }
+    })
+
+    // Wire auto-cleanup notifications from background polling
+    setOnAutoCleanup((res) => {
       rebuildTrayMenu()
-    }
-    // Tell renderer to refresh article count
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('articles:updated', { feedId, count: inserted.length })
-    }
-  })
-
-  // Wire auto-cleanup notifications from background polling
-  setOnAutoCleanup((res) => {
-    rebuildTrayMenu()
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('cleanup:completed', res)
-    }
-  })
-
-  // Auto cleanup on startup
-  if (settings.autoCleanup && settings.cleanupReadDays > 0) {
-    const res = cleanupOldArticles(settings.cleanupReadDays, settings.cleanupScope || 'all')
-    if (settings.cleanupShowBanner !== false && (res.deletedArticles > 0 || res.purgedTrash > 0)) {
-      mainWindow.webContents.once('did-finish-load', () => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.send('cleanup:completed', res)
-        }
-      })
-    }
-  }
-
-  // Start polling
-  console.log(`[Main] Startup: Polling interval is ${settings.pollingInterval} minutes`)
-  startPolling(settings.pollingInterval, true)
-
-  // Auto-start
-  setAutoStart(settings.autoStart, settings.startMinimized)
-
-  // Auto-backup scheduler
-  initAutoBackup()
-
-  // Auto-update (electron-updater). No-op in dev / unpacked builds.
-  initUpdater(settings)
-
-  // Listen for displays added or metrics changed after startup (e.g. secondary monitor powers on after Windows boot)
-  const recheckDisplay = (): void => {
-    if (!mainWindow || mainWindow.isDestroyed()) return
-    try {
-      const saved = getWindowState()
-      if (!saved.displayBounds) return
-      const displays = screen.getAllDisplays()
-      const matched = displays.find(
-        (d) =>
-          d.bounds.x === saved.displayBounds!.x &&
-          d.bounds.y === saved.displayBounds!.y &&
-          d.bounds.width === saved.displayBounds!.width &&
-          d.bounds.height === saved.displayBounds!.height
-      )
-      if (matched) {
-        const cur = mainWindow.getBounds()
-        const curDisp =
-          (typeof screen.getDisplayMatching === 'function' && screen.getDisplayMatching(cur)) ||
-          screen.getDisplayNearestPoint({
-            x: Math.round(cur.x + cur.width / 2),
-            y: Math.round(cur.y + cur.height / 2)
-          })
-        if (curDisp && curDisp.id !== matched.id) {
-          console.log(`[Main] Saved display ${matched.id} became available. Moving window.`)
-          const wa = matched.workArea || matched.bounds
-          const wasMax = mainWindow.isMaximized()
-          if (wasMax) mainWindow.unmaximize()
-          mainWindow.setBounds({
-            x: wa.x + 48,
-            y: wa.y + 48,
-            width: Math.min(saved.width, Math.max(MIN_WINDOW_WIDTH, wa.width - 96)),
-            height: Math.min(saved.height, Math.max(MIN_WINDOW_HEIGHT, wa.height - 96))
-          })
-          if (wasMax || saved.maximized) {
-            mainWindow.maximize()
-          }
-          persistMainWindowState(mainWindow)
-        }
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('cleanup:completed', res)
       }
-    } catch (err) {
-      console.error('[Main] Error handling display recheck:', err)
-    }
-  }
+    })
 
-  screen.on('display-added', recheckDisplay)
-  screen.on('display-metrics-changed', recheckDisplay)
-}).catch((error) => {
-  // A startup failure used to be an unhandled rejection: no window, no
-  // message, a process that looked like a double click that did nothing.
-  // The cause is told to the user, in both languages, because the settings
-  // that carry the language may not be readable at this point.
-  console.error('[Main] startup failed:', error)
-  const text = error instanceof Error ? error.stack || error.message : String(error)
-  dialog.showErrorBox('CyberFeeds', `CyberFeeds no pudo iniciarse / CyberFeeds could not start:\n\n${text.slice(0, 600)}`)
-  app.exit(1)
-})
+    // Auto cleanup on startup
+    if (settings.autoCleanup && settings.cleanupReadDays > 0) {
+      const res = cleanupOldArticles(settings.cleanupReadDays, settings.cleanupScope || 'all')
+      if (
+        settings.cleanupShowBanner !== false &&
+        (res.deletedArticles > 0 || res.purgedTrash > 0)
+      ) {
+        mainWindow.webContents.once('did-finish-load', () => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('cleanup:completed', res)
+          }
+        })
+      }
+    }
+
+    // Start polling
+    console.log(`[Main] Startup: Polling interval is ${settings.pollingInterval} minutes`)
+    startPolling(settings.pollingInterval, true)
+
+    // Auto-start
+    setAutoStart(settings.autoStart, settings.startMinimized)
+
+    // Auto-backup scheduler
+    initAutoBackup()
+
+    // Auto-update (electron-updater). No-op in dev / unpacked builds.
+    initUpdater(settings)
+
+    // Listen for displays added or metrics changed after startup (e.g. secondary monitor powers on after Windows boot)
+    const recheckDisplay = (): void => {
+      if (!mainWindow || mainWindow.isDestroyed()) return
+      try {
+        const saved = getWindowState()
+        if (!saved.displayBounds) return
+        const displays = screen.getAllDisplays()
+        const matched = displays.find(
+          (d) =>
+            d.bounds.x === saved.displayBounds!.x &&
+            d.bounds.y === saved.displayBounds!.y &&
+            d.bounds.width === saved.displayBounds!.width &&
+            d.bounds.height === saved.displayBounds!.height
+        )
+        if (matched) {
+          const cur = mainWindow.getBounds()
+          const curDisp =
+            (typeof screen.getDisplayMatching === 'function' && screen.getDisplayMatching(cur)) ||
+            screen.getDisplayNearestPoint({
+              x: Math.round(cur.x + cur.width / 2),
+              y: Math.round(cur.y + cur.height / 2)
+            })
+          if (curDisp && curDisp.id !== matched.id) {
+            console.log(`[Main] Saved display ${matched.id} became available. Moving window.`)
+            const wa = matched.workArea || matched.bounds
+            const wasMax = mainWindow.isMaximized()
+            if (wasMax) mainWindow.unmaximize()
+            mainWindow.setBounds({
+              x: wa.x + 48,
+              y: wa.y + 48,
+              width: Math.min(saved.width, Math.max(MIN_WINDOW_WIDTH, wa.width - 96)),
+              height: Math.min(saved.height, Math.max(MIN_WINDOW_HEIGHT, wa.height - 96))
+            })
+            if (wasMax || saved.maximized) {
+              mainWindow.maximize()
+            }
+            persistMainWindowState(mainWindow)
+          }
+        }
+      } catch (err) {
+        console.error('[Main] Error handling display recheck:', err)
+      }
+    }
+
+    screen.on('display-added', recheckDisplay)
+    screen.on('display-metrics-changed', recheckDisplay)
+  })
+  .catch((error) => {
+    // A startup failure used to be an unhandled rejection: no window, no
+    // message, a process that looked like a double click that did nothing.
+    // The cause is told to the user, in both languages, because the settings
+    // that carry the language may not be readable at this point.
+    console.error('[Main] startup failed:', error)
+    const text = error instanceof Error ? error.stack || error.message : String(error)
+    dialog.showErrorBox(
+      'CyberFeeds',
+      `CyberFeeds no pudo iniciarse / CyberFeeds could not start:\n\n${text.slice(0, 600)}`
+    )
+    app.exit(1)
+  })
 
 app.on('before-quit', () => {
   markQuitting()

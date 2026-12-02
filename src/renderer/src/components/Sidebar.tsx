@@ -96,13 +96,16 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
   const { selectedFeedId, unreadOnly, readOnly, selectFeed, openPanel } = useUIStore()
   const [collapsed, setCollapsedState] = useState<Set<string>>(() => loadCollapsedFolders())
 
-  const setCollapsed = useCallback((updater: Set<string> | ((prev: Set<string>) => Set<string>)) => {
-    setCollapsedState((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater
-      saveCollapsedFolders(next)
-      return next
-    })
-  }, [])
+  const setCollapsed = useCallback(
+    (updater: Set<string> | ((prev: Set<string>) => Set<string>)) => {
+      setCollapsedState((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater
+        saveCollapsedFolders(next)
+        return next
+      })
+    },
+    []
+  )
   const [importing, setImporting] = useState(false)
   const [importMsg, setImportMsg] = useState('')
   const [refreshingFeedIds, setRefreshingFeedIds] = useState<Set<string>>(new Set())
@@ -187,9 +190,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
   const openSmartContextMenu = useCallback(
     (e: React.MouseEvent, id: 'all' | 'unread' | 'read' | 'starred') => {
       e.preventDefault()
-      window.dispatchEvent(
-        new CustomEvent('cyberfeeds:close-context-menus', { detail: 'sidebar' })
-      )
+      window.dispatchEvent(new CustomEvent('cyberfeeds:close-context-menus', { detail: 'sidebar' }))
       setCtx({ x: e.clientX, y: e.clientY, type: 'smart', id })
     },
     []
@@ -214,35 +215,41 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
     setImporting(false)
   }, [loadAll, t])
 
-  const handleRefreshFeed = useCallback(async (id: string) => {
-    const startedAt = Date.now()
-    setRefreshingFeedIds((prev) => new Set(prev).add(id))
-    try {
-      await fetchFeed(id)
-    } finally {
-      await waitForMinimumRefreshTime(startedAt)
-      setRefreshingFeedIds((prev) => {
-        const next = new Set(prev)
-        next.delete(id)
-        return next
-      })
-    }
-  }, [fetchFeed])
+  const handleRefreshFeed = useCallback(
+    async (id: string) => {
+      const startedAt = Date.now()
+      setRefreshingFeedIds((prev) => new Set(prev).add(id))
+      try {
+        await fetchFeed(id)
+      } finally {
+        await waitForMinimumRefreshTime(startedAt)
+        setRefreshingFeedIds((prev) => {
+          const next = new Set(prev)
+          next.delete(id)
+          return next
+        })
+      }
+    },
+    [fetchFeed]
+  )
 
-  const handleRefreshFolder = useCallback(async (id: string) => {
-    const startedAt = Date.now()
-    setRefreshingFolderIds((prev) => new Set(prev).add(id))
-    try {
-      await fetchFolder(id)
-    } finally {
-      await waitForMinimumRefreshTime(startedAt)
-      setRefreshingFolderIds((prev) => {
-        const next = new Set(prev)
-        next.delete(id)
-        return next
-      })
-    }
-  }, [fetchFolder])
+  const handleRefreshFolder = useCallback(
+    async (id: string) => {
+      const startedAt = Date.now()
+      setRefreshingFolderIds((prev) => new Set(prev).add(id))
+      try {
+        await fetchFolder(id)
+      } finally {
+        await waitForMinimumRefreshTime(startedAt)
+        setRefreshingFolderIds((prev) => {
+          const next = new Set(prev)
+          next.delete(id)
+          return next
+        })
+      }
+    },
+    [fetchFolder]
+  )
 
   const sortedFolders = React.useMemo(
     () => [...folders].sort((a, b) => a.name.localeCompare(b.name)),
@@ -268,9 +275,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
           <span className="item-label">{t.sidebar.allFeeds}</span>
           {totalAll > 0 && (
             <Tooltip label={formatCountBreakdown(totalUnread, totalAll, t)} placement="right">
-              <div className="cyber-badge folder-badge">
-                {formatNum(totalAll)}
-              </div>
+              <div className="cyber-badge folder-badge">{formatNum(totalAll)}</div>
             </Tooltip>
           )}
         </div>
@@ -284,9 +289,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
           <span className="item-label">{t.sidebar.unreadArticles}</span>
           {totalUnread > 0 && (
             <Tooltip label={formatCountBreakdown(totalUnread, totalAll, t)} placement="right">
-              <div className="cyber-badge">
-                {formatNum(totalUnread)}
-              </div>
+              <div className="cyber-badge">{formatNum(totalUnread)}</div>
             </Tooltip>
           )}
         </div>
@@ -300,9 +303,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
           <span className="item-label">{t.sidebar.readArticles}</span>
           {totalRead > 0 && (
             <Tooltip label={formatCountBreakdown(0, totalRead, t)} placement="right">
-              <div className="cyber-badge">
-                {formatNum(totalRead)}
-              </div>
+              <div className="cyber-badge">{formatNum(totalRead)}</div>
             </Tooltip>
           )}
         </div>
@@ -314,11 +315,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
         >
           <Star size={15} className="smart-nav-icon star-icon" />
           <span className="item-label">{t.sidebar.favorites}</span>
-          {totalStarred > 0 && (
-            <div className="cyber-badge">
-              {formatNum(totalStarred)}
-            </div>
-          )}
+          {totalStarred > 0 && <div className="cyber-badge">{formatNum(totalStarred)}</div>}
         </div>
 
         <div
@@ -334,11 +331,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
         >
           <Trash2 size={15} className="smart-nav-icon" />
           <span className="item-label">{t.sidebar.trash}</span>
-          {trashCount > 0 && (
-            <div className="cyber-badge trash-badge">
-              {formatNum(trashCount)}
-            </div>
-          )}
+          {trashCount > 0 && <div className="cyber-badge trash-badge">{formatNum(trashCount)}</div>}
         </div>
 
         <div className="divider" />
@@ -423,7 +416,11 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
             </button>
           </Tooltip>
 
-          <button className="add-feed-btn sidebar-add-feed" style={{ flex: 1 }} onClick={() => openPanel('addFeed')}>
+          <button
+            className="add-feed-btn sidebar-add-feed"
+            style={{ flex: 1 }}
+            onClick={() => openPanel('addFeed')}
+          >
             <Plus size={13} />
             <span>{t.sidebar.addFeed}</span>
           </button>
@@ -761,7 +758,10 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
                   onClick={() => {
                     const folderFeeds = feeds.filter((f) => f.folderId === ctx.id)
                     const allMuted = folderFeeds.every((f) => mutedIds.has(f.id))
-                    setFeedNotificationMuted(folderFeeds.map((f) => f.id), !allMuted)
+                    setFeedNotificationMuted(
+                      folderFeeds.map((f) => f.id),
+                      !allMuted
+                    )
                     setCtx(null)
                   }}
                 >
@@ -919,7 +919,9 @@ const FeedItem = memo(function FeedItem({
   indent
 }: FeedItemProps) {
   const { t } = useTranslation()
-  const muted = useSettingsStore((s) => (s.settings.notifications.feedFilters ?? []).includes(feed.id))
+  const muted = useSettingsStore((s) =>
+    (s.settings.notifications.feedFilters ?? []).includes(feed.id)
+  )
   const extras = [
     feed.disabled ? t.articleList.paused.toLowerCase() : '',
     muted ? t.sidebar.muted : ''
@@ -952,15 +954,10 @@ const FeedItem = memo(function FeedItem({
         >
           {feed.title}
         </span>
-        {muted && (
-          <BellOff size={12} className="feed-mute-icon" />
-        )}
+        {muted && <BellOff size={12} className="feed-mute-icon" />}
         {unread > 0 && (
           <Tooltip label={formatCountBreakdown(unread, total, t)} placement="right">
-            <div
-              className="cyber-badge"
-              style={feed.disabled ? { opacity: 0.5 } : undefined}
-            >
+            <div className="cyber-badge" style={feed.disabled ? { opacity: 0.5 } : undefined}>
               {formatNum(unread)}
             </div>
           </Tooltip>

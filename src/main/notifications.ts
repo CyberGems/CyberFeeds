@@ -10,7 +10,11 @@ import { restoreMainWindow, getMainWindow } from './index'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
 import { getReceivedAt } from '../shared/notification-time'
-import type { NotificationDisplayMode, NotificationHistoryItem, NotificationSettings } from './types'
+import type {
+  NotificationDisplayMode,
+  NotificationHistoryItem,
+  NotificationSettings
+} from './types'
 import { setTrayActivity, rebuildTrayMenu } from './tray'
 
 let notifierWindow: BrowserWindow | null = null
@@ -68,14 +72,17 @@ export function initNotifier(s: NotificationSettings): void {
     if (settings.displayId !== -1 && settings.displayBounds) {
       const displays = screen.getAllDisplays()
       const saved = settings.displayBounds
-      const matched = displays.find(d =>
-        d.bounds.x === saved.x &&
-        d.bounds.y === saved.y &&
-        d.bounds.width === saved.width &&
-        d.bounds.height === saved.height
+      const matched = displays.find(
+        (d) =>
+          d.bounds.x === saved.x &&
+          d.bounds.y === saved.y &&
+          d.bounds.width === saved.width &&
+          d.bounds.height === saved.height
       )
       if (matched && matched.id !== settings.displayId) {
-        console.log(`[Notifier] Startup auto-align: updating displayId from ${settings.displayId} to ${matched.id}`)
+        console.log(
+          `[Notifier] Startup auto-align: updating displayId from ${settings.displayId} to ${matched.id}`
+        )
         settings.displayId = matched.id
         db.saveSettings({
           ...db.getSettings(),
@@ -127,16 +134,20 @@ function resolveDisplay(s: NotificationSettings): Display {
   // 1. Try to match by saved bounds first (most stable across reboots/hotplugs)
   if (!display && s.displayBounds) {
     const saved = s.displayBounds
-    display = displays.find(d =>
-      d.bounds.x === saved.x &&
-      d.bounds.y === saved.y &&
-      d.bounds.width === saved.width &&
-      d.bounds.height === saved.height
-    ) ?? null
+    display =
+      displays.find(
+        (d) =>
+          d.bounds.x === saved.x &&
+          d.bounds.y === saved.y &&
+          d.bounds.width === saved.width &&
+          d.bounds.height === saved.height
+      ) ?? null
     if (display) {
       // Auto-align setting if ID changed mid-run
       if (display.id !== s.displayId) {
-        console.log(`[Notifier] Display ID changed mid-run from ${s.displayId} to ${display.id}, updating settings`)
+        console.log(
+          `[Notifier] Display ID changed mid-run from ${s.displayId} to ${display.id}, updating settings`
+        )
         s.displayId = display.id
         db.saveSettings({
           ...db.getSettings(),
@@ -148,7 +159,7 @@ function resolveDisplay(s: NotificationSettings): Display {
 
   // 2. Fallback to ID
   if (!display) {
-    display = displays.find(d => d.id === s.displayId) ?? null
+    display = displays.find((d) => d.id === s.displayId) ?? null
   }
 
   // 3. Fallback to primary display
@@ -186,9 +197,8 @@ function estimatedWindowHeight(
   const visibleCards = Math.min(Math.max(1, cardCount), maxStack)
   const gaps = Math.max(0, visibleCards - 1) * CARD_GAP
   const visible = displayStack.slice(0, visibleCards)
-  const thumbCount = mode === 'detailed' && s.showThumbnails
-    ? visible.filter((n) => n.thumbnail).length
-    : 0
+  const thumbCount =
+    mode === 'detailed' && s.showThumbnails ? visible.filter((n) => n.thumbnail).length : 0
   const cardHeight = mode === 'compact' ? CARD_COMPACT_H : CARD_BASE_H
   const peekH = cardCount > maxStack ? 44 : 0
 
@@ -213,12 +223,15 @@ function calcPosition(
   const my = Math.round(isBottom ? Math.max(4, (s.marginY || 16) - 8) : s.marginY)
 
   const map: Record<string, { x: number; y: number }> = {
-    'top-left':      { x: wa.x + mx,                              y: wa.y + my },
-    'top-center':    { x: wa.x + Math.round((wa.width - winW) / 2), y: wa.y + my },
-    'top-right':     { x: wa.x + wa.width  - winW - mx,           y: wa.y + my },
-    'bottom-left':   { x: wa.x + mx,                              y: wa.y + wa.height - winH - my },
-    'bottom-center': { x: wa.x + Math.round((wa.width - winW) / 2), y: wa.y + wa.height - winH - my },
-    'bottom-right':  { x: wa.x + wa.width  - winW - mx,           y: wa.y + wa.height - winH - my }
+    'top-left': { x: wa.x + mx, y: wa.y + my },
+    'top-center': { x: wa.x + Math.round((wa.width - winW) / 2), y: wa.y + my },
+    'top-right': { x: wa.x + wa.width - winW - mx, y: wa.y + my },
+    'bottom-left': { x: wa.x + mx, y: wa.y + wa.height - winH - my },
+    'bottom-center': {
+      x: wa.x + Math.round((wa.width - winW) / 2),
+      y: wa.y + wa.height - winH - my
+    },
+    'bottom-right': { x: wa.x + wa.width - winW - mx, y: wa.y + wa.height - winH - my }
   }
 
   const p = map[s.position] ?? map['bottom-right']
@@ -255,7 +268,11 @@ function applyPositionToWindow(
   }
 }
 
-function reassertNotifierPosition(win: BrowserWindow, cardCount: number, s: NotificationSettings): void {
+function reassertNotifierPosition(
+  win: BrowserWindow,
+  cardCount: number,
+  s: NotificationSettings
+): void {
   if (win.isDestroyed()) return
   applyPositionToWindow(win, cardCount, s)
   if (process.platform !== 'win32') return
@@ -377,9 +394,10 @@ function createNotifierWindow(s: NotificationSettings): BrowserWindow {
     win.webContents.once('did-finish-load', () => resolve())
   })
 
-  const load = is.dev && process.env['ELECTRON_RENDERER_URL']
-    ? win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/notifier/index.html`)
-    : win.loadFile(path.join(__dirname, '../renderer/notifier/index.html'))
+  const load =
+    is.dev && process.env['ELECTRON_RENDERER_URL']
+      ? win.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/notifier/index.html`)
+      : win.loadFile(path.join(__dirname, '../renderer/notifier/index.html'))
   load.catch((error) => {
     console.error('[Recovery] the notifier window failed to load:', error)
   })
@@ -394,9 +412,10 @@ function createNotifierWindow(s: NotificationSettings): BrowserWindow {
 function waitUntilReady(win: BrowserWindow): Promise<void> {
   if (win.isDestroyed() || !win.webContents.isLoading()) return Promise.resolve()
   return Promise.race([
-    notifierReady ?? new Promise<void>((resolve) => {
-      win.webContents.once('did-finish-load', () => resolve())
-    }),
+    notifierReady ??
+      new Promise<void>((resolve) => {
+        win.webContents.once('did-finish-load', () => resolve())
+      }),
     new Promise<void>((resolve) => setTimeout(resolve, 1500))
   ])
 }
@@ -411,9 +430,9 @@ function ensureWindow(): BrowserWindow {
 export function isNotifierWindowOpen(): boolean {
   return Boolean(
     notifierWindow &&
-      !notifierWindow.isDestroyed() &&
-      notifierWindow.isVisible() &&
-      displayStack.length > 0
+    !notifierWindow.isDestroyed() &&
+    notifierWindow.isVisible() &&
+    displayStack.length > 0
   )
 }
 
@@ -459,7 +478,7 @@ let isPushing = false
 async function pushToWindow(s: NotificationSettings = settings): Promise<boolean> {
   if (displayStack.length === 0) return false
   if (isPushing) return false // Avoid re-entry if multiple notifications arrive fast
-  
+
   isPushing = true
   try {
     const win = ensureWindow()
@@ -554,13 +573,15 @@ function playNotificationSound(s: NotificationSettings): void {
     try {
       const win = ensureWindow()
       const encoded = url.pathToFileURL(playPath).toString()
-      win.webContents.executeJavaScript(
-        `(function(){ 
+      win.webContents
+        .executeJavaScript(
+          `(function(){ 
           var a = new Audio('${encoded}'); 
           a.volume = 0.7; 
           a.play().catch(function(e){ console.error('Sound play failed:', e); }); 
         })()`
-      ).catch(err => console.error('[Notifier] JS execution failed:', err))
+        )
+        .catch((err) => console.error('[Notifier] JS execution failed:', err))
     } catch (err) {
       console.error('[Notifier] Error playing sound:', err)
     }
@@ -765,7 +786,9 @@ async function flushBatch(): Promise<void> {
 
   // Never update live if the notifier window is currently open and visible to the user
   if (isNotifierWindowOpen()) {
-    console.log('[Notifier] Notifier window is currently open, holding batch flush until it closes.')
+    console.log(
+      '[Notifier] Notifier window is currently open, holding batch flush until it closes.'
+    )
     return
   }
 
@@ -785,7 +808,9 @@ async function flushBatch(): Promise<void> {
       const isFullscreen = await isAnyAppFullscreen()
       if (isFullscreen) {
         const forPopup = incomingBatchQueue.slice(-HARD_CAP)
-        console.log(`[Notifier] Suppressing popup: full screen detected. Queuing ${forPopup.length} notification(s)`)
+        console.log(
+          `[Notifier] Suppressing popup: full screen detected. Queuing ${forPopup.length} notification(s)`
+        )
         queuedNotifications.push(...forPopup)
         if (queuedNotifications.length > HARD_CAP) {
           queuedNotifications.splice(0, queuedNotifications.length - HARD_CAP)
@@ -804,12 +829,16 @@ async function flushBatch(): Promise<void> {
     // Sort by receipt timestamp descending so that the popup presents
     // the absolute newest received notifications first (matching card UI timestamps and DB order),
     // with publication date as tiebreaker.
-    fullBatch.sort((a, b) => getReceivedAt(b) - getReceivedAt(a) || (b.createdAt || 0) - (a.createdAt || 0))
+    fullBatch.sort(
+      (a, b) => getReceivedAt(b) - getReceivedAt(a) || (b.createdAt || 0) - (a.createdAt || 0)
+    )
 
     // Cap to at most HARD_CAP items for the notifier window popup (taking newest first)
     const batch = fullBatch.slice(0, HARD_CAP)
 
-    console.log(`[Notifier] Preparing batch of ${batch.length} notification(s) (queue had ${fullBatch.length})...`)
+    console.log(
+      `[Notifier] Preparing batch of ${batch.length} notification(s) (queue had ${fullBatch.length})...`
+    )
 
     // Only preload thumbnails for the top items that can actually be visible (max 10),
     // and limit concurrency to at most 3 with a short timeout to prevent network saturation and 100% CPU.
@@ -847,7 +876,9 @@ async function flushBatch(): Promise<void> {
 
     // If polling started or the window was opened while preloading was running
     if (isBatchBlockedByPolling || isNotifierWindowOpen()) {
-      console.log(`[Notifier] Batch ${thisBatchId} hold asserted during preparation, returning items to queue`)
+      console.log(
+        `[Notifier] Batch ${thisBatchId} hold asserted during preparation, returning items to queue`
+      )
       incomingBatchQueue.unshift(...batch)
       return
     }
@@ -857,7 +888,9 @@ async function flushBatch(): Promise<void> {
       return dataUrl ? { ...item, thumbnail: dataUrl } : { ...item }
     })
 
-    const allowed = processed.filter((item) => !(settings.feedFilters ?? []).includes(item.feedId || ''))
+    const allowed = processed.filter(
+      (item) => !(settings.feedFilters ?? []).includes(item.feedId || '')
+    )
     if (allowed.length === 0) return
 
     // Cleanly replace displayStack with the new batch (never append onto stale items)
@@ -916,7 +949,9 @@ function startQueueChecker(): void {
 
     const isFullscreen = await isAnyAppFullscreen()
     if (!isFullscreen) {
-      console.log(`[Notifier] Screen no longer in fullscreen. Flushing ${queuedNotifications.length} queued notifications.`)
+      console.log(
+        `[Notifier] Screen no longer in fullscreen. Flushing ${queuedNotifications.length} queued notifications.`
+      )
       const itemsToPresent = [...queuedNotifications]
       queuedNotifications.length = 0
       stopQueueChecker()
@@ -960,7 +995,10 @@ export function showNotificationsBatch(items: NotificationHistoryItem[]): void {
 
   // If snoozed, suppress visual popups and audio alerts, while keeping entries in history and deduplication
   if (settings.snoozedUntil && Date.now() < settings.snoozedUntil) {
-    console.log('[Notifier] Notifications popup suppressed: snoozed until', new Date(settings.snoozedUntil).toISOString())
+    console.log(
+      '[Notifier] Notifications popup suppressed: snoozed until',
+      new Date(settings.snoozedUntil).toISOString()
+    )
     return
   }
 
@@ -1091,9 +1129,10 @@ export function registerNotifierIpc(): void {
   ipcMain.on('notifier:snooze', (_, minutes: number) => {
     // The minutes cross the sandbox and become a timestamp: clamp them to a
     // day so a malformed payload cannot park the notifier in the far future.
-    const amount = typeof minutes === 'number' && Number.isFinite(minutes)
-      ? Math.min(1440, Math.max(1, Math.floor(minutes)))
-      : 0
+    const amount =
+      typeof minutes === 'number' && Number.isFinite(minutes)
+        ? Math.min(1440, Math.max(1, Math.floor(minutes)))
+        : 0
     if (!amount) return
     cancelPendingBatch()
     settings = { ...settings, snoozedUntil: Date.now() + amount * 60_000 }

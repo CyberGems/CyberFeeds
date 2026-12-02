@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 
 function Versions(): React.JSX.Element {
-  const [versions, setVersions] = useState<{ electron?: string; chrome?: string; node?: string }>({})
+  const [versions, setVersions] = useState<{ electron?: string; chrome?: string; node?: string }>(
+    {}
+  )
 
   useEffect(() => {
     void window.api?.getVersions?.().then((next) => {

@@ -2,3 +2,7 @@ singleQuote: true
 semi: false
 printWidth: 100
 trailingComma: none
+# Match the line endings the file already has. The repository stores LF while a
+# Windows checkout can be CRLF; asking for one of them would flag every other
+# line of the tree as a formatting error for whichever side it is not.
+endOfLine: auto

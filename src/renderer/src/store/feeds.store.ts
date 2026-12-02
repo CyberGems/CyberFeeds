@@ -11,7 +11,11 @@ interface FeedsState {
   loading: boolean
 
   loadAll: () => Promise<void>
-  addFeed: (url: string, folderId: string, customTitle?: string) => Promise<{ error?: string; feed?: Feed }>
+  addFeed: (
+    url: string,
+    folderId: string,
+    customTitle?: string
+  ) => Promise<{ error?: string; feed?: Feed }>
   updateFeed: (id: string, changes: Partial<Feed>) => Promise<void>
   deleteFeed: (id: string) => Promise<void>
   deleteAllFeeds: () => Promise<{ deleted: number }>
@@ -71,7 +75,7 @@ export const useFeedsStore = create<FeedsState>((set, get) => ({
 
   deleteFeed: async (id) => {
     await window.api.deleteFeed(id)
-    set(s => ({ feeds: s.feeds.filter(f => f.id !== id) }))
+    set((s) => ({ feeds: s.feeds.filter((f) => f.id !== id) }))
     get().refreshUnreadCounts()
     const { settings } = useSettingsStore.getState()
     const filters = settings.notifications.feedFilters ?? []
@@ -89,7 +93,7 @@ export const useFeedsStore = create<FeedsState>((set, get) => ({
   },
 
   deleteAllFeeds: async () => {
-    const result = await window.api.deleteAllFeeds() as { ok?: boolean; deleted?: number }
+    const result = (await window.api.deleteAllFeeds()) as { ok?: boolean; deleted?: number }
     if (result?.ok) {
       set({ feeds: [], folders: [], unreadCounts: {}, articleCounts: {}, trashCount: 0 })
     }
@@ -98,25 +102,25 @@ export const useFeedsStore = create<FeedsState>((set, get) => ({
 
   addFolder: async (name) => {
     const folder = await window.api.addFolder(name)
-    set(s => ({ folders: [...s.folders, folder] }))
+    set((s) => ({ folders: [...s.folders, folder] }))
     return folder
   },
 
   updateFolder: async (id, name) => {
     await window.api.updateFolder(id, name)
-    set(s => ({ folders: s.folders.map(f => f.id === id ? { ...f, name } : f) }))
+    set((s) => ({ folders: s.folders.map((f) => (f.id === id ? { ...f, name } : f)) }))
   },
 
   deleteFolder: async (id) => {
     await window.api.deleteFolder(id)
-    set(s => ({ folders: s.folders.filter(f => f.id !== id) }))
+    set((s) => ({ folders: s.folders.filter((f) => f.id !== id) }))
     const feeds = await window.api.getFeeds()
     set({ feeds })
   },
 
   reorderFolders: async (ids) => {
     await window.api.reorderFolders(ids)
-    set(s => ({
+    set((s) => ({
       folders: [...s.folders].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
     }))
   },

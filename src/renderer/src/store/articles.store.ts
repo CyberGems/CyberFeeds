@@ -43,7 +43,10 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
     return await Promise.race([
       promise,
       new Promise<T>((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`Article loading timed out after ${timeoutMs}ms`)), timeoutMs)
+        timer = setTimeout(
+          () => reject(new Error(`Article loading timed out after ${timeoutMs}ms`)),
+          timeoutMs
+        )
       })
     ])
   } finally {
@@ -85,7 +88,14 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
       return
     }
     const requestId = ++latestLoadRequest
-    set({ loading: true, loadingMore: false, currentQuery: query, articles: [], totalCount: 0, incomingCount: 0 })
+    set({
+      loading: true,
+      loadingMore: false,
+      currentQuery: query,
+      articles: [],
+      totalCount: 0,
+      incomingCount: 0
+    })
     const q = { ...query, limit: PAGE_SIZE, offset: 0 }
     try {
       const [articles, totalCount] = await withTimeout(
@@ -126,16 +136,18 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   markRead: async (id, read) => {
-    if (get().articles.find(a => a.id === id)?.deletedAt) return
+    if (get().articles.find((a) => a.id === id)?.deletedAt) return
     // Optimistic update
-    set(s => ({ articles: s.articles.map(a => a.id === id ? { ...a, read: read ? 1 : 0 } : a) }))
+    set((s) => ({
+      articles: s.articles.map((a) => (a.id === id ? { ...a, read: read ? 1 : 0 } : a))
+    }))
     await window.api.markRead(id, read)
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
   markAllRead: async (feedId) => {
-    set(s => ({
-      articles: s.articles.map(a => (!feedId || a.feedId === feedId) ? { ...a, read: 1 } : a)
+    set((s) => ({
+      articles: s.articles.map((a) => (!feedId || a.feedId === feedId ? { ...a, read: 1 } : a))
     }))
     await window.api.markAllRead(feedId)
     useFeedsStore.getState().refreshUnreadCounts()
@@ -148,17 +160,19 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   starArticle: async (id, starred) => {
-    if (get().articles.find(a => a.id === id)?.deletedAt) return
-    set(s => ({ articles: s.articles.map(a => a.id === id ? { ...a, starred: starred ? 1 : 0 } : a) }))
+    if (get().articles.find((a) => a.id === id)?.deletedAt) return
+    set((s) => ({
+      articles: s.articles.map((a) => (a.id === id ? { ...a, starred: starred ? 1 : 0 } : a))
+    }))
     await window.api.starArticle(id, starred)
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
   deleteArticle: async (id) => {
-    set(s => {
-      if (!s.articles.some(a => a.id === id && !a.deletedAt)) return s
+    set((s) => {
+      if (!s.articles.some((a) => a.id === id && !a.deletedAt)) return s
       return {
-        articles: s.articles.map(a => a.id === id ? { ...a, deletedAt: Date.now() } : a)
+        articles: s.articles.map((a) => (a.id === id ? { ...a, deletedAt: Date.now() } : a))
       }
     })
     await window.api.deleteArticle(id)
@@ -166,25 +180,23 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   removeArticleFromList: (id) => {
-    set(s => {
-      const exists = s.articles.some(a => a.id === id)
+    set((s) => {
+      const exists = s.articles.some((a) => a.id === id)
       if (!exists) return s
       return {
-        articles: s.articles.filter(a => a.id !== id),
+        articles: s.articles.filter((a) => a.id !== id),
         totalCount: Math.max(0, s.totalCount - 1)
       }
     })
   },
 
   deleteMultiple: async (ids) => {
-    const activeIds = get().articles
-      .filter(a => ids.includes(a.id) && !a.deletedAt)
-      .map(a => a.id)
+    const activeIds = get()
+      .articles.filter((a) => ids.includes(a.id) && !a.deletedAt)
+      .map((a) => a.id)
     const deletedAt = Date.now()
-    set(s => ({
-      articles: s.articles.map(a =>
-        activeIds.includes(a.id) ? { ...a, deletedAt } : a
-      )
+    set((s) => ({
+      articles: s.articles.map((a) => (activeIds.includes(a.id) ? { ...a, deletedAt } : a))
     }))
     await window.api.deleteMultipleArticles(activeIds)
     useFeedsStore.getState().refreshUnreadCounts()
@@ -209,10 +221,10 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   restoreArticle: async (id) => {
-    set(s => {
-      if (!s.articles.some(a => a.id === id)) return s
+    set((s) => {
+      if (!s.articles.some((a) => a.id === id)) return s
       return {
-        articles: s.articles.filter(a => a.id !== id),
+        articles: s.articles.filter((a) => a.id !== id),
         totalCount: Math.max(0, s.totalCount - 1)
       }
     })
@@ -233,10 +245,10 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   purgeArticle: async (id) => {
-    set(s => {
-      if (!s.articles.some(a => a.id === id)) return s
+    set((s) => {
+      if (!s.articles.some((a) => a.id === id)) return s
       return {
-        articles: s.articles.filter(a => a.id !== id),
+        articles: s.articles.filter((a) => a.id !== id),
         totalCount: Math.max(0, s.totalCount - 1)
       }
     })
@@ -253,10 +265,10 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   markMultipleRead: async (ids, read) => {
-    set(s => ({
-      articles: s.articles.map(a => ids.includes(a.id) ? { ...a, read: read ? 1 : 0 } : a)
+    set((s) => ({
+      articles: s.articles.map((a) => (ids.includes(a.id) ? { ...a, read: read ? 1 : 0 } : a))
     }))
-    await Promise.all(ids.map(id => window.api.markRead(id, read)))
+    await Promise.all(ids.map((id) => window.api.markRead(id, read)))
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
@@ -283,7 +295,11 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
     set({ incomingCount: 0 })
     if (Object.keys(currentQuery).length === 0) return
     const total = await window.api.getArticleCount(currentQuery)
-    const limit = Math.max(PAGE_SIZE, currentArticles.length + incomingCount + 50, Math.min(total, 20000))
+    const limit = Math.max(
+      PAGE_SIZE,
+      currentArticles.length + incomingCount + 50,
+      Math.min(total, 20000)
+    )
     const [articles, totalCount] = await Promise.all([
       window.api.getArticles({ ...currentQuery, limit, offset: 0 }),
       window.api.getArticleCount(currentQuery)
