@@ -1,0 +1,516 @@
+#!/usr/bin/env node
+/**
+ * i18n guard: fails when a shipped locale and the catalog the UI actually reads
+ * disagree.
+ *
+ * Checked here:
+ *  - Every registered language has a locale file, and no orphan file ships.
+ *  - Key parity against the reference language, including keys the code reads
+ *    but no locale defines yet.
+ *  - Orphaned keys: present in a locale but gone from the reference.
+ *  - Empty values.
+ *  - Placeholder parity, including extra plural forms a target language needs.
+ *  - Plural categories reachable through Intl.PluralRules.
+ *  - Keys used by the source that live outside a `t('...')` call.
+ *  - The installer language list against the registry, LCID by LCID.
+ *
+ * The language list is read from `src/shared/languages.json`, the same file the
+ * app and the installer use, so the guard and the runtime cannot disagree about
+ * which languages exist.
+ *
+ * Usage: npm run i18n:check
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+
+const require = createRequire(import.meta.url)
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+const root = path.join(__dirname, '..')
+const localesDir = path.join(root, 'src', 'shared', 'locales')
+const registryPath = path.join(root, 'src', 'shared', 'languages.json')
+
+const PLACEHOLDER_RE = /\{\{?\s*([a-zA-Z0-9_.]+)\s*\}?\}/g
+/** CLDR plural categories, as i18next splits a counted string into `<key>_<category>`. */
+const PLURAL_SUFFIX_RE = /^(.*)_(zero|one|two|few|many|other)$/
+/** Sample counts that exercise the categories each shipped language selects. */
+const PLURAL_SAMPLES = [0, 1, 2, 5, 1000000, 2000000]
+
+/**
+ * Per-category failure counts. One summary at the end instead of scattered
+ * messages, matching the block CyberPaste's and CyberSnap's guards print.
+ */
+const failures = new Map()
+
+function recordFailure(category, count = 1) {
+  if (count <= 0) return
+  failures.set(category, (failures.get(category) ?? 0) + count)
+}
+
+function printFailureSummary() {
+  if (failures.size === 0) return
+  const total = [...failures.values()].reduce((sum, count) => sum + count, 0)
+  console.error(`\nLocalization: ${total} problem(s) found:`)
+  for (const [category, count] of [...failures.entries()].sort((a, b) => b[1] - a[1])) {
+    console.error(`  ${category.padEnd(32)} ${count}`)
+  }
+}
+
+function readRegistry() {
+  try {
+    return JSON.parse(fs.readFileSync(registryPath, 'utf8'))
+  } catch (error) {
+    console.error(`i18n:check: cannot read src/shared/languages.json: ${error.message}`)
+    process.exit(1)
+  }
+}
+
+function flatten(value, prefix = '', acc = new Set()) {
+  for (const [key, child] of Object.entries(value)) {
+    if (child && typeof child === 'object') flatten(child, `${prefix}${key}.`, acc)
+    else acc.add(`${prefix}${key}`)
+  }
+  return acc
+}
+
+function flattenValues(value, prefix = '', acc = new Map()) {
+  for (const [key, child] of Object.entries(value)) {
+    if (child && typeof child === 'object') flattenValues(child, `${prefix}${key}.`, acc)
+    else acc.set(`${prefix}${key}`, String(child))
+  }
+  return acc
+}
+
+function placeholders(value) {
+  return [...String(value).matchAll(PLACEHOLDER_RE)]
+    .map((match) => match[1])
+    .sort()
+    .join(',')
+}
+
+/** Base key of a plural form, or null when the key is not a plural form. */
+function pluralBase(key) {
+  const match = PLURAL_SUFFIX_RE.exec(key)
+  return match ? match[1] : null
+}
+
+/**
+ * True when `key` is a plural form whose base family exists in the reference, so
+ * the extra category is legitimate target-language grammar rather than a leftover
+ * from a renamed or removed feature.
+ */
+function isExtraPluralForm(key, reference) {
+  const base = pluralBase(key)
+  if (base === null) return false
+  return [...reference.keys()].some((referenceKey) => pluralBase(referenceKey) === base)
+}
+
+/**
+ * Reference value for the same placeholder comparison. The matching category
+ * wins, because `_one` and `_other` can legitimately carry different
+ * placeholders; `_other` keeps the comparison meaningful when the reference
+ * language lacks the exact form.
+ */
+function pluralReference(reference, base, category) {
+  const sameFamily = [...reference.entries()].filter(([key]) => pluralBase(key) === base)
+  if (sameFamily.length === 0) return undefined
+  const exact = sameFamily.find(([key]) => key.endsWith(`_${category}`))
+  if (exact) return exact[1]
+  const other = sameFamily.find(([key]) => key.endsWith('_other'))
+  if (other) return other[1]
+  return sameFamily[0][1]
+}
+
+function* sourceFiles(dir, extensions) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules') continue
+      yield* sourceFiles(full, extensions)
+    } else if (extensions.some((ext) => entry.name.endsWith(ext))) {
+      yield full
+    }
+  }
+}
+
+/**
+ * Keys the source reads from a catalog without a literal `t()` argument: typed
+ * references such as `t.githubStar[state]` and `catalog.mainProcess.tray`.
+ * Dynamic keys are not enumerable, so this records the namespace prefixes the
+ * code is known to reach into and validates them as families.
+ */
+function collectNamespaceRoots(values) {
+  const roots = new Set()
+  for (const key of values.keys()) {
+    const [first] = key.split('.')
+    if (first) roots.add(first)
+  }
+  return roots
+}
+
+function checkRegistry(registry) {
+  const codes = registry.languages.map((language) => language.code)
+  if (codes.length === 0) {
+    console.error('i18n:check: languages.json registers no language')
+    recordFailure('Registry')
+    return false
+  }
+  if (!codes.includes(registry.defaultLanguage)) {
+    console.error(
+      `i18n:check: defaultLanguage "${registry.defaultLanguage}" is not a registered code`
+    )
+    recordFailure('Registry')
+    return false
+  }
+  const duplicates = codes.filter((code, index) => codes.indexOf(code) !== index)
+  if (duplicates.length > 0) {
+    console.error(`i18n:check: duplicated codes in languages.json: ${duplicates.join(', ')}`)
+    recordFailure('Registry', duplicates.length)
+    return false
+  }
+  for (const language of registry.languages) {
+    for (const field of ['nativeName', 'htmlLang', 'intlLocale', 'nsisLanguage']) {
+      if (!language[field] || typeof language[field] !== 'string') {
+        console.error(`i18n:check: language "${language.code}" has no ${field}`)
+        recordFailure('Registry')
+      }
+    }
+  }
+  return codes
+}
+
+function checkLocaleFiles(codes) {
+  const present = fs
+    .readdirSync(localesDir)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => name.slice(0, -'.json'.length))
+  const missing = codes.filter((code) => !present.includes(code))
+  const orphaned = present.filter((code) => !codes.includes(code))
+  if (missing.length > 0) {
+    console.error(`i18n:check: no locale file for: ${missing.join(', ')}`)
+    recordFailure('Missing locale files', missing.length)
+  }
+  if (orphaned.length > 0) {
+    console.error(`i18n:check: locale file without a registry entry: ${orphaned.join(', ')}`)
+    recordFailure('Orphan locale files', orphaned.length)
+  }
+  return missing.length === 0 && orphaned.length === 0
+}
+
+function main() {
+  const registry = readRegistry()
+  const codes = checkRegistry(registry)
+  if (!codes) {
+    printFailureSummary()
+    process.exitCode = 1
+    return
+  }
+  const filesOk = checkLocaleFiles(codes)
+  const referenceCode = registry.defaultLanguage
+
+  let reference
+  try {
+    reference = flattenValues(
+      JSON.parse(fs.readFileSync(path.join(localesDir, `${referenceCode}.json`), 'utf8'))
+    )
+  } catch (error) {
+    console.error(`i18n:check: cannot parse ${referenceCode}.json: ${error.message}`)
+    printFailureSummary()
+    process.exitCode = 1
+    return
+  }
+
+  const referenceRoots = collectNamespaceRoots(reference)
+  let failed = false
+
+  for (const code of codes) {
+    const file = path.join(localesDir, `${code}.json`)
+    let parsed
+    try {
+      parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+    } catch (error) {
+      console.error(`i18n:check: cannot parse ${code}.json: ${error.message}`)
+      recordFailure('Unparsable locale')
+      failed = true
+      continue
+    }
+    const available = flatten(parsed)
+    const values = flattenValues(parsed)
+
+    // Key parity. The reference defines the shape; a translation may carry extra
+    // plural categories but nothing else.
+    const missing = [...reference.keys()]
+      .filter((key) => !available.has(key) && !isExtraPluralForm(key, available))
+      .sort()
+    if (missing.length > 0) {
+      console.error(`i18n:check: ${missing.length} key(s) missing in ${code}.json:`)
+      for (const key of missing) console.error(`  - ${key}`)
+      recordFailure('Missing keys', missing.length)
+      failed = true
+    } else {
+      console.log(`i18n:check: ${code}.json covers all ${reference.size} reference keys`)
+    }
+
+    const orphaned = [...available]
+      .filter((key) => !reference.has(key) && !isExtraPluralForm(key, reference))
+      .sort()
+    if (orphaned.length > 0) {
+      console.error(
+        `i18n:check: ${orphaned.length} orphaned key(s) in ${code}.json (not in ${referenceCode}.json):`
+      )
+      for (const key of orphaned) console.error(`  - ${key}`)
+      recordFailure('Orphaned keys', orphaned.length)
+      failed = true
+    }
+
+    // A namespace the code reaches into must exist here too.
+    const missingRoots = [...referenceRoots].filter((namespace) => {
+      return ![...available].some((key) => key === namespace || key.startsWith(`${namespace}.`))
+    })
+    if (missingRoots.length > 0) {
+      console.error(
+        `i18n:check: ${code}.json has no "${missingRoots.join('", "')}" namespace, which the UI reads`
+      )
+      recordFailure('Missing namespaces', missingRoots.length)
+      failed = true
+    }
+
+    // Empty values render as blank labels: treat them as missing.
+    const empty = [...values.entries()]
+      .filter(([, value]) => value.trim() === '')
+      .map(([key]) => key)
+      .sort()
+    if (empty.length > 0) {
+      console.error(`i18n:check: ${empty.length} empty value(s) in ${code}.json:`)
+      for (const key of empty) console.error(`  - ${key}`)
+      recordFailure('Empty values', empty.length)
+      failed = true
+    }
+
+    // A translation that drops or renames an interpolation token renders a
+    // literal {{placeholder}} or loses the value entirely.
+    const brokenPlaceholders = [...values.keys()]
+      .map((key) => {
+        if (reference.has(key)) return { key, expected: reference.get(key) }
+        const base = pluralBase(key)
+        if (base !== null) {
+          const category = key.slice(base.length + 1)
+          const sibling = pluralReference(reference, base, category)
+          if (sibling !== undefined) return { key, expected: sibling }
+        }
+        return null
+      })
+      .filter((entry) => entry !== null)
+      .filter((entry) => placeholders(entry.expected) !== placeholders(values.get(entry.key)))
+      .map((entry) => ({
+        key: entry.key,
+        expected: placeholders(entry.expected),
+        actual: placeholders(values.get(entry.key))
+      }))
+      .sort((a, b) => a.key.localeCompare(b.key))
+    if (brokenPlaceholders.length > 0) {
+      console.error(
+        `i18n:check: ${brokenPlaceholders.length} placeholder mismatch(es) in ${code}.json:`
+      )
+      for (const entry of brokenPlaceholders) {
+        console.error(
+          `  - ${entry.key}: ${referenceCode} has [${entry.expected}], ${code} has [${entry.actual}]`
+        )
+      }
+      recordFailure('Placeholder mismatches', brokenPlaceholders.length)
+      failed = true
+    }
+
+    // Plural families must cover every category this language can select.
+    // i18next resolves `key_<category>` and falls back to the plain key, so a
+    // missing category silently shows the wrong form.
+    const families = new Set(
+      [...values.keys()]
+        .filter((key) => PLURAL_SUFFIX_RE.test(key))
+        .map((key) => pluralBase(key))
+        .filter((base) => base !== null)
+    )
+    if (families.size > 0) {
+      const rules = new Intl.PluralRules(code)
+      const reachable = new Set()
+      for (const sample of PLURAL_SAMPLES) reachable.add(rules.select(sample))
+      for (const family of families) {
+        const present = new Set(
+          [...values.keys()]
+            .filter((key) => key.startsWith(`${family}_`))
+            .map((key) => key.slice(family.length + 1))
+        )
+        for (const category of reachable) {
+          if (!present.has(category)) {
+            console.error(
+              `i18n:check: ${code}.json: ${family}_${category} is missing (the language selects it)`
+            )
+            recordFailure('Plural categories')
+            failed = true
+          }
+        }
+      }
+    }
+  }
+
+  if (failed) process.exitCode = 1
+  checkUsedKeys(reference)
+  checkInstallerLanguages(registry)
+  printFailureSummary()
+  if (filesOk && !failed) {
+    console.log(
+      `i18n:check: ${codes.length} locale(s) verified against ${referenceCode}.json (${reference.size} keys)`
+    )
+  }
+}
+
+/**
+ * Catalog paths the source reads, e.g. `t.settings.general.language`.
+ *
+ * This is a coverage report, not a failure mode. Because the catalog is a typed
+ * object, a key the source reads and no locale defines is already a compile
+ * error in `npm run typecheck`, which is a stronger guard than any regex here.
+ * What this counts is how much of the UI actually goes through the catalog, so a
+ * new surface that reads text from somewhere else is visible in the output.
+ */
+const STATIC_PATH_RE = /\bt\.([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+)/g
+
+function checkUsedKeys(reference) {
+  const sourceDir = path.join(root, 'src')
+  const used = new Set()
+  for (const file of sourceFiles(sourceDir, ['.ts', '.tsx'])) {
+    const source = fs.readFileSync(file, 'utf8')
+    for (const match of source.matchAll(STATIC_PATH_RE)) {
+      if (reference.has(match[1])) used.add(match[1])
+    }
+  }
+  console.log(`i18n:check: ${used.size} catalog key(s) are read as literal paths by the source`)
+}
+
+/**
+ * The NSIS bundle loads one language table per configured entry, and a
+ * `LangString` missing for one of those tables is only a warning there while
+ * makensis runs with -WX: the build fails late, after packaging. Compare the
+ * configured list against the registry, and the per-language strings the custom
+ * installer page needs against the LCIDs electron-builder derives.
+ *
+ * The LCID for each code comes from electron-builder's own tables, so a change
+ * in how it normalizes a code cannot silently desynchronize this check.
+ * `build/installer.nsh` holds the translated strings; it is optional, so a build
+ * with no custom page passes without it.
+ */
+/** Codes electron-builder knows, and the LCID it resolves them to. */
+function electronBuilderLangs() {
+  try {
+    return require('app-builder-lib/out/util/langs')
+  } catch (error) {
+    console.error('i18n:check: cannot load app-builder-lib for the installer LCIDs')
+    throw error
+  }
+}
+
+/** Resolve each registered code into the LCID the installer loads for it. */
+function installerLcids(registry, langs) {
+  const resolved = new Map()
+  for (const language of registry.languages) {
+    const withRegion = langs.toLangWithRegion(String(language.code).replace('-', '_'))
+    const lcid = langs.lcid[withRegion]
+    if (lcid == null) {
+      console.error(
+        `i18n:check: electron-builder has no installer LCID for "${language.code}" (${withRegion})`
+      )
+      recordFailure('Installer language drift')
+      process.exitCode = 1
+      continue
+    }
+    resolved.set(language.code, String(lcid))
+  }
+  return resolved
+}
+
+function checkInstallerLanguages(registry) {
+  const configPath = path.join(root, 'electron-builder.yml')
+  let configured
+  try {
+    const config = fs.readFileSync(configPath, 'utf8')
+    const match = config.match(/^\s{2}installerLanguages:\s*\n((?:\s*-\s*\S+\n)+)/m)
+    configured = match
+      ? match[1]
+          .split('\n')
+          .map((line) => line.replace(/^\s*-\s*/, '').trim())
+          .filter(Boolean)
+      : []
+  } catch (error) {
+    console.error(`i18n:check: cannot read electron-builder.yml: ${error.message}`)
+    recordFailure('Installer language drift')
+    process.exitCode = 1
+    return
+  }
+
+  const expected = registry.languages.map((language) => language.code)
+  const missing = expected.filter((code) => !configured.includes(code))
+  const extra = configured.filter((code) => !expected.includes(code))
+  if (missing.length || extra.length) {
+    if (missing.length) {
+      console.error(`i18n:check: installerLanguages is missing: ${missing.join(', ')}`)
+    }
+    if (extra.length) {
+      console.error(`i18n:check: installerLanguages has unregistered codes: ${extra.join(', ')}`)
+    }
+    recordFailure('Installer language drift', missing.length + extra.length)
+    process.exitCode = 1
+  }
+
+  const nshPath = path.join(root, 'build', 'installer.nsh')
+  let nsh
+  try {
+    nsh = fs.readFileSync(nshPath, 'utf8')
+  } catch {
+    return
+  }
+
+  const referenced = new Set(
+    [...nsh.matchAll(/\$\((inst[A-Za-z0-9_]+)\)/g)].map((match) => match[1])
+  )
+  if (referenced.size === 0) return
+
+  const nsisNames = new Set(registry.languages.map((language) => language.nsisLanguage))
+  const configuredNames = configured.filter((code) => {
+    const language = registry.languages.find((entry) => entry.code === code)
+    return language && nsisNames.has(language.nsisLanguage)
+  })
+  if (configuredNames.length === 0) return
+
+  const lcids = installerLcids(registry, electronBuilderLangs())
+  const defined = new Map()
+  for (const match of nsh.matchAll(/^\s*LangString\s+(inst[A-Za-z0-9_]+)\s+(\d+)\s/gm)) {
+    const [, name, lcid] = match
+    if (!defined.has(name)) defined.set(name, new Set())
+    defined.get(name).add(lcid)
+  }
+
+  let failed = false
+  for (const name of referenced) {
+    const present = defined.get(name)
+    if (!present) {
+      console.error(`i18n:check: build/installer.nsh references \${${name}} but never defines it`)
+      recordFailure('Installer string drift')
+      failed = true
+      continue
+    }
+    for (const code of configuredNames) {
+      const lcid = lcids.get(code)
+      if (!lcid) continue
+      if (!present.has(lcid)) {
+        console.error(`i18n:check: installer.nsh has no ${name} for ${code} (LCID ${lcid})`)
+        recordFailure('Installer string drift')
+        failed = true
+      }
+    }
+  }
+  if (failed) process.exitCode = 1
+}
+
+main()

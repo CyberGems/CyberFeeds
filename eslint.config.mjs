@@ -28,5 +28,13 @@ export default defineConfig(
       ...eslintPluginReactRefresh.configs.vite.rules
     }
   },
+  // Node scripts: the TypeScript-only rules (explicit return types, no `any`)
+  // do not apply to plain .mjs helpers that are never typechecked.
+  {
+    files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs'],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'off'
+    }
+  },
   eslintConfigPrettier
 )

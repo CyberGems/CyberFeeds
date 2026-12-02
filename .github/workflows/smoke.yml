@@ -15,5 +15,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The i18n guard reads the language registry and every locale, and the
+      # installer guard reads electron-builder's own language tables, so the
+      # dependencies must be installed before either runs.
+      - run: npm ci
+      - run: npm run i18n:check
+      - run: npm run installer:check
+      - run: npm run typecheck
       - run: npm run check:inline
+      - run: npm test
       - run: node scripts/smoke.mjs

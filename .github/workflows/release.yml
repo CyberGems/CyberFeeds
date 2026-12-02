@@ -36,6 +36,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The installer guard runs before packaging: a LangString missing for one of
+      # the configured installer languages aborts makensis late, after the whole
+      # build has already run.
+      - name: Verify translations and installer languages
+        run: npm run i18n:check && npm run installer:check
+
       - name: Build & Package
         # --publish never: packaging only. Artifact upload is handled below.
         # electron-builder otherwise auto-publishes on tags and fails without GH_TOKEN.
