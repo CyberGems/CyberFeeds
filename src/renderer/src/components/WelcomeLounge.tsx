@@ -31,7 +31,7 @@ import {
 import logoPng from '../../../../resources/icon.png'
 
 const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
-  const { t, language } = useTranslation()
+  const { t, locale } = useTranslation()
   const { settings, update } = useSettingsStore()
   const {
     detectedUserName,
@@ -57,8 +57,8 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
   )
 
   const formattedDate = useMemo(
-    () => formatWelcomeDate(now, language),
-    [now, language]
+    () => formatWelcomeDate(now, locale),
+    [now, locale]
   )
 
   const totalUnread = useMemo(() => {
@@ -69,8 +69,8 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
 
   const totalFeeds = feeds.length
   const formattedUnreadTotal = useMemo(
-    () => new Intl.NumberFormat(language === 'es' ? 'es-ES' : 'en-US').format(totalUnread),
-    [language, totalUnread]
+    () => new Intl.NumberFormat(locale).format(totalUnread),
+    [locale, totalUnread]
   )
 
 

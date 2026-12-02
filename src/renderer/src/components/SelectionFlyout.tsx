@@ -262,7 +262,7 @@ export default function SelectionFlyout({ containerRef }: SelectionFlyoutProps):
     setTranslationError(false)
 
     try {
-      const targetLang = language === 'es' ? 'es' : 'en'
+      const targetLang = language
       const result = await window.api.translateText(selectedText, targetLang)
       if (result && result.translation) {
         setTranslationResult({

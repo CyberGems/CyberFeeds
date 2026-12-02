@@ -12,7 +12,8 @@ import { updateNotifierSettings, updateNotifierTheme, pruneFeedFilter } from './
 import { setAutoUpdate } from './updater'
 import { rebuildTrayMenu, rebuildGlobalShortcuts, refreshTrayTooltip } from './tray'
 import { performAutoBackup, listAutoBackups, restoreAutoBackup, deleteAutoBackup, getResolvedBackupDirectory, rescheduleAutoBackup } from './auto-backup'
-import { translations } from '../shared/translations'
+import { getTranslations } from '../shared/translations'
+import { DEFAULT_LANGUAGE, alternateLanguage, isSupportedLanguage, resolveLanguage } from '../shared/languages'
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/types'
 import { textEditCommands, type TextEditCommand } from '../shared/text-edit'
 import { isRedditSourceUrl, normalizeFeedUrl } from '../shared/reddit'
@@ -1067,8 +1068,7 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('showReadOnlyContextMenu', (event, linkUrl?: string, selectedText?: string, imageUrl?: string, titleText?: string) => {
-    const lang = db.getSettings().language || 'en'
-    const t = translations[lang].mainProcess.webviewCtx
+    const t = getTranslations(db.getSettings().language).mainProcess.webviewCtx
     const wc = event.sender
     const template: MenuItemConstructorOptions[] = []
     const query = typeof selectedText === 'string' ? selectedText.trim() : ''
@@ -1190,12 +1190,15 @@ export function registerIpc(): void {
 
   // ─── Text Translation ───────────────────────────────────────────────────────
 
-  ipcMain.handle('text:translate', async (_, text: string, targetLang = 'es') => {
+  ipcMain.handle('text:translate', async (_, text: string, targetLang = DEFAULT_LANGUAGE) => {
     if (!text || typeof text !== 'string') return null
     const trimmed = text.trim()
     if (!trimmed) return null
 
-    const tl = targetLang.toLowerCase().startsWith('en') ? 'en' : 'es'
+    // Translation is a service round trip, not UI text: the target is the bare
+    // language code the selection toolbar passes, limited to what the machine
+    // translation endpoints support.
+    const tl = isSupportedLanguage(targetLang) ? resolveLanguage(targetLang) : DEFAULT_LANGUAGE
 
     // 1. Google Translate client endpoint (dict-chrome-ex)
     try {
@@ -1214,7 +1217,10 @@ export function registerIpc(): void {
             .join('')
           const src = String(data[0][1] || 'auto').toLowerCase()
           if (src === tl) {
-            const alternateTl = tl === 'es' ? 'en' : 'es'
+            // The endpoint echoed back the target we asked for, so the text is
+            // already in that language; retry with another shipped language
+            // before giving up.
+            const alternateTl = alternateLanguage(tl)
             const altUrl = `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=${encodeURIComponent(alternateTl)}&q=${encodeURIComponent(trimmed)}`
             const altResp = await fetch(altUrl, {
               headers: {
@@ -1248,7 +1254,7 @@ export function registerIpc(): void {
 
     // 2. Fallback to MyMemory translation API
     try {
-      const fallbackSource = tl === 'es' ? 'en' : 'es'
+      const fallbackSource = alternateLanguage(tl)
       const myMemoryUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${fallbackSource}|${encodeURIComponent(tl)}`
       const resp = await fetch(myMemoryUrl)
       if (resp.ok) {

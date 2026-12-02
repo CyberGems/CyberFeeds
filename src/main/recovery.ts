@@ -2,6 +2,8 @@ import { app, dialog } from 'electron'
 import fs from 'fs'
 import path from 'path'
 import { getSettings } from './db'
+import { getTranslations } from '../shared/translations'
+import { resolveLanguage } from '../shared/languages'
 
 // Self-recovery helpers. A power cut can corrupt Chromium's GPU shader caches,
 // which leaves the main process alive but the renderer unable to paint (black
@@ -121,13 +123,8 @@ function registerRecoveryAttempt(): void {
 // --hidden autostart relaunch stays hidden. app.exit skips before-quit on
 // purpose: the next start must see the run as unclean.
 function showRecoveryDialog(): void {
-  const lang = getSettings().language || 'en'
-  const title = lang === 'es' ? 'CyberFeeds no pudo iniciarse' : 'CyberFeeds failed to start'
-  const message =
-    lang === 'es'
-      ? 'La ventana no responde tras varios intentos automáticos de recuperación.\n\nCierra CyberFeeds y vuelve a abrirlo. Si el problema continúa, reinstala la aplicación.'
-      : 'The window did not respond after several automatic recovery attempts.\n\nClose CyberFeeds and reopen it. If the problem continues, reinstall the application.'
-  dialog.showErrorBox(title, message)
+  const t = getTranslations(resolveLanguage(getSettings().language)).recovery
+  dialog.showErrorBox(t.title, t.message)
 }
 
 let recoveryDialogShown = false

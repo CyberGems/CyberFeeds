@@ -1,26 +1,16 @@
 import { useState } from 'react'
+import type { TranslationCatalog } from '@shared/translations'
 
-export const githubStarLabels = {
-  es: {
-    idle: 'Dar una estrella en GitHub',
-    busy: 'Enviando estrella…',
-    starred: 'Estrella añadida, gracias',
-    opened: 'Completa la estrella en GitHub',
-    error: 'No se pudo abrir GitHub. Reintentar'
-  },
-  en: {
-    idle: 'Star on GitHub',
-    busy: 'Starring…',
-    starred: 'Starred, thank you',
-    opened: 'Complete your star on GitHub',
-    error: 'Could not open GitHub. Retry'
-  }
-}
-type StarState = keyof typeof githubStarLabels.en
+/**
+ * GitHub star button states. The labels live in the shared catalog under the
+ * `githubStar` namespace, so every shipped language carries them and the state
+ * name is the only thing this file owns.
+ */
+export type StarState = keyof TranslationCatalog['githubStar']
 
 export function useGitHubStar(
   request: () => Promise<string>,
-  spanish: boolean
+  t: TranslationCatalog
 ): {
   giveStar: () => Promise<void>
   starState: StarState
@@ -37,5 +27,5 @@ export function useGitHubStar(
       setState('error')
     }
   }
-  return { giveStar, starState: state, starLabel: githubStarLabels[spanish ? 'es' : 'en'][state] }
+  return { giveStar, starState: state, starLabel: t.githubStar[state] }
 }

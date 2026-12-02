@@ -18,7 +18,7 @@ export default function AddFeedModal(): JSX.Element {
   const [showExamples, setShowExamples] = useState(false)
   const customTitleRef = React.useRef<HTMLInputElement>(null)
   const urlRef = React.useRef<HTMLInputElement>(null)
-  const { t, language } = useTranslation()
+  const { t } = useTranslation()
 
   useEffect(() => { urlRef.current?.focus() }, [])
   const { folders, addFeed } = useFeedsStore()
@@ -62,7 +62,7 @@ export default function AddFeedModal(): JSX.Element {
     setLoading(true) // Keep loading spinner active until unmounted/closed
     if (result.error) {
       if (result.error === 'Feed already exists') {
-        setError(language === 'es' ? 'El feed ya existe' : result.error)
+        setError(t.addFeed.alreadyExists)
       } else {
         setError(result.error)
       }

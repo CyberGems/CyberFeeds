@@ -1,4 +1,3 @@
-import { githubStarLabels } from '../useGitHubStar'
 import { memo, useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, type ReactNode } from 'react'
 import logoPng from '../../../../resources/icon.png'
 import {
@@ -71,7 +70,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     setTopbarMenuOpen
   } = useUIStore()
   const { settings, update, togglePolling } = useSettingsStore()
-  const { t, language } = useTranslation()
+  const { t, locale } = useTranslation()
   const isFetching = useUIStore((s) => s.isFetching)
   const { unreadCounts, feeds } = useFeedsStore()
   const [maximized, setMaximized] = useState(false)
@@ -108,8 +107,8 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
   }, [timeOfDay])
 
   const formattedDate = useMemo(
-    () => formatWelcomeDate(now, language),
-    [now, language]
+    () => formatWelcomeDate(now, locale),
+    [now, locale]
   )
 
   const tickerItems = useMemo(() => {
@@ -123,7 +122,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     ]
 
     if (totalUnread > 0) {
-      const formatted = new Intl.NumberFormat(language === 'es' ? 'es-ES' : 'en-US').format(totalUnread)
+      const formatted = new Intl.NumberFormat(locale).format(totalUnread)
       items.push({
         id: 'unread',
         icon: Sparkles,
@@ -144,7 +143,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
         id: 'syncing',
         icon: RefreshCw,
         iconClass: 'refreshing',
-        text: t.topBar.syncingFeeds || (language === 'es' ? 'Sincronizando feeds...' : 'Syncing feeds...')
+        text: t.topBar.syncingFeeds
       })
     } else if (totalFeeds > 0) {
       items.push({
@@ -163,7 +162,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     })
 
     return items
-  }, [TimeIcon, timeOfDay, greeting, totalUnread, totalFeeds, isFetching, language, t, formattedDate])
+  }, [TimeIcon, timeOfDay, greeting, totalUnread, totalFeeds, isFetching, t, formattedDate])
 
   const [tickerIndex, setTickerIndex] = useState(0)
   const [isTickerHovered, setIsTickerHovered] = useState(false)
@@ -387,7 +386,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
       </Tooltip>
       <div className="topbar-drag">
         {settings.showWelcomeGreeting !== false && currentItem && (
-          <Tooltip label={t.topBar.statusCycleTooltip || (language === 'es' ? 'Haz clic para rotar información' : 'Click to cycle status information')} placement="bottom">
+          <Tooltip label={t.topBar.statusCycleTooltip} placement="bottom">
             <button
               type="button"
               className="topbar-welcome no-drag"
@@ -515,13 +514,13 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
 
             <button type="button" className="topbar-menu-item" role="menuitem"
               aria-haspopup="menu" aria-expanded={helpMenuOpen} onClick={() => setHelpMenuOpen(!helpMenuOpen)}>
-              <HelpCircle size={14} /><span>{language === 'es' ? 'Ayuda' : 'Help'}</span><ChevronRight size={14} />
+              <HelpCircle size={14} /><span>{t.topBar.help}</span><ChevronRight size={14} />
             </button>
-            {helpMenuOpen && <div role="menu" aria-label={language === 'es' ? 'Ayuda' : 'Help'}
+            {helpMenuOpen && <div role="menu" aria-label={t.topBar.help}
               onKeyDown={(event) => { if (event.key === 'ArrowLeft') { setHelpMenuOpen(false); (event.currentTarget.previousElementSibling as HTMLButtonElement)?.focus() } }}>
               <button type="button" className="topbar-menu-item" role="menuitem"
                 onClick={() => { setMenuOpen(false); void window.api.starRepository().catch(console.error) }}>
-                <Star size={14} /><span>{githubStarLabels[language === 'es' ? 'es' : 'en'].idle}</span>
+                <Star size={14} /><span>{t.githubStar.idle}</span>
               </button>
               <div className="topbar-menu-divider" />
             <button

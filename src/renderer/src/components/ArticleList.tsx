@@ -1962,7 +1962,7 @@ const ArticleItem = memo(
   }: ArticleItemProps) {
     const { markRead, starArticle } = useArticlesStore()
     const { settings } = useSettingsStore()
-    const { t, language } = useTranslation()
+    const { t, locale } = useTranslation()
     // Failed thumbnails swap the image for a fixed-height placeholder so the
     // card keeps its measured size across remounts.
     const [failedThumbnail, setFailedThumbnail] = useState<string>()
@@ -2046,10 +2046,10 @@ const ArticleItem = memo(
       [article.id, article.starred]
     )
 
-    const absoluteTime = new Date(article.pubDate).toLocaleString(
-      language === 'es' ? 'es-ES' : 'en-US',
-      { dateStyle: 'medium', timeStyle: 'short' }
-    )
+    const absoluteTime = new Date(article.pubDate).toLocaleString(locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    })
     const dateTooltipLabel = t.notifier.receivedAt.replace('{time}', absoluteTime)
 
     const priorityKeywords = settings.filters?.priorityKeywords ?? []

@@ -1,4 +1,6 @@
 import { FEED_USER_AGENT, fetchWithRetry } from './reddit'
+import { DEFAULT_LANGUAGE, intlLocale } from './languages'
+import { getTranslations } from './translations'
 
 export function isYouTubeUrl(url: string): boolean {
   if (!url || typeof url !== 'string') return false
@@ -245,7 +247,10 @@ export function extractYouTubeViews(item: unknown): number | null {
 }
 
 /** Format views count into readable string (e.g. 1.2M views / 1.2M vistas) */
-export function formatYouTubeViews(views: number | null | undefined, lang: 'en' | 'es' = 'en'): string | null {
+export function formatYouTubeViews(
+  views: number | null | undefined,
+  lang: string = DEFAULT_LANGUAGE
+): string | null {
   if (views === null || views === undefined || isNaN(views)) return null
   const num = Math.max(0, views)
 
@@ -257,10 +262,10 @@ export function formatYouTubeViews(views: number | null | undefined, lang: 'en' 
   } else if (num >= 1_000) {
     formattedNum = `${(num / 1_000).toFixed(1).replace(/\.0$/, '')}K`
   } else {
-    formattedNum = num.toLocaleString(lang === 'es' ? 'es-ES' : 'en-US')
+    formattedNum = num.toLocaleString(intlLocale(lang))
   }
 
-  const label = lang === 'es' ? 'vistas' : 'views'
+  const label = getTranslations(lang).articleViewer.views
   return `${formattedNum} ${label}`
 }
 
@@ -305,11 +310,12 @@ export function buildYouTubeArticleContent(params: {
   description: string
   views?: number | null
   author?: string
-  lang?: 'en' | 'es'
+  lang?: string
 }): string {
-  const { videoId, title, description, views, author, lang = 'en' } = params
+  const { videoId, title, description, views, author, lang = DEFAULT_LANGUAGE } = params
   const viewsText = formatYouTubeViews(views, lang)
-  const watchLabel = lang === 'es' ? 'Ver en YouTube' : 'Watch on YouTube'
+  const viewerLabels = getTranslations(lang).articleViewer
+  const watchLabel = viewerLabels.watchOnYouTube
   const videoUrl = `https://www.youtube.com/watch?v=${videoId}`
   const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`
 
@@ -342,7 +348,9 @@ export function buildYouTubeArticleContent(params: {
   </a>
 </div>`
 
-  const descHtml = description ? formatYouTubeDescriptionHtml(description) : `<p><em>${lang === 'es' ? 'Sin descripción disponible.' : 'No description available.'}</em></p>`
+  const descHtml = description
+    ? formatYouTubeDescriptionHtml(description)
+    : `<p><em>${viewerLabels.noDescription}</em></p>`
 
   return `
 <div class="yt-article-wrapper">

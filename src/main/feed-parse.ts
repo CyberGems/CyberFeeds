@@ -1,6 +1,8 @@
 import RssParser from 'rss-parser'
 import { XMLParser } from 'fast-xml-parser'
 import * as db from './db'
+import { resolveLanguage } from '../shared/languages'
+import { getTranslations } from '../shared/translations'
 import { redditFeedThumbnail, redditListingThumbnail } from './reddit-thumbnails'
 import {
   FEED_USER_AGENT,
@@ -41,8 +43,8 @@ const rssParser = new RssParser({
   }
 })
 
-function uiLang(): 'en' | 'es' {
-  return (db.getSettings().language || 'en') as 'en' | 'es'
+function uiLang(): string {
+  return resolveLanguage(db.getSettings().language)
 }
 
 function mapRedditListing(data: any, targetTitle: string, targetLink: string): any {
@@ -154,11 +156,7 @@ async function parseRedditFeed(url: string): Promise<any> {
     throw new Error(formatHttpFeedError(429, lang, 'Reddit'))
   }
 
-  throw new Error(
-    lang === 'es'
-      ? 'No se pudo obtener el feed de Reddit. Espera un momento e inténtalo de nuevo.'
-      : 'Could not fetch this Reddit feed. Wait a moment and try again.'
-  )
+  throw new Error(getTranslations(lang).feedErrors.redditFetchFailed)
 }
 
 export async function robustParse(url: string): Promise<any> {
@@ -302,12 +300,7 @@ export async function robustParse(url: string): Promise<any> {
 
     if (items.length === 0) {
       if (text.trim().toLowerCase().startsWith('<!doctype html') || text.trim().toLowerCase().startsWith('<html')) {
-        const isEs = uiLang() === 'es'
-        throw new Error(
-          isEs
-            ? 'La URL proporcionada es una página web, no un feed RSS. Proporciona la dirección directa del feed.'
-            : 'The URL provided is a webpage, not an RSS feed. Please provide the direct feed URL.'
-        )
+        throw new Error(getTranslations(uiLang()).feedErrors.notAFeedUrl)
       }
       throw err
     }

@@ -10,10 +10,10 @@ import { normalizeSearchText } from '@shared/search-text'
 import { useTranslation } from '../hooks/useTranslation'
 import Tooltip from './Tooltip'
 
-import { translations } from '@shared/translations'
+import type { TranslationCatalog } from '@shared/translations'
 import { getReceivedAt } from '@shared/notification-time'
 
-function timeAgo(ts: number, t: typeof translations.en): string {
+function timeAgo(ts: number, t: TranslationCatalog): string {
   const d = (Date.now() - ts) / 1000
   const formatTimeAgo = (val: number, str: string): string =>
     str.includes('{num}') ? str.replace('{num}', String(val)) : `${val}${str}`
@@ -25,7 +25,7 @@ function timeAgo(ts: number, t: typeof translations.en): string {
 }
 
 function formatAbsoluteTime(ts: number, locale: string): string {
-  return new Date(ts).toLocaleString(locale === 'es' ? 'es' : undefined, {
+  return new Date(ts).toLocaleString(locale, {
     dateStyle: 'medium',
     timeStyle: 'short'
   })
@@ -45,8 +45,8 @@ interface NotifCardProps {
   onSelectArticle: (id: string) => void
   onClosePanel: () => void
   onMarkRead: (id: string, read: boolean) => void
-  t: typeof translations.en
-  language: string
+  t: TranslationCatalog
+  locale: string
 }
 
 const NotifCard = memo(function NotifCard({
@@ -59,7 +59,7 @@ const NotifCard = memo(function NotifCard({
   onClosePanel,
   onMarkRead,
   t,
-  language
+  locale
 }: NotifCardProps): JSX.Element {
   return (
     <div
@@ -191,7 +191,7 @@ const NotifCard = memo(function NotifCard({
         <Tooltip
           label={t.notifier.receivedAt.replace(
             '{time}',
-            formatAbsoluteTime(getReceivedAt(item), language)
+            formatAbsoluteTime(getReceivedAt(item), locale)
           )}
           placement="bottom"
         >
@@ -211,7 +211,7 @@ export default function NotificationHistoryPanel(): JSX.Element {
   const [search, setSearch] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
-  const { t, language } = useTranslation()
+  const { t, locale } = useTranslation()
 
   const handleSelectArticle = useCallback((id: string) => {
     const found = useArticlesStore.getState().articles.find((a) => a.id === id)
@@ -464,7 +464,7 @@ export default function NotificationHistoryPanel(): JSX.Element {
         <span className="notification-history-result-count" role="status">
           {query && (totalItems === 1
             ? t.notificationHistory.oneResult
-            : t.notificationHistory.results.replace('{count}', totalItems.toLocaleString(language)))}
+            : t.notificationHistory.results.replace('{count}', totalItems.toLocaleString(locale)))}
         </span>
       </div>
       <div className="panel-body" id="notification-history-results" ref={bodyRef}>
@@ -508,7 +508,7 @@ export default function NotificationHistoryPanel(): JSX.Element {
                 onClosePanel={closePanel}
                 onMarkRead={markRead}
                 t={t}
-                language={language}
+                locale={locale}
               />
             ))}
             {visibleNew.length > 0 && visibleSeen.length > 0 && (
@@ -542,7 +542,7 @@ export default function NotificationHistoryPanel(): JSX.Element {
                 onClosePanel={closePanel}
                 onMarkRead={markRead}
                 t={t}
-                language={language}
+                locale={locale}
               />
             ))}
             {/* Sentinel for progressive loading */}

@@ -1,5 +1,7 @@
 import React from 'react'
 import { useSettingsStore } from '../store/settings.store'
+import { getTranslations } from '@shared/translations'
+import { resolveLanguage } from '@shared/languages'
 
 interface ErrorBoundaryProps {
   children: React.ReactNode
@@ -9,27 +11,19 @@ interface ErrorBoundaryState {
   hasError: boolean
 }
 
-function resolveLanguage(): 'en' | 'es' {
+/**
+ * Stored language with a reading of the OS locale as the last resort. The
+ * catalog is a bundled JSON import, not IPC, so it is safe to read here even
+ * when the store itself is what failed.
+ */
+function activeLanguage(): string {
   try {
-    const lang = useSettingsStore.getState().settings?.language
-    if (lang === 'es' || lang === 'en') return lang
+    const stored = useSettingsStore.getState().settings?.language
+    if (stored) return resolveLanguage(stored)
   } catch {
     /* the store itself may be broken, that is why we are in the boundary */
   }
-  return navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en'
-}
-
-const STRINGS = {
-  en: {
-    title: 'Something went wrong',
-    body: 'The interface stopped unexpectedly. Reload to continue.',
-    reload: 'Reload'
-  },
-  es: {
-    title: 'Algo salió mal',
-    body: 'La interfaz dejó de funcionar inesperadamente. Recarga para continuar.',
-    reload: 'Recargar'
-  }
+  return resolveLanguage(navigator.language)
 }
 
 // Last line of defense in the renderer: an uncaught React error unmounts the
@@ -49,7 +43,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   render(): React.ReactNode {
     if (!this.state.hasError) return this.props.children
-    const t = STRINGS[resolveLanguage()]
+    const t = getTranslations(activeLanguage()).errorBoundary
     return (
       <div
         style={{

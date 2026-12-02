@@ -75,16 +75,16 @@ export function getGreetingText(
 }
 
 /**
- * Format today's date for display in the Welcome Lounge.
+ * Format today's date for display in the Welcome Lounge. `locale` is the Intl
+ * locale resolved from the language registry, so a new language needs no edit here.
  */
-export function formatWelcomeDate(now: Date = new Date(), lang: 'en' | 'es' = 'en'): string {
-  const locale = lang === 'es' ? 'es-ES' : 'en-US'
+export function formatWelcomeDate(now: Date = new Date(), locale?: string): string {
   const formatted = now.toLocaleDateString(locale, {
     weekday: 'long',
     month: 'long',
     day: 'numeric'
   })
 
-  // Capitalize first letter (especially useful in Spanish)
+  // Capitalize first letter: several locales return a lowercase weekday.
   return formatted.charAt(0).toUpperCase() + formatted.slice(1)
 }

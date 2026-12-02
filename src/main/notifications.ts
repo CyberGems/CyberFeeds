@@ -7,7 +7,8 @@ import { exec } from 'child_process'
 import { is } from '@electron-toolkit/utils'
 import * as db from './db'
 import { restoreMainWindow, getMainWindow } from './index'
-import { translations } from '../shared/translations'
+import { getTranslations } from '../shared/translations'
+import { resolveLanguage } from '../shared/languages'
 import { getReceivedAt } from '../shared/notification-time'
 import type { NotificationDisplayMode, NotificationHistoryItem, NotificationSettings } from './types'
 import { setTrayActivity, rebuildTrayMenu } from './tray'
@@ -1026,12 +1027,12 @@ async function showSettingsPreview(
   await waitUntilReady(win)
   if (win.isDestroyed()) return
 
-  const lang = (db.getSettings().language || 'en') as 'en' | 'es'
-  const previewT = translations[lang]?.settings?.notifications
+  const lang = resolveLanguage(db.getSettings().language)
+  const previewT = getTranslations(lang).settings.notifications
   const previewItem: NotificationHistoryItem = {
     id: 'preview',
-    title: previewT?.previewTitle || 'CyberFeeds — Notification Preview',
-    body: previewT?.previewBody || 'Your notifications will appear like this.',
+    title: previewT.previewTitle,
+    body: previewT.previewBody,
     link: '',
     feedName: 'CyberFeeds',
     createdAt: Date.now(),

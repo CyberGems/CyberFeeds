@@ -3,6 +3,11 @@ import { Sparkles, Rocket, ExternalLink, RefreshCw, X } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation'
 import Tooltip from './Tooltip'
 import type { PendingUpdate } from '@shared/update'
+import { DEFAULT_LANGUAGE, languageInfo } from '@shared/languages'
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
 
 interface UpdateNotificationModalProps {
   status: PendingUpdate
@@ -20,13 +25,25 @@ interface ChangelogItem {
 const STARTS_WITH_EMOJI_REGEX =
   /^(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|[\u{1F300}-\u{1FAFF}]|[\u2600-\u27BF])/u
 
+/**
+ * Release notes are authored per release, not per catalog: the template keeps
+ * the English body at the top and each translated mirror inside a `<details>`
+ * block whose summary names the language. Pick the mirror that names the active
+ * language, using the registry so a new language needs no edit here; English is
+ * what remains once the details blocks are removed.
+ */
 export function extractReleaseSection(markdown: string, language: string): string {
   if (!markdown) return ''
-  if (language === 'es') {
-    const match = markdown.match(
-      /<details>[\s\S]*?<summary>[\s\S]*?(?:español|spanish|ver notas)[\s\S]*?<\/summary>([\s\S]*?)<\/details>/i
+  const info = languageInfo(language)
+  if (info.code !== DEFAULT_LANGUAGE) {
+    const names = [info.nativeName, info.nsisLanguage].map(escapeRegExp).join('|')
+    const summaryMatch = markdown.match(
+      new RegExp(
+        `<details>[\\s\\S]*?<summary>[\\s\\S]*?(?:${names})[\\s\\S]*?<\\/summary>([\\s\\S]*?)<\\/details>`,
+        'i'
+      )
     )
-    if (match?.[1]?.trim()) return match[1].trim()
+    if (summaryMatch?.[1]?.trim()) return summaryMatch[1].trim()
     const anyDetails = markdown.match(
       /<details>[\s\S]*?<summary>[\s\S]*?<\/summary>([\s\S]*?)<\/details>/i
     )

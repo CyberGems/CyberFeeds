@@ -15,7 +15,7 @@ import { copyArticleImage } from '../lib/copyImage'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
 
 function formatFullDate(ts: number, lang: string): string {
-  return new Date(ts).toLocaleString(lang === 'es' ? 'es-ES' : 'en-US', {
+  return new Date(ts).toLocaleString(lang, {
     weekday: 'short',
     year: 'numeric',
     month: 'short',
@@ -449,7 +449,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const { selectedArticleId } = useUIStore()
   const { articles, starArticle } = useArticlesStore()
   const { settings, update } = useSettingsStore()
-  const { t, language } = useTranslation()
+  const { t, locale } = useTranslation()
   const [article, setArticle] = useState<Article | null>(null)
   const [fullHtml, setFullHtml] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -1401,7 +1401,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
               </>
             )}
             <span>·</span>
-            <span>{formatFullDate(article.pubDate, language)}</span>
+            <span>{formatFullDate(article.pubDate, locale)}</span>
           </div>
 
           {ytVideoId ? (

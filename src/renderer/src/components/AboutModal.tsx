@@ -61,7 +61,7 @@ export default function AboutModal({
   const [diagCopied, setDiagCopied] = useState(false)
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { t, language } = useTranslation()
-  const { giveStar, starState, starLabel } = useGitHubStar(() => window.api.starRepository(), language === 'es');
+  const { giveStar, starState, starLabel } = useGitHubStar(() => window.api.starRepository(), t);
 
   const appVersion = versions?.app || ''
 
