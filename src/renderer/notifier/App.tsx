@@ -17,7 +17,7 @@ import type {
 } from '@shared/types'
 import type { TranslationCatalog } from '@shared/translations'
 import { getTranslations } from '@shared/translations'
-import { intlLocale, isSupportedLanguage, resolveLanguage } from '@shared/languages'
+import { intlLocale, isSupportedLanguage, resolveLanguage, htmlLang } from '@shared/languages'
 import { getReceivedAt } from '@shared/notification-time'
 import { decodeThumbnailEntities } from '@shared/thumbnail-url'
 import Tooltip from '../src/components/Tooltip'
@@ -210,6 +210,12 @@ export default function NotifierApp(): JSX.Element {
   const [isHovered, setIsHovered] = useState(false)
 
   const t = getTranslations(lang)
+
+  // The card renders a catalog chosen at runtime, so the document language has
+  // to follow it or the notification is announced with English phonetics.
+  useLayoutEffect(() => {
+    document.documentElement.lang = htmlLang(lang)
+  }, [lang])
 
   const stopCountdown = useCallback(() => {
     if (countdownTimer.current) {

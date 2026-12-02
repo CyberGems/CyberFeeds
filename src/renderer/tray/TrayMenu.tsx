@@ -20,7 +20,7 @@ import {
   Settings
 } from 'lucide-react'
 import { getTranslations } from '../../shared/translations'
-import { resolveLanguage } from '../../shared/languages'
+import { resolveLanguage, htmlLang } from '../../shared/languages'
 import type { TrayMenuSnapshot } from '../../shared/types'
 
 import suiteClockPng from '../../../resources/suite/cyberclock.png'
@@ -247,6 +247,9 @@ export function TrayMenu(): React.JSX.Element {
     const theme = next.theme || 'dark'
     document.documentElement.dataset.theme =
       theme === 'grayscale' ? 'grayscale' : theme === 'light' ? 'light' : 'dark'
+    // The flyout renders the same catalog as the main window, so its document
+    // language has to follow the snapshot rather than the `lang="en"` default.
+    document.documentElement.lang = htmlLang(next.language)
   }, [])
 
   const refresh = useCallback(async () => {

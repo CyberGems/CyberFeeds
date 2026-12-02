@@ -9,6 +9,7 @@ import { useColumnResize } from './hooks/useColumnResize'
 import { useRowResize } from './hooks/useRowResize'
 import { useOverlayDismiss } from './hooks/useOverlayDismiss'
 import { useTranslation } from './hooks/useTranslation'
+import { htmlLang } from '@shared/languages'
 import TopBar from './components/TopBar'
 import Sidebar from './components/Sidebar'
 import ArticleList from './components/ArticleList'
@@ -58,7 +59,7 @@ export default function App(): JSX.Element {
     dismissCleanupNotice
   } = useUIStore()
   const { load: loadSettings, settings } = useSettingsStore()
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const dismissInbox = useOverlayDismiss(closePanel)
   const dismissHistory = useOverlayDismiss(closePanel)
 
@@ -79,6 +80,14 @@ export default function App(): JSX.Element {
   }
   const showOnboarding =
     bootReady && (onboardingPreview || (onboardingActive && !settings.onboardingDone))
+
+  // The document language must track the catalog: screen readers pick the
+  // pronunciation from it, and a fixed `lang="en"` in index.html would announce
+  // German or Spanish text with English phonetics. `htmlLang` in the registry
+  // holds the BCP 47 tag for each shipped code.
+  useEffect(() => {
+    document.documentElement.lang = htmlLang(language)
+  }, [language])
 
   // Preview trigger for the wizard. Dev-only: production gets the real
   // first-run flow with no preview entry point.
