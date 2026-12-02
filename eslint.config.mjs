@@ -6,7 +6,10 @@ import eslintPluginReactHooks from 'eslint-plugin-react-hooks'
 import eslintPluginReactRefresh from 'eslint-plugin-react-refresh'
 
 export default defineConfig(
-  { ignores: ['**/node_modules', '**/dist', '**/out'] },
+  // `artifacts/` is local scratch that never ships and must not be modified by
+  // tooling; `scratch/` is the gitignored working directory. Neither belongs in
+  // a lint run that CI has to pass.
+  { ignores: ['**/node_modules', '**/dist', '**/out', 'artifacts/**', 'scratch/**'] },
   tseslint.configs.recommended,
   eslintPluginReact.configs.flat.recommended,
   eslintPluginReact.configs.flat['jsx-runtime'],
@@ -28,12 +31,39 @@ export default defineConfig(
       ...eslintPluginReactRefresh.configs.vite.rules
     }
   },
+  // An underscore prefix marks a parameter kept for signature compatibility, the
+  // convention this codebase already uses in several call sites.
+  {
+    files: ['**/*.{ts,tsx,mjs}'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }
+      ]
+    }
+  },
   // Node scripts: the TypeScript-only rules (explicit return types, no `any`)
   // do not apply to plain .mjs helpers that are never typechecked.
   {
     files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs'],
     rules: {
       '@typescript-eslint/explicit-function-return-type': 'off'
+    }
+  },
+  // Feed parsing reads third-party payloads with no schema: Reddit JSON and
+  // RSS/Atom items arrive with optional, arbitrarily nested fields. Typing them
+  // precisely would mean inventing shapes the sources do not guarantee, so the
+  // `any` is deliberate and confined to the files that parse them. Everything
+  // downstream of this boundary is typed.
+  {
+    files: [
+      'src/main/feed-parse.ts',
+      'src/main/workers/feed-fetcher.worker.ts',
+      'src/main/workers/content-extractor.worker.ts',
+      'src/shared/youtube.ts'
+    ],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off'
     }
   },
   eslintConfigPrettier
