@@ -106,10 +106,8 @@
     "feedFolder": "Pasta do feed",
     "pauseAutoUpdates": "Pausar atualizações automáticas de todos os feeds",
     "resumeAutoUpdates": "Retomar atualizações automáticas de todos os feeds",
-    "monitoring": "MONITORANDO",
     "paused": "PAUSADO",
     "unreadOnly": "Somente não lidos",
-    "showAll": "Mostrar tudo",
     "showUnreadFor": "Mostrar não lidos de {feed}",
     "showAllFor": "Mostrar tudo de {feed}",
     "showingFilter": "Mostrando {filter}",
@@ -120,7 +118,6 @@
     "refreshAllFeeds": "Atualizar todos os feeds",
     "searchPlaceholder": "Pesquisar artigos... (Ctrl+F)",
     "searchPlaceholderEnter": "Pesquisar artigos... (Pressione Enter)",
-    "searchFocusedPlaceholder": "Digite e pressione Enter...",
     "searchTooltipInstant": "Pesquisa instantânea ativa (Esc para limpar)",
     "searchTooltipEnter": "Pressione Enter para pesquisar (Esc para limpar)",
     "searchHistory": "Histórico de pesquisa",
@@ -128,7 +125,6 @@
     "noRecentSearches": "Nenhuma pesquisa recente",
     "clearSearchHistory": "Limpar histórico",
     "deleteSearchHistoryItem": "Remover do histórico",
-    "noArticles": "Nenhum artigo",
     "statusCard": {
       "syncingLabel": "Sincronizando",
       "syncingTitle": "Buscando artigos...",
@@ -211,7 +207,6 @@
     "newArticlesPill_many": "{count} novos artigos"
   },
   "articleViewer": {
-    "selectToRead": "Selecione um artigo para ler",
     "unstar": "Remover dos favoritos",
     "star": "Adicionar aos favoritos",
     "decreaseFont": "Diminuir tamanho da fonte",
@@ -220,8 +215,6 @@
     "summary": "Resumo",
     "loadFull": "Buscar o artigo completo no site original",
     "reload": "Recarregar",
-    "reloadTooltip": "Recarregar o conteúdo completo do artigo",
-    "fullArticle": "Artigo completo",
     "openInBrowser": "Abrir no navegador",
     "openInBrowserTooltip": "Abrir este artigo no navegador",
     "share": "Compartilhar",
@@ -236,7 +229,6 @@
     "loadingFull": "Carregando artigo completo...",
     "watchOnYouTube": "Assistir no YouTube",
     "views": "visualizações",
-    "playVideo": "Reproduzir vídeo",
     "playVideoInApp": "Reproduzir vídeo no CyberFeeds",
     "closePlayer": "Fechar vídeo",
     "autoPlayYouTube": "Reproduzir no CyberFeeds",
@@ -400,10 +392,7 @@
       "muteActionHide": "Ocultar artigo da lista",
       "muteActionAutoRead": "Marcar como lido automaticamente",
       "addKeyword": "Adicionar",
-      "noKeywords": "Nenhuma palavra-chave adicionada ainda.",
-      "keywordCount_one": "{count} palavra-chave configurada",
-      "keywordCount_other": "{count} palavras-chave configuradas",
-      "keywordCount_many": "{count} palavras-chave configuradas"
+      "noKeywords": "Nenhuma palavra-chave adicionada ainda."
     },
     "notifications": {
       "title": "Notificações",
@@ -430,7 +419,6 @@
       "closeOnViewInAppHint": "Se desativado, apenas a notificação que você abrir é dispensada; as demais permanecem na tela.",
       "displayMonitor": "Tela / monitor",
       "activeDisplay": "Monitor ativo (onde está o cursor)",
-      "singleDisplay": "Uma tela detectada ({width}×{height})",
       "position": "Posição",
       "positions": {
         "top-left": "superior esquerda",
@@ -531,7 +519,6 @@
       "explanation": "Exporte ou importe toda a sua configuração (feeds, pastas e configurações). Observação: os artigos normais serão apagados, mas seus favoritos serão preservados.",
       "exportBtn": "Exportar backup",
       "importBtn": "Importar backup",
-      "importSpinner": "Importando...",
       "dialogs": {
         "importTitle": "Importar backup",
         "importMsg": "Isso SUBSTITUIRÁ todos os seus feeds e configurações atuais. Deseja continuar?",
@@ -559,7 +546,6 @@
       "maxBackupsHint": "Os arquivos de backup automático mais antigos são rotacionados com segurança quando novos são criados.",
       "backupLocation": "Pasta de backup",
       "defaultLocation": "Diretório padrão",
-      "customLocation": "Diretório personalizado",
       "browseFolder": "Procurar...",
       "openFolder": "Abrir pasta",
       "resetLocation": "Redefinir para o padrão",
@@ -589,8 +575,6 @@
         "restoreFailMsg": "Falha ao restaurar o backup: {error}",
         "deleteConfirmTitle": "Excluir arquivo de backup?",
         "deleteConfirmMsg": "Excluir permanentemente {file}? Esta ação não pode ser desfeita.",
-        "deleteSuccessTitle": "Backup excluído",
-        "deleteSuccessMsg": "O arquivo de backup foi excluído.",
         "deleteFailTitle": "Falha ao excluir",
         "deleteFailMsg": "Não foi possível excluir o arquivo de backup: {error}"
       }
@@ -832,10 +816,8 @@
     "failedMsg": "Falha ao renomear pasta"
   },
   "notifier": {
-    "seeHistory": "Ver histórico",
     "history": "Histórico",
     "historyTooltip": "Abrir histórico de notificações",
-    "closeAll": "Fechar tudo",
     "close": "Fechar",
     "closeTooltip": "Dispensar esta notificação",
     "closeAllTooltip": "Dispensar todas as notificações",
@@ -923,13 +905,11 @@
     "goodMorning": "Bom dia",
     "goodAfternoon": "Boa tarde",
     "goodEvening": "Boa noite",
-    "welcomeBack": "Boas-vindas de volta",
     "editName": "Editar nome de exibição",
     "emptyTitle": "Seu espaço de leitura",
     "emptySubtitle": "Selecione um artigo na lista para começar a ler ou use os atalhos de teclado para navegar.",
     "allCaughtUp": "Nenhum artigo não lido",
     "allCaughtUpDesc": "Não há artigos não lidos nos seus feeds.",
-    "keyboardHint": "Pressione J / K para navegar pelos artigos, Enter para ler ou M para marcar como lido.",
     "quickActions": "Atalhos de teclado",
     "navigateArticles": "Navegar pelos artigos",
     "nextArticle": "Próximo artigo",

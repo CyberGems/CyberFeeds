@@ -150,6 +150,82 @@ function collectNamespaceRoots(values) {
   return roots
 }
 
+/**
+ * Catalog keys no source can reach.
+ *
+ * A label that loses its UI keeps its key, gets translated six times, and nobody
+ * notices until someone greps for it. CyberFeeds reads the catalog as a typed
+ * object, so a removed property is already a compile error; what typecheck
+ * cannot see is a key nobody removed, which is what this reports.
+ *
+ * The scan has to stay conservative: a false failure blocks every pull request,
+ * and this app reads keys from subtrees (`getTranslations(lang).feedErrors.http429Reddit`
+ * never spells the full path out). A key is kept alive when its full path, or
+ * any dot-suffix of it, appears as a property access anywhere in `src`, or when
+ * a runtime-built prefix covers it.
+ *
+ * `scripts/unused-keys.json` holds an allow list for an entry this still cannot
+ * follow; every entry needs a reason in the same file.
+ */
+function checkUnusedKeys(reference) {
+  const allowPath = path.join(root, 'scripts', 'unused-keys.json')
+  const allowed = fs.existsSync(allowPath)
+    ? new Set(JSON.parse(fs.readFileSync(allowPath, 'utf8')).allowUnusedKeys ?? [])
+    : new Set()
+
+  const files = [...sourceFiles(path.join(root, 'src'), ['.ts', '.tsx'])]
+  if (files.length === 0) {
+    // Same invariant as the rest of the guard: no source is a broken scan, not
+    // a clean tree, and every comparison below would pass vacuously.
+    console.error(
+      'i18n:check: no source file found under src; the unused-key scan cannot be trusted'
+    )
+    recordFailure('Unused keys')
+    return false
+  }
+  const contents = files.map((file) => fs.readFileSync(file, 'utf8'))
+  const corpus = contents.join('\n')
+  const prefixes = new Set()
+  for (const source of contents) {
+    for (const match of source.matchAll(/`([A-Za-z][\w.]*)\$\{/g)) prefixes.add(match[1])
+    for (const match of source.matchAll(/(['"])([A-Za-z][\w.]*\.)\1\s*\+/g)) prefixes.add(match[2])
+  }
+  const usablePrefixes = [...prefixes].filter((prefix) => prefix.includes('.') && prefix.length > 4)
+
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const isReferenced = (key) => {
+    // A subtree read (`errors.http429Reddit`) reaches every key below that
+    // subtree, so match the full path and each of its dot-suffixes. Only an
+    // identifier character beside the match makes it a different key.
+    const parts = key.split('.')
+    for (let index = 0; index < parts.length; index++) {
+      const candidate = parts.slice(index).join('.')
+      if (candidate.length < 3) continue
+      const pattern = new RegExp(`(^|[^A-Za-z0-9_])${escape(candidate)}([^A-Za-z0-9_]|$)`)
+      if (pattern.test(corpus)) return true
+    }
+    return usablePrefixes.some((prefix) => key.startsWith(prefix))
+  }
+
+  const unused = []
+  for (const key of reference.keys()) {
+    if (allowed.has(key)) continue
+    if (isReferenced(key)) continue
+    const base = pluralBase(key)
+    if (base !== null && isReferenced(base)) continue
+    unused.push(key)
+  }
+  if (unused.length === 0) return false
+
+  console.error(`i18n:check: ${unused.length} catalog key(s) no source can reach:`)
+  for (const key of unused.sort()) console.error(`  - ${key}`)
+  console.error(
+    '  Remove them from every locale, or list them in scripts/unused-keys.json with a reason.'
+  )
+  recordFailure('Unused keys', unused.length)
+  return true
+}
+
 function checkRegistry(registry) {
   const codes = registry.languages.map((language) => language.code)
   if (codes.length === 0) {
@@ -356,6 +432,7 @@ function main() {
   }
 
   if (checkCountedFamilies(referenceCode, reference)) failed = true
+  if (checkUnusedKeys(reference)) failed = true
   if (failed) process.exitCode = 1
   checkUsedKeys(reference)
   checkInstallerLanguages(registry)

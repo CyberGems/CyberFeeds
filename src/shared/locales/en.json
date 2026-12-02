@@ -103,10 +103,8 @@
     "feedFolder": "Feed folder",
     "pauseAutoUpdates": "Pause automatic updates for all feeds",
     "resumeAutoUpdates": "Resume automatic updates for all feeds",
-    "monitoring": "MONITORING",
     "paused": "PAUSED",
     "unreadOnly": "Unread only",
-    "showAll": "Show all",
     "showUnreadFor": "Show unread from {feed}",
     "showAllFor": "Show all from {feed}",
     "showingFilter": "Showing {filter}",
@@ -117,7 +115,6 @@
     "refreshAllFeeds": "Refresh all feeds",
     "searchPlaceholder": "Search articles... (Ctrl+F)",
     "searchPlaceholderEnter": "Search articles... (Press Enter)",
-    "searchFocusedPlaceholder": "Type and press Enter...",
     "searchTooltipInstant": "Instant search active (Esc to clear)",
     "searchTooltipEnter": "Press Enter to search (Esc to clear)",
     "searchHistory": "Search history",
@@ -125,7 +122,6 @@
     "noRecentSearches": "No recent searches",
     "clearSearchHistory": "Clear history",
     "deleteSearchHistoryItem": "Remove from history",
-    "noArticles": "No articles",
     "statusCard": {
       "syncingLabel": "Syncing",
       "syncingTitle": "Fetching articles...",
@@ -207,7 +203,6 @@
     "newArticlesPill_other": "{count} new articles"
   },
   "articleViewer": {
-    "selectToRead": "Select an article to read",
     "unstar": "Remove from favorites",
     "star": "Add to favorites",
     "decreaseFont": "Decrease font size",
@@ -216,8 +211,6 @@
     "summary": "Summary",
     "loadFull": "Fetch the complete article from the original site",
     "reload": "Reload",
-    "reloadTooltip": "Reload full article content",
-    "fullArticle": "Full Article",
     "openInBrowser": "Open in Browser",
     "openInBrowserTooltip": "Open this article in the browser",
     "share": "Share",
@@ -232,7 +225,6 @@
     "loadingFull": "Loading full article...",
     "watchOnYouTube": "Watch on YouTube",
     "views": "views",
-    "playVideo": "Play video",
     "playVideoInApp": "Play video in CyberFeeds",
     "closePlayer": "Close video",
     "autoPlayYouTube": "Auto-play in CyberFeeds",
@@ -395,9 +387,7 @@
       "muteActionHide": "Hide article from list",
       "muteActionAutoRead": "Mark as read automatically",
       "addKeyword": "Add",
-      "noKeywords": "No keywords added yet.",
-      "keywordCount_one": "{count} keyword configured",
-      "keywordCount_other": "{count} keywords configured"
+      "noKeywords": "No keywords added yet."
     },
     "notifications": {
       "title": "Notifications",
@@ -424,7 +414,6 @@
       "closeOnViewInAppHint": "If off, only the notification you open is dismissed; the rest stay on screen.",
       "displayMonitor": "Display / Monitor",
       "activeDisplay": "Active monitor (where cursor is)",
-      "singleDisplay": "Single display detected ({width}×{height})",
       "position": "Position",
       "positions": {
         "top-left": "top left",
@@ -521,7 +510,6 @@
       "explanation": "Export or import your entire configuration (feeds, folders, and settings). Note: Regular articles will be cleared, but your Favorites will be preserved.",
       "exportBtn": "Export Backup",
       "importBtn": "Import Backup",
-      "importSpinner": "Importing...",
       "dialogs": {
         "importTitle": "Import Backup",
         "importMsg": "This will OVERWRITE all your current feeds and settings. Continue?",
@@ -549,7 +537,6 @@
       "maxBackupsHint": "Oldest automatic backup files will be safely rotated when new ones are created.",
       "backupLocation": "Backup folder",
       "defaultLocation": "Default directory",
-      "customLocation": "Custom directory",
       "browseFolder": "Browse...",
       "openFolder": "Open Folder",
       "resetLocation": "Reset to Default",
@@ -578,8 +565,6 @@
         "restoreFailMsg": "Failed to restore backup: {error}",
         "deleteConfirmTitle": "Delete backup file?",
         "deleteConfirmMsg": "Permanently delete {file}? This action cannot be undone.",
-        "deleteSuccessTitle": "Backup Deleted",
-        "deleteSuccessMsg": "Backup file was deleted.",
         "deleteFailTitle": "Delete Failed",
         "deleteFailMsg": "Could not delete backup file: {error}"
       }
@@ -814,10 +799,8 @@
     "failedMsg": "Failed to rename folder"
   },
   "notifier": {
-    "seeHistory": "See History",
     "history": "History",
     "historyTooltip": "Open notification history",
-    "closeAll": "Close All",
     "close": "Close",
     "closeTooltip": "Dismiss this notification",
     "closeAllTooltip": "Dismiss all notifications",
@@ -903,13 +886,11 @@
     "goodMorning": "Good morning",
     "goodAfternoon": "Good afternoon",
     "goodEvening": "Good evening",
-    "welcomeBack": "Welcome back",
     "editName": "Edit display name",
     "emptyTitle": "Your reading space",
     "emptySubtitle": "Select an article from the list to begin reading, or use the keyboard shortcuts to browse.",
     "allCaughtUp": "No unread articles",
     "allCaughtUpDesc": "There are no unread articles in your feeds.",
-    "keyboardHint": "Press J / K to navigate articles, Enter to read, or M to mark as read.",
     "quickActions": "Keyboard shortcuts",
     "navigateArticles": "Navigate articles",
     "nextArticle": "Next article",

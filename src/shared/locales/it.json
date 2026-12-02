@@ -106,10 +106,8 @@
     "feedFolder": "Cartella dei feed",
     "pauseAutoUpdates": "Sospendi gli aggiornamenti automatici di tutti i feed",
     "resumeAutoUpdates": "Riprendi gli aggiornamenti automatici di tutti i feed",
-    "monitoring": "MONITORAGGIO",
     "paused": "SOSPESO",
     "unreadOnly": "Solo non letti",
-    "showAll": "Mostra tutto",
     "showUnreadFor": "Mostra i non letti di {feed}",
     "showAllFor": "Mostra tutti gli articoli di {feed}",
     "showingFilter": "Filtro: {filter}",
@@ -120,7 +118,6 @@
     "refreshAllFeeds": "Aggiorna tutti i feed",
     "searchPlaceholder": "Cerca articoli... (Ctrl+F)",
     "searchPlaceholderEnter": "Cerca articoli... (Premi Invio)",
-    "searchFocusedPlaceholder": "Digita e premi Invio...",
     "searchTooltipInstant": "Ricerca istantanea attiva (Esc per cancellare)",
     "searchTooltipEnter": "Premi Invio per cercare (Esc per cancellare)",
     "searchHistory": "Cronologia ricerche",
@@ -128,7 +125,6 @@
     "noRecentSearches": "Nessuna ricerca recente",
     "clearSearchHistory": "Cancella cronologia",
     "deleteSearchHistoryItem": "Rimuovi dalla cronologia",
-    "noArticles": "Nessun articolo",
     "statusCard": {
       "syncingLabel": "Sincronizzazione",
       "syncingTitle": "Recupero articoli...",
@@ -211,7 +207,6 @@
     "newArticlesPill_many": "{count} nuovi articoli"
   },
   "articleViewer": {
-    "selectToRead": "Seleziona un articolo da leggere",
     "unstar": "Rimuovi dai preferiti",
     "star": "Aggiungi ai preferiti",
     "decreaseFont": "Riduci la dimensione del testo",
@@ -220,8 +215,6 @@
     "summary": "Riassunto",
     "loadFull": "Recupera l'articolo completo dal sito originale",
     "reload": "Ricarica",
-    "reloadTooltip": "Ricarica il contenuto completo dell'articolo",
-    "fullArticle": "Articolo completo",
     "openInBrowser": "Apri nel browser",
     "openInBrowserTooltip": "Apri questo articolo nel browser",
     "share": "Condividi",
@@ -236,7 +229,6 @@
     "loadingFull": "Caricamento dell'articolo completo...",
     "watchOnYouTube": "Guarda su YouTube",
     "views": "visualizzazioni",
-    "playVideo": "Riproduci video",
     "playVideoInApp": "Riproduci il video in CyberFeeds",
     "closePlayer": "Chiudi video",
     "autoPlayYouTube": "Riproduzione automatica in CyberFeeds",
@@ -400,10 +392,7 @@
       "muteActionHide": "Nascondi l'articolo dall'elenco",
       "muteActionAutoRead": "Segna automaticamente come letto",
       "addKeyword": "Aggiungi",
-      "noKeywords": "Nessuna parola chiave aggiunta.",
-      "keywordCount_one": "{count} parola chiave configurata",
-      "keywordCount_other": "{count} parole chiave configurate",
-      "keywordCount_many": "{count} parole chiave configurate"
+      "noKeywords": "Nessuna parola chiave aggiunta."
     },
     "notifications": {
       "title": "Notifiche",
@@ -430,7 +419,6 @@
       "closeOnViewInAppHint": "Se disattivato, viene chiusa solo la notifica che apri; le altre restano sullo schermo.",
       "displayMonitor": "Schermo / monitor",
       "activeDisplay": "Monitor attivo (dove si trova il cursore)",
-      "singleDisplay": "Rilevato un solo schermo ({width}×{height})",
       "position": "Posizione",
       "positions": {
         "top-left": "in alto a sinistra",
@@ -531,7 +519,6 @@
       "explanation": "Esporta o importa l'intera configurazione (feed, cartelle e impostazioni). Nota: gli articoli normali verranno cancellati, ma i preferiti saranno conservati.",
       "exportBtn": "Esporta backup",
       "importBtn": "Importa backup",
-      "importSpinner": "Importazione...",
       "dialogs": {
         "importTitle": "Importa backup",
         "importMsg": "Questa operazione SOVRASCRIVERÀ tutti i feed e le impostazioni attuali. Continuare?",
@@ -559,7 +546,6 @@
       "maxBackupsHint": "I file di backup automatici più vecchi verranno ruotati in sicurezza quando ne vengono creati di nuovi.",
       "backupLocation": "Cartella dei backup",
       "defaultLocation": "Directory predefinita",
-      "customLocation": "Directory personalizzata",
       "browseFolder": "Sfoglia...",
       "openFolder": "Apri cartella",
       "resetLocation": "Ripristina predefinita",
@@ -589,8 +575,6 @@
         "restoreFailMsg": "Impossibile ripristinare il backup: {error}",
         "deleteConfirmTitle": "Eliminare il file di backup?",
         "deleteConfirmMsg": "Eliminare definitivamente {file}? Questa azione non può essere annullata.",
-        "deleteSuccessTitle": "Backup eliminato",
-        "deleteSuccessMsg": "Il file di backup è stato eliminato.",
         "deleteFailTitle": "Eliminazione non riuscita",
         "deleteFailMsg": "Impossibile eliminare il file di backup: {error}"
       }
@@ -832,10 +816,8 @@
     "failedMsg": "Impossibile rinominare la cartella"
   },
   "notifier": {
-    "seeHistory": "Vedi cronologia",
     "history": "Cronologia",
     "historyTooltip": "Apri la cronologia notifiche",
-    "closeAll": "Chiudi tutto",
     "close": "Chiudi",
     "closeTooltip": "Ignora questa notifica",
     "closeAllTooltip": "Ignora tutte le notifiche",
@@ -923,13 +905,11 @@
     "goodMorning": "Buongiorno",
     "goodAfternoon": "Buon pomeriggio",
     "goodEvening": "Buonasera",
-    "welcomeBack": "Bentornato",
     "editName": "Modifica nome visualizzato",
     "emptyTitle": "Il tuo spazio di lettura",
     "emptySubtitle": "Seleziona un articolo dall'elenco per iniziare a leggere, oppure usa le scorciatoie da tastiera per sfogliare.",
     "allCaughtUp": "Nessun articolo non letto",
     "allCaughtUpDesc": "Non ci sono articoli non letti nei tuoi feed.",
-    "keyboardHint": "Premi J / K per navigare tra gli articoli, Invio per leggere o M per segnare come letto.",
     "quickActions": "Scorciatoie da tastiera",
     "navigateArticles": "Naviga tra gli articoli",
     "nextArticle": "Articolo successivo",

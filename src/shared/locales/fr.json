@@ -106,10 +106,8 @@
     "feedFolder": "Dossier du flux",
     "pauseAutoUpdates": "Suspendre les mises à jour automatiques de tous les flux",
     "resumeAutoUpdates": "Reprendre les mises à jour automatiques de tous les flux",
-    "monitoring": "SURVEILLANCE",
     "paused": "EN PAUSE",
     "unreadOnly": "Non lus uniquement",
-    "showAll": "Tout afficher",
     "showUnreadFor": "Afficher les non lus de {feed}",
     "showAllFor": "Afficher tout le contenu de {feed}",
     "showingFilter": "Affichage : {filter}",
@@ -120,7 +118,6 @@
     "refreshAllFeeds": "Actualiser tous les flux",
     "searchPlaceholder": "Rechercher des articles... (Ctrl+F)",
     "searchPlaceholderEnter": "Rechercher des articles... (Appuyez sur Entrée)",
-    "searchFocusedPlaceholder": "Saisissez puis appuyez sur Entrée...",
     "searchTooltipInstant": "Recherche instantanée active (Échap pour effacer)",
     "searchTooltipEnter": "Appuyez sur Entrée pour rechercher (Échap pour effacer)",
     "searchHistory": "Historique des recherches",
@@ -128,7 +125,6 @@
     "noRecentSearches": "Aucune recherche récente",
     "clearSearchHistory": "Effacer l'historique",
     "deleteSearchHistoryItem": "Retirer de l'historique",
-    "noArticles": "Aucun article",
     "statusCard": {
       "syncingLabel": "Synchronisation",
       "syncingTitle": "Récupération des articles...",
@@ -211,7 +207,6 @@
     "newArticlesPill_many": "{count} nouveaux articles"
   },
   "articleViewer": {
-    "selectToRead": "Sélectionnez un article à lire",
     "unstar": "Retirer des favoris",
     "star": "Ajouter aux favoris",
     "decreaseFont": "Réduire la taille du texte",
@@ -220,8 +215,6 @@
     "summary": "Résumé",
     "loadFull": "Récupérer l'article complet depuis le site d'origine",
     "reload": "Recharger",
-    "reloadTooltip": "Recharger le contenu complet de l'article",
-    "fullArticle": "Article complet",
     "openInBrowser": "Ouvrir dans le navigateur",
     "openInBrowserTooltip": "Ouvrir cet article dans le navigateur",
     "share": "Partager",
@@ -236,7 +229,6 @@
     "loadingFull": "Chargement de l'article complet...",
     "watchOnYouTube": "Regarder sur YouTube",
     "views": "vues",
-    "playVideo": "Lire la vidéo",
     "playVideoInApp": "Lire la vidéo dans CyberFeeds",
     "closePlayer": "Fermer la vidéo",
     "autoPlayYouTube": "Lecture automatique dans CyberFeeds",
@@ -400,10 +392,7 @@
       "muteActionHide": "Masquer l'article de la liste",
       "muteActionAutoRead": "Marquer automatiquement comme lu",
       "addKeyword": "Ajouter",
-      "noKeywords": "Aucun mot-clé pour l'instant.",
-      "keywordCount_one": "{count} mot-clé configuré",
-      "keywordCount_other": "{count} mots-clés configurés",
-      "keywordCount_many": "{count} mots-clés configurés"
+      "noKeywords": "Aucun mot-clé pour l'instant."
     },
     "notifications": {
       "title": "Notifications",
@@ -430,7 +419,6 @@
       "closeOnViewInAppHint": "Si cette option est désactivée, seule la notification que vous ouvrez est fermée ; les autres restent à l'écran.",
       "displayMonitor": "Écran / moniteur",
       "activeDisplay": "Moniteur actif (celui du curseur)",
-      "singleDisplay": "Un seul écran détecté ({width}×{height})",
       "position": "Position",
       "positions": {
         "top-left": "en haut à gauche",
@@ -531,7 +519,6 @@
       "explanation": "Exportez ou importez toute votre configuration (flux, dossiers et paramètres). Remarque : les articles ordinaires seront effacés, mais vos favoris seront conservés.",
       "exportBtn": "Exporter la sauvegarde",
       "importBtn": "Importer une sauvegarde",
-      "importSpinner": "Importation...",
       "dialogs": {
         "importTitle": "Importer une sauvegarde",
         "importMsg": "Cela ÉCRASERA tous vos flux et paramètres actuels. Continuer ?",
@@ -559,7 +546,6 @@
       "maxBackupsHint": "Les fichiers de sauvegarde automatique les plus anciens sont supprimés en toute sécurité lorsque de nouveaux sont créés.",
       "backupLocation": "Dossier de sauvegarde",
       "defaultLocation": "Répertoire par défaut",
-      "customLocation": "Répertoire personnalisé",
       "browseFolder": "Parcourir...",
       "openFolder": "Ouvrir le dossier",
       "resetLocation": "Rétablir par défaut",
@@ -589,8 +575,6 @@
         "restoreFailMsg": "Impossible de restaurer la sauvegarde : {error}",
         "deleteConfirmTitle": "Supprimer le fichier de sauvegarde ?",
         "deleteConfirmMsg": "Supprimer définitivement {file} ? Cette action est irréversible.",
-        "deleteSuccessTitle": "Sauvegarde supprimée",
-        "deleteSuccessMsg": "Le fichier de sauvegarde a été supprimé.",
         "deleteFailTitle": "Échec de la suppression",
         "deleteFailMsg": "Impossible de supprimer le fichier de sauvegarde : {error}"
       }
@@ -832,10 +816,8 @@
     "failedMsg": "Échec du renommage du dossier"
   },
   "notifier": {
-    "seeHistory": "Voir l'historique",
     "history": "Historique",
     "historyTooltip": "Ouvrir l'historique des notifications",
-    "closeAll": "Tout fermer",
     "close": "Fermer",
     "closeTooltip": "Fermer cette notification",
     "closeAllTooltip": "Fermer toutes les notifications",
@@ -923,13 +905,11 @@
     "goodMorning": "Bonjour",
     "goodAfternoon": "Bon après-midi",
     "goodEvening": "Bonsoir",
-    "welcomeBack": "Bon retour",
     "editName": "Modifier le nom affiché",
     "emptyTitle": "Votre espace de lecture",
     "emptySubtitle": "Sélectionnez un article dans la liste pour commencer à lire, ou utilisez les raccourcis clavier pour parcourir.",
     "allCaughtUp": "Aucun article non lu",
     "allCaughtUpDesc": "Aucun article non lu dans vos flux.",
-    "keyboardHint": "Appuyez sur J / K pour naviguer entre les articles, Entrée pour lire, ou M pour marquer comme lu.",
     "quickActions": "Raccourcis clavier",
     "navigateArticles": "Naviguer dans les articles",
     "nextArticle": "Article suivant",
