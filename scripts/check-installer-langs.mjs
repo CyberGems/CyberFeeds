@@ -136,11 +136,19 @@ export function checkScript(nsh, expectedLcids) {
 }
 
 /** Full analysis over in-memory inputs; used by the CLI and the tests. */
-export function analyze({ configured, shippedCodes, nsh, langs }) {
+export function analyze({ configured, shippedCodes, nsh, langs, displayLanguageSelector = true }) {
   const { problems, resolved } = resolveLanguages(configured, shippedCodes, langs)
   const expectedLcids = new Map(
     [...resolved.values()].map((entry) => [entry.lcid, entry.withRegion])
   )
+  // The languages are compiled in either way, but without the selector the
+  // wizard silently takes the Windows language and the user never gets to pick
+  // one. electron-builder defaults it to off, so losing this line is silent.
+  if (!displayLanguageSelector) {
+    problems.push(
+      'electron-builder.yml: displayLanguageSelector must be true, or the shipped languages are never offered'
+    )
+  }
   return { problems: problems.concat(checkScript(nsh, expectedLcids)), resolved, expectedLcids }
 }
 
@@ -156,18 +164,24 @@ function configuredLanguages() {
   if (configured.length === 0) {
     throw new Error('electron-builder.yml: nsis.installerLanguages is missing or empty')
   }
-  return configured
+  // The languages are compiled in either way, but without the selector the
+  // wizard silently takes the Windows language and the user never gets to pick
+  // one. electron-builder defaults it to off, so losing this line is silent.
+  const displayLanguageSelector = /^\s{2}displayLanguageSelector:\s*true\s*$/m.test(config)
+  return { configured, displayLanguageSelector }
 }
 
 function main() {
   const registry = JSON.parse(
     fs.readFileSync(path.join(root, 'src', 'shared', 'languages.json'), 'utf8')
   )
+  const { configured, displayLanguageSelector } = configuredLanguages()
   const { problems, resolved, expectedLcids } = analyze({
-    configured: configuredLanguages(),
+    configured,
     shippedCodes: registry.languages.map((language) => language.code),
     nsh: fs.readFileSync(path.join(root, 'build', 'installer.nsh'), 'utf8'),
-    langs: electronBuilderLanguages()
+    langs: electronBuilderLanguages(),
+    displayLanguageSelector
   })
 
   if (problems.length) {
