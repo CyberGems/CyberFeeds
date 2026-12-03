@@ -156,7 +156,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Preferencias de lectura**: tamaño de fuente, interlineado, ancho máximo y conmutador de reproducción de YouTube en la app
 - **6 idiomas**: inglés, español, alemán, francés, italiano y portugués (Brasil), con detección automática del idioma del sistema
 
-Estado de la redacción por idioma: inglés y español están revisados por el mantenedor. Alemán, francés, italiano y portugués cubren todas las claves y pasan las comprobaciones automáticas, pero **aún no tienen un revisor nativo registrado**, así que considera su redacción sin verificar hasta que la revise un hablante de cada idioma. Las correcciones son bienvenidas.
+Estado de la redacción por idioma: todos los idiomas cubren todas las claves y pasan las comprobaciones automáticas. Las correcciones son bienvenidas.
 
 ### 💾 Gestión de datos
 - **Copias automáticas programadas:** copias JSON de feeds, carpetas, favoritos y configuración al iniciar, a diario, cada semana o cada mes, guardadas en la carpeta predeterminada o en cualquier carpeta y unidad que elijas; las copias antiguas rotan automáticamente

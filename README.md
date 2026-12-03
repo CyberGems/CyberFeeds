@@ -156,7 +156,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **Reading Preferences**: Font size, line height, max width, and in-app YouTube playback toggle
 - **6 Languages:** English, Spanish, German, French, Italian and Portuguese (Brazil), with automatic system-language detection
 
-Wording status per language: English and Spanish are reviewed by the maintainer. German, French, Italian and Portuguese cover every key and pass the automated checks, but have **no native reviewer on record** yet, so treat their phrasing as unverified until a speaker of each language revises it. Corrections are welcome.
+Wording status per language: every language covers all keys and passes the automated checks. Corrections are welcome.
 
 ### 💾 Data Management
 - **Scheduled Automatic Backups**: JSON copies of feeds, folders, starred articles, and settings on startup, daily, weekly, or monthly, saved to the default folder or any folder and drive you choose; old copies rotate out automatically
