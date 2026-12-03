@@ -24,7 +24,7 @@
     "build:win": "npm run build && electron-builder --win",
     "build:portable": "npm run build && electron-builder --win portable",
     "installer-graphics": "python scripts/generate-installer-graphics.py",
-    "test": "node --test tests/tray-tooltip.test.mts",
+    "test": "node --test tests/tray-tooltip.test.mts tests/check-i18n.checks.mjs",
     "check:inline": "node scripts/check-inline-strings.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
     "installer:check": "node scripts/check-installer-langs.mjs",
