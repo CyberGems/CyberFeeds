@@ -1,8 +1,9 @@
-import { BrowserWindow, ipcMain, screen, shell } from 'electron'
+import { BrowserWindow, app, ipcMain, screen, shell } from 'electron'
 import path from 'path'
 import { is } from '@electron-toolkit/utils'
 import * as db from './db'
 import { isQuitting } from './quitting'
+import { openTaskbarIconSettings } from './taskbar-settings'
 import { resolveLanguage } from '../shared/languages'
 import type { AppSettings, TrayPinTipState } from '../shared/types'
 
@@ -65,7 +66,12 @@ export function registerTrayPinTipIpc(): void {
   ipcMain.handle('trayPin:openSettings', (event, dontShow: boolean) => {
     if (!trayPinWin || trayPinWin.isDestroyed() || event.sender !== trayPinWin.webContents) return
     if (dontShow) markTrayPinTipSeen()
-    void shell.openExternal('ms-settings:taskbar')
+    void openTaskbarIconSettings({
+      resourcesPath: process.resourcesPath,
+      appPath: app.getAppPath(),
+      mainDir: __dirname,
+      openExternal: (uri) => shell.openExternal(uri)
+    })
     closeTrayPinTip()
   })
 }
