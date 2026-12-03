@@ -42,6 +42,9 @@ nsis:
   uninstallerSidebar: build/installerSidebar.bmp
   installerHeaderIcon: build/icon.ico
   include: build/installer.nsh
+  # The six languages are compiled in, but without this the wizard silently
+  # takes the Windows language and never offers a choice.
+  displayLanguageSelector: true
   installerLanguages:
     - en
     - es
