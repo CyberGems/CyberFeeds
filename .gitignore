@@ -18,3 +18,7 @@ scratch/
 # Frontend build output
 dist/
 out/
+
+# Playwright reports and captures
+test-results/
+playwright-report/

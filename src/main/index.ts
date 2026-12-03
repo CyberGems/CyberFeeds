@@ -36,9 +36,14 @@ import {
 import type { NotificationHistoryItem, WindowState } from './types'
 import crypto from 'crypto'
 
-// Keep development data isolated from the installed app's profile and database.
+// Keep test/media captures and development data isolated from the installed app's profile.
 // When running in portable mode, isolate user data in a 'data' folder alongside the executable.
-if (is.dev) {
+if (process.env.CYBERFEEDS_USER_DATA_DIR) {
+  const mediaUserDataPath = path.resolve(process.env.CYBERFEEDS_USER_DATA_DIR)
+  fs.mkdirSync(mediaUserDataPath, { recursive: true })
+  app.setPath('userData', mediaUserDataPath)
+  app.setName('CyberFeeds Media')
+} else if (is.dev) {
   const devUserDataPath = path.join(app.getPath('appData'), 'CyberFeeds-dev')
   fs.mkdirSync(devUserDataPath, { recursive: true })
   app.setPath('userData', devUserDataPath)

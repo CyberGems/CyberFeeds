@@ -27,7 +27,9 @@
     "test": "node --test tests/tray-tooltip.test.mts",
     "check:inline": "node scripts/check-inline-strings.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
-    "installer:check": "node scripts/check-installer-langs.mjs"
+    "installer:check": "node scripts/check-installer-langs.mjs",
+    "shots": "node scripts/capture-shots.mjs",
+    "demo": "node scripts/record-demo.mjs"
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",
@@ -47,6 +49,7 @@
     "@electron-toolkit/eslint-config-ts": "^3.1.0",
     "@electron-toolkit/tsconfig": "^2.0.0",
     "@electron/rebuild": "^4.2.1",
+    "@playwright/test": "^1.65.2",
     "@types/better-sqlite3": "^7.6.12",
     "@types/dompurify": "^3.2.0",
     "@types/node": "^22.20.5",
