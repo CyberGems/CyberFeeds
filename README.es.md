@@ -67,6 +67,8 @@ _Gratuito y de código abierto (GPLv3): sin anuncios, sin rastreo, sin telemetr�
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberFeeds no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
+> 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberFeeds/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
+
 ---
 
 ## 🖼️ Capturas
