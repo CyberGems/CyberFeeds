@@ -977,5 +977,16 @@
     "gotIt": "Entendido",
     "openSettings": "Abrir Configuración de Windows",
     "close": "Cerrar"
+  },
+  "suiteAppShort": {
+    "cyberclock": "Reloj de escritorio",
+    "cyberlauncher": "Lanzador de apps",
+    "cybermanager": "Administrador de tareas",
+    "cybernotes": "Notas rápidas",
+    "cyberpaste": "Portapapeles",
+    "cybersnap": "Captura de pantalla",
+    "cybertray": "Accesos directos",
+    "cyberviewer": "Visor de imágenes",
+    "cyberwall": "Firewall por aplicación"
   }
 }

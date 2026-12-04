@@ -67,64 +67,55 @@ const SUITE_APPS = [
     slug: 'cyberclock',
     name: 'CyberClock',
     icon: suiteClockPng,
-    site: 'https://cybergems.org/apps/cyberclock/',
-    short: { es: 'Reloj de escritorio', en: 'Desktop Clock' }
+    site: 'https://cybergems.org/apps/cyberclock/'
   },
   {
     slug: 'cyberlauncher',
     name: 'CyberLauncher',
     icon: suiteLauncherPng,
-    site: 'https://cybergems.org/apps/cyberlauncher/',
-    short: { es: 'Lanzador de apps', en: 'App Launcher' }
+    site: 'https://cybergems.org/apps/cyberlauncher/'
   },
   {
     slug: 'cybermanager',
     name: 'CyberManager',
     icon: suiteManagerPng,
-    site: 'https://cybergems.org/apps/cybermanager/',
-    short: { es: 'Administrador de tareas', en: 'Task Manager' }
+    site: 'https://cybergems.org/apps/cybermanager/'
   },
   {
     slug: 'cybernotes',
     name: 'CyberNotes',
     icon: suiteNotesPng,
-    site: 'https://cybergems.org/apps/cybernotes/',
-    short: { es: 'Notas rápidas', en: 'Fast Note Taking' }
+    site: 'https://cybergems.org/apps/cybernotes/'
   },
   {
     slug: 'cyberpaste',
     name: 'CyberPaste',
     icon: suitePastePng,
-    site: 'https://cybergems.org/apps/cyberpaste/',
-    short: { es: 'Portapapeles', en: 'Clipboard Manager' }
+    site: 'https://cybergems.org/apps/cyberpaste/'
   },
   {
     slug: 'cybersnap',
     name: 'CyberSnap',
     icon: suiteSnapPng,
-    site: 'https://cybergems.org/apps/cybersnap/',
-    short: { es: 'Captura de pantalla', en: 'Screen Capture' }
+    site: 'https://cybergems.org/apps/cybersnap/'
   },
   {
     slug: 'cybertray',
     name: 'CyberTray',
     icon: suiteTrayPng,
-    site: 'https://cybergems.org/apps/cybertray/',
-    short: { es: 'Accesos directos', en: 'Shortcut Manager' }
+    site: 'https://cybergems.org/apps/cybertray/'
   },
   {
     slug: 'cyberviewer',
     name: 'CyberViewer',
     icon: suiteViewerPng,
-    site: 'https://cybergems.org/apps/cyberviewer/',
-    short: { es: 'Visor de imágenes', en: 'Image Viewer' }
+    site: 'https://cybergems.org/apps/cyberviewer/'
   },
   {
     slug: 'cyberwall',
     name: 'CyberWall',
     icon: suiteWallPng,
-    site: 'https://cybergems.org/apps/cyberwall/',
-    short: { es: 'Firewall', en: 'Firewall' }
+    site: 'https://cybergems.org/apps/cyberwall/'
   }
 ]
 
@@ -780,7 +771,11 @@ export function TrayMenu(): React.JSX.Element {
                     </span>
                     <span className="tray-suite-copy">
                       <span className="tray-suite-name">{app.name}</span>
-                      <span className="tray-suite-short">{app.short[lang]}</span>
+                      <span className="tray-suite-short">
+                        {catalog.suiteAppShort[
+                          app.slug as keyof typeof catalog.suiteAppShort
+                        ] ?? app.name}
+                      </span>
                     </span>
                   </button>
                 ))}

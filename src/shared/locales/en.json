@@ -955,5 +955,16 @@
     "gotIt": "Got it",
     "openSettings": "Open Windows Settings",
     "close": "Close"
+  },
+  "suiteAppShort": {
+    "cyberclock": "Desktop Clock",
+    "cyberlauncher": "App Launcher",
+    "cybermanager": "Task Manager",
+    "cybernotes": "Fast Note Taking",
+    "cyberpaste": "Clipboard Manager",
+    "cybersnap": "Screen Capture",
+    "cybertray": "Shortcut Manager",
+    "cyberviewer": "Image Viewer",
+    "cyberwall": "App Firewall"
   }
 }

@@ -955,5 +955,16 @@
     "gotIt": "Verstanden",
     "openSettings": "Windows-Einstellungen öffnen",
     "close": "Schließen"
+  },
+  "suiteAppShort": {
+    "cyberclock": "Desktop-Uhr",
+    "cyberlauncher": "App-Launcher",
+    "cybermanager": "Task-Manager",
+    "cybernotes": "Schnelle Notizen",
+    "cyberpaste": "Zwischenablage",
+    "cybersnap": "Bildschirmaufnahme",
+    "cybertray": "Tastenkurzbefehle",
+    "cyberviewer": "Bildbetrachter",
+    "cyberwall": "App-Firewall"
   }
 }

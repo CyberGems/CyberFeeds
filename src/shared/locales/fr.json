@@ -977,5 +977,16 @@
     "gotIt": "Compris",
     "openSettings": "Ouvrir les Paramètres Windows",
     "close": "Fermer"
+  },
+  "suiteAppShort": {
+    "cyberclock": "Horloge de bureau",
+    "cyberlauncher": "Lanceur d’applications",
+    "cybermanager": "Gestionnaire de tâches",
+    "cybernotes": "Prise de notes rapide",
+    "cyberpaste": "Presse-papiers",
+    "cybersnap": "Capture d’écran",
+    "cybertray": "Gestionnaire de raccourcis",
+    "cyberviewer": "Visionneuse d’images",
+    "cyberwall": "Pare-feu applicatif"
   }
 }
