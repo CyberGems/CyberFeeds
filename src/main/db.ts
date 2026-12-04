@@ -15,6 +15,7 @@ import type {
 import { DEFAULT_SETTINGS } from './types'
 import { hasRedditRemovalMarker, isRedditSourceUrl } from '../shared/reddit'
 import { normalizeSearchText } from '../shared/search-text'
+import { normalizeTintId } from '../shared/tints'
 import { articleHasVideo } from '../shared/youtube'
 
 let db: Database.Database
@@ -1195,6 +1196,7 @@ export function getSettings(): AppSettings {
       ...parsed,
       hasSeenTrayPinTip: Boolean(parsed.hasSeenTrayPinTip),
       theme: validTheme,
+      tint: normalizeTintId(parsed.tint),
       notifications: { ...DEFAULT_SETTINGS.notifications, ...parsed.notifications },
       shortcuts: normalizeShortcutsOnLoad(parsed.shortcuts),
       filters: { ...DEFAULT_SETTINGS.filters, ...parsed.filters },

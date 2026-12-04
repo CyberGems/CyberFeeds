@@ -9,6 +9,7 @@ import * as db from './db'
 import { restoreMainWindow, getMainWindow } from './index'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
+import { normalizeTintId } from '../shared/tints'
 import { getReceivedAt } from '../shared/notification-time'
 import type {
   NotificationDisplayMode,
@@ -109,10 +110,13 @@ export function updateNotifierSettings(s: NotificationSettings): void {
   }
 }
 
-export function updateNotifierTheme(theme: string): void {
+export function updateNotifierTheme(theme: string, tint?: unknown): void {
   if (!notifierWindow || notifierWindow.isDestroyed()) return
   const resolvedTheme = theme === 'grayscale' || theme === 'light' ? theme : 'dark'
-  notifierWindow.webContents.send('notifier:theme', resolvedTheme)
+  notifierWindow.webContents.send('notifier:theme', {
+    theme: resolvedTheme,
+    tint: normalizeTintId(tint)
+  })
 }
 
 function resolveDisplay(s: NotificationSettings): Display {

@@ -35,6 +35,7 @@ import {
   rescheduleAutoBackup
 } from './auto-backup'
 import { getTranslations } from '../shared/translations'
+import { normalizeTintId } from '../shared/tints'
 import {
   DEFAULT_LANGUAGE,
   alternateLanguage,
@@ -193,6 +194,9 @@ function sanitizeIncomingSettings(settings: unknown): AppSettings | null {
     typeof interval === 'number' && Number.isFinite(interval)
       ? Math.min(1440, Math.max(1, Math.floor(interval)))
       : DEFAULT_SETTINGS.pollingInterval
+  // The renderer sends the whole settings object, so a tint it does not know
+  // (a downgrade, a hand-edited profile) must not reach the database.
+  merged.tint = normalizeTintId(merged.tint)
   return merged
 }
 
@@ -744,8 +748,8 @@ export function registerIpc(): void {
     db.saveSettings(normalized)
 
     updateNotifierSettings(normalized.notifications)
-    updateNotifierTheme(normalized.theme)
-    updateTrayPinTipAppearance(normalized.theme, normalized.language)
+    updateNotifierTheme(normalized.theme, normalized.tint)
+    updateTrayPinTipAppearance(normalized.theme, normalized.language, normalized.tint)
     if (normalized.pollingInterval !== current.pollingInterval) {
       polling.restartPolling(normalized.pollingInterval)
     }

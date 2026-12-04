@@ -325,6 +325,18 @@
         "grayscale": "Gray",
         "light": "Light"
       },
+      "tint": "Accent tint",
+      "tints": {
+        "cyan": "Cyan",
+        "pink": "Pink",
+        "green": "Green",
+        "orange": "Orange",
+        "violet": "Violet",
+        "blue": "Blue",
+        "red": "Red",
+        "mint": "Mint"
+      },
+      "tintHint": "Changes the accent colour across both themes. Gray stays neutral.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Three Panel",

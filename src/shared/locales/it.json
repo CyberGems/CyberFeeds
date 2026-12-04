@@ -330,6 +330,18 @@
         "grayscale": "Grigio",
         "light": "Chiaro"
       },
+      "tint": "Tinta di accento",
+      "tints": {
+        "cyan": "Ciano",
+        "pink": "Rosa",
+        "green": "Verde",
+        "orange": "Arancio",
+        "violet": "Viola",
+        "blue": "Blu",
+        "red": "Rosso",
+        "mint": "Menta"
+      },
+      "tintHint": "Cambia il colore di accento in entrambi i temi. Il grigio resta neutro.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Tre pannelli",

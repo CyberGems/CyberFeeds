@@ -7,14 +7,14 @@
 
 :root {
   --tray-bg: rgba(13, 17, 23, 0.96);
-  --tray-border: rgba(34, 211, 238, 0.18);
-  --tray-border-bright: rgba(34, 211, 238, 0.45);
+  --tray-border: color-mix(in srgb, var(--tray-accent) 18%, transparent);
+  --tray-border-bright: color-mix(in srgb, var(--tray-accent) 45%, transparent);
   --tray-text-hi: #e6edf3;
   --tray-text-md: #8b949e;
   --tray-text-lo: #6e7681;
   --tray-accent: #22d3ee;
   --tray-accent-rgb: 34, 211, 238;
-  --tray-title-accent: #22d3ee;
+  --tray-title-accent: var(--tray-accent);
   --tray-hover-text: #ffffff;
 }
 
@@ -33,15 +33,15 @@
 
 :root[data-theme='light'] {
   --tray-bg: rgba(250, 252, 255, 0.97);
-  --tray-border: rgba(9, 97, 120, 0.18);
-  --tray-border-bright: rgba(9, 97, 120, 0.45);
+  --tray-border: color-mix(in srgb, var(--tray-accent) 18%, transparent);
+  --tray-border-bright: color-mix(in srgb, var(--tray-accent) 45%, transparent);
   --tray-text-hi: #1f2328;
   --tray-text-md: #656d76;
   --tray-text-lo: #8c959f;
   --tray-accent: #096178;
   --tray-accent-rgb: 9, 97, 120;
-  --tray-title-accent: #096178;
-  --tray-hover-text: #096178;
+  --tray-title-accent: var(--tray-accent);
+  --tray-hover-text: var(--tray-accent);
 }
 
 html,

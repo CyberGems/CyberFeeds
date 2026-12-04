@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { Check, ChevronUp, X } from 'lucide-react'
 import { getTranslations } from '../../shared/translations'
 import { htmlLang, resolveLanguage } from '../../shared/languages'
+import { applyTintVars } from '../../shared/tints'
 import type { TrayPinTipState } from '../../shared/types'
 import brandIconPng from '../../../resources/icon.png'
 
 const INITIAL_STATE: TrayPinTipState = {
   language: 'en',
   theme: 'dark',
+  tint: 'cyan',
   automatic: true
 }
 
@@ -39,6 +41,7 @@ export const TrayPinTip: React.FC = () => {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = state.theme || 'dark'
+    applyTintVars(document.documentElement, state.tint, state.theme || 'dark', 'pin')
     document.documentElement.lang = htmlLang(resolveLanguage(state.language))
     const raf = requestAnimationFrame(() => reportHeight())
     return () => cancelAnimationFrame(raf)

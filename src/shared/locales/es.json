@@ -330,6 +330,18 @@
         "grayscale": "Gris",
         "light": "Claro"
       },
+      "tint": "Tinte de acento",
+      "tints": {
+        "cyan": "Cian",
+        "pink": "Rosa",
+        "green": "Verde",
+        "orange": "Naranja",
+        "violet": "Violeta",
+        "blue": "Azul",
+        "red": "Rojo",
+        "mint": "Menta"
+      },
+      "tintHint": "Cambia el color de acento en ambos temas. El gris se mantiene neutro.",
       "layout": "Diseño",
       "layouts": {
         "threePanel": "Tres paneles",

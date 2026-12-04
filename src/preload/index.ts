@@ -284,8 +284,9 @@ const api = {
       ipcRenderer.removeListener('notifier:clear', handler)
     }
   },
-  onNotifierTheme: (cb: (theme: string) => void) => {
-    const handler = (_: unknown, theme: string): void => cb(theme)
+  onNotifierTheme: (cb: (theme: string, tint: string) => void) => {
+    const handler = (_: unknown, payload: { theme: string; tint: string }): void =>
+      cb(payload.theme, payload.tint)
     ipcRenderer.on('notifier:theme', handler)
     return () => {
       ipcRenderer.removeListener('notifier:theme', handler)

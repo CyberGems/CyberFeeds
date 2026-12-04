@@ -41,6 +41,7 @@ import {
 } from 'lucide-react'
 import { useUIStore } from '../store/ui.store'
 import { useSettingsStore } from '../store/settings.store'
+import { TINTS, type TintId } from '@shared/tints'
 import { useTabsStore } from '../store/tabs.store'
 import { useConfirm } from '../hooks/useConfirm'
 import { useAlert } from '../hooks/useAlert'
@@ -55,6 +56,7 @@ import {
   type AutoBackupFrequency,
   type CleanupScope
 } from '../types'
+import { applyTint } from '../lib/apply-tint'
 import { useTranslation } from '../hooks/useTranslation'
 import {
   DEFAULT_LANGUAGE,
@@ -2028,6 +2030,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       className={`theme-option${local.theme === theme.id ? ' is-active' : ''}`}
                       onClick={() => {
                         document.documentElement.setAttribute('data-theme', theme.id)
+                        // The tint has one value per face, so switching the theme
+                        // repaints the accent as well.
+                        applyTint(document.documentElement, local.tint, theme.id)
                         try {
                           localStorage.setItem('cyberfeeds-theme', theme.id)
                         } catch {
@@ -2043,6 +2048,41 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="settings-card">
+                <CardTitle icon={Palette} accent={TAB_META.appearance.accent}>
+                  {t.settings.general.tint}
+                </CardTitle>
+                <div className="tint-picker" role="radiogroup" aria-label={t.settings.general.tint}>
+                  {TINTS.map((tint) => (
+                    <button
+                      key={tint.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={local.tint === tint.id}
+                      aria-label={t.settings.general.tints[tint.id]}
+                      className={`tint-option${local.tint === tint.id ? ' is-active' : ''}`}
+                      data-tint={tint.id}
+                      onClick={() => {
+                        applyTint(document.documentElement, tint.id, local.theme)
+                        update({ tint: tint.id as TintId })
+                      }}
+                    >
+                      <span
+                        className="tint-swatch"
+                        style={
+                          {
+                            '--tint-swatch-dark': tint.dark,
+                            '--tint-swatch-light': tint.light
+                          } as React.CSSProperties
+                        }
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
+                </div>
+                <p className="settings-card-hint">{t.settings.general.tintHint}</p>
               </div>
 
               <div className="settings-card">

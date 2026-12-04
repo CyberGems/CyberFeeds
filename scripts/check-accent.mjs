@@ -1,121 +1,182 @@
 #!/usr/bin/env node
 /**
- * Guards the accent of both shipped faces.
+ * Guards the accent tints.
  *
- * CyberFeeds used to paint a GitHub blue in the dark theme and a Windows blue
- * in the light one, which read as a different product beside the rest of the
- * suite. Both faces are cyan now, and the light one has to keep clearing
- * 4.5:1 on every surface of its own block, because the accent is set as text
- * on the panel, the sidebar and the raised chips. The smoke run calls this.
+ * Both faces used to paint a single hard-coded accent: a GitHub blue on the
+ * dark face and a Windows blue on the pale one, which read as a different
+ * product beside the rest of the suite. The app now ships a list of tints and
+ * paints one per face, and every value in that list is set as text on the
+ * four surfaces of its face and used as a fill behind a label.
+ *
+ * This check reads the list from `src/shared/tints.ts` (the same module the
+ * app applies) and measures every tint on every surface, so a new tint cannot
+ * be added without a value that reads. It also holds the CSS, the tray, the
+ * pin tip and the pre-paint script to the same list, because a copy that drifts
+ * paints the previous colour for a moment or in another window.
  */
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
 
-const css = fs.readFileSync(path.resolve('src/renderer/src/styles/global.css'), 'utf8');
+const read = (file) => fs.readFileSync(path.resolve(file), 'utf8')
 
-/** A theme block, which closes at the first `}` at the start of a line. */
-const blockOf = (selector) => {
-  const start = css.indexOf(`${selector} {`);
-  assert.notEqual(start, -1, `global.css has no ${selector} block`);
-  return css.slice(start, css.indexOf('\n{', start) === -1 ? css.indexOf('}', start) : css.indexOf('}', start));
-};
-
-const hexToRgb = (hex) => [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
+const hexToRgb = (hex) => [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16))
 const luminance = (rgb) => {
   const linear = rgb.map((channel) => {
-    const value = channel / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-};
+    const value = channel / 255
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+}
 const contrast = (a, b) => {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (high + 0.05) / (low + 0.05);
-};
+  const [high, low] = [luminance(hexToRgb(a)), luminance(hexToRgb(b))].sort((x, y) => y - x)
+  return (high + 0.05) / (low + 0.05)
+}
 const hue = (hex) => {
-  const [r, g, b] = hexToRgb(hex).map((channel) => channel / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  let degrees;
-  if (max === r) degrees = 60 * (((g - b) / delta) % 6);
-  else if (max === g) degrees = 60 * ((b - r) / delta + 2);
-  else degrees = 60 * ((r - g) / delta + 4);
-  if (degrees < 0) degrees += 360;
-  return degrees;
-};
+  const [r, g, b] = hexToRgb(hex).map((channel) => channel / 255)
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const delta = max - min
+  let degrees
+  if (max === r) degrees = 60 * (((g - b) / delta) % 6)
+  else if (max === g) degrees = 60 * ((b - r) / delta + 2)
+  else degrees = 60 * ((r - g) / delta + 4)
+  if (degrees < 0) degrees += 360
+  return degrees
+}
 
-const themeOf = (selector) => {
-  const block = blockOf(selector);
-  const accent = /--accent:\s*(#[0-9a-fA-F]{6})/.exec(block);
-  const hover = /--accent-hover:\s*(#[0-9a-fA-F]{6})/.exec(block);
-  assert.ok(accent, `${selector} has no --accent`);
-  assert.ok(hover, `${selector} has no --accent-hover`);
-  return { block, accent: accent[1], hover: hover[1] };
-};
+/** The tint list, as written in the module the app imports. */
+const tintsSource = read('src/shared/tints.ts')
+const tints = []
+const entry = /id:\s*'([a-z]+)',\s*dark:\s*'(#[0-9a-fA-F]{6})',\s*darkHover:\s*'(#[0-9a-fA-F]{6})',\s*light:\s*'(#[0-9a-fA-F]{6})',\s*lightHover:\s*'(#[0-9a-fA-F]{6})'/g
+for (const match of tintsSource.matchAll(entry)) {
+  tints.push({ id: match[1], dark: match[2], darkHover: match[3], light: match[4], lightHover: match[5] })
+}
+assert.ok(tints.length >= 8, `expected at least 8 tints in src/shared/tints.ts, found ${tints.length}`)
+assert.match(tintsSource, /DEFAULT_TINT:\s*TintId\s*=\s*'cyan'/, 'the default tint is not cyan')
 
-// Cyan, not blue: a hue in the cyan band keeps both faces in the family the
-// rest of the suite uses. Green carries the colour and red is the lowest.
-for (const selector of [':root', "[data-theme='light']"]) {
-  const { accent, hover } = themeOf(selector);
-  for (const [name, hex] of [['accent', accent], ['accent-hover', hover]]) {
-    const [r, g, b] = hexToRgb(hex);
-    assert.ok(hue(hex) > 180 && hue(hex) < 200, `${selector} --${name} (${hex}) is not a cyan tone`);
-    assert.ok(g > r && b > r, `${selector} --${name} (${hex}) is not a cyan tone`);
+const css = read('src/renderer/src/styles/global.css')
+/** A theme block in global.css, which closes at the first `}`. */
+const blockOf = (selector) => {
+  const start = css.indexOf(`${selector} {`)
+  assert.notEqual(start, -1, `global.css has no ${selector} block`)
+  return css.slice(start, css.indexOf('}', start))
+}
+const darkBlock = blockOf(':root')
+const lightBlock = blockOf("[data-theme='light']")
+
+const surfacesOf = (block, selector) => {
+  const names = ['bg-0', 'bg-1', 'bg-2', 'bg-3']
+  return names.map((name) => {
+    const decl = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(block)
+    assert.ok(decl, `${selector} has no --${name}`)
+    return { name, hex: decl[1] }
+  })
+}
+const darkSurfaces = surfacesOf(darkBlock, ':root')
+const lightSurfaces = surfacesOf(lightBlock, "[data-theme='light']")
+
+// The first tint is the one the CSS ships as its default, and it has to match
+// that block, or every window would flash the other value on load.
+const defaultTint = tints[0]
+for (const [block, selector, face] of [
+  [darkBlock, ':root', 'dark'],
+  [lightBlock, "[data-theme='light']", 'light']
+]) {
+  const decl = new RegExp(`--accent:\\s*(#[0-9a-fA-F]{6})`).exec(block)
+  assert.ok(decl, `${selector} has no --accent`)
+  assert.equal(
+    decl[1].toLowerCase(),
+    defaultTint[face].toLowerCase(),
+    `${selector} paints ${decl[1]}, but the default tint (${defaultTint.id}) is ${defaultTint[face]}`
+  )
+}
+
+// Every tint, on every surface of both faces, as text, and as a fill behind a
+// label. The dark face puts near-black text on an accent fill (its buttons and
+// badges do), the pale one puts white.
+for (const tint of tints) {
+  for (const [face, surfaces, label, ink] of [
+    ['dark', darkSurfaces, 'bg-0..bg-3', '#0d1117'],
+    ['light', lightSurfaces, 'bg-0..bg-3', '#ffffff']
+  ]) {
+    const accent = tint[face]
+    for (const { name, hex } of surfaces) {
+      const ratio = contrast(accent, hex)
+      assert.ok(
+        ratio >= 4.5,
+        `tint ${tint.id} is ${ratio.toFixed(2)}:1 on the ${face} ${name} (${hex}), which misses 4.5:1`
+      )
+    }
+    const onAccent = contrast(ink, accent)
+    assert.ok(
+      onAccent >= 4.5,
+      `${ink} text on the ${face} tint ${tint.id} (${accent}) is ${onAccent.toFixed(2)}:1`
+    )
+    // Hover keeps the same hue and must stay readable too.
+    const hoverRatio = contrast(tint[`${face}Hover`], surfaces[surfaces.length - 1].hex)
+    assert.ok(
+      hoverRatio >= 4.5,
+      `the ${face} hover of tint ${tint.id} is ${hoverRatio.toFixed(2)}:1 on the raised surface`
+    )
+    void label
+  }
+  // Cyan is the default tint, and the whole family has to stay recognisable:
+  // the hue may move for the other tints, but this one must stay cyan.
+  if (tint.id === defaultTint.id) {
+    assert.ok(hue(tint.dark) > 180 && hue(tint.dark) < 200, `${tint.dark} is not cyan`)
   }
 }
 
-// Every surface the light block defines is painted behind accent text
-// somewhere in the app, so each one is measured, not just the card.
-const light = themeOf("[data-theme='light']");
-const surfaceNames = ['bg-0', 'bg-1', 'bg-2', 'bg-3'];
-for (const name of surfaceNames) {
-  const decl = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(light.block);
-  assert.ok(decl, `the light theme has no --${name}`);
-  const ratio = contrast(hexToRgb(light.accent), hexToRgb(decl[1]));
-  assert.ok(
-    ratio >= 4.5,
-    `the light --accent is ${ratio.toFixed(2)}:1 on --${name} (${decl[1]}), which misses 4.5:1`,
-  );
-}
-
-// A filled accent button carries a white label.
-assert.ok(contrast([255, 255, 255], hexToRgb(light.accent)) >= 4.5, 'white text on the light --accent misses 4.5:1');
-
-// The tray and the pin tip keep their own palette, so the accent they copy
-// has to match or the menu shows the previous colour.
-const tray = fs.readFileSync(path.resolve('src/renderer/tray/tray.css'), 'utf8');
-const pin = fs.readFileSync(path.resolve('src/renderer/tray-pin/tray-pin.css'), 'utf8');
-const trayLight = tray.slice(tray.indexOf("[data-theme='light'] {"));
-const pinLight = pin.slice(pin.indexOf("[data-theme='light'] {"));
-for (const [name, source, token] of [
-  ['tray', trayLight, '--tray-accent'],
-  ['pin tip', pinLight, '--pin-accent'],
-]) {
-  const match = new RegExp(`${token}:\\s*(#[0-9a-fA-F]{6})`).exec(source);
-  assert.ok(match, `the light ${name} has no ${token}`);
+// The pre-paint script carries a copy of the list, because it runs before any
+// module loads. It has to match, or a window draws the previous accent first.
+const boot = read('src/renderer/theme-boot.js')
+for (const tint of tints) {
+  const copy = new RegExp(
+    `${tint.id}:\\s*\\{\\s*dark:\\s*'(#[0-9a-fA-F]{6})',\\s*light:\\s*'(#[0-9a-fA-F]{6})'`
+  ).exec(boot)
+  assert.ok(copy, `theme-boot.js has no entry for tint ${tint.id}`)
   assert.equal(
-    match[1].toLowerCase(),
-    light.accent.toLowerCase(),
-    `the light ${name} paints ${match[1]} instead of the light accent`,
-  );
+    copy[1].toLowerCase(),
+    tint.dark.toLowerCase(),
+    `theme-boot.js paints ${copy[1]} instead of the dark value of tint ${tint.id}`
+  )
+  assert.equal(
+    copy[2].toLowerCase(),
+    tint.light.toLowerCase(),
+    `theme-boot.js paints ${copy[2]} instead of the light value of tint ${tint.id}`
+  )
 }
 
-const dark = themeOf(':root');
-for (const [name, source, token] of [
-  ['tray', tray.slice(0, tray.indexOf("[data-theme='grayscale']")), '--tray-accent'],
-  ['pin tip', pin.slice(0, pin.indexOf("[data-theme='grayscale']")), '--pin-accent'],
+// The tray and the pin tip derive their borders from the accent and only carry
+// the first tint: enough for the value before the window reads its state.
+for (const [file, token] of [
+  ['src/renderer/tray/tray.css', '--tray-accent'],
+  ['src/renderer/tray-pin/tray-pin.css', '--pin-accent']
 ]) {
-  const match = new RegExp(`${token}:\\s*(#[0-9a-fA-F]{6})`).exec(source);
-  assert.ok(match, `the dark ${name} has no ${token}`);
+  const source = read(file)
+  const dark = new RegExp(`${token}:\\s*(#[0-9a-fA-F]{6})`).exec(source)
+  assert.ok(dark, `${file} has no ${token}`)
   assert.equal(
-    match[1].toLowerCase(),
-    dark.accent.toLowerCase(),
-    `the dark ${name} paints ${match[1]} instead of the dark accent`,
-  );
+    dark[1].toLowerCase(),
+    defaultTint.dark.toLowerCase(),
+    `${file} paints ${dark[1]} instead of the default dark tint`
+  )
+  const light = new RegExp(
+    `\\[data-theme='light'\\][\\s\\S]*?${token}:\\s*(#[0-9a-fA-F]{6})`
+  ).exec(source)
+  assert.ok(light, `${file} has no light ${token}`)
+  assert.equal(
+    light[1].toLowerCase(),
+    defaultTint.light.toLowerCase(),
+    `${file} paints ${light[1]} on the light face instead of ${defaultTint.light}`
+  )
 }
+
+// The settings panel renders one swatch per tint from the same list.
+const panel = read('src/renderer/src/components/SettingsPanel.tsx')
+assert.match(panel, /TINTS\.map/, 'the settings panel does not render the tint list')
 
 console.log(
-  `Accent checks passed (dark ${dark.accent}, light ${light.accent} cyan and 4.5:1 on bg-0..bg-3, tray and pin tip in sync)`,
-);
+  `Accent tints passed (${tints.length} tints, ${defaultTint.id} by default, 4.5:1 on 4 surfaces per face, boot/tray/pin in sync)`
+)

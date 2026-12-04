@@ -20,6 +20,7 @@ import { getTranslations } from '@shared/translations'
 import { intlLocale, isSupportedLanguage, resolveLanguage, htmlLang } from '@shared/languages'
 import { getReceivedAt } from '@shared/notification-time'
 import { decodeThumbnailEntities } from '@shared/thumbnail-url'
+import { applyTintVars } from '@shared/tints'
 import Tooltip from '../src/components/Tooltip'
 
 const SNOOZE_LABELS: Record<number, string> = {
@@ -34,10 +35,11 @@ const SNOOZE_LABELS: Record<number, string> = {
 const AUTO_HIDE_BUFFER_MS = 500
 type NotifierTheme = 'dark' | 'grayscale' | 'light'
 
-function applyNotifierTheme(value: string | undefined): void {
+function applyNotifierTheme(value: string | undefined, tint?: string): void {
   const theme: NotifierTheme =
     value === 'grayscale' || value === 'light' || value === 'dark' ? value : 'dark'
   document.documentElement.setAttribute('data-theme', theme)
+  applyTintVars(document.documentElement, tint, theme, '')
 }
 
 function formatSnoozeLabel(minutes: number): string {
@@ -174,14 +176,14 @@ export default function NotifierApp(): JSX.Element {
 
   useEffect(() => {
     let receivedThemeUpdate = false
-    const unsubscribe = window.api.onNotifierTheme((theme) => {
+    const unsubscribe = window.api.onNotifierTheme((theme, tint) => {
       receivedThemeUpdate = true
-      applyNotifierTheme(theme)
+      applyNotifierTheme(theme, tint)
     })
     void window.api
       .getSettings()
-      .then((settings: { theme?: string }) => {
-        if (!receivedThemeUpdate) applyNotifierTheme(settings.theme)
+      .then((settings: { theme?: string; tint?: string }) => {
+        if (!receivedThemeUpdate) applyNotifierTheme(settings.theme, settings.tint)
       })
       .catch(() => {
         applyNotifierTheme(undefined)

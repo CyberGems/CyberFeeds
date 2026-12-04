@@ -18,6 +18,7 @@ import { formatTrayTooltip } from './tray-tooltip'
 import { showTrayPinTip } from './tray-pin-tip'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
+import { normalizeTintId } from '../shared/tints'
 import type { KeyboardShortcuts, TrayMenuSnapshot } from '../shared/types'
 
 let tray: Tray | null = null
@@ -222,6 +223,7 @@ function getTrayMenuSnapshot(): TrayMenuSnapshot {
     isPolling: activeActivities.has('polling'),
     language: resolveLanguage(settings.language),
     theme: settings.theme || 'dark',
+    tint: normalizeTintId(settings.tint),
     showSuitePromo: settings.showSuitePromo !== false,
     flyoutSide: trayMenuFlyoutSide,
     verticalAlign: trayMenuVerticalAlign

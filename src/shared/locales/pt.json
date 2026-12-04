@@ -330,6 +330,18 @@
         "grayscale": "Cinza",
         "light": "Claro"
       },
+      "tint": "Tom de destaque",
+      "tints": {
+        "cyan": "Ciano",
+        "pink": "Rosa",
+        "green": "Verde",
+        "orange": "Laranja",
+        "violet": "Violeta",
+        "blue": "Azul",
+        "red": "Vermelho",
+        "mint": "Menta"
+      },
+      "tintHint": "Muda a cor de destaque nos dois temas. O cinza permanece neutro.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Três painéis",

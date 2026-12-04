@@ -32,6 +32,7 @@ import TextContextMenu from './components/TextContextMenu'
 import { UpdateNotificationModal } from './components/UpdateNotificationModal'
 import { CleanupBanner } from './components/CleanupBanner'
 import { interfaceScaleToZoomFactor } from '@shared/interface-scale'
+import { applyTint } from './lib/apply-tint'
 import { getReceivedAt } from '@shared/notification-time'
 import type { PendingUpdate } from '@shared/update'
 
@@ -258,8 +259,11 @@ export default function App(): JSX.Element {
       document.documentElement.style.setProperty('--list-font-size', `${settings.listFontSize}px`)
     }
     document.documentElement.setAttribute('data-theme', settings.theme || 'dark')
+    applyTint(document.documentElement, settings.tint, settings.theme || 'dark')
     try {
       localStorage.setItem('cyberfeeds-theme', settings.theme || 'dark')
+      // Mirrored for theme-boot.js, which paints before the settings load.
+      localStorage.setItem('cyberfeeds-tint', settings.tint || 'cyan')
     } catch {
       /* ignore */
     }
@@ -268,7 +272,8 @@ export default function App(): JSX.Element {
     settings.unreadOnly,
     settings.sidebarFontSize,
     settings.listFontSize,
-    settings.theme
+    settings.theme,
+    settings.tint
   ])
 
   const { filters } = settings

@@ -325,6 +325,18 @@
         "grayscale": "Grau",
         "light": "Hell"
       },
+      "tint": "Akzentfarbe",
+      "tints": {
+        "cyan": "Türkis",
+        "pink": "Rosa",
+        "green": "Grün",
+        "orange": "Orange",
+        "violet": "Violett",
+        "blue": "Blau",
+        "red": "Rot",
+        "mint": "Minze"
+      },
+      "tintHint": "Ändert die Akzentfarbe in beiden Designs. Grau bleibt neutral.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Drei Bereiche",

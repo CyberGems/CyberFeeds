@@ -2,6 +2,7 @@
 // This file intentionally has no Electron/Node imports
 
 import { DEFAULT_INTERFACE_SCALE } from './interface-scale'
+import type { TintId } from './tints'
 
 /**
  * Stored language setting. The registry widens the codes to `string`, so this
@@ -106,6 +107,8 @@ export type CleanupScope = 'all' | 'read' | 'unread'
 
 export interface AppSettings {
   theme: 'dark' | 'grayscale' | 'light'
+  /** Accent tint. Unknown or missing values fall back to cyan. */
+  tint: TintId
   layout: 'three-panel' | 'two-panel' | 'one-panel' | 'horizontal-split'
   language: LanguageCode
   onboardingDone: boolean
@@ -266,6 +269,7 @@ export interface TrayMenuSnapshot {
   isPolling: boolean
   language: LanguageCode
   theme: string
+  tint: TintId
   showSuitePromo: boolean
   flyoutSide?: 'left' | 'right'
   verticalAlign?: 'bottom' | 'top'
@@ -274,11 +278,13 @@ export interface TrayMenuSnapshot {
 export interface TrayPinTipState {
   language: string
   theme: AppSettings['theme']
+  tint: TintId
   automatic: boolean
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
+  tint: 'cyan',
   layout: 'three-panel',
   language: 'en',
   onboardingDone: false,
