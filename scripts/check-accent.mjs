@@ -184,5 +184,57 @@ assert.match(
 )
 
 console.log(
-  `Accent tints passed (${tints.length} tints, ${defaultTint.id} by default, 4.5:1 on 4 surfaces per face, boot/tray/pin in sync)`
+  `Palette checks passed (${tints.length} tints, ${defaultTint.id} by default, muted and semantic colours, 4.5:1 on every surface, boot/tray/pin in sync)`
 )
+
+// ── Muted text on every face ────────────────────────────────────────────────
+// --text-muted is set as ink on all four surfaces of each face, including the
+// raised chips, and it used to sit at 2.16:1 on the gray one. Measuring all
+// three faces keeps a lightening tweak from passing on the pale one only.
+for (const [selector, block] of [
+  [':root', darkBlock],
+  ["[data-theme='light']", lightBlock],
+  ["[data-theme='grayscale']", blockOf("[data-theme='grayscale']")],
+]) {
+  const decl = /--text-muted:\s*(#[0-9a-fA-F]{6})/.exec(block)
+  assert.ok(decl, `${selector} has no --text-muted`)
+  for (const { name, hex } of surfacesOf(block, selector)) {
+    const ratio = contrast(decl[1], hex)
+    assert.ok(
+      ratio >= 4.5,
+      `${selector} muted text is ${ratio.toFixed(2)}:1 on --${name} (${hex})`
+    )
+  }
+}
+
+// The semantic colours are painted as ink too (a late row, a favicon, a star).
+// Green is the one that gets close: it measures 4.07:1 on the raised surface.
+for (const [selector, block] of [
+  [':root', darkBlock],
+  ["[data-theme='light']", lightBlock],
+  ["[data-theme='grayscale']", blockOf("[data-theme='grayscale']")],
+]) {
+  // On the tinted faces the subtle pair is the same hue at low alpha, so a base
+  // that moves without it leaves two greens on one screen. The gray face is
+  // acromatic on purpose and writes its subtle value as translucent white.
+  if (selector !== "[data-theme='grayscale']") {
+    const green = /--green:\s*(#[0-9a-fA-F]{6})/.exec(block)
+    const greenSubtle = /--green-subtle:\s*rgba\((\d+),\s*(\d+),\s*(\d+),/.exec(block)
+    assert.ok(green && greenSubtle, `${selector} has no green pair`)
+    assert.deepEqual(
+      [greenSubtle[1], greenSubtle[2], greenSubtle[3]].map(Number),
+      [1, 3, 5].map((offset) => parseInt(green[1].slice(offset, offset + 2), 16)),
+      `${selector} green-subtle does not match green`
+    )
+  }
+  for (const token of ['--green', '--orange', '--red', '--star']) {
+    const decl = new RegExp(token + ':\\s*(#[0-9a-fA-F]{6})').exec(block)
+    assert.ok(decl, `${selector} has no ${token}`)
+    const raised = surfacesOf(block, selector).at(-1)
+    const ratio = contrast(decl[1], raised.hex)
+    assert.ok(
+      ratio >= 4.5,
+      `${selector} ${token} is ${ratio.toFixed(2)}:1 on --${raised.name} (${raised.hex})`
+    )
+  }
+}

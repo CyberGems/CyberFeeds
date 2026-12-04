@@ -29,7 +29,10 @@ a {
   --border-muted: #21262d;
   --text-primary: #e6edf3;
   --text-secondary: #8b949e;
-  --text-muted: #6e7681;
+  /* The muted tone is help text and timestamps, and it is painted on the
+     raised surfaces too, where it used to sit at 2.66:1. Each face now carries
+     the value that clears 4.5:1 on the darkest surface it is painted on. */
+  --text-muted: #9aa0a9;
   /* The default face is cyan, the family the rest of the suite uses. The
      GitHub blue it shipped with read as a different product beside them. */
   --accent: #22d3ee;
@@ -38,7 +41,7 @@ a {
   --green: #3fb950;
   --green-subtle: rgba(63, 185, 80, 0.12);
   --orange: #d29922;
-  --red: #f85149;
+  --red: #fa7770;
   --star: #e3b341;
   /* Panel widths — overridden by useColumnResize CSS vars */
   --col-sidebar: 220px;
@@ -66,18 +69,18 @@ a {
   --border-muted: #d4d9e4;
   --text-primary: #1a1a1a;
   --text-secondary: #5a6270;
-  --text-muted: #767f8d;
+  --text-muted: #515862;
   /* The light face keeps the cyan family, darkened until it clears 4.5:1 on
      the card: the previous Windows blue measured 3.91:1 there. */
   --accent: #096178;
   --accent-hover: #075668;
   --accent-subtle: rgba(9, 97, 120, 0.12);
   --accent-glow: rgba(9, 97, 120, 0.25);
-  --green: #107c41;
-  --green-subtle: rgba(16, 124, 65, 0.12);
-  --orange: #ca5010;
-  --red: #c42b1c;
-  --star: #c18401;
+  --green: #0d6535;
+  --green-subtle: rgba(13, 101, 53, 0.12);
+  --orange: #953b0c;
+  --red: #a72518;
+  --star: #765101;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.09), 0 2px 5px rgba(0, 0, 0, 0.04);
 }
@@ -133,12 +136,12 @@ a {
   --border-muted: #1e1e24;
   --text-primary: #f4f4f5;
   --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-muted: #acacb4;
   --accent: #d4d4d8;
   --accent-hover: #ffffff;
   --accent-subtle: rgba(255, 255, 255, 0.1);
   --accent-glow: rgba(255, 255, 255, 0.25);
-  --green: #a1a1aa;
+  --green: #acacb4;
   --green-subtle: rgba(255, 255, 255, 0.08);
   --orange: #d4d4d8;
   --red: #e4e4e7;
