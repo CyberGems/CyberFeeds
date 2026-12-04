@@ -306,6 +306,10 @@ npm run lint           # Análisis de código
 npm run format         # Formato
 ```
 
+### 🌍 Ayuda a traducir
+
+¿Encontraste una redacción mejor o un error en una traducción? Abre un pull request contra el catálogo de un idioma en este repositorio. Cambia solo el valor traducido, usa un pull request por idioma y ejecuta la verificación de localización antes de enviarlo. Consulta la [guía de traducciones](https://cybergems.org/es/translations/) o la [ruta del catálogo y el comando](https://github.com/CyberGems/CyberFeeds/wiki/Languages-and-Localization-es).
+
 ---
 
 ## ⌨️ Atajos de teclado

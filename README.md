@@ -306,6 +306,10 @@ npm run lint           # Linting
 npm run format         # Formatting
 ```
 
+### 🌍 Help translate
+
+Found a wording issue or a better translation? Open a pull request against one language catalog in this repository. Change only the translated value, keep one language per pull request, and run the localization check before submitting. See the [translation guide](https://cybergems.org/translations/) or the [catalog path and check command](https://github.com/CyberGems/CyberFeeds/wiki/Languages-and-Localization).
+
 ---
 
 ## ⌨️ Keyboard Shortcuts
