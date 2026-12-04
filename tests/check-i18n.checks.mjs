@@ -8,7 +8,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { typographyProblems } from '../scripts/check-i18n.mjs'
+import { typographyProblems, INLINE_LANGUAGE_MAP_RE } from '../scripts/check-i18n.mjs'
 
 /** `entries` becomes the flat Map the guard builds before calling the rules. */
 const flat = (entries) => new Map(entries)
@@ -105,4 +105,34 @@ test('typography ignores non-string values instead of throwing', () => {
     ]),
     []
   )
+})
+
+// Inline `{ es, en }` maps. Both CyberFiles and CyberFeeds shipped one in their
+// suite list and read it with a language index, so the four other languages got
+// `undefined`. The string never reaches a key, which is why only a shape check
+// catches it.
+const inlineMaps = (code) => [...code.matchAll(INLINE_LANGUAGE_MAP_RE)].length
+
+test('an inline es/en literal is reported', () => {
+  assert.equal(inlineMaps("short: { es: 'Reloj', en: 'Clock' }"), 1)
+})
+
+test('an inline map in either key order is reported', () => {
+  assert.equal(inlineMaps("label: { en: 'Clock', es: 'Reloj' }"), 1)
+})
+
+test('a single-language object is not an inline map', () => {
+  assert.equal(inlineMaps("label: { en: 'Clock' }"), 0)
+  assert.equal(inlineMaps("label: { es: 'Reloj' }"), 0)
+})
+
+test('a catalog lookup is not an inline map', () => {
+  // Moving the text into the catalog is the fix, so the check must accept it.
+  assert.equal(inlineMaps('{t.suiteAppShort[app.slug as keyof typeof t.suiteAppShort]}'), 0)
+})
+
+test('emoji keyword tables are excluded by file, not by shape', () => {
+  // `{ de: 'wut', fr: 'colère' }` is search data, matched against typed input,
+  // and its fallback is deliberate. The guard skips that file by name.
+  assert.equal(inlineMaps("ai: { de: 'wut', fr: 'colère', it: 'rabbia' }"), 0)
 })

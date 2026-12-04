@@ -151,7 +151,13 @@ function typographyProblems(code, values) {
   return problems
 }
 
-export { typographyProblems, TYPOGRAPHY_RULES, SORT_LABELS }
+export {
+  typographyProblems,
+  TYPOGRAPHY_RULES,
+  SORT_LABELS,
+  checkInlineLanguageMaps,
+  INLINE_LANGUAGE_MAP_RE
+}
 
 /** Base key of a plural form, or null when the key is not a plural form. */
 function pluralBase(key) {
@@ -211,6 +217,54 @@ function collectNamespaceRoots(values) {
     if (first) roots.add(first)
   }
   return roots
+}
+
+/**
+ * A user-facing string kept as an inline `{ es, en }` map bypasses the catalog.
+ *
+ * The suite clips these out or adds a language and forgets them, so they end up
+ * rendering one language for most readers or nothing at all. CyberFiles shipped
+ * `short: { es, en }` in its suite list and CyberFeeds did the same: the list
+ * read `app.short[lang]`, and German, French, Italian and Portuguese got
+ * `undefined`. Detecting the shape is the only guard that would have caught it,
+ * because the string never reaches a key.
+ *
+ * A bare two-letter property is also how keyword tables are written (emoji
+ * search terms, language-to-something maps), so a hit is only a problem when
+ * the object is a literal of user-facing text. Those tables live in their own
+ * files, listed below with the reason.
+ */
+const INLINE_LANGUAGE_MAP_FILES = new Set([
+  // Emoji search keywords: per-language terms, matched against what the user
+  // types. Not rendered, and the fallback is deliberate.
+  'src/renderer/src/data/emojiKeywords.ts'
+])
+
+const INLINE_LANGUAGE_MAP_RE =
+  /\{\s*(?:es|en)\s*:\s*['"`][^'"`]*['"`]\s*,\s*(?:es|en)\s*:\s*['"`]/g
+
+function checkInlineLanguageMaps() {
+  const files = [...sourceFiles(path.join(root, 'src'), ['.ts', '.tsx'])]
+  const problems = []
+  for (const file of files) {
+    const relative = path.relative(root, file).replace(/\\/g, '/')
+    if (INLINE_LANGUAGE_MAP_FILES.has(relative)) continue
+    const source = fs.readFileSync(file, 'utf8')
+    // A comment can quote the shape; only look at code.
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+    for (const match of code.matchAll(INLINE_LANGUAGE_MAP_RE)) {
+      const line = code.slice(0, match.index).split('\n').length
+      problems.push(`${relative}:${line}`)
+    }
+  }
+  if (problems.length === 0) return false
+  console.error(`i18n:check: ${problems.length} inline { es, en } literal(s) bypass the catalog:`)
+  for (const problem of problems) console.error(`  - ${problem}`)
+  console.error(
+    '  Move the text into every shipped catalog, or list the file in INLINE_LANGUAGE_MAP_FILES with a reason.'
+  )
+  recordFailure('Inline language maps', problems.length)
+  return true
 }
 
 /**
@@ -489,6 +543,7 @@ async function main() {
 
   if (checkCountedFamilies(referenceCode, reference)) failed = true
   if (await checkUnusedKeys(referenceTree)) failed = true
+  if (checkInlineLanguageMaps()) failed = true
   if (failed) process.exitCode = 1
   checkUsedKeys(reference)
   checkInstallerLanguages(registry)
