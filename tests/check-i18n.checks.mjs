@@ -34,12 +34,12 @@ test('typography accepts Italian elision written without a space', () => {
   )
 })
 
-test("typography accepts the apocope in \"un po'\" even before a word", () => {
+test('typography accepts the apocope in "un po\'" even before a word', () => {
   // po' is a truncated "poco", not an elision, so the space is correct.
   assert.deepEqual(typography('it', [['a', "potrebbe volerci un po' e mostrare"]]), [])
 })
 
-test("typography flags \"e'\" used as a substitute for è", () => {
+test('typography flags "e\'" used as a substitute for è', () => {
   const found = typography('it', [
     ['a', "La cronologia e' vuota."],
     ['b', "E' andato a buon fine"]
@@ -98,5 +98,11 @@ test('typography does not apply Italian rules to other languages', () => {
 })
 
 test('typography ignores non-string values instead of throwing', () => {
-  assert.deepEqual(typography('it', [['a', 42], ['b', null]]), [])
+  assert.deepEqual(
+    typography('it', [
+      ['a', 42],
+      ['b', null]
+    ]),
+    []
+  )
 })

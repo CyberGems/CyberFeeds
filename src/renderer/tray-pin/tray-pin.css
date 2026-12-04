@@ -57,7 +57,12 @@ body {
   width: 100%;
   background: transparent;
   overflow: hidden;
-  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family:
+    'Segoe UI Variable',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;
@@ -130,7 +135,10 @@ body {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
 }
 
 .pin-close:hover {
@@ -348,54 +356,181 @@ body {
 }
 
 @keyframes pin-flyout {
-  0%, 10% { opacity: 0; transform: translateY(6px) scale(0.94); }
-  16%, 62% { opacity: 1; transform: translateY(0) scale(1); }
-  70%, 100% { opacity: 0; transform: translateY(5px) scale(0.95); }
+  0%,
+  10% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  16%,
+  62% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.95);
+  }
 }
 
 @keyframes pin-chevron {
-  0%, 5% { background: var(--pin-surface-soft); border-color: var(--pin-border); color: var(--pin-text-sub); }
-  9%, 15% { background: var(--pin-accent-dim); border-color: var(--pin-accent); color: var(--pin-text); }
-  20%, 100% { background: var(--pin-surface-soft); border-color: var(--pin-border); color: var(--pin-text-sub); }
+  0%,
+  5% {
+    background: var(--pin-surface-soft);
+    border-color: var(--pin-border);
+    color: var(--pin-text-sub);
+  }
+  9%,
+  15% {
+    background: var(--pin-accent-dim);
+    border-color: var(--pin-accent);
+    color: var(--pin-text);
+  }
+  20%,
+  100% {
+    background: var(--pin-surface-soft);
+    border-color: var(--pin-border);
+    color: var(--pin-text-sub);
+  }
 }
 
 @keyframes pin-slot {
-  0%, 34% { border-style: dashed; border-color: rgba(var(--pin-accent-rgb), 0.4); background: transparent; }
-  40%, 58% { border-style: solid; border-color: var(--pin-accent); background: var(--pin-accent-dim); }
-  64%, 92% { border-style: solid; border-color: rgba(var(--pin-accent-rgb), 0.58); background: rgba(var(--pin-accent-rgb), 0.1); }
-  96%, 100% { border-style: dashed; border-color: rgba(var(--pin-accent-rgb), 0.4); background: transparent; }
+  0%,
+  34% {
+    border-style: dashed;
+    border-color: rgba(var(--pin-accent-rgb), 0.4);
+    background: transparent;
+  }
+  40%,
+  58% {
+    border-style: solid;
+    border-color: var(--pin-accent);
+    background: var(--pin-accent-dim);
+  }
+  64%,
+  92% {
+    border-style: solid;
+    border-color: rgba(var(--pin-accent-rgb), 0.58);
+    background: rgba(var(--pin-accent-rgb), 0.1);
+  }
+  96%,
+  100% {
+    border-style: dashed;
+    border-color: rgba(var(--pin-accent-rgb), 0.4);
+    background: transparent;
+  }
 }
 
 @keyframes pin-check {
-  0%, 57% { opacity: 0; transform: scale(0.5); }
-  64%, 89% { opacity: 1; transform: scale(1); }
-  95%, 100% { opacity: 0; transform: scale(0.5); }
+  0%,
+  57% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  64%,
+  89% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 }
 
 @keyframes pin-icon {
-  0%, 13% { opacity: 0; transform: translate(68px, 20px) scale(0.85); }
-  18%, 27% { opacity: 1; transform: translate(68px, 20px) scale(1); }
-  33% { opacity: 1; transform: translate(68px, 18px) scale(1.12); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); }
-  57% { opacity: 1; transform: translate(145px, 87px) scale(1.08); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); }
-  62%, 90% { opacity: 1; transform: translate(145px, 87px) scale(1); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
-  95%, 100% { opacity: 0; transform: translate(145px, 87px) scale(0.85); }
+  0%,
+  13% {
+    opacity: 0;
+    transform: translate(68px, 20px) scale(0.85);
+  }
+  18%,
+  27% {
+    opacity: 1;
+    transform: translate(68px, 20px) scale(1);
+  }
+  33% {
+    opacity: 1;
+    transform: translate(68px, 18px) scale(1.12);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  }
+  57% {
+    opacity: 1;
+    transform: translate(145px, 87px) scale(1.08);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  }
+  62%,
+  90% {
+    opacity: 1;
+    transform: translate(145px, 87px) scale(1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: translate(145px, 87px) scale(0.85);
+  }
 }
 
 @keyframes pin-cursor {
-  0% { opacity: 0; transform: translate(120px, 60px); }
-  6% { opacity: 1; transform: translate(80px, 95px); }
-  11% { opacity: 1; transform: translate(80px, 97px) scale(0.92); }
-  19%, 29% { opacity: 1; transform: translate(76px, 28px); }
-  33% { opacity: 1; transform: translate(76px, 30px) scale(0.92); }
-  57% { opacity: 1; transform: translate(154px, 95px) scale(0.92); }
-  62%, 82% { opacity: 1; transform: translate(158px, 92px) scale(1); }
-  92%, 100% { opacity: 0; transform: translate(162px, 92px); }
+  0% {
+    opacity: 0;
+    transform: translate(120px, 60px);
+  }
+  6% {
+    opacity: 1;
+    transform: translate(80px, 95px);
+  }
+  11% {
+    opacity: 1;
+    transform: translate(80px, 97px) scale(0.92);
+  }
+  19%,
+  29% {
+    opacity: 1;
+    transform: translate(76px, 28px);
+  }
+  33% {
+    opacity: 1;
+    transform: translate(76px, 30px) scale(0.92);
+  }
+  57% {
+    opacity: 1;
+    transform: translate(154px, 95px) scale(0.92);
+  }
+  62%,
+  82% {
+    opacity: 1;
+    transform: translate(158px, 92px) scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(162px, 92px);
+  }
 }
 
 @keyframes pin-ring {
-  0%, 8%, 16%, 56%, 64%, 100% { opacity: 0; transform: scale(0.4); }
-  10%, 58% { opacity: 0.9; transform: scale(0.55); }
-  15%, 63% { opacity: 0; transform: scale(1.5); }
+  0%,
+  8%,
+  16%,
+  56%,
+  64%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  10%,
+  58% {
+    opacity: 0.9;
+    transform: scale(0.55);
+  }
+  15%,
+  63% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -467,7 +602,10 @@ body {
   font-family: inherit;
   cursor: pointer;
   border: 1px solid var(--pin-border);
-  transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    opacity 0.14s ease;
 }
 
 .pin-btn-secondary {

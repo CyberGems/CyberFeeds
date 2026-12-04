@@ -63,8 +63,7 @@
 
 Estar al día con los sitios que de verdad te importan suele significar una docena de pestañas abiertas y una app distinta para cada plataforma. CyberFeeds reúne feeds RSS y Atom, canales y listas de YouTube y comunidades de Reddit en una sola biblioteca de escritorio: artículos completos en lugar de resúmenes recortados, búsqueda instantánea entre miles de publicaciones, carpetas, favoritos y estados de lectura para mantener el orden, y avisos que puedes ajustar por palabra clave, momento y monitor. La descarga se ejecuta en hilos worker sobre una base de datos SQLite local, así que la ventana se mantiene ágil y tu biblioteca se queda en tu PC —sin cuenta y sin nube—, mientras las copias automáticas pueden ir a la carpeta o unidad que elijas. Construido con **Electron + React + TypeScript**.
 
-*Gratuito y de código abierto (GPLv3): sin anuncios, sin rastreo, sin telemetría y sin SDK de analítica. Solo disfrútalo.*
-
+_Gratuito y de código abierto (GPLv3): sin anuncios, sin rastreo, sin telemetría y sin SDK de analítica. Solo disfrútalo._
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberFeeds no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
@@ -90,14 +89,14 @@ Consulta la galería completa de capturas en [cybergems.org](https://cybergems.o
 
 La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonados. CyberFeeds está construido desde cero para el **rendimiento y la usabilidad**: los hilos worker mantienen la obtención receptiva, el modo WAL de SQLite maneja miles de artículos con fluidez, y un sistema de notificaciones propio asegura que no te pierdas actualizaciones importantes.
 
-| Necesidad | Solución |
-|---|---|
-| Seguir RSS, Atom y Reddit | Soporte nativo de todos los formatos + subreddits y feeds de usuario de Reddit |
-| Leer artículos completos | Extracción de contenido mediante hilos worker: sin resúmenes truncados |
-| Mantente al día | Notificaciones inteligentes con filtrado por palabras clave, pospuesto (snooze) y soporte multi-monitor |
-| Gestiona bibliotecas grandes | Listas virtualizadas, búsqueda, estrellas, leído/no leído y limpieza automática |
-| Migrar desde otro lector | Importación/exportación OPML con la estructura de carpetas conservada |
-| Conserva tus datos | Base de datos SQLite local: sin nube, sin cuentas, sin rastreo |
+| Necesidad                     | Solución                                                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Seguir RSS, Atom y Reddit     | Soporte nativo de todos los formatos + subreddits y feeds de usuario de Reddit                                 |
+| Leer artículos completos      | Extracción de contenido mediante hilos worker: sin resúmenes truncados                                         |
+| Mantente al día               | Notificaciones inteligentes con filtrado por palabras clave, pospuesto (snooze) y soporte multi-monitor        |
+| Gestiona bibliotecas grandes  | Listas virtualizadas, búsqueda, estrellas, leído/no leído y limpieza automática                                |
+| Migrar desde otro lector      | Importación/exportación OPML con la estructura de carpetas conservada                                          |
+| Conserva tus datos            | Base de datos SQLite local: sin nube, sin cuentas, sin rastreo                                                 |
 | Sobrevive a un fallo de disco | Copias JSON programadas en la carpeta o unidad que elijas, con rotación automática y restauración desde la app |
 
 ---
@@ -105,6 +104,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 ## ✨ Funciones principales
 
 ### 📰 Gestión de feeds
+
 - **Soporte universal de feeds**: RSS, Atom y XML con descubrimiento automático
 - **Canales de YouTube**: suscripciones nativas a canales, handles (@name), URL de vídeo y listas de reproducción, con reproducción en la app o en el navegador externo y miniaturas de CDN
 - **Integración de Reddit**: soporte nativo de subreddits y feeds de usuario con respaldo RSS/API, mejores vistas previas de imágenes y filtrado automático de publicaciones eliminadas
@@ -115,6 +115,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Sondeo en segundo plano**: intervalos de actualización configurables con pausa/reanudación por feed y por carpeta
 
 ### 📖 Gestión de artículos
+
 - **Extracción de contenido completo**: obtiene el artículo completo mediante hilos worker
 - **Pestañas de artículos y restauración de sesión**: abre artículos en pestañas en segundo o primer plano, cámbialas desde un menú desplegable y restaura las pestañas abiertas entre sesiones
 - **Búsqueda dentro del artículo**: búsqueda rápida de texto (`Ctrl+F`) con resaltado de coincidencias en tiempo real, contador y navegación a la coincidencia siguiente o anterior
@@ -128,6 +129,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Múltiples disposiciones**: vistas de tres paneles, dos paneles, un panel y división horizontal
 
 ### 🔔 Notificaciones inteligentes
+
 - **Lotes unificados de escaneo**: los artículos detectados en cada ciclo de sondeo se entregan en una sola notificación consolidada, priorizando los más recientes
 - **Ventana de notificación personalizada**: notificador integrado con agrupación, botones de acción y protección de pausa al desplazarse
 - **Actualizaciones en vivo**: ve los artículos recién obtenidos en una píldora flotante sin perder tu posición en la lista
@@ -139,6 +141,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Detección de pantalla completa**: suprime las notificaciones durante juegos o vídeos
 
 ### 🖥️ Integración con escritorio
+
 - **Barra superior dinámica**: rota saludos contextuales según la hora, contador de artículos sin leer, estado de sincronización, feeds activos y fecha con pausa al pasar el cursor y clic directo
 - **Bandeja del sistema**: minimizar a la bandeja, menú de acciones rápidas, submenú de artículos recientes en tiempo real, acceso directo con diamante de la suite y animación durante el sondeo
 - **Memoria de ventana multi-monitor**: recuerda automáticamente los límites de la pantalla activa y restaura la ventana en el monitor designado
@@ -149,6 +152,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Instalador NSIS temático**: asistente con banner lateral temático, soporte multilingüe y accesos directos limpios
 
 ### 🎨 Personalización
+
 - **3 temas armónicos**: CyberFeeds (oscuro predeterminado), Gris (escala de grises sin distracciones) y Claro
 - **Interruptores modernos de la suite**: conmutadores tipo píldora interactivos con checkmarks táctiles y acentos reactivos al tema
 - **Personalización de saludos**: configura tu nombre, usa el título por defecto o déjalo vacío para saludos puros
@@ -159,6 +163,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 Estado de la redacción por idioma: todos los idiomas cubren todas las claves y pasan las comprobaciones automáticas. Las correcciones son bienvenidas.
 
 ### 💾 Gestión de datos
+
 - **Copias automáticas programadas:** copias JSON de feeds, carpetas, favoritos y configuración al iniciar, a diario, cada semana o cada mes, guardadas en la carpeta predeterminada o en cualquier carpeta y unidad que elijas; las copias antiguas rotan automáticamente
 - **Copia y restauración manual:** exporta o importa toda la configuración en un archivo JSON, o consulta, restaura y elimina cualquier copia automática desde Configuración
 - **Limpieza automática**: elimina automáticamente artículos leídos antiguos
@@ -303,16 +308,16 @@ npm run format         # Formato
 
 ## ⌨️ Atajos de teclado
 
-| Tecla | Acción | Ámbito |
-|---|---|---|
-| `Alt+Shift+R` | Mostrar/ocultar CyberFeeds | Global |
-| `Win+Arriba` | Maximizar ventana | Windows |
-| `Alt+M` | Abrir el menú Más de la barra de título | Aplicación |
-| `Alt+F` / `F3` | Buscar texto en el artículo actual | Lector de artículos |
-| `Win+Abajo` | Restaurar una ventana maximizada / minimizar una normal | Windows |
-| `Alt+F4` | Cierra la app, incluso si la X está configurada para minimizar a la bandeja | Aplicación |
-| `Intro` / `Mayús+Intro` | Coincidencia siguiente / anterior | Barra de búsqueda |
-| `Escape` | Cierra el panel o la barra de búsqueda | Aplicación |
+| Tecla                   | Acción                                                                      | Ámbito              |
+| ----------------------- | --------------------------------------------------------------------------- | ------------------- |
+| `Alt+Shift+R`           | Mostrar/ocultar CyberFeeds                                                  | Global              |
+| `Win+Arriba`            | Maximizar ventana                                                           | Windows             |
+| `Alt+M`                 | Abrir el menú Más de la barra de título                                     | Aplicación          |
+| `Alt+F` / `F3`          | Buscar texto en el artículo actual                                          | Lector de artículos |
+| `Win+Abajo`             | Restaurar una ventana maximizada / minimizar una normal                     | Windows             |
+| `Alt+F4`                | Cierra la app, incluso si la X está configurada para minimizar a la bandeja | Aplicación          |
+| `Intro` / `Mayús+Intro` | Coincidencia siguiente / anterior                                           | Barra de búsqueda   |
+| `Escape`                | Cierra el panel o la barra de búsqueda                                      | Aplicación          |
 
 Los atajos adicionales (Notificaciones, Configuración, Obtener ahora) se configuran en Configuración → Teclado.
 
@@ -355,13 +360,13 @@ Los atajos adicionales (Notificaciones, Configuración, Obtener ahora) se config
 <details>
 <summary><b>Donaciones cripto (BTC, ETH, USDT, LTC): haz clic para ver las direcciones</b></summary>
 
-| Activo | Dirección | QR |
-|---|---|---|
-| **<img src="resources/donate/btc.svg" width="18" height="18" alt="" />&nbsp;&nbsp;BTC** | <pre><code>bc1q5mxzz05nmvsheqzx7970euswta3fksxzcfzag4</code></pre> | <img src="resources/donate/qr-btc.png" width="90" height="90" alt="QR de BTC" /> |
-| **<img src="resources/donate/eth.svg" width="18" height="18" alt="" />&nbsp;&nbsp;ETH** | <pre><code>0x79b703Ec0f77493679Fcd280aF3b983E20c580B8</code></pre> | <img src="resources/donate/qr-eth.png" width="90" height="90" alt="QR de ETH" /> |
-| **<img src="resources/donate/usdt.svg" width="18" height="18" alt="" />&nbsp;&nbsp;USDT (ERC20 / BEP20)** | <pre><code>0x79b703Ec0f77493679Fcd280aF3b983E20c580B8</code></pre> | <img src="resources/donate/qr-eth.png" width="90" height="90" alt="QR de USDT" /> |
-| **<img src="resources/donate/usdt.svg" width="18" height="18" alt="" />&nbsp;&nbsp;USDT (TRC20)** | <pre><code>TSVbSk1HSyZ1NprCnAYiw56ECwXgH887mD</code></pre> | <img src="resources/donate/qr-usdt-tron.png" width="90" height="90" alt="QR de USDT TRC20" /> |
-| **<img src="resources/donate/ltc.svg" width="18" height="18" alt="" />&nbsp;&nbsp;LTC** | <pre><code>LWGnEHgcFCE2BRkzLnsdPDD8Y8ZeDK577X</code></pre> | <img src="resources/donate/qr-ltc.png" width="90" height="90" alt="QR de LTC" /> |
+| Activo                                                                                                    | Dirección                                                          | QR                                                                                            |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| **<img src="resources/donate/btc.svg" width="18" height="18" alt="" />&nbsp;&nbsp;BTC**                   | <pre><code>bc1q5mxzz05nmvsheqzx7970euswta3fksxzcfzag4</code></pre> | <img src="resources/donate/qr-btc.png" width="90" height="90" alt="QR de BTC" />              |
+| **<img src="resources/donate/eth.svg" width="18" height="18" alt="" />&nbsp;&nbsp;ETH**                   | <pre><code>0x79b703Ec0f77493679Fcd280aF3b983E20c580B8</code></pre> | <img src="resources/donate/qr-eth.png" width="90" height="90" alt="QR de ETH" />              |
+| **<img src="resources/donate/usdt.svg" width="18" height="18" alt="" />&nbsp;&nbsp;USDT (ERC20 / BEP20)** | <pre><code>0x79b703Ec0f77493679Fcd280aF3b983E20c580B8</code></pre> | <img src="resources/donate/qr-eth.png" width="90" height="90" alt="QR de USDT" />             |
+| **<img src="resources/donate/usdt.svg" width="18" height="18" alt="" />&nbsp;&nbsp;USDT (TRC20)**         | <pre><code>TSVbSk1HSyZ1NprCnAYiw56ECwXgH887mD</code></pre>         | <img src="resources/donate/qr-usdt-tron.png" width="90" height="90" alt="QR de USDT TRC20" /> |
+| **<img src="resources/donate/ltc.svg" width="18" height="18" alt="" />&nbsp;&nbsp;LTC**                   | <pre><code>LWGnEHgcFCE2BRkzLnsdPDD8Y8ZeDK577X</code></pre>         | <img src="resources/donate/qr-ltc.png" width="90" height="90" alt="QR de LTC" />              |
 
 > ⚠️ Envía solo el activo seleccionado en la red indicada. Usar la red incorrecta provocará la pérdida permanente de fondos.
 
@@ -409,16 +414,16 @@ Creado por [**CyberGems**](https://cybergems.org/es/)
 
 Más aplicaciones gratuitas, de código abierto y con la privacidad primero de [**CyberGems**](https://github.com/CyberGems):
 
-| App | Descripción |
-|:---:|---|
-| 🕐&nbsp;[**CyberClock**](https://github.com/CyberGems/CyberClock#readme) | Reloj de escritorio con analógico y digital, calendario, temporizador, cronómetro y módulo de relajación. |
-| 🚀&nbsp;[**CyberLauncher**](https://github.com/CyberGems/CyberLauncher#readme) | Lanzador de aplicaciones de Windows con esquinas calientes, programador, monitor de sistema y terminal integrada. |
-| 💻&nbsp;[**CyberManager**](https://github.com/CyberGems/CyberManager#readme) | Gestor de tareas ligero y de alto rendimiento, virtualizado y nativo de NT, una potente alternativa al Administrador de Tareas. |
-| 📝&nbsp;[**CyberNotes**](https://github.com/CyberGems/CyberNotes#readme) | App de notas centrada en la privacidad con texto enriquecido, carpetas, pestañas y almacenamiento local protegido con bcrypt. |
-| ⚡&nbsp;[**CyberPaste**](https://github.com/CyberGems/CyberPaste#readme) | Gestor de portapapeles con la privacidad primero para texto, código, imágenes, HTML y archivos. |
-| 📸&nbsp;[**CyberSnap**](https://github.com/CyberGems/CyberSnap#readme) | Suite de captura y anotación de pantalla con herramientas vectoriales, OCR de alta velocidad, grabación de pantalla y selector de color. |
-| ⭐&nbsp;[**CyberTray**](https://github.com/CyberGems/CyberTray#readme) | Lanzador de bandeja de alto rendimiento con hotspots, monitoreo de sistema, gestor de procesos y bóveda de archivos protegida con PIN. |
-| 💫&nbsp;[**CyberViewer**](https://github.com/CyberGems/CyberViewer#readme) | Visor y editor de imágenes completo diseñado para usuarios casuales y avanzados. |
-| 🛡️&nbsp;[**CyberWall**](https://github.com/CyberGems/CyberWall#readme) | Cortafuegos de Windows fácil de usar con reglas por aplicación en tiempo real gracias al motor kernel WFP. |
+|                                      App                                       | Descripción                                                                                                                              |
+| :----------------------------------------------------------------------------: | ---------------------------------------------------------------------------------------------------------------------------------------- |
+|    🕐&nbsp;[**CyberClock**](https://github.com/CyberGems/CyberClock#readme)    | Reloj de escritorio con analógico y digital, calendario, temporizador, cronómetro y módulo de relajación.                                |
+| 🚀&nbsp;[**CyberLauncher**](https://github.com/CyberGems/CyberLauncher#readme) | Lanzador de aplicaciones de Windows con esquinas calientes, programador, monitor de sistema y terminal integrada.                        |
+|  💻&nbsp;[**CyberManager**](https://github.com/CyberGems/CyberManager#readme)  | Gestor de tareas ligero y de alto rendimiento, virtualizado y nativo de NT, una potente alternativa al Administrador de Tareas.          |
+|    📝&nbsp;[**CyberNotes**](https://github.com/CyberGems/CyberNotes#readme)    | App de notas centrada en la privacidad con texto enriquecido, carpetas, pestañas y almacenamiento local protegido con bcrypt.            |
+|    ⚡&nbsp;[**CyberPaste**](https://github.com/CyberGems/CyberPaste#readme)    | Gestor de portapapeles con la privacidad primero para texto, código, imágenes, HTML y archivos.                                          |
+|     📸&nbsp;[**CyberSnap**](https://github.com/CyberGems/CyberSnap#readme)     | Suite de captura y anotación de pantalla con herramientas vectoriales, OCR de alta velocidad, grabación de pantalla y selector de color. |
+|     ⭐&nbsp;[**CyberTray**](https://github.com/CyberGems/CyberTray#readme)     | Lanzador de bandeja de alto rendimiento con hotspots, monitoreo de sistema, gestor de procesos y bóveda de archivos protegida con PIN.   |
+|   💫&nbsp;[**CyberViewer**](https://github.com/CyberGems/CyberViewer#readme)   | Visor y editor de imágenes completo diseñado para usuarios casuales y avanzados.                                                         |
+|     🛡️&nbsp;[**CyberWall**](https://github.com/CyberGems/CyberWall#readme)     | Cortafuegos de Windows fácil de usar con reglas por aplicación en tiempo real gracias al motor kernel WFP.                               |
 
 ➡️ **[Todas las aplicaciones en cybergems.org](https://cybergems.org/es/)**

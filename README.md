@@ -63,8 +63,7 @@
 
 Keeping up with the sites you actually care about usually means a dozen open tabs and a different app for every platform. CyberFeeds pulls RSS and Atom feeds, YouTube channels and playlists, and Reddit communities into one desktop library: full articles instead of truncated summaries, instant search across thousands of posts, folders, stars and read states to keep things organized, and notifications you can tune by keyword, timing and monitor. Fetching runs in worker threads over a local SQLite database, so the window stays responsive and your library stays on your PC — no account, no cloud — while automatic backups can land in any folder or drive you choose. Built with **Electron + React + TypeScript**.
 
-*Free and open source (GPLv3): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it.*
-
+_Free and open source (GPLv3): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it._
 
 - **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberFeeds does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.
 
@@ -90,21 +89,22 @@ See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cy
 
 Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds is built from the ground up for **performance and usability**: worker threads keep fetching responsive, SQLite WAL mode handles thousands of articles smoothly, and a custom notification system ensures you never miss important updates.
 
-| Need | Solution |
-|---|---|
-| Follow RSS, Atom, and Reddit | Native support for all formats + Reddit subreddits and user feeds |
-| Read full articles | Content extraction via worker threads: no truncated summaries |
-| Stay updated | Smart notifications with keyword filtering, snooze, and multi-monitor support |
-| Manage large libraries | Virtualized lists, search, star/read/unread, auto-cleanup |
-| Migrate from another reader | OPML import/export with folder structure preserved |
-| Keep your data | Local SQLite database: no cloud, no accounts, no tracking |
-| Survive a disk failure | Scheduled JSON backups to any folder or drive you choose, with automatic rotation and in-app restore |
+| Need                         | Solution                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Follow RSS, Atom, and Reddit | Native support for all formats + Reddit subreddits and user feeds                                    |
+| Read full articles           | Content extraction via worker threads: no truncated summaries                                        |
+| Stay updated                 | Smart notifications with keyword filtering, snooze, and multi-monitor support                        |
+| Manage large libraries       | Virtualized lists, search, star/read/unread, auto-cleanup                                            |
+| Migrate from another reader  | OPML import/export with folder structure preserved                                                   |
+| Keep your data               | Local SQLite database: no cloud, no accounts, no tracking                                            |
+| Survive a disk failure       | Scheduled JSON backups to any folder or drive you choose, with automatic rotation and in-app restore |
 
 ---
 
 ## ✨ Key Features
 
 ### 📰 Feed Management
+
 - **Universal Feed Support**: RSS, Atom, and XML with automatic discovery
 - **YouTube Channels**: Native channel, handle (@name), video URL, and playlist subscriptions with in-app or external browser playback and CDN thumbnails
 - **Reddit Integration**: Native subreddit and user feed support with RSS/API fallback, richer post image previews, and automatic filtering of removed posts
@@ -115,6 +115,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **Background Polling**: Configurable refresh intervals with per-feed and per-folder pause/resume
 
 ### 📖 Article Management
+
 - **Full-Content Extraction**: Fetch complete article content via worker threads
 - **Article Tabs & Session Restore**: Open articles in background or foreground tabs, switch with an interactive dropdown menu, and restore open tabs across sessions
 - **In-Article Search**: Fast in-article text search (`Ctrl+F`) with real-time match highlighting, match counter, and next/previous match cycling
@@ -128,6 +129,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **Multiple Layouts**: Three-panel, two-panel, one-panel, and horizontal-split views
 
 ### 🔔 Smart Notifications
+
 - **Unified Scan Batches**: Articles discovered during each polling cycle arrive in a single coordinated notification batch, sorted with newest articles first
 - **Custom Notification Window**: Built-in notifier with batching, action buttons, and scroll-aware pause protection
 - **Live Article Updates**: See newly fetched articles in a floating pill while keeping your place in the list
@@ -139,6 +141,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **Fullscreen Detection**: Suppress notifications during games or videos
 
 ### 🖥️ Desktop Integration
+
 - **Dynamic Titlebar Ticker**: Cycles through contextual time-of-day greetings, unread counters, sync status, active feeds, and localized date with hover-pause and click navigation
 - **System Tray**: Minimize to tray, quick actions menu, real-time recent articles submenu, suite diamond shortcut, and animation during background polling
 - **Multi-Monitor Window Memory**: Automatically remembers active display bounds and restores window to designated monitor
@@ -149,6 +152,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **Themed NSIS Installer**: Assisted setup wizard with branded side banner, multi-language support, and clean shortcuts
 
 ### 🎨 Customization
+
 - **3 Harmonious Themes**: CyberFeeds (default dark), Grayscale (clean distraction-free monochrome), and Light (Claro)
 - **Modern Suite Toggles**: Interactive pill-switch toggles with tactile checkmarks and theme-reactive accents
 - **Greeting Personalization**: Set your custom name, use the default title, or clear it for pure greetings
@@ -159,6 +163,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 Wording status per language: every language covers all keys and passes the automated checks. Corrections are welcome.
 
 ### 💾 Data Management
+
 - **Scheduled Automatic Backups**: JSON copies of feeds, folders, starred articles, and settings on startup, daily, weekly, or monthly, saved to the default folder or any folder and drive you choose; old copies rotate out automatically
 - **Manual Backup & Restore**: Export or import the whole configuration as a JSON file, or browse, restore, and delete any automatic backup from Settings
 - **Auto-Cleanup**: Automatically delete old read articles
@@ -303,16 +308,16 @@ npm run format         # Formatting
 
 ## ⌨️ Keyboard Shortcuts
 
-| Key | Action | Scope |
-|---|---|---|
-| `Alt+Shift+R` | Show/hide CyberFeeds | Global |
-| `Win+Up` | Maximize window | Windows |
-| `Alt+M` | Open the title-bar More menu | Application |
-| `Alt+F` / `F3` | Find text in current article | Article Reader |
-| `Win+Down` | Restore a maximized window / minimize a normal one | Windows |
-| `Alt+F4` | Close the app, even when the X is set to minimize to the tray | Application |
-| `Enter` / `Shift+Enter` | Next / previous search match | Find Bar |
-| `Escape` | Close panel or search bar | Application |
+| Key                     | Action                                                        | Scope          |
+| ----------------------- | ------------------------------------------------------------- | -------------- |
+| `Alt+Shift+R`           | Show/hide CyberFeeds                                          | Global         |
+| `Win+Up`                | Maximize window                                               | Windows        |
+| `Alt+M`                 | Open the title-bar More menu                                  | Application    |
+| `Alt+F` / `F3`          | Find text in current article                                  | Article Reader |
+| `Win+Down`              | Restore a maximized window / minimize a normal one            | Windows        |
+| `Alt+F4`                | Close the app, even when the X is set to minimize to the tray | Application    |
+| `Enter` / `Shift+Enter` | Next / previous search match                                  | Find Bar       |
+| `Escape`                | Close panel or search bar                                     | Application    |
 
 Additional shortcuts (Notifications, Settings, Fetch Now) are configurable in Settings → Keyboard.
 
@@ -355,13 +360,13 @@ Enjoying **CyberFeeds**? Leave a ⭐ on GitHub to support development and help o
 <details>
 <summary><b>Crypto donations (BTC, ETH, USDT, LTC): click to view addresses</b></summary>
 
-| Asset | Address | QR |
-|---|---|---|
-| **<img src="resources/donate/btc.svg" width="18" height="18" alt="" />&nbsp;&nbsp;BTC** | <pre><code>bc1q5mxzz05nmvsheqzx7970euswta3fksxzcfzag4</code></pre> | <img src="resources/donate/qr-btc.png" width="90" height="90" alt="BTC QR" /> |
-| **<img src="resources/donate/eth.svg" width="18" height="18" alt="" />&nbsp;&nbsp;ETH** | <pre><code>0x79b703Ec0f77493679Fcd280aF3b983E20c580B8</code></pre> | <img src="resources/donate/qr-eth.png" width="90" height="90" alt="ETH QR" /> |
-| **<img src="resources/donate/usdt.svg" width="18" height="18" alt="" />&nbsp;&nbsp;USDT (ERC20 / BEP20)** | <pre><code>0x79b703Ec0f77493679Fcd280aF3b983E20c580B8</code></pre> | <img src="resources/donate/qr-eth.png" width="90" height="90" alt="USDT QR" /> |
-| **<img src="resources/donate/usdt.svg" width="18" height="18" alt="" />&nbsp;&nbsp;USDT (TRC20)** | <pre><code>TSVbSk1HSyZ1NprCnAYiw56ECwXgH887mD</code></pre> | <img src="resources/donate/qr-usdt-tron.png" width="90" height="90" alt="USDT TRC20 QR" /> |
-| **<img src="resources/donate/ltc.svg" width="18" height="18" alt="" />&nbsp;&nbsp;LTC** | <pre><code>LWGnEHgcFCE2BRkzLnsdPDD8Y8ZeDK577X</code></pre> | <img src="resources/donate/qr-ltc.png" width="90" height="90" alt="LTC QR" /> |
+| Asset                                                                                                     | Address                                                            | QR                                                                                         |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| **<img src="resources/donate/btc.svg" width="18" height="18" alt="" />&nbsp;&nbsp;BTC**                   | <pre><code>bc1q5mxzz05nmvsheqzx7970euswta3fksxzcfzag4</code></pre> | <img src="resources/donate/qr-btc.png" width="90" height="90" alt="BTC QR" />              |
+| **<img src="resources/donate/eth.svg" width="18" height="18" alt="" />&nbsp;&nbsp;ETH**                   | <pre><code>0x79b703Ec0f77493679Fcd280aF3b983E20c580B8</code></pre> | <img src="resources/donate/qr-eth.png" width="90" height="90" alt="ETH QR" />              |
+| **<img src="resources/donate/usdt.svg" width="18" height="18" alt="" />&nbsp;&nbsp;USDT (ERC20 / BEP20)** | <pre><code>0x79b703Ec0f77493679Fcd280aF3b983E20c580B8</code></pre> | <img src="resources/donate/qr-eth.png" width="90" height="90" alt="USDT QR" />             |
+| **<img src="resources/donate/usdt.svg" width="18" height="18" alt="" />&nbsp;&nbsp;USDT (TRC20)**         | <pre><code>TSVbSk1HSyZ1NprCnAYiw56ECwXgH887mD</code></pre>         | <img src="resources/donate/qr-usdt-tron.png" width="90" height="90" alt="USDT TRC20 QR" /> |
+| **<img src="resources/donate/ltc.svg" width="18" height="18" alt="" />&nbsp;&nbsp;LTC**                   | <pre><code>LWGnEHgcFCE2BRkzLnsdPDD8Y8ZeDK577X</code></pre>         | <img src="resources/donate/qr-ltc.png" width="90" height="90" alt="LTC QR" />              |
 
 > ⚠️ Send only the selected asset on the indicated network. Using the wrong network will result in permanent loss of funds.
 
@@ -409,16 +414,16 @@ Made by [**CyberGems**](https://cybergems.org)
 
 More free, open-source, privacy-first apps from [**CyberGems**](https://github.com/CyberGems):
 
-| App | Description |
-|:---:|---|
-| 🕐&nbsp;[**CyberClock**](https://github.com/CyberGems/CyberClock#readme) | Desktop clock with analog & digital display, calendar, timer, stopwatch and relaxation module. |
-| 🚀&nbsp;[**CyberLauncher**](https://github.com/CyberGems/CyberLauncher#readme) | Windows application launcher with hot corners, scheduler, system monitor and integrated terminal. |
-| 💻&nbsp;[**CyberManager**](https://github.com/CyberGems/CyberManager#readme) | Lightweight, high-performance task manager, virtualized and NT-native, a powerful Task Manager alternative. |
-| 📝&nbsp;[**CyberNotes**](https://github.com/CyberGems/CyberNotes#readme) | Privacy-focused note-taking app with rich text, folders, tabs and bcrypt-protected local storage. |
-| ⚡&nbsp;[**CyberPaste**](https://github.com/CyberGems/CyberPaste#readme) | Privacy-first clipboard manager for text, code, images, HTML and files. |
-| 📸&nbsp;[**CyberSnap**](https://github.com/CyberGems/CyberSnap#readme) | Screen capture and annotation suite with vector tools, high-speed OCR, screen recording and color picker. |
-| ⭐&nbsp;[**CyberTray**](https://github.com/CyberGems/CyberTray#readme) | High-performance tray launcher with hotspots, system monitoring, process manager and PIN-protected file vault. |
-| 💫&nbsp;[**CyberViewer**](https://github.com/CyberGems/CyberViewer#readme) | Full-featured image viewer and editor engineered for casual and power users. |
-| 🛡️&nbsp;[**CyberWall**](https://github.com/CyberGems/CyberWall#readme) | User-friendly Windows firewall with real-time per-app rules powered by the WFP kernel engine. |
+|                                      App                                       | Description                                                                                                    |
+| :----------------------------------------------------------------------------: | -------------------------------------------------------------------------------------------------------------- |
+|    🕐&nbsp;[**CyberClock**](https://github.com/CyberGems/CyberClock#readme)    | Desktop clock with analog & digital display, calendar, timer, stopwatch and relaxation module.                 |
+| 🚀&nbsp;[**CyberLauncher**](https://github.com/CyberGems/CyberLauncher#readme) | Windows application launcher with hot corners, scheduler, system monitor and integrated terminal.              |
+|  💻&nbsp;[**CyberManager**](https://github.com/CyberGems/CyberManager#readme)  | Lightweight, high-performance task manager, virtualized and NT-native, a powerful Task Manager alternative.    |
+|    📝&nbsp;[**CyberNotes**](https://github.com/CyberGems/CyberNotes#readme)    | Privacy-focused note-taking app with rich text, folders, tabs and bcrypt-protected local storage.              |
+|    ⚡&nbsp;[**CyberPaste**](https://github.com/CyberGems/CyberPaste#readme)    | Privacy-first clipboard manager for text, code, images, HTML and files.                                        |
+|     📸&nbsp;[**CyberSnap**](https://github.com/CyberGems/CyberSnap#readme)     | Screen capture and annotation suite with vector tools, high-speed OCR, screen recording and color picker.      |
+|     ⭐&nbsp;[**CyberTray**](https://github.com/CyberGems/CyberTray#readme)     | High-performance tray launcher with hotspots, system monitoring, process manager and PIN-protected file vault. |
+|   💫&nbsp;[**CyberViewer**](https://github.com/CyberGems/CyberViewer#readme)   | Full-featured image viewer and editor engineered for casual and power users.                                   |
+|     🛡️&nbsp;[**CyberWall**](https://github.com/CyberGems/CyberWall#readme)     | User-friendly Windows firewall with real-time per-app rules powered by the WFP kernel engine.                  |
 
 ➡️ **[Browse all apps at cybergems.org](https://cybergems.org)**

@@ -173,10 +173,7 @@ export function scheduleTrayPinTip(delayMs = 2000): void {
   }, delayMs)
 }
 
-export function updateTrayPinTipAppearance(
-  theme: AppSettings['theme'],
-  language: string
-): void {
+export function updateTrayPinTipAppearance(theme: AppSettings['theme'], language: string): void {
   if (!trayPinWin || trayPinWin.isDestroyed()) return
   trayPinWin.webContents.send('trayPin:state', {
     language: resolveLanguage(language),

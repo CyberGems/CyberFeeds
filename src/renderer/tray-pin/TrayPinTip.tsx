@@ -73,12 +73,7 @@ export const TrayPinTip: React.FC = () => {
           <h2 id="pin-title" className="pin-title">
             {t.title}
           </h2>
-          <button
-            type="button"
-            className="pin-close"
-            aria-label={t.close}
-            onClick={dismiss}
-          >
+          <button type="button" className="pin-close" aria-label={t.close} onClick={dismiss}>
             <X size={13} />
           </button>
         </div>

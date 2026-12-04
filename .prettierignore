@@ -4,3 +4,19 @@ pnpm-lock.yaml
 LICENSE.md
 tsconfig.json
 tsconfig.*.json
+
+# Local control files and agent state. AGENTS.md is protected by the suite rules,
+# never committed and never to be rewritten by a formatter, and .zcode/ holds
+# per-session plans. `npm run format` walks the tree, so both have to be named
+# here or a formatting run would edit files that must stay as they are.
+AGENTS.md
+.zcode/
+artifacts/
+
+# Position-sensitive release files. Prettier adds a blank line after the
+# `changelog-summary:start` marker, and `validate-release-summary.mjs` reads the
+# text between the markers as the release summary, so reformatting the template
+# breaks the release notes CI drafts. The workflow around it is left alone for
+# the same reason: nothing in it is worth a formatting-only diff.
+.github/release-template.md
+.github/workflows/

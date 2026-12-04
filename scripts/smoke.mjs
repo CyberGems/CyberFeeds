@@ -129,7 +129,7 @@ if (!fs.existsSync('LICENSE')) problems.push('missing: LICENSE')
 // instead of naming one folder. It catches a build output that slipped into a
 // commit, and a tracked file whose ignore rule was added later.
 const trackedIgnored = execFileSync('git', ['ls-files', '-ci', '--exclude-standard'], {
-  encoding: 'utf8',
+  encoding: 'utf8'
 })
   .split(/\r?\n/)
   .filter(Boolean)

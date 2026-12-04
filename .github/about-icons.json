@@ -1,7 +1,5 @@
 {
-  "destinations": [
-    "resources/suite"
-  ],
+  "destinations": ["resources/suite"],
   "catalogs": [
     {
       "path": "src/renderer/src/components/AboutModal.tsx",

@@ -19,11 +19,7 @@ import { registerIpc, setAutoStart, openInConfiguredBrowser } from './ipc'
 import { initUpdater } from './updater'
 import { initNotifier, registerNotifierIpc, showNotificationsBatch } from './notifications'
 import { createTray, destroyTray, rebuildTrayMenu } from './tray'
-import {
-  registerTrayPinTipIpc,
-  scheduleTrayPinTip,
-  destroyTrayPinTip
-} from './tray-pin-tip'
+import { registerTrayPinTipIpc, scheduleTrayPinTip, destroyTrayPinTip } from './tray-pin-tip'
 import { clampWindowBounds, MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT } from './window-bounds'
 import { initAutoBackup } from './auto-backup'
 import { initLogger } from './logger'

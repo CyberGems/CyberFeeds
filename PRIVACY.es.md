@@ -8,12 +8,12 @@ Todo lo que sabe (suscripciones, artículos o estado de lectura) se queda en `%A
 
 Estas son todas las conexiones que CyberFeeds hace por su cuenta. Ninguna envía tu suscripciones, artículos o estado de lectura. Como en cualquier petición de internet, el servidor ve tu dirección IP.
 
-| Cuándo | Dónde | Para qué | Cómo desactivarlo |
-|---|---|---|---|
-| Al iniciar y según la programación de sondeo | las URLs de los feeds que subscribiste | Obtener artículos nuevos y su contenido | `pollingEnabled`; cada feed también se puede desactivar por separado |
-| Al iniciar, para feeds sin icono | `www.google.com/s2/favicons` | Obtener el icono del feed | Sin ajuste específico |
-| Con la extracción de contenido completo activada | la web del artículo y `www.youtube.com/oembed` | Mostrar el artículo completo o la vista previa del vídeo | `autoFetchFullContent` (activado por defecto) |
-| 8 segundos después de iniciar | GitHub Releases, con notas desde `api.github.com` | Consultar una versión nueva | `autoUpdate` |
+| Cuándo                                           | Dónde                                             | Para qué                                                 | Cómo desactivarlo                                                    |
+| ------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| Al iniciar y según la programación de sondeo     | las URLs de los feeds que subscribiste            | Obtener artículos nuevos y su contenido                  | `pollingEnabled`; cada feed también se puede desactivar por separado |
+| Al iniciar, para feeds sin icono                 | `www.google.com/s2/favicons`                      | Obtener el icono del feed                                | Sin ajuste específico                                                |
+| Con la extracción de contenido completo activada | la web del artículo y `www.youtube.com/oembed`    | Mostrar el artículo completo o la vista previa del vídeo | `autoFetchFullContent` (activado por defecto)                        |
+| 8 segundos después de iniciar                    | GitHub Releases, con notas desde `api.github.com` | Consultar una versión nueva                              | `autoUpdate`                                                         |
 
 La traducción usa `clients5.google.com` con `api.mymemory.translated.net` como alternativa. Las búsquedas web y la reproducción en YouTube abren sitios externos. Todo ocurre solo cuando tú lo inicias.
 
