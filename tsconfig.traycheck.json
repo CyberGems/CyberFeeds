@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.web.json",
+  "include": [
+    "src/renderer/src/env.d.ts",
+    "src/renderer/tray/**/*",
+    "src/renderer/tray-pin/**/*",
+    "src/shared/**/*"
+  ],
+  "compilerOptions": {
+    "composite": false
+  }
+}
