@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Check, ChevronUp, X } from 'lucide-react'
+import { ChevronUp, X } from 'lucide-react'
 import { getTranslations } from '../../shared/translations'
 import { htmlLang, resolveLanguage } from '../../shared/languages'
 import { applyTintVars } from '../../shared/tints'
@@ -15,7 +15,8 @@ const INITIAL_STATE: TrayPinTipState = {
 
 export const TrayPinTip: React.FC = () => {
   const [state, setState] = useState<TrayPinTipState>(INITIAL_STATE)
-  const [dontShow, setDontShow] = useState(false)
+  const [dontShow, setDontShow] = useState(true)
+  const prevAutomaticRef = useRef(INITIAL_STATE.automatic)
   const cardRef = useRef<HTMLDivElement>(null)
 
   const reportHeight = useCallback(() => {
@@ -25,19 +26,27 @@ export const TrayPinTip: React.FC = () => {
     void window.api.trayPinTip.ready(height)
   }, [])
 
+  const applyState = useCallback((next: TrayPinTipState) => {
+    setState(next)
+    if (next.automatic && !prevAutomaticRef.current) {
+      setDontShow(true)
+    }
+    prevAutomaticRef.current = next.automatic
+  }, [])
+
   useEffect(() => {
     let active = true
     const offState = window.api.trayPinTip.onState((next) => {
-      if (active) setState(next)
+      if (active) applyState(next)
     })
     void window.api.trayPinTip.getState().then((next) => {
-      if (active && next) setState(next)
+      if (active && next) applyState(next)
     })
     return () => {
       active = false
       offState()
     }
-  }, [])
+  }, [applyState])
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = state.theme || 'dark'
@@ -90,28 +99,62 @@ export const TrayPinTip: React.FC = () => {
         </p>
 
         <div className="pin-anim-stage" aria-hidden="true">
+          <div className="pin-anim-desktop-glow" />
+
           <div className="pin-overflow-flyout">
-            <span className="pin-dummy-dot" />
-            <span className="pin-dummy-dot is-ghost" />
-            <span className="pin-dummy-dot" />
-            <span className="pin-dummy-dot" />
-            <span className="pin-dummy-dot" />
+            <div className="pin-anim-tile">
+              <span className="pin-dummy-dot" />
+            </div>
+            <div className="pin-anim-tile">
+              <span className="pin-dummy-dot" />
+            </div>
+            <div className="pin-anim-tile">
+              <span className="pin-dummy-dot" />
+            </div>
+            <div className="pin-anim-tile">
+              <span className="pin-dummy-dot" />
+            </div>
+            <div className="pin-anim-tile is-source">
+              <img src={brandIconPng} alt="" draggable={false} />
+            </div>
+            <div className="pin-anim-tile">
+              <span className="pin-dummy-dot" />
+            </div>
           </div>
 
           <div className="pin-taskbar">
-            <div className="pin-tb-chevron">
+            <span className="pin-tb-chevron">
               <ChevronUp size={11} />
-            </div>
-            <div className="pin-tb-slot">
-              <div className="pin-pinned-check">
-                <Check size={8} strokeWidth={3} />
-              </div>
-            </div>
-            <div className="pin-tb-tray-icons">
-              <span className="pin-mini-bar" />
-              <span className="pin-mini-bar is-short" />
-            </div>
-            <div className="pin-tb-clock" />
+            </span>
+
+            <span className="pin-tb-slot">
+              <img src={brandIconPng} alt="" draggable={false} />
+            </span>
+
+            <span className="pin-tb-sys">
+              <svg viewBox="0 0 12 12">
+                <path
+                  d="M1.5 4.8a6.8 6.8 0 0 1 9 0M3.3 7a4.3 4.3 0 0 1 5.4 0M5.2 9.2a1.3 1.3 0 0 1 1.6 0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <span className="pin-tb-sys">
+              <svg viewBox="0 0 12 12">
+                <path d="M2 4.6h2l2.6-2.1v7L4 7.4H2z" fill="currentColor" />
+                <path
+                  d="M8.4 4.2a2.6 2.6 0 0 1 0 3.6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <span className="pin-tb-clock">14:30</span>
           </div>
 
           <div className="pin-moving-icon">
@@ -119,9 +162,12 @@ export const TrayPinTip: React.FC = () => {
           </div>
 
           <div className="pin-cursor">
-            <span className="pin-click-ring" />
-            <svg viewBox="0 0 24 24">
-              <path d="M5 3 L5 19 L9.4 14.8 L12.3 20.8 L14.5 19.7 L11.6 13.8 L17 13.8 Z" />
+            <svg viewBox="0 0 18 22">
+              <path
+                d="M2.2 1.8 14.8 11.4 9.1 12.2 11.7 18.1 9.5 19.1 6.9 13.2 2.2 16.5 Z"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
             </svg>
           </div>
         </div>
