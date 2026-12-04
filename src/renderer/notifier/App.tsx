@@ -730,11 +730,11 @@ export default function NotifierApp(): JSX.Element {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                backgroundColor: historyHovered ? 'var(--accent, #58a6ff)' : 'var(--bg-1, #161b22)',
+                backgroundColor: historyHovered ? 'var(--accent, #22d3ee)' : 'var(--bg-1, #161b22)',
                 borderColor: isLimitReached
                   ? 'var(--red, #f85149)'
                   : historyHovered
-                    ? 'var(--accent, #58a6ff)'
+                    ? 'var(--accent, #22d3ee)'
                     : 'var(--border, #30363d)',
                 color: historyHovered ? '#0d1117' : 'var(--text-primary, #e6edf3)'
               }}
@@ -761,7 +761,7 @@ export default function NotifierApp(): JSX.Element {
                       ? '#0d1117'
                       : isLimitReached
                         ? 'var(--red, #f85149)'
-                        : 'var(--accent, #58a6ff)'
+                        : 'var(--accent, #22d3ee)'
                   }}
                 >
                   {state.unseenCount}

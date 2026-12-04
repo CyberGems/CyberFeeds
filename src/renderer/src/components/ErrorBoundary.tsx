@@ -69,7 +69,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             padding: '8px 20px',
             borderRadius: 8,
             border: '1px solid var(--bg-3, #30363d)',
-            background: 'var(--accent, #58a6ff)',
+            background: 'var(--accent, #22d3ee)',
             color: '#0d1117',
             fontSize: 13,
             fontWeight: 600,

@@ -30,9 +30,11 @@ a {
   --text-primary: #e6edf3;
   --text-secondary: #8b949e;
   --text-muted: #6e7681;
-  --accent: #58a6ff;
-  --accent-hover: #79b8ff;
-  --accent-subtle: rgba(88, 166, 255, 0.12);
+  /* The default face is cyan, the family the rest of the suite uses. The
+     GitHub blue it shipped with read as a different product beside them. */
+  --accent: #22d3ee;
+  --accent-hover: #67e3f5;
+  --accent-subtle: rgba(34, 211, 238, 0.12);
   --green: #3fb950;
   --green-subtle: rgba(63, 185, 80, 0.12);
   --orange: #d29922;
@@ -65,10 +67,12 @@ a {
   --text-primary: #1a1a1a;
   --text-secondary: #5a6270;
   --text-muted: #767f8d;
-  --accent: #0078d7;
-  --accent-hover: #0063b1;
-  --accent-subtle: rgba(0, 120, 215, 0.12);
-  --accent-glow: rgba(0, 120, 215, 0.25);
+  /* The light face keeps the cyan family, darkened until it clears 4.5:1 on
+     the card: the previous Windows blue measured 3.91:1 there. */
+  --accent: #096178;
+  --accent-hover: #075668;
+  --accent-subtle: rgba(9, 97, 120, 0.12);
+  --accent-glow: rgba(9, 97, 120, 0.25);
   --green: #107c41;
   --green-subtle: rgba(16, 124, 65, 0.12);
   --orange: #ca5010;
@@ -107,13 +111,13 @@ a {
 
 [data-theme='light'] .feed-loading-orbit {
   border-top-color: var(--accent);
-  border-right-color: rgba(0, 120, 215, 0.42);
-  box-shadow: 0 0 14px rgba(0, 120, 215, 0.2);
+  border-right-color: rgba(9, 97, 120, 0.42);
+  box-shadow: 0 0 14px rgba(9, 97, 120, 0.2);
 }
 
 [data-theme='light'] .feed-loading-orbit-dot {
   background: var(--accent);
-  box-shadow: 0 0 8px rgba(0, 120, 215, 0.6);
+  box-shadow: 0 0 8px rgba(9, 97, 120, 0.6);
 }
 
 [data-theme='dark'] .reader-body {
@@ -349,8 +353,8 @@ body {
 }
 ::-webkit-scrollbar-button:single-button:vertical:decrement:active,
 ::-webkit-scrollbar-button:vertical:start:decrement:active {
-  background-color: rgba(88, 166, 255, 0.2);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1.5 4.5L5 1.5L8.5 4.5' stroke='%2358a6ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-color: rgba(34, 211, 238, 0.2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1.5 4.5L5 1.5L8.5 4.5' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 ::-webkit-scrollbar-button:single-button:vertical:increment,
@@ -371,8 +375,8 @@ body {
 }
 ::-webkit-scrollbar-button:single-button:vertical:increment:active,
 ::-webkit-scrollbar-button:vertical:end:increment:active {
-  background-color: rgba(88, 166, 255, 0.2);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1.5 1.5L5 4.5L8.5 1.5' stroke='%2358a6ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-color: rgba(34, 211, 238, 0.2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1.5 1.5L5 4.5L8.5 1.5' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 ::-webkit-scrollbar-button:horizontal {
@@ -3421,7 +3425,7 @@ mark.reader-search-match.reader-search-active {
   background: #0d1117;
 }
 .theme-swatch--dark .theme-swatch-accent {
-  background: #58a6ff;
+  background: #22d3ee;
 }
 .theme-swatch--grayscale {
   background: #18181b;
@@ -3434,7 +3438,7 @@ mark.reader-search-match.reader-search-active {
   border-color: #c4cbd8;
 }
 .theme-swatch--light .theme-swatch-accent {
-  background: #0078d7;
+  background: #096178;
 }
 
 .settings-preview-btn {
@@ -4324,7 +4328,7 @@ input[type='radio'] {
 .confirm-dialog-btn-primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  box-shadow: 0 0 12px rgba(88, 166, 255, 0.4);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
 }
 
 .confirm-dialog-btn-warning {
@@ -4385,7 +4389,7 @@ input[type='radio'] {
 .alert-dialog-btn-primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  box-shadow: 0 0 12px rgba(88, 166, 255, 0.4);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
 }
 
 .alert-dialog-btn-warning {
@@ -4648,8 +4652,8 @@ input[type='radio'] {
     transform 0.1s ease;
 }
 .clear-all-btn:hover {
-  background: var(--accent, #58a6ff);
-  border-color: var(--accent, #58a6ff);
+  background: var(--accent, #22d3ee);
+  border-color: var(--accent, #22d3ee);
   color: #0d1117;
 }
 .clear-all-btn:active {
@@ -4916,10 +4920,10 @@ input[type='radio'] {
    ════════════════════════════════════════════════════════════ */
 :root {
   --glass-blur: 10px;
-  --accent-glow: rgba(88, 166, 255, 0.4);
+  --accent-glow: rgba(34, 211, 238, 0.4);
 }
 [data-theme='light'] {
-  --accent-glow: rgba(0, 120, 215, 0.3);
+  --accent-glow: rgba(9, 97, 120, 0.3);
 }
 [data-theme='grayscale'] {
   --accent-glow: rgba(255, 255, 255, 0.3);
@@ -5947,9 +5951,9 @@ input[type='radio'] {
 }
 
 [data-theme='light'] .article-video-badge {
-  background: rgba(0, 120, 215, 0.1);
-  color: #0078d7;
-  border-color: rgba(0, 120, 215, 0.28);
+  background: rgba(9, 97, 120, 0.1);
+  color: #096178;
+  border-color: rgba(9, 97, 120, 0.28);
 }
 
 .article-thumbnail-video-tag {
@@ -6679,7 +6683,7 @@ input[type='radio'] {
   background: #161b22;
 }
 .onboarding-swatch-dark i:nth-child(3) {
-  background: #58a6ff;
+  background: #22d3ee;
 }
 .onboarding-swatch-grayscale i:nth-child(1) {
   background: #18181b;
@@ -6697,7 +6701,7 @@ input[type='radio'] {
   background: #ffffff;
 }
 .onboarding-swatch-light i:nth-child(3) {
-  background: #0969da;
+  background: #096178;
 }
 
 .onboarding-theme b {
