@@ -593,17 +593,6 @@ export function TrayMenu(): React.JSX.Element {
             onMouseEnter={() => cancelFlyoutTimers()}
             onMouseLeave={() => scheduleFlyoutClose()}
           >
-            <div className="tray-flyout-head">
-              <span className="tray-flyout-title">
-                <span className="tray-flyout-title-icon">
-                  <HelpCircle size={13} />
-                </span>
-                <span>{t.help}</span>
-              </span>
-            </div>
-
-            <div className="tray-divider" />
-
             <div className="tray-group">
               <button
                 type="button"
@@ -741,12 +730,6 @@ export function TrayMenu(): React.JSX.Element {
               onMouseLeave={() => scheduleFlyoutClose()}
             >
               <div className="tray-flyout-head">
-                <span className="tray-flyout-title">
-                  <span className="tray-flyout-title-icon">
-                    <Gem size={13} />
-                  </span>
-                  <span>{t.suite}</span>
-                </span>
                 <button
                   type="button"
                   className="tray-brand-link"

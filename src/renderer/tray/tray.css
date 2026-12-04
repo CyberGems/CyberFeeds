@@ -159,7 +159,7 @@ body {
 .tray-flyout-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   box-sizing: border-box;
   min-height: 34px;
@@ -249,6 +249,10 @@ body {
   flex-direction: column;
   gap: 2px;
   padding: 5px 6px;
+}
+
+.tray-flyout > .tray-group:first-child {
+  padding-top: 6px;
 }
 
 /* Status indicator row */
