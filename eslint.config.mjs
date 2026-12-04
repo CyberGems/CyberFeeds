@@ -43,9 +43,11 @@ export default defineConfig(
     }
   },
   // Node scripts: the TypeScript-only rules (explicit return types, no `any`)
-  // do not apply to plain .mjs helpers that are never typechecked.
+  // do not apply to plain .mjs helpers that are never typechecked. The `.mjs`
+  // test files are in the same position: node:test calls them, tsc never sees
+  // them, and a return annotation on a temp-tree helper adds nothing.
   {
-    files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs', 'tests/**/*.mjs'],
     rules: {
       '@typescript-eslint/explicit-function-return-type': 'off'
     }

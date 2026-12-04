@@ -642,7 +642,6 @@
     "maintenance": "Sistema e atualizações",
     "autoUpdates": "Notificações de atualização",
     "autoUpdatesHint": "Verifica novas versões na inicialização e avisa quando uma estiver disponível.",
-    "openFolder": "Abrir pasta de dados",
     "checkUpdates": "Verificar atualizações",
     "close": "Fechar",
     "websiteTooltip": "Visitar o site do CyberGems",
@@ -818,10 +817,8 @@
   "notifier": {
     "history": "Histórico",
     "historyTooltip": "Abrir histórico de notificações",
-    "close": "Fechar",
     "closeTooltip": "Dispensar esta notificação",
     "closeAllTooltip": "Dispensar todas as notificações",
-    "dismiss": "Dispensar",
     "dismissTooltip": "Dispensar esta notificação",
     "markRead": "Marcar como lido",
     "markReadTooltip": "Marcar como lido e dispensar",

@@ -630,7 +630,6 @@
     "maintenance": "System & Updates",
     "autoUpdates": "Update notifications",
     "autoUpdatesHint": "Checks for new versions at startup and notifies you when one is available.",
-    "openFolder": "Open data folder",
     "checkUpdates": "Check for updates",
     "close": "Close",
     "websiteTooltip": "Visit CyberGems website",
@@ -801,10 +800,8 @@
   "notifier": {
     "history": "History",
     "historyTooltip": "Open notification history",
-    "close": "Close",
     "closeTooltip": "Dismiss this notification",
     "closeAllTooltip": "Dismiss all notifications",
-    "dismiss": "Dismiss",
     "dismissTooltip": "Dismiss this notification",
     "markRead": "Mark Read",
     "markReadTooltip": "Mark as read and dismiss",

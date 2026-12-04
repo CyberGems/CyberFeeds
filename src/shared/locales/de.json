@@ -630,7 +630,6 @@
     "maintenance": "System & Updates",
     "autoUpdates": "Update-Benachrichtigungen",
     "autoUpdatesHint": "Sucht beim Start nach neuen Versionen und benachrichtigt Sie, wenn eine verfügbar ist.",
-    "openFolder": "Datenordner öffnen",
     "checkUpdates": "Nach Updates suchen",
     "close": "Schließen",
     "websiteTooltip": "CyberGems-Webseite besuchen",
@@ -801,10 +800,8 @@
   "notifier": {
     "history": "Verlauf",
     "historyTooltip": "Benachrichtigungsverlauf öffnen",
-    "close": "Schließen",
     "closeTooltip": "Diese Benachrichtigung schließen",
     "closeAllTooltip": "Alle Benachrichtigungen schließen",
-    "dismiss": "Ausblenden",
     "dismissTooltip": "Diese Benachrichtigung ausblenden",
     "markRead": "Als gelesen markieren",
     "markReadTooltip": "Als gelesen markieren und schließen",
