@@ -336,7 +336,7 @@
         "red": "Red",
         "mint": "Mint"
       },
-      "tintHint": "Changes the accent colour across both themes. Gray stays neutral.",
+      "tintHint": "Changes the accent colour in the dark and light themes. Gray keeps its neutral palette.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Three Panel",

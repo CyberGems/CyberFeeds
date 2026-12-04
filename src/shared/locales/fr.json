@@ -341,7 +341,7 @@
         "red": "Rouge",
         "mint": "Menthe"
       },
-      "tintHint": "Change la couleur d'accent dans les deux thèmes. Le gris reste neutre.",
+      "tintHint": "Change la couleur d'accent dans les thèmes sombre et clair. Le gris conserve sa palette neutre.",
       "layout": "Disposition",
       "layouts": {
         "threePanel": "Trois panneaux",

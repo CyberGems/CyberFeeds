@@ -341,7 +341,7 @@
         "red": "Vermelho",
         "mint": "Menta"
       },
-      "tintHint": "Muda a cor de destaque nos dois temas. O cinza permanece neutro.",
+      "tintHint": "Muda a cor de destaque nos temas escuro e claro. O cinza mantém a sua paleta neutra.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Três painéis",

@@ -336,7 +336,7 @@
         "red": "Rot",
         "mint": "Minze"
       },
-      "tintHint": "Ändert die Akzentfarbe in beiden Designs. Grau bleibt neutral.",
+      "tintHint": "Ändert die Akzentfarbe in den Designs Dunkel und Hell. Grau behält seine neutrale Palette.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Drei Bereiche",

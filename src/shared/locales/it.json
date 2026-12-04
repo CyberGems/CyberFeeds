@@ -341,7 +341,7 @@
         "red": "Rosso",
         "mint": "Menta"
       },
-      "tintHint": "Cambia il colore di accento in entrambi i temi. Il grigio resta neutro.",
+      "tintHint": "Cambia il colore di accento nei temi scuro e chiaro. Il grigio mantiene la sua tavolozza neutra.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Tre pannelli",

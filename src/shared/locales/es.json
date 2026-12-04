@@ -341,7 +341,7 @@
         "red": "Rojo",
         "mint": "Menta"
       },
-      "tintHint": "Cambia el color de acento en ambos temas. El gris se mantiene neutro.",
+      "tintHint": "Cambia el color de acento en los temas oscuro y claro. El gris conserva su paleta neutra.",
       "layout": "Diseño",
       "layouts": {
         "threePanel": "Tres paneles",

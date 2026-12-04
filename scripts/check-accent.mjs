@@ -173,9 +173,15 @@ for (const [file, token] of [
   )
 }
 
-// The settings panel renders one swatch per tint from the same list.
+// The settings panel renders one swatch per tint from the same list, and the
+// row is disabled on the gray face, which drops the hue on purpose.
 const panel = read('src/renderer/src/components/SettingsPanel.tsx')
 assert.match(panel, /TINTS\.map/, 'the settings panel does not render the tint list')
+assert.match(
+  panel,
+  /disabled=\{local\.theme === 'grayscale'\}/,
+  'the tint picker stays enabled on the gray face'
+)
 
 console.log(
   `Accent tints passed (${tints.length} tints, ${defaultTint.id} by default, 4.5:1 on 4 surfaces per face, boot/tray/pin in sync)`

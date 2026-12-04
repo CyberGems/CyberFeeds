@@ -3213,6 +3213,11 @@ mark.reader-search-match.reader-search-active {
   line-height: 1.45;
   margin: -4px 0 12px;
 }
+/* The shared hint pulls itself up under a card title. Below a control it has
+   to sit below it instead, with its own gap. */
+.settings-card-hint.tint-hint {
+  margin: 8px 0 0;
+}
 .muted-feeds-list {
   max-height: 220px;
   overflow-y: auto;
@@ -3458,11 +3463,21 @@ mark.reader-search-match.reader-search-active {
   align-items: center;
   justify-content: center;
 }
-.tint-option:hover {
+.tint-option:hover:not(:disabled) {
   border-color: var(--border);
 }
 .tint-option.is-active {
   border-color: var(--accent);
+}
+/* The gray face drops the hue on purpose, so the swatches would lie: every
+   one of them would paint a colour the window cannot show. The row stays
+   visible, dimmed, so the control does not appear and disappear. */
+.tint-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.tint-option:disabled .tint-swatch {
+  background: var(--text-muted);
 }
 .tint-swatch {
   width: 100%;
