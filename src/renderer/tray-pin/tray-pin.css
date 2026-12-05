@@ -95,22 +95,11 @@ body {
   gap: 10px;
 }
 
-.pin-app-badge {
+.pin-app-icon {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: var(--pin-accent-dim);
-  border: 1px solid rgba(var(--pin-accent-rgb), 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.pin-app-icon {
-  width: 22px;
-  height: 22px;
   object-fit: contain;
+  flex-shrink: 0;
 }
 
 .pin-title {

@@ -79,9 +79,7 @@ export const TrayPinTip: React.FC = () => {
     <div className="pin-root">
       <div ref={cardRef} className="pin-card" role="dialog" aria-labelledby="pin-title">
         <div className="pin-header">
-          <div className="pin-app-badge">
-            <img className="pin-app-icon" src={brandIconPng} alt="" draggable={false} />
-          </div>
+          <img className="pin-app-icon" src={brandIconPng} alt="" draggable={false} />
           <h2 id="pin-title" className="pin-title">
             {t.title}
           </h2>
