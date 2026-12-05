@@ -176,8 +176,21 @@ export const TrayPinTip: React.FC = () => {
               type="checkbox"
               checked={dontShow}
               onChange={(e) => setDontShow(e.target.checked)}
+              className="pin-check-input"
             />
-            <span>{t.dontShow}</span>
+            <span className="pin-check-box" aria-hidden="true">
+              <svg viewBox="0 0 12 12">
+                <path
+                  d="M2.5 6.2 4.8 8.5 9.5 3.8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span className="pin-check-label">{t.dontShow}</span>
           </label>
         )}
 
