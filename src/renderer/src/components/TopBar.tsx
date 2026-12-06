@@ -172,7 +172,18 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     })
 
     return items
-  }, [TimeIcon, timeOfDay, greeting, totalUnread, totalFeeds, isFetching, t, formattedDate])
+  }, [
+    TimeIcon,
+    timeOfDay,
+    greeting,
+    totalUnread,
+    totalFeeds,
+    isFetching,
+    t,
+    formattedDate,
+    locale,
+    language
+  ])
 
   const [tickerIndex, setTickerIndex] = useState(0)
   const [isTickerHovered, setIsTickerHovered] = useState(false)

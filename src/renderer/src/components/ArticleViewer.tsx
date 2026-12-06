@@ -541,6 +541,10 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     return () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current)
       if (scrollRaf.current != null) cancelAnimationFrame(scrollRaf.current)
+      // The ref is read at cleanup time on purpose: the reader body is replaced
+      // when the article changes, so a node captured when the effect ran could
+      // already be detached and the highlights would leak into the live body.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       const root = contentRef.current
       if (root) {
         const readerBody = root.querySelector('.reader-body') as HTMLElement | null
@@ -591,6 +595,11 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
         }
       })
     }
+    // `articles` stays out of the dependency list on purpose: the list refreshes on
+    // every fetch, and re-running this effect would reset the reader (full content,
+    // summary, scroll position) while the article is being read. The selection id is
+    // the real trigger; the id lookup below only avoids an extra database roundtrip.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedArticleId, settings.autoPlayYouTube])
 
   // If user turns on autoPlayYouTube while viewing a YouTube video, activate player
@@ -607,7 +616,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     if (found && found.starred !== article.starred) {
       setArticle((prev) => (prev ? { ...prev, starred: found.starred } : found))
     }
-  }, [articles])
+  }, [articles, article])
 
   const fetchFullContent = useCallback(() => {
     if (!article) return
@@ -704,6 +713,9 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     return () => {
       active = false
     }
+    // Keyed on the article id, not the object: starring or reading an article
+    // produces a new object and would trigger a needless second scrape.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [article?.id, settings.autoFetchFullContent])
 
   // Apply deferred full content when user finishes / clears their active selection
@@ -1007,6 +1019,10 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     if (searchOpen && searchQuery) {
       executeSearch(searchQuery)
     }
+    // Runs only when the rendered HTML changes, to re-apply highlights to freshly
+    // loaded content. Typing already searches on input, so depending on the query
+    // here would search twice per keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fullHtml])
 
   const scrollToTop = useCallback(() => {

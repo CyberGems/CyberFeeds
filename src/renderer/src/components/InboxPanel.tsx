@@ -25,6 +25,7 @@ export default function InboxPanel(): JSX.Element {
   // ── Incremental rendering ─────────────────────────────────────────────────
   const [visibleCount, setVisibleCount] = useState(RENDER_BATCH)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const hasArticles = articles.length > 0
 
   useEffect(() => {
     const sentinel = sentinelRef.current
@@ -40,7 +41,7 @@ export default function InboxPanel(): JSX.Element {
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [articles.length > 0])
+  }, [hasArticles])
 
   useEffect(() => {
     window.api.getTodayArticles().then((data: Article[]) => {

@@ -170,16 +170,22 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
 
   const totalStarred = unreadCounts['starred'] || 0
 
-  const toggleFolder = useCallback((id: string) => {
-    setCollapsed((prev) => {
-      const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
-      return next
-    })
-  }, [])
+  const toggleFolder = useCallback(
+    (id: string) => {
+      setCollapsed((prev) => {
+        const next = new Set(prev)
+        next.has(id) ? next.delete(id) : next.add(id)
+        return next
+      })
+    },
+    [setCollapsed]
+  )
 
-  const expandAll = useCallback(() => setCollapsed(new Set()), [])
-  const collapseAll = useCallback(() => setCollapsed(new Set(folders.map((f) => f.id))), [folders])
+  const expandAll = useCallback(() => setCollapsed(new Set()), [setCollapsed])
+  const collapseAll = useCallback(
+    () => setCollapsed(new Set(folders.map((f) => f.id))),
+    [folders, setCollapsed]
+  )
 
   const toggleAll = useCallback(() => {
     if (collapsed.size > 0) expandAll()

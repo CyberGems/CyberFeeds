@@ -116,8 +116,6 @@ export default function Tooltip({
             }
     }
     setPos({ left, top, arrow })
-    // Nota: no dependemos de `label` para evitar recálculos en bucle.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anchor, placement])
 
   // Ocultar al hacer scroll para que el tooltip no quede "flotando".

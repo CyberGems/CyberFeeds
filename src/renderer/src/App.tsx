@@ -208,7 +208,7 @@ export default function App(): JSX.Element {
         }
       })
       .catch(() => {})
-  }, [])
+  }, [load, loadAll, loadSettings])
 
   useEffect(() => {
     let active = true

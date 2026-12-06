@@ -64,6 +64,9 @@ function formatDate(ts: number, t: TranslationCatalog): string {
 }
 
 /** Feed favicon with graceful letter-avatar fallback */
+const MAX_ATTEMPTS = 5
+const BACKOFF_MS = [10_000, 30_000, 90_000, 180_000, 300_000] // 10s/30s/1.5m/3m/5m
+
 const FeedFavicon = memo(function FeedFavicon({
   icon,
   title,
@@ -79,9 +82,6 @@ const FeedFavicon = memo(function FeedFavicon({
   const [retryToken, setRetryToken] = React.useState(0)
 
   const retryTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const MAX_ATTEMPTS = 5
-  const BACKOFF_MS = [10_000, 30_000, 90_000, 180_000, 300_000] // 10s/30s/1.5m/3m/5m
 
   React.useEffect(() => {
     // Reset when icon changes
@@ -2147,7 +2147,7 @@ const ArticleItem = memo(
         e.stopPropagation()
         starArticle(article.id, !article.starred)
       },
-      [article.id, article.starred]
+      [article.id, article.starred, starArticle]
     )
 
     const absoluteTime = new Date(article.pubDate).toLocaleString(locale, {
@@ -2156,8 +2156,8 @@ const ArticleItem = memo(
     })
     const dateTooltipLabel = t.notifier.receivedAt.replace('{time}', absoluteTime)
 
-    const priorityKeywords = settings.filters?.priorityKeywords ?? []
     const isPriority = React.useMemo(() => {
+      const priorityKeywords = settings.filters?.priorityKeywords ?? []
       if (priorityKeywords.length === 0) return false
       const title = normalizeSearchText(article.title)
       const snippet = normalizeSearchText(article.snippet)
@@ -2165,12 +2165,12 @@ const ArticleItem = memo(
         const k = normalizeSearchText(kw.trim())
         return k && (title.includes(k) || snippet.includes(k))
       })
-    }, [priorityKeywords, article.title, article.snippet])
+    }, [settings.filters?.priorityKeywords, article.title, article.snippet])
 
     const hasVideo = React.useMemo(() => {
       if (typeof article.hasVideo === 'number') return article.hasVideo === 1
       return articleHasVideo(article)
-    }, [article.hasVideo, article.link, article.content, article.snippet])
+    }, [article])
 
     return (
       <div
