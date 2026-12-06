@@ -883,7 +883,7 @@ export function registerIpc(): void {
   ipcMain.handle('opml:export', async (event) => {
     const win = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
     const result = await dialog.showSaveDialog(win!, {
-      defaultPath: 'cybersfeeds-export.opml',
+      defaultPath: 'cyberfeeds-export.opml',
       filters: [{ name: 'OPML', extensions: ['opml'] }]
     })
     if (result.canceled || !result.filePath) return { canceled: true }
@@ -988,7 +988,7 @@ export function registerIpc(): void {
     const win = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
     const result = await dialog.showSaveDialog(win!, {
       title: 'Export Global Backup',
-      defaultPath: 'cybersfeeds-backup.json',
+      defaultPath: 'cyberfeeds-backup.json',
       filters: [{ name: 'JSON', extensions: ['json'] }]
     })
     if (result.canceled || !result.filePath) return { canceled: true }
