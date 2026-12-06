@@ -867,6 +867,16 @@
     "historyFullBadge_many": "{count} / {limit} MAX"
   },
   "mainProcess": {
+    "dialogs": {
+      "selectBrowser": "Seleziona l'eseguibile del browser",
+      "executables": "Eseguibili",
+      "allFiles": "Tutti i file",
+      "audioFiles": "File audio",
+      "exportBackup": "Esporta backup globale",
+      "importBackup": "Importa backup globale",
+      "selectBackupFolder": "Seleziona cartella di backup",
+      "selectNotificationSound": "Seleziona suono di notifica"
+    },
     "tray": {
       "statusVisible": "Visibile",
       "statusMinimized": "Ridotto a icona",

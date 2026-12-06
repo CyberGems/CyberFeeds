@@ -848,6 +848,16 @@
     "historyFullBadge_other": "{count} / {limit} MAX"
   },
   "mainProcess": {
+    "dialogs": {
+      "selectBrowser": "Browser-Programm auswählen",
+      "executables": "Programme",
+      "allFiles": "Alle Dateien",
+      "audioFiles": "Audiodateien",
+      "exportBackup": "Globale Sicherung exportieren",
+      "importBackup": "Globale Sicherung importieren",
+      "selectBackupFolder": "Sicherungsordner auswählen",
+      "selectNotificationSound": "Benachrichtigungston auswählen"
+    },
     "tray": {
       "statusVisible": "Sichtbar",
       "statusMinimized": "Minimiert",

@@ -34,7 +34,7 @@ import {
   getResolvedBackupDirectory,
   rescheduleAutoBackup
 } from './auto-backup'
-import { getTranslations } from '../shared/translations'
+import { getTranslations, type TranslationCatalog } from '../shared/translations'
 import { normalizeTintId } from '../shared/tints'
 import {
   DEFAULT_LANGUAGE,
@@ -306,6 +306,12 @@ async function resolveArticleThumbnail(
   const { thumbnail } = await extractContent(url.href, true)
   if (thumbnail && db.fillArticleThumbnail(id, thumbnail)) return { id, thumbnail }
   return undefined
+}
+
+// Native dialogs are drawn by Windows, so their titles and filter names have to
+// come from the catalog instead of being written inline in English.
+function dialogText(): TranslationCatalog['mainProcess']['dialogs'] {
+  return getTranslations(resolveLanguage(db.getSettings().language)).mainProcess.dialogs
 }
 
 export function registerIpc(): void {
@@ -907,11 +913,12 @@ export function registerIpc(): void {
 
   ipcMain.handle('app:pickBrowser', async () => {
     const win = BrowserWindow.getAllWindows()[0]
+    const t = dialogText()
     const result = await dialog.showOpenDialog(win!, {
-      title: 'Select browser executable',
+      title: t.selectBrowser,
       filters: [
-        { name: 'Executables', extensions: ['exe'] },
-        { name: 'All Files', extensions: ['*'] }
+        { name: t.executables, extensions: ['exe'] },
+        { name: t.allFiles, extensions: ['*'] }
       ],
       properties: ['openFile']
     })
@@ -987,7 +994,7 @@ export function registerIpc(): void {
   ipcMain.handle('app:exportBackup', async (event) => {
     const win = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
     const result = await dialog.showSaveDialog(win!, {
-      title: 'Export Global Backup',
+      title: dialogText().exportBackup,
       defaultPath: 'cyberfeeds-backup.json',
       filters: [{ name: 'JSON', extensions: ['json'] }]
     })
@@ -1000,7 +1007,7 @@ export function registerIpc(): void {
   ipcMain.handle('app:importBackup', async (event) => {
     const win = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
     const result = await dialog.showOpenDialog(win!, {
-      title: 'Import Global Backup',
+      title: dialogText().importBackup,
       filters: [{ name: 'JSON', extensions: ['json'] }],
       properties: ['openFile']
     })
@@ -1027,7 +1034,7 @@ export function registerIpc(): void {
   ipcMain.handle('autoBackup:pickFolder', async (event) => {
     const win = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
     const result = await dialog.showOpenDialog(win!, {
-      title: 'Select Backup Folder',
+      title: dialogText().selectBackupFolder,
       properties: ['openDirectory', 'createDirectory']
     })
     if (result.canceled || result.filePaths.length === 0) return null
@@ -1052,9 +1059,10 @@ export function registerIpc(): void {
   ipcMain.handle('notifications:pickSoundFile', async () => {
     const { BrowserWindow } = await import('electron')
     const win = BrowserWindow.getFocusedWindow()
+    const t = dialogText()
     const result = await dialog.showOpenDialog(win!, {
-      title: 'Select Notification Sound',
-      filters: [{ name: 'Audio Files', extensions: ['wav', 'mp3', 'ogg'] }],
+      title: t.selectNotificationSound,
+      filters: [{ name: t.audioFiles, extensions: ['wav', 'mp3', 'ogg'] }],
       properties: ['openFile']
     })
     if (result.canceled || result.filePaths.length === 0) return null
