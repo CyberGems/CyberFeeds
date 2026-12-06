@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync, rmSync, rmdirSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, rmSync, rmdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -448,5 +448,26 @@ test('only accepts the complete set of manifests for one CyberFeeds version', ()
   } finally {
     for (const name of [...names, 'extra.yaml']) rmSync(join(directory, name), { force: true })
     rmdirSync(directory)
+  }
+})
+
+test('release templates keep the markers the workflow replaces', () => {
+  const templates = {
+    'winget-version.yaml': ['{{VERSION}}'],
+    'winget-locale.yaml': ['{{VERSION}}', '{{TAG}}'],
+    'winget-installer.yaml': ['{{VERSION}}', '{{TAG}}', '{{INSTALLER_HASH}}']
+  }
+  const hash = 'a'.repeat(64)
+
+  for (const [name, markers] of Object.entries(templates)) {
+    const source = readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8')
+    for (const marker of markers) {
+      assert.ok(source.includes(marker), `${name} must keep the literal ${marker} marker`)
+    }
+    const rendered = source
+      .replaceAll('{{VERSION}}', '1.33.0')
+      .replaceAll('{{TAG}}', 'v1.33.0')
+      .replaceAll('{{INSTALLER_HASH}}', hash)
+    assert.equal(rendered.includes('{{'), false, `${name} renders with a marker left behind`)
   }
 })

@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 PackageIdentifier: CyberGems.CyberFeeds
-PackageVersion: { { VERSION } }
+PackageVersion: {{VERSION}}
 PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberFeeds

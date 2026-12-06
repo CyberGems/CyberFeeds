@@ -20,3 +20,9 @@ artifacts/
 # the same reason: nothing in it is worth a formatting-only diff.
 .github/release-template.md
 .github/workflows/
+
+# winget manifest templates carry `{{VERSION}}`, `{{TAG}}` and
+# `{{INSTALLER_HASH}}` markers that the release workflow replaces by exact
+# string match. Prettier rewrites `{{VERSION}}` as `{ { VERSION } }`, which no
+# longer matches, so the published manifests would keep the literal marker.
+winget-*.yaml
