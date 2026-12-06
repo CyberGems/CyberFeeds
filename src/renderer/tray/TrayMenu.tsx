@@ -758,9 +758,8 @@ export function TrayMenu(): React.JSX.Element {
                     <span className="tray-suite-copy">
                       <span className="tray-suite-name">{app.name}</span>
                       <span className="tray-suite-short">
-                        {catalog.suiteAppShort[
-                          app.slug as keyof typeof catalog.suiteAppShort
-                        ] ?? app.name}
+                        {catalog.suiteAppShort[app.slug as keyof typeof catalog.suiteAppShort] ??
+                          app.name}
                       </span>
                     </span>
                   </button>

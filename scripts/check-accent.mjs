@@ -48,11 +48,21 @@ const hue = (hex) => {
 /** The tint list, as written in the module the app imports. */
 const tintsSource = read('src/shared/tints.ts')
 const tints = []
-const entry = /id:\s*'([a-z]+)',\s*dark:\s*'(#[0-9a-fA-F]{6})',\s*darkHover:\s*'(#[0-9a-fA-F]{6})',\s*light:\s*'(#[0-9a-fA-F]{6})',\s*lightHover:\s*'(#[0-9a-fA-F]{6})'/g
+const entry =
+  /id:\s*'([a-z]+)',\s*dark:\s*'(#[0-9a-fA-F]{6})',\s*darkHover:\s*'(#[0-9a-fA-F]{6})',\s*light:\s*'(#[0-9a-fA-F]{6})',\s*lightHover:\s*'(#[0-9a-fA-F]{6})'/g
 for (const match of tintsSource.matchAll(entry)) {
-  tints.push({ id: match[1], dark: match[2], darkHover: match[3], light: match[4], lightHover: match[5] })
+  tints.push({
+    id: match[1],
+    dark: match[2],
+    darkHover: match[3],
+    light: match[4],
+    lightHover: match[5]
+  })
 }
-assert.ok(tints.length >= 8, `expected at least 8 tints in src/shared/tints.ts, found ${tints.length}`)
+assert.ok(
+  tints.length >= 8,
+  `expected at least 8 tints in src/shared/tints.ts, found ${tints.length}`
+)
 assert.match(tintsSource, /DEFAULT_TINT:\s*TintId\s*=\s*'cyan'/, 'the default tint is not cyan')
 
 const css = read('src/renderer/src/styles/global.css')
@@ -162,9 +172,9 @@ for (const [file, token] of [
     defaultTint.dark.toLowerCase(),
     `${file} paints ${dark[1]} instead of the default dark tint`
   )
-  const light = new RegExp(
-    `\\[data-theme='light'\\][\\s\\S]*?${token}:\\s*(#[0-9a-fA-F]{6})`
-  ).exec(source)
+  const light = new RegExp(`\\[data-theme='light'\\][\\s\\S]*?${token}:\\s*(#[0-9a-fA-F]{6})`).exec(
+    source
+  )
   assert.ok(light, `${file} has no light ${token}`)
   assert.equal(
     light[1].toLowerCase(),
@@ -194,16 +204,13 @@ console.log(
 for (const [selector, block] of [
   [':root', darkBlock],
   ["[data-theme='light']", lightBlock],
-  ["[data-theme='grayscale']", blockOf("[data-theme='grayscale']")],
+  ["[data-theme='grayscale']", blockOf("[data-theme='grayscale']")]
 ]) {
   const decl = /--text-muted:\s*(#[0-9a-fA-F]{6})/.exec(block)
   assert.ok(decl, `${selector} has no --text-muted`)
   for (const { name, hex } of surfacesOf(block, selector)) {
     const ratio = contrast(decl[1], hex)
-    assert.ok(
-      ratio >= 4.5,
-      `${selector} muted text is ${ratio.toFixed(2)}:1 on --${name} (${hex})`
-    )
+    assert.ok(ratio >= 4.5, `${selector} muted text is ${ratio.toFixed(2)}:1 on --${name} (${hex})`)
   }
 }
 
@@ -212,7 +219,7 @@ for (const [selector, block] of [
 for (const [selector, block] of [
   [':root', darkBlock],
   ["[data-theme='light']", lightBlock],
-  ["[data-theme='grayscale']", blockOf("[data-theme='grayscale']")],
+  ["[data-theme='grayscale']", blockOf("[data-theme='grayscale']")]
 ]) {
   // On the tinted faces the subtle pair is the same hue at low alpha, so a base
   // that moves without it leaves two greens on one screen. The gray face is
