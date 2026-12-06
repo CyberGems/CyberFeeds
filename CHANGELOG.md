@@ -2,6 +2,26 @@
 
 All notable changes to CyberFeeds are documented here.
 
+## [1.34.0] - 2026-12-06
+
+### 🇺🇸 English
+
+- Rename the local database to `CyberFeeds.db`, migrating an existing `cybersfeeds.db` in place together with its WAL and SHM files, so subscriptions, articles and reading state survive the change. If the rename fails, the app keeps the old name instead of starting empty.
+- Use corrected default names when exporting: `cyberfeeds-export.opml` for OPML and `cyberfeeds-backup.json` for the global backup.
+- Move the application identifier to `com.cybergems.cyberfeeds`, matching the rest of the suite. Existing installations are not upgraded in place: uninstall the previous version once before installing this one.
+- Localize the native dialogs: the browser picker, the backup export and import, the backup folder picker and the notification sound picker now follow the chosen language, including their file-type filters.
+- Add Dogecoin to the donation table in both READMEs.
+- Declare `GPL-3.0-only` in the winget manifest, matching the repository license.
+
+### 🇪🇸 Español
+
+- Renombra la base de datos local a `CyberFeeds.db` y migra en el sitio un `cybersfeeds.db` existente junto con sus archivos WAL y SHM, para que las suscripciones, los artículos y el estado de lectura sobrevivan al cambio. Si el renombrado falla, la aplicación mantiene el nombre antiguo en lugar de arrancar vacía.
+- Usa nombres por defecto corregidos al exportar: `cyberfeeds-export.opml` para OPML y `cyberfeeds-backup.json` para la copia global.
+- Mueve el identificador de la aplicación a `com.cybergems.cyberfeeds`, en línea con el resto de la suite. Las instalaciones existentes no se actualizan encima: desinstala una vez la versión anterior antes de instalar esta.
+- Traduce los diálogos nativos: el selector de navegador, la exportación e importación de copias, el selector de carpeta de copias y el de sonido de notificación siguen ahora el idioma elegido, incluidos sus filtros de tipo de archivo.
+- Añade Dogecoin a la tabla de donaciones en ambos README.
+- Declara `GPL-3.0-only` en el manifiesto de winget, en línea con la licencia del repositorio.
+
 ## [1.33.0] - 2026-12-05
 
 ### 🇺🇸 English
