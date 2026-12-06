@@ -2,6 +2,32 @@
 
 All notable changes to CyberFeeds are documented here.
 
+## [1.33.0] - 2026-12-05
+
+### 🇺🇸 English
+
+- Ship the entire interface in six languages: English, Spanish, German, French, Italian and Portuguese (Brazil). Every string is read from a per-language catalog, plurals follow each language's own rules, and Settings offers a language picker.
+- Offer the same six languages in a selection dialog before the Windows installer starts.
+- Add eight accent tints, cyan by default, applied to both the dark and the pale faces. Each tint is measured at 4.5:1 or better on every surface.
+- Add an animated tip that explains how to pin the app to the taskbar or to the Windows 10 tray icon list, with a don't-show-again option.
+- Standardize titlebar and window gestures: Win+Up maximizes only, Win+Down restores or minimizes, Alt+F4 always closes the window, and the Minimize shortcut chip hides while the window is maximized.
+- Expose update notifications as a setting, so automatic notices can be turned off while manual downloads and installs stay actionable. The floating notice now carries the whole update flow.
+- Truncate the tray tooltip with an ellipsis at 63 characters.
+- Raise the muted and semantic colours to readable levels across the dark, gray and light faces.
+- Publish `SHA256SUMS.txt` with every release so downloads can be verified without copying hashes from the release page.
+
+### 🇪🇸 Español
+
+- Toda la interfaz llega en seis idiomas: inglés, español, alemán, francés, italiano y portugués (Brasil). Cada texto se lee de un catálogo por idioma, los plurales siguen las reglas de cada lengua y la configuración ofrece un selector de idioma.
+- El instalador de Windows ofrece esos mismos seis idiomas en un diálogo de selección antes de comenzar.
+- Añade ocho tintes de acento, cian por defecto, aplicados tanto a la cara oscura como a la clara. Cada tinte se mide en 4.5:1 o mejor sobre todas las superficies.
+- Añade un consejo animado que explica cómo anclar la aplicación a la barra de tareas o a la lista de iconos de la bandeja de Windows 10, con la opción de no volver a mostrarlo.
+- Estandariza los gestos de la barra de título y de la ventana: Win+Arriba solo maximiza, Win+Abajo restaura o minimiza, Alt+F4 siempre cierra la ventana y el atajo de Minimizar se oculta mientras la ventana está maximizada.
+- Expone las notificaciones de actualización como ajuste, de modo que los avisos automáticos puedan desactivarse mientras las descargas e instalaciones manuales siguen disponibles. El aviso flotante concentra ahora todo el flujo de actualización.
+- Recorta el tooltip de la bandeja con puntos suspensivos a 63 caracteres.
+- Eleva los colores atenuados y semánticos a niveles legibles en las caras oscura, gris y clara.
+- Publica `SHA256SUMS.txt` con cada versión para verificar las descargas sin copiar hashes de la página de la versión.
+
 ## [1.32.4] - 2026-11-19
 
 ### 🇺🇸 English

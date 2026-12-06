@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Eliminates system tray menu flicker on repeated opens and position jumps when switching between mixed-DPI monitors using a fresh prewarmed tray window with two-step reveal, aligns the flyout gap to 4px, and adds Exit to the titlebar More menu.
+Speaks six languages end to end, from the interface to the installer, adds eight accent tints with cyan as the default, introduces an animated tray-pinning guide, and gives update notices their own setting.
 <!-- changelog-summary:end -->
 
 > **New to CyberFeeds?** A local-first RSS and Atom reader designed for speed, privacy, and focused desktop reading.
@@ -18,15 +18,21 @@ Eliminates system tray menu flicker on repeated opens and position jumps when sw
 
 ### ✨ Key Features & Highlights
 
-- 🪟 **Flicker-free multi-monitor tray menu**: Replaced window hide/reuse with a fresh prewarmed tray window and two-step transparent reveal so repeated clicks and mixed-DPI monitor switches open cleanly with a `4px` flyout gap.
-- 🚪 **Exit from the titlebar menu**: Added an `Exit CyberFeeds` item to the titlebar More menu for quick full shutdown without using the system tray.
+- 🌍 **Six languages, interface and installer**: English, Spanish, German, French, Italian and Portuguese (Brazil) now cover every label, message and tooltip, with plurals that follow each language and a language picker in Settings. The Windows installer offers the same six languages before it starts.
+- 🎨 **Eight accent tints**: cyan, pink, green, orange, violet, blue, red and mint, with cyan as the default. Each one repaints the dark and the pale faces and is measured at 4.5:1 or better on every surface.
+- 📌 **Tray-pinning guide**: an animated tip shows how to pin the app to the taskbar or to the Windows 10 tray icon list, and can be dismissed for good.
+- 🪟 **Predictable window gestures**: Win+Up maximizes only, Win+Down restores or minimizes, Alt+F4 always closes, and the Minimize shortcut chip hides while the window is maximized.
+- 🔔 **Update notices you control**: automatic update notices are now a setting, manual downloads stay actionable when they are off, and the floating notice carries the whole update flow.
+- 🧰 **Tidier tray tooltip**: the tooltip is truncated with an ellipsis at 63 characters instead of growing without a limit.
+- 👁️ **Readable colours**: muted and semantic tones were raised to legible levels across the dark, gray and light faces.
+- 🔐 **Verifiable downloads**: every release now ships `SHA256SUMS.txt` next to the installer and the portable build.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Elimina el parpadeo del menú de bandeja en aperturas repetidas y los saltos de posición al cambiar entre monitores con DPI mixto mediante una ventana precalentada con revelado en dos pasos, ajusta el espacio de flyouts a 4px y añade Salir al menú Más.
+Habla seis idiomas de principio a fin, de la interfaz al instalador, añade ocho tintes de acento con cian por defecto, incluye una guía animada para anclar en la bandeja y da a los avisos de actualización su propio ajuste.
 
 > **¿Nuevo en CyberFeeds?** Un lector de RSS y Atom local-first diseñado para la velocidad, la privacidad y una lectura de escritorio enfocada.
 
@@ -34,8 +40,14 @@ Elimina el parpadeo del menú de bandeja en aperturas repetidas y los saltos de 
 
 ### ✨ Novedades destacadas
 
-- 🪟 **Menú de bandeja sin parpadeos en multimonitor**: Se reemplazó la reutilización tras ocultar por una ventana precalentada con revelado transparente en dos pasos para abrir sin parpadeos ni saltos entre monitores con DPI mixto y con un espacio de `4px` entre flyouts.
-- 🚪 **Opción Salir en la barra de título**: Se agregó `Salir de CyberFeeds` al menú Más de la barra de título para cerrar la aplicación por completo sin pasar por la bandeja del sistema.
+- 🌍 **Seis idiomas, interfaz e instalador**: inglés, español, alemán, francés, italiano y portugués (Brasil) cubren ya cada etiqueta, mensaje y tooltip, con plurales que siguen cada lengua y un selector de idioma en la configuración. El instalador de Windows ofrece esos mismos seis idiomas antes de comenzar.
+- 🎨 **Ocho tintes de acento**: cian, rosa, verde, naranja, violeta, azul, rojo y menta, con cian por defecto. Cada uno repinta la cara oscura y la clara y se mide en 4.5:1 o mejor sobre todas las superficies.
+- 📌 **Guía para anclar en la bandeja**: un consejo animado muestra cómo anclar la aplicación a la barra de tareas o a la lista de iconos de la bandeja de Windows 10, y puede descartarse de forma permanente.
+- 🪟 **Gestos de ventana predecibles**: Win+Arriba solo maximiza, Win+Abajo restaura o minimiza, Alt+F4 siempre cierra y el atajo de Minimizar se oculta mientras la ventana está maximizada.
+- 🔔 **Avisos de actualización bajo tu control**: los avisos automáticos son ahora un ajuste, las descargas manuales siguen disponibles cuando están desactivados y el aviso flotante concentra todo el flujo de actualización.
+- 🧰 **Tooltip de bandeja más ordenado**: el tooltip se recorta con puntos suspensivos a 63 caracteres en lugar de crecer sin límite.
+- 👁️ **Colores legibles**: los tonos atenuados y semánticos se elevaron a niveles legibles en las caras oscura, gris y clara.
+- 🔐 **Descargas verificables**: cada versión incluye ahora `SHA256SUMS.txt` junto al instalador y a la versión portable.
 
 ### ℹ️ Antes de instalar
 
