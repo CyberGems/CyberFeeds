@@ -6,9 +6,10 @@ CyberFeeds is developed with the help of frontier AI coding assistants.
 Architecture, design decisions, code review, testing and releases are
 carried out by the maintainer. AI output is treated as a draft: every change
 is read, verified and committed deliberately. Commit messages intentionally
-carry no automated AI signatures. Automated checks (builds, tests and
-repository conventions) run in CI on every push; they complement, not
-replace, human review.
+carry no automated AI signatures. Automated checks (lint, type checks, tests,
+localization and repository conventions) run in CI on every push; installers
+are built when a version tag is pushed. They complement, not replace, human
+review.
 
 This statement is about how the software is built. CyberFeeds itself ships no
 AI features: it makes no model calls at runtime.

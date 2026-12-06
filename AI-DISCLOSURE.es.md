@@ -7,8 +7,9 @@ vanguardia. La arquitectura, las decisiones de diseño, la revisión del código
 las pruebas y los lanzamientos los realiza el mantenedor. La salida de la IA
 se trata como un borrador: cada cambio se lee, se verifica y se commitea de
 forma deliberada. Los mensajes de commit no incluyen firmas automáticas de IA,
-por diseño. Las comprobaciones automatizadas (compilaciones, pruebas y
-convenciones del repositorio) se ejecutan en CI en cada push; complementan,
+por diseño. Las comprobaciones automatizadas (lint, tipos, pruebas,
+localización y convenciones del repositorio) se ejecutan en CI en cada push;
+los instaladores se compilan al publicar una etiqueta de versión. Complementan,
 pero no sustituyen, la revisión humana.
 
 Esta declaración trata de cómo se construye el software. CyberFeeds no incluye

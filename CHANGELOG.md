@@ -12,6 +12,7 @@ All notable changes to CyberFeeds are documented here.
 - Localize the native dialogs: the browser picker, the backup export and import, the backup folder picker and the notification sound picker now follow the chosen language, including their file-type filters.
 - Add Dogecoin to the donation table in both READMEs.
 - Declare `GPL-3.0-only` in the winget manifest, matching the repository license.
+- Show monitor names and dimensions in Settings from the selected language instead of fixed English labels.
 
 ### 🇪🇸 Español
 
@@ -21,6 +22,7 @@ All notable changes to CyberFeeds are documented here.
 - Traduce los diálogos nativos: el selector de navegador, la exportación e importación de copias, el selector de carpeta de copias y el de sonido de notificación siguen ahora el idioma elegido, incluidos sus filtros de tipo de archivo.
 - Añade Dogecoin a la tabla de donaciones en ambos README.
 - Declara `GPL-3.0-only` en el manifiesto de winget, en línea con la licencia del repositorio.
+- Muestra los nombres y las dimensiones de los monitores en Ajustes en el idioma elegido, en lugar de etiquetas fijas en inglés.
 
 ## [1.33.0] - 2026-12-05
 

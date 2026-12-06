@@ -12,7 +12,7 @@
 Renames its local database to a correctly spelled file and migrates existing data in place, fixes the default names offered when exporting, and adopts the suite's installer identity, which asks testers to reinstall once.
 <!-- changelog-summary:end -->
 
-> **New to CyberFeeds?** A local-first RSS and Atom reader designed for speed, privacy, and focused desktop reading.
+> **New to CyberFeeds?** A local-first RSS, Atom, YouTube and Reddit reader designed for speed, privacy, and focused desktop reading.
 
 ---
 
@@ -30,7 +30,7 @@ Renames its local database to a correctly spelled file and migrates existing dat
 
 Renombra su base de datos local con la ortografía correcta y migra los datos existentes en el sitio, corrige los nombres por defecto al exportar y adopta la identidad de instalador de la suite, así que los testers tienen que reinstalar una vez.
 
-> **¿Nuevo en CyberFeeds?** Un lector de RSS y Atom local-first diseñado para la velocidad, la privacidad y una lectura de escritorio enfocada.
+> **¿Nuevo en CyberFeeds?** Un lector local-first de RSS, Atom, YouTube y Reddit diseñado para la velocidad, la privacidad y una lectura de escritorio enfocada.
 
 ---
 

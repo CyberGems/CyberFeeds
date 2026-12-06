@@ -31,7 +31,7 @@
 
 ---
 
-## 📑 Table of Contents
+## 📑 Índice
 
 - [👋 Introducción](#-introducción)
 - [🖼️ Capturas](#️-capturas)
@@ -48,7 +48,7 @@
 - [🔗 Ver también](#-ver-también)
 
 <details>
-<summary><strong>🔗 Related links (outside this README)</strong></summary>
+<summary><strong>🔗 Enlaces relacionados (fuera de este README)</strong></summary>
 
 - 🌐 [CyberFeeds en la web](https://cybergems.org/es/apps/cyberfeeds/) — resumen, descarga y guía de SmartScreen
 - 📚 [Documentación y FAQ — Wiki](https://github.com/CyberGems/CyberFeeds/wiki/Home-es) — solución de problemas y guías detalladas
@@ -163,7 +163,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Preferencias de lectura**: tamaño de fuente, interlineado, ancho máximo y conmutador de reproducción de YouTube en la app
 - **6 idiomas**: inglés, español, alemán, francés, italiano y portugués (Brasil), con detección automática del idioma del sistema
 
-Estado de la redacción por idioma: todos los idiomas cubren todas las claves y pasan las comprobaciones automáticas. Las correcciones son bienvenidas.
+La redacción en alemán, francés, italiano y portugués (Brasil) aún no ha sido revisada por un hablante nativo. Las correcciones son bienvenidas.
 
 ### 💾 Gestión de datos
 
@@ -181,7 +181,7 @@ Estado de la redacción por idioma: todos los idiomas cubren todas las claves y 
 1. Descarga el instalador más reciente desde [Releases](https://github.com/CyberGems/CyberFeeds/releases/latest)
 2. Ejecuta el instalador `.exe` y sigue el asistente de instalación
 3. Inicia CyberFeeds. No necesitas ningún otro requisito: **no** necesitas Node.js ni npm
-4. En el primer arranque con la biblioteca vacía, un breve asistente de bienvenida te deja listo: idioma, tema con vista previa en vivo y tus primeras fuentes (sugerencias, tu propia URL u OPML). Es opcional y puedes reabrirlo desde Ajustes > General
+4. En el primer arranque con la biblioteca vacía, un breve asistente de bienvenida te deja listo: idioma, tema con vista previa en vivo y tus primeras fuentes (sugerencias, tu propia URL u OPML). Es opcional y solo se ejecuta con un perfil nuevo; las compilaciones de producción no ofrecen un menú para volver a abrirlo.
 
 ### 🛡️ Windows SmartScreen
 
@@ -218,7 +218,7 @@ CyberFeeds se abre en tu biblioteca de feeds; pulsa `Alt+Shift+R` para mostrarlo
 2. Repite con unos cuantos sitios y ordénalos en carpetas como Noticias, Tecnología o Aficiones.
 3. Cada mañana, abre el filtro de **no leídos** para ver solo lo nuevo.
 
-Con la biblioteca vacía, un asistente de bienvenida configura el idioma, el tema y tus primeros feeds; puedes volver a abrirlo desde la configuración general. Todo se guarda en una base SQLite local, así que tu biblioteca se queda en tu PC, sin cuenta ni nube.
+Con la biblioteca vacía, un asistente de bienvenida configura el idioma, el tema y tus primeros feeds. No se puede volver a abrir desde Ajustes en las compilaciones de producción. Todo se guarda en una base SQLite local, así que tu biblioteca se queda en tu PC, sin cuenta ni nube.
 
 Consulta [¿Cómo se usa CyberFeeds?](https://github.com/CyberGems/CyberFeeds/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas de la wiki.
 
@@ -226,7 +226,7 @@ Consulta [¿Cómo se usa CyberFeeds?](https://github.com/CyberGems/CyberFeeds/wi
 
 ## 🛠️ Stack tecnológico y arquitectura
 
-- **Plataforma:** Windows (objetivo principal), macOS, Linux
+- **Plataforma:** Windows 10/11 x64 (única compilación publicada; los objetivos macOS/Linux existen en la configuración, pero no se compilan ni se prueban en CI)
 - **Framework:** Electron 42 + React 19 + TypeScript
 - **Build:** electron-vite 5 (Vite 6)
 - **Estado:** Zustand 5
@@ -240,12 +240,16 @@ src/
 │   ├── index.ts           Inicialización de la app, creación de ventanas
 │   ├── ipc.ts             Manejadores de canales IPC
 │   ├── db.ts              Capa de base de datos SQLite
+│   ├── db-file.ts         Nombre de la base de datos y migración heredada
 │   ├── feed-parse.ts      Análisis de feeds con cadena de respaldo
 │   ├── polling.ts         Orquestación del sondeo en segundo plano
 │   ├── tray.ts            Bandeja del sistema, atajos, menú contextual
 │   ├── notifications.ts   Ventana de notificaciones propia
 │   ├── updater.ts         Ciclo de vida de las actualizaciones automáticas
 │   ├── opml.ts            Importación/exportación OPML
+│   ├── auto-backup.ts     Copias programadas y rotación
+│   ├── recovery.ts        Recuperación ante fallos de arranque y GPU
+│   ├── taskbar-settings.ts Ayuda para anclar a la barra de tareas
 │   └── workers/
 │       ├── feed-fetcher.worker.ts      Obtención paralela de feeds
 │       └── content-extractor.worker.ts Extracción de contenido de artículos
@@ -253,6 +257,8 @@ src/
 │   └── index.ts           Exposición de window.api
 ├── renderer/              Aplicación React
 │   ├── notifier/          App React de la ventana de notificaciones
+│   ├── tray/              App React del menú de la bandeja
+│   ├── tray-pin/          Aviso para anclar a la barra de tareas
 │   └── src/
 │       ├── components/    Componentes de UI, incluida la ventana flotante de selección
 │       ├── hooks/         Custom hooks de React
@@ -260,7 +266,8 @@ src/
 │       └── styles/        CSS global y temas
 └── shared/                Código compartido aislado
     ├── types.ts           Interfaces TypeScript compartidas
-    ├── translations.ts    Cadenas de UI EN/ES
+    ├── locales/           Seis catálogos JSON (en, es, de, fr, it, pt)
+    ├── translations.ts    Cargador de catálogos sobre locales/*.json
     ├── reddit.ts          Manejo de URL de Reddit
     └── youtube.ts         Resolución de URL y metadatos de YouTube
 ```
@@ -279,7 +286,7 @@ Solo necesario si quieres modificar CyberFeeds o compilarlo tú mismo; los usuar
 
 #### Requisitos previos
 
-- [Node.js](https://nodejs.org/) 18+
+- [Node.js](https://nodejs.org/) 22.18 o superior
 - [npm](https://www.npmjs.com/)
 
 #### Desarrollo
@@ -305,7 +312,20 @@ npm run build:unpack   # Salida en directorio (sin instalador)
 npm run typecheck      # Comprobación de tipos
 npm run lint           # Análisis de código
 npm run format         # Formato
+npm test               # Pruebas unitarias y guards
+npm run i18n:check     # Seis catálogos sincronizados
+npm run check:inline   # Sin cadenas de UI en línea
+npm run installer:check # Cobertura de idiomas del instalador
+npm run build:portable # Ejecutable portable (sin instalador)
 ```
+
+#### Entorno de desarrollo
+
+- `CYBERFEEDS_USER_DATA_DIR` redirige la carpeta de datos de Electron; `npm run shots` y `npm run demo` lo usan para aislar las capturas.
+- `PORTABLE_EXECUTABLE_DIR` lo define la compilación portable y coloca los datos en una carpeta `data` junto al ejecutable.
+- `CYBERFEEDS_WATCHDOG_TEST=1` ignora los avisos `ui-ready` para probar el vigilante del primer pintado.
+- `--hidden` (inicio automático) y `--recover-gpu` (relanzamiento de recuperación) son flags internos, no comandos de usuario.
+- `npm run shots -- --langs en,de --themes dark,light` y `npm run demo -- --out <dir> --lang en --theme dark` aceptan opciones de captura.
 
 ### 🌍 Ayuda a traducir
 

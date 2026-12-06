@@ -163,7 +163,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **Reading Preferences**: Font size, line height, max width, and in-app YouTube playback toggle
 - **6 Languages:** English, Spanish, German, French, Italian and Portuguese (Brazil), with automatic system-language detection
 
-Wording status per language: every language covers all keys and passes the automated checks. Corrections are welcome.
+Wording in German, French, Italian and Portuguese (Brazil) has not been reviewed by a native speaker yet. Corrections are welcome.
 
 ### 💾 Data Management
 
@@ -181,7 +181,7 @@ Wording status per language: every language covers all keys and passes the autom
 1. Download the latest installer from [Releases](https://github.com/CyberGems/CyberFeeds/releases/latest)
 2. Run the `.exe` installer and follow the setup wizard
 3. Launch CyberFeeds. No other requirements needed: you do **not** need Node.js or npm
-4. On first launch with an empty library, a short welcome wizard sets you up: language, theme with live preview, and your first feeds (suggestions, your own URL, or OPML). It is skippable and reopenable later from Settings > General
+4. On first launch with an empty library, a short welcome wizard sets you up: language, theme with live preview, and your first feeds (suggestions, your own URL, or OPML). It is skippable and runs only on a fresh profile; production builds have no menu entry to reopen it.
 
 ### 🛡️ Windows SmartScreen
 
@@ -218,7 +218,7 @@ CyberFeeds opens to your feed library; press `Alt+Shift+R` to show or hide it fr
 2. Repeat with a few sites, then group them into folders such as News, Tech and Hobbies.
 3. Each morning, open the **Unread** filter to see only what is new.
 
-On an empty library a welcome wizard sets the language, the theme and your first feeds; it can be reopened later from the settings. Everything is stored in a local SQLite database, so your library stays on your PC without an account.
+On an empty library a welcome wizard sets the language, the theme and your first feeds. It cannot be reopened from Settings in production builds. Everything is stored in a local SQLite database, so your library stays on your PC without an account.
 
 See [How Do You Use CyberFeeds?](https://github.com/CyberGems/CyberFeeds/wiki/How-Do-You-Use) for everyday examples and the full guides.
 
@@ -226,7 +226,7 @@ See [How Do You Use CyberFeeds?](https://github.com/CyberGems/CyberFeeds/wiki/Ho
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Platform:** Windows (primary target), macOS, Linux
+- **Platform:** Windows 10/11 x64 (only published build; macOS/Linux targets exist in the packaging config but are not built or tested in CI)
 - **Framework:** Electron 42 + React 19 + TypeScript
 - **Build:** electron-vite 5 (Vite 6)
 - **State:** Zustand 5
@@ -240,12 +240,16 @@ src/
 │   ├── index.ts           App initialization, window creation
 │   ├── ipc.ts             IPC channel handlers
 │   ├── db.ts              SQLite database layer
+│   ├── db-file.ts         Database filename and legacy migration
 │   ├── feed-parse.ts      Feed parsing with fallbacks
 │   ├── polling.ts         Background polling orchestration
 │   ├── tray.ts            System tray, shortcuts, context menu
 │   ├── notifications.ts   Custom notifier window
 │   ├── updater.ts         Auto-update lifecycle
 │   ├── opml.ts            OPML import/export
+│   ├── auto-backup.ts     Scheduled backups and rotation
+│   ├── recovery.ts        Startup and GPU-failure recovery
+│   ├── taskbar-settings.ts Taskbar pin helper
 │   └── workers/
 │       ├── feed-fetcher.worker.ts      Parallel feed fetching
 │       └── content-extractor.worker.ts Article content extraction
@@ -253,6 +257,8 @@ src/
 │   └── index.ts           window.api exposure
 ├── renderer/              React application
 │   ├── notifier/          Notification window React app
+│   ├── tray/              Tray menu React window
+│   ├── tray-pin/          Taskbar pin-tip window
 │   └── src/
 │       ├── components/    UI components, including the text-selection flyout
 │       ├── hooks/         Custom React hooks
@@ -260,7 +266,8 @@ src/
 │       └── styles/        Global CSS and themes
 └── shared/                Isolated shared code
     ├── types.ts           Shared TypeScript interfaces
-    ├── translations.ts    EN/ES UI strings
+    ├── locales/           Six JSON catalogs (en, es, de, fr, it, pt)
+    ├── translations.ts    Catalog loader over locales/*.json
     ├── reddit.ts          Reddit URL handling
     └── youtube.ts         YouTube URL resolution and metadata
 ```
@@ -279,7 +286,7 @@ Only needed if you want to work on CyberFeeds or build it yourself; regular user
 
 #### Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+
+- [Node.js](https://nodejs.org/) 22.18+
 - [npm](https://www.npmjs.com/)
 
 #### Development
@@ -305,7 +312,20 @@ npm run build:unpack   # Directory output (no installer)
 npm run typecheck      # Type checking
 npm run lint           # Linting
 npm run format         # Formatting
+npm test               # Unit and guard checks
+npm run i18n:check     # Six catalogs in sync
+npm run check:inline   # No inline UI strings
+npm run installer:check # Installer language coverage
+npm run build:portable # Portable executable (no installer)
 ```
+
+#### Developer environment
+
+- `CYBERFEEDS_USER_DATA_DIR` redirects the Electron user-data folder; `npm run shots` and `npm run demo` use it to keep captures isolated.
+- `PORTABLE_EXECUTABLE_DIR` is set by the portable build and places user data in a `data` folder next to the executable.
+- `CYBERFEEDS_WATCHDOG_TEST=1` ignores `ui-ready` acknowledgements to exercise the first-paint watchdog.
+- `--hidden` (autostart) and `--recover-gpu` (recovery relaunch) are internal flags, not user commands.
+- `npm run shots -- --langs en,de --themes dark,light` and `npm run demo -- --out <dir> --lang en --theme dark` accept capture options.
 
 ### 🌍 Help translate
 
