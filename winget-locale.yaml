@@ -5,7 +5,7 @@ PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberFeeds
 PackageUrl: https://cybergems.org/apps/cyberfeeds/
-License: GPL-3.0-or-later
+License: GPL-3.0-only
 LicenseUrl: https://github.com/CyberGems/CyberFeeds/blob/main/LICENSE
 Copyright: Copyright (C) 2026 CyberGems
 ShortDescription: Private feed reader for websites, YouTube and Reddit
