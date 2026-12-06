@@ -938,11 +938,12 @@ export function registerIpc(): void {
       ...all.filter((d) => d.id !== primaryId)
     ]
 
+    // The display name is built in the renderer from the catalog, so it follows
+    // the interface language instead of being fixed to English here.
     return sorted.map((d, i) => ({
       id: d.id,
       index: i + 1,
       isPrimary: d.id === primaryId,
-      label: `Display ${i + 1} — ${d.bounds.width}×${d.bounds.height}${d.id === primaryId ? ' (Primary)' : ''}`,
       bounds: d.bounds,
       workArea: d.workArea
     }))

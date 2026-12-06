@@ -81,9 +81,21 @@ import logoPng from '../../../../resources/icon.png'
 
 interface DisplayInfo {
   id: number
-  label: string
+  index: number
   bounds: { x: number; y: number; width: number; height: number }
   isPrimary?: boolean
+}
+
+/* Display names come from the catalog so they follow the interface language. */
+function displayName(
+  display: DisplayInfo,
+  labels: { displayLabel: string; displayLabelPrimary: string }
+): string {
+  const template = display.isPrimary ? labels.displayLabelPrimary : labels.displayLabel
+  return template
+    .replace('{index}', String(display.index))
+    .replace('{width}', String(display.bounds.width))
+    .replace('{height}', String(display.bounds.height))
 }
 
 interface AppVersionInfo {
@@ -766,7 +778,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       setDisplays(
         raw.map((d) => ({
           id: d.id,
-          label: d.label,
+          index: d.index,
           bounds: d.bounds,
           isPrimary: d.isPrimary
         }))
@@ -2626,7 +2638,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <option value={-1}>{t.settings.notifications.activeDisplay}</option>
                     {displays.map((d) => (
                       <option key={d.id} value={d.id}>
-                        {d.label}
+                        {displayName(d, t.settings.notifications)}
                       </option>
                     ))}
                   </select>

@@ -431,6 +431,8 @@
       "closeOnViewInAppHint": "Si cette option est désactivée, seule la notification que vous ouvrez est fermée ; les autres restent à l'écran.",
       "displayMonitor": "Écran / moniteur",
       "activeDisplay": "Moniteur actif (celui du curseur)",
+      "displayLabel": "Écran {index} — {width}×{height}",
+      "displayLabelPrimary": "Écran {index} — {width}×{height} (Principal)",
       "position": "Position",
       "positions": {
         "top-left": "en haut à gauche",

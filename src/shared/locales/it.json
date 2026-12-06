@@ -431,6 +431,8 @@
       "closeOnViewInAppHint": "Se disattivato, viene chiusa solo la notifica che apri; le altre restano sullo schermo.",
       "displayMonitor": "Schermo / monitor",
       "activeDisplay": "Monitor attivo (dove si trova il cursore)",
+      "displayLabel": "Schermo {index} — {width}×{height}",
+      "displayLabelPrimary": "Schermo {index} — {width}×{height} (Principale)",
       "position": "Posizione",
       "positions": {
         "top-left": "in alto a sinistra",

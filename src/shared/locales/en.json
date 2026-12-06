@@ -426,6 +426,8 @@
       "closeOnViewInAppHint": "If off, only the notification you open is dismissed; the rest stay on screen.",
       "displayMonitor": "Display / Monitor",
       "activeDisplay": "Active monitor (where cursor is)",
+      "displayLabel": "Display {index} — {width}×{height}",
+      "displayLabelPrimary": "Display {index} — {width}×{height} (Primary)",
       "position": "Position",
       "positions": {
         "top-left": "top left",

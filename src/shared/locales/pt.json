@@ -431,6 +431,8 @@
       "closeOnViewInAppHint": "Se desativado, apenas a notificação que você abrir é dispensada; as demais permanecem na tela.",
       "displayMonitor": "Tela / monitor",
       "activeDisplay": "Monitor ativo (onde está o cursor)",
+      "displayLabel": "Tela {index} — {width}×{height}",
+      "displayLabelPrimary": "Tela {index} — {width}×{height} (Principal)",
       "position": "Posição",
       "positions": {
         "top-left": "superior esquerda",

@@ -426,6 +426,8 @@
       "closeOnViewInAppHint": "Wenn deaktiviert, wird nur die geöffnete Benachrichtigung geschlossen; die übrigen bleiben sichtbar.",
       "displayMonitor": "Anzeige / Monitor",
       "activeDisplay": "Aktiver Monitor (mit dem Cursor)",
+      "displayLabel": "Bildschirm {index} — {width}×{height}",
+      "displayLabelPrimary": "Bildschirm {index} — {width}×{height} (Primär)",
       "position": "Position",
       "positions": {
         "top-left": "oben links",
