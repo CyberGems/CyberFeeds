@@ -2,7 +2,7 @@
 
 CyberFeeds runs on your PC and keeps your data on your PC. It has **no account, no telemetry, no analytics SDK and no ads**. It never sends your feed subscriptions, articles or reading state to its author or to anyone else.
 
-Everything it knows (feed subscriptions, articles or reading state) stays in `%APPDATA%\cybersfeeds.db`, the `logs\` folder and `backups\` (or the backup folder you choose). The installer keeps app data (`deleteAppDataOnUninstall: false`). Remove those folders manually if you want them gone.
+Everything it knows (feed subscriptions, articles or reading state) stays in `%APPDATA%\CyberFeeds\CyberFeeds.db` (in a `data\` folder next to the executable in portable mode), the `logs\` folder and `backups\` (or the backup folder you choose). The installer keeps app data (`deleteAppDataOnUninstall: false`). Remove those folders manually if you want them gone.
 
 ## When CyberFeeds goes online
 

@@ -1,6 +1,5 @@
 import Database from 'better-sqlite3'
 import { app } from 'electron'
-import path from 'path'
 import type {
   Folder,
   Feed,
@@ -17,13 +16,14 @@ import { hasRedditRemovalMarker, isRedditSourceUrl } from '../shared/reddit'
 import { normalizeSearchText } from '../shared/search-text'
 import { normalizeTintId } from '../shared/tints'
 import { articleHasVideo } from '../shared/youtube'
+import { resolveDbPath } from './db-file'
 
 let db: Database.Database
 
 export const TRASH_RETENTION_DAYS = 30
 
 export function initDb(): void {
-  const dbPath = path.join(app.getPath('userData'), 'cybersfeeds.db')
+  const dbPath = resolveDbPath(app.getPath('userData'))
   db = new Database(dbPath)
   db.function('search_text', { deterministic: true }, normalizeSearchText)
   db.pragma('journal_mode = WAL')

@@ -2,7 +2,7 @@
 
 CyberFeeds funciona en tu PC y guarda tus datos en tu PC. **No tiene cuenta, telemetría, SDK de analítica ni anuncios.** Nunca envía tu suscripciones, artículos o estado de lectura a su autor ni a nadie más.
 
-Todo lo que sabe (suscripciones, artículos o estado de lectura) se queda en `%APPDATA%\cybersfeeds.db`, la carpeta `logs\` y `backups\` (o la carpeta de copias que elijas). El instalador conserva los datos (`deleteAppDataOnUninstall: false`). Borra esas carpetas manualmente si quieres eliminarlos.
+Todo lo que sabe (suscripciones, artículos o estado de lectura) se queda en `%APPDATA%\CyberFeeds\CyberFeeds.db` (en una carpeta `data\` junto al ejecutable si usas el modo portable), la carpeta `logs\` y `backups\` (o la carpeta de copias que elijas). El instalador conserva los datos (`deleteAppDataOnUninstall: false`). Borra esas carpetas manualmente si quieres eliminarlos.
 
 ## Cuándo CyberFeeds se conecta a internet
 
