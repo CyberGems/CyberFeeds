@@ -156,6 +156,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 ### 🎨 Customization
 
 - **3 Harmonious Themes**: CyberFeeds (default dark), Grayscale (clean distraction-free monochrome), and Light (Claro)
+- **Eight Accent Tints**: Pick the accent colour for the dark and light themes, cyan by default; Grayscale keeps its neutral palette
 - **Modern Suite Toggles**: Interactive pill-switch toggles with tactile checkmarks and theme-reactive accents
 - **Greeting Personalization**: Set your custom name, use the default title, or clear it for pure greetings
 - **Interface Scale**: Quickly adjust the overall interface scale from the welcome panel, with detailed independent interface and reader controls in Settings

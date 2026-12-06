@@ -156,6 +156,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 ### 🎨 Personalización
 
 - **3 temas armónicos**: CyberFeeds (oscuro predeterminado), Gris (escala de grises sin distracciones) y Claro
+- **Ocho tintes de acento**: elige el color de acento de los temas oscuro y claro, cian por defecto; Gris mantiene su paleta neutra
 - **Interruptores modernos de la suite**: conmutadores tipo píldora interactivos con checkmarks táctiles y acentos reactivos al tema
 - **Personalización de saludos**: configura tu nombre, usa el título por defecto o déjalo vacío para saludos puros
 - **Escala de interfaz**: ajusta rápidamente la escala general desde el panel de bienvenida, con controles independientes detallados de interfaz y lector en Configuración
