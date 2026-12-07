@@ -76,6 +76,19 @@ import {
   interfaceScaleToZoomFactor,
   normalizeInterfaceScale
 } from '@shared/interface-scale'
+import {
+  DEFAULT_NOTIFICATION_DURATION_MS,
+  DEFAULT_NOTIFICATION_SCALE,
+  DEFAULT_NOTIFICATION_WIDTH,
+  NOTIFICATION_SCALE_MAX,
+  NOTIFICATION_SCALE_MIN,
+  NOTIFICATION_SCALE_STEP,
+  NOTIFICATION_WIDTH_MAX,
+  NOTIFICATION_WIDTH_MIN,
+  NOTIFICATION_WIDTH_STEP,
+  normalizeNotificationScale,
+  normalizeNotificationWidth
+} from '@shared/notification-size'
 import { normalizeKey, isValidAccelerator, BUILTIN_SHORTCUTS } from '@shared/shortcuts'
 import { plural, pluralFamily } from '@shared/plural'
 import logoPng from '../../../../resources/icon.png'
@@ -899,6 +912,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
   const previewNow = (playSound = true): void => {
     void window.api.previewNotification(localRef.current.notifications, playSound)
+  }
+  const notifSizeDirtyRef = useRef(false)
+  const flushNotifSizePreview = (): void => {
+    if (!notifSizeDirtyRef.current) return
+    notifSizeDirtyRef.current = false
+    previewNow(false)
   }
 
   const handleAddPriorityKeyword = (e?: React.FormEvent): void => {
@@ -2704,6 +2723,101 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     </button>
                   </div>
                 </div>
+
+                <div
+                  style={{
+                    borderTop: '1px solid var(--border-muted)',
+                    paddingTop: 14,
+                    marginTop: 14
+                  }}
+                >
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="settings-notification-popup-scale">
+                      {t.settings.notifications.popupScale.replace(
+                        '{size}',
+                        String(normalizeNotificationScale(local.notifications.popupScale))
+                      )}
+                    </label>
+                    <input
+                      id="settings-notification-popup-scale"
+                      type="range"
+                      min={NOTIFICATION_SCALE_MIN}
+                      max={NOTIFICATION_SCALE_MAX}
+                      step={NOTIFICATION_SCALE_STEP}
+                      value={normalizeNotificationScale(local.notifications.popupScale)}
+                      onChange={(e) => {
+                        notifSizeDirtyRef.current = true
+                        updateNotif({ popupScale: normalizeNotificationScale(e.target.value) }, 300)
+                      }}
+                      onPointerUp={flushNotifSizePreview}
+                      onKeyUp={flushNotifSizePreview}
+                      style={{ width: '100%' }}
+                    />
+                    <p className="settings-card-hint" style={{ margin: '6px 0 0' }}>
+                      {t.settings.notifications.popupScaleHint}
+                    </p>
+                  </div>
+
+                  <div
+                    className="form-group"
+                    style={{
+                      marginBottom:
+                        normalizeNotificationScale(local.notifications.popupScale) !==
+                          DEFAULT_NOTIFICATION_SCALE ||
+                        normalizeNotificationWidth(local.notifications.popupWidth) !==
+                          DEFAULT_NOTIFICATION_WIDTH
+                          ? 10
+                          : 0
+                    }}
+                  >
+                    <label className="form-label" htmlFor="settings-notification-popup-width">
+                      {t.settings.notifications.popupWidth.replace(
+                        '{width}',
+                        String(normalizeNotificationWidth(local.notifications.popupWidth))
+                      )}
+                    </label>
+                    <input
+                      id="settings-notification-popup-width"
+                      type="range"
+                      min={NOTIFICATION_WIDTH_MIN}
+                      max={NOTIFICATION_WIDTH_MAX}
+                      step={NOTIFICATION_WIDTH_STEP}
+                      value={normalizeNotificationWidth(local.notifications.popupWidth)}
+                      onChange={(e) => {
+                        notifSizeDirtyRef.current = true
+                        updateNotif({ popupWidth: normalizeNotificationWidth(e.target.value) }, 300)
+                      }}
+                      onPointerUp={flushNotifSizePreview}
+                      onKeyUp={flushNotifSizePreview}
+                      style={{ width: '100%' }}
+                    />
+                    <p className="settings-card-hint" style={{ margin: '6px 0 0' }}>
+                      {t.settings.notifications.popupWidthHint}
+                    </p>
+                  </div>
+
+                  {(normalizeNotificationScale(local.notifications.popupScale) !==
+                    DEFAULT_NOTIFICATION_SCALE ||
+                    normalizeNotificationWidth(local.notifications.popupWidth) !==
+                      DEFAULT_NOTIFICATION_WIDTH) && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ fontSize: 12, padding: '4px 10px' }}
+                      onClick={() => {
+                        notifSizeDirtyRef.current = false
+                        updateNotif({
+                          popupScale: DEFAULT_NOTIFICATION_SCALE,
+                          popupWidth: DEFAULT_NOTIFICATION_WIDTH
+                        })
+                        previewNow(false)
+                      }}
+                    >
+                      <RotateCcw size={12} />
+                      {t.settings.notifications.resetSize}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Card 3: Timing & Stacking */}
@@ -2719,7 +2833,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     min={1}
                     max={60}
                     step={0.5}
-                    value={local.notifications.duration ? local.notifications.duration / 1000 : 6}
+                    value={
+                      local.notifications.duration
+                        ? local.notifications.duration / 1000
+                        : DEFAULT_NOTIFICATION_DURATION_MS / 1000
+                    }
                     onChange={(e) => {
                       const val = Number(e.target.value)
                       if (!isNaN(val) && val > 0) {

@@ -10,6 +10,11 @@ import { restoreMainWindow, getMainWindow } from './index'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
 import { normalizeTintId } from '../shared/tints'
+import {
+  computeNotifierWindowSize,
+  maxNotifierBounds,
+  notificationScaleToZoomFactor
+} from '../shared/notification-size'
 import { getReceivedAt } from '../shared/notification-time'
 import type {
   NotificationDisplayMode,
@@ -22,6 +27,7 @@ let notifierWindow: BrowserWindow | null = null
 const displayStack: NotificationHistoryItem[] = []
 let hideTimer: ReturnType<typeof setTimeout> | null = null
 let settings: NotificationSettings
+let activePopupSettings: NotificationSettings | null = null
 let lastSoundTime = 0
 let isHovering = false
 
@@ -36,30 +42,17 @@ const WIN_PAD = 16
 const HARD_CAP = 100
 const QUEUE_CAP = 500
 const RENDERER_BATCH_CAP = HARD_CAP
-const DEFAULT_MAX_HEIGHT_PERCENT = 65
-const MIN_MAX_HEIGHT_PERCENT = 35
-const MAX_MAX_HEIGHT_PERCENT = 90
 const CARD_COMPACT_H = 114
-// Extra width reserved for the scrollbar so action buttons aren't cramped/clipped
-// when the stack overflows and the scrollbar appears.
-const SCROLLBAR_W = 16
-/** Floor width so action buttons + date stay on one row (ES labels are longer). */
-const MIN_WIDTH_BY_LANG: Record<string, number> = { en: 400, es: 455 }
 
-function contentWidth(s: NotificationSettings): number {
-  const lang = db.getSettings().language || 'en'
-  const minW = MIN_WIDTH_BY_LANG[lang] ?? 350
-  return Math.max(s.maxWidth || 350, minW)
-}
-
-function maxHeightPercent(s: NotificationSettings): number {
-  const value = Number(s.maxHeight)
-  // maxHeight used to default to 120 and was never exposed in the UI. Treat
-  // that legacy value as unset instead of accidentally making the popup 120%.
-  if (!Number.isFinite(value) || value < MIN_MAX_HEIGHT_PERCENT || value > MAX_MAX_HEIGHT_PERCENT) {
-    return DEFAULT_MAX_HEIGHT_PERCENT
+function applyZoomFactor(win: BrowserWindow, zoom: number): void {
+  if (win.isDestroyed()) return
+  try {
+    if (Math.abs(win.webContents.getZoomFactor() - zoom) > 0.001) {
+      win.webContents.setZoomFactor(zoom)
+    }
+  } catch {
+    /* ignore */
   }
-  return Math.round(value)
 }
 
 export function initNotifier(s: NotificationSettings): void {
@@ -101,12 +94,27 @@ export function initNotifier(s: NotificationSettings): void {
 export function updateNotifierSettings(s: NotificationSettings): void {
   const prevFilters = new Set(settings?.feedFilters ?? [])
   settings = s
+  activePopupSettings = s
   const newlyMuted = (s.feedFilters ?? []).filter((id) => id && !prevFilters.has(id))
   for (const id of newlyMuted) {
     removeFeedFromQueues(id)
   }
-  if (notifierWindow && !notifierWindow.isDestroyed() && notifierWindow.isVisible()) {
+  if (
+    notifierWindow &&
+    !notifierWindow.isDestroyed() &&
+    notifierWindow.isVisible() &&
+    displayStack.length > 0
+  ) {
     applyPositionToWindow(notifierWindow, displayStack.length, settings)
+    notifierWindow.webContents.send(
+      'notifier:stack',
+      displayStack,
+      settings,
+      db.getSettings().language || 'en',
+      db.getUnseenNotificationCount(),
+      resolveDisplayMode(settings, displayStack.length),
+      db.getSettings().theme || 'dark'
+    )
   }
 }
 
@@ -177,19 +185,18 @@ function resolveDisplay(s: NotificationSettings): Display {
 
 function maxNotifierHeight(s: NotificationSettings): number {
   const { workArea: wa } = resolveDisplay(s)
-  const margin = Math.max(4, Math.round(Number(s.marginY) || 16))
-  const availableHeight = Math.max(1, wa.height - margin * 2)
-  return Math.max(1, Math.min(availableHeight, Math.round((wa.height * maxHeightPercent(s)) / 100)))
+  return maxNotifierBounds(wa, s.marginX, s.marginY, s.maxHeight).maxWinH
 }
 
 function resolveDisplayMode(s: NotificationSettings, _cardCount?: number): NotificationDisplayMode {
   if (s.displayMode === 'compact' || s.displayMode === 'detailed') return s.displayMode
 
   // In automatic mode: use detailed presentation if the popup height limit
-  // can comfortably fit at least one full detailed card with image (~320px).
-  // If the available popup height is too constrained (< 320px), switch to compact.
-  const minDetailedH = CARD_BASE_H + (s.showThumbnails ? THUMB_H : 0) + WIN_PAD + CLEAR_BAR_H
-  return maxNotifierHeight(s) < minDetailedH ? 'compact' : 'detailed'
+  // can comfortably fit at least one full detailed card with image (~320px at 100%).
+  // Scale the threshold by popupScale so zoomed popups on smaller displays fall back cleanly.
+  const minDetailedCssH = CARD_BASE_H + (s.showThumbnails ? THUMB_H : 0) + WIN_PAD + CLEAR_BAR_H
+  const zoom = notificationScaleToZoomFactor(s.popupScale)
+  return maxNotifierHeight(s) < Math.ceil(minDetailedCssH * zoom) ? 'compact' : 'detailed'
 }
 
 function estimatedWindowHeight(
@@ -249,17 +256,26 @@ function calcPosition(
   }
 }
 
-/** Resize window to fit N cards without exceeding the selected display. */
+/** Resize and scale window to fit N cards without exceeding the selected display. */
 function applyPositionToWindow(
   win: BrowserWindow,
   cardCount: number,
   s: NotificationSettings
 ): void {
-  // Always reserve scrollbar gutter width so cards aren't clipped on the right
-  // when there is no overflow (Windows frameless windows + action-button row).
-  const winW = contentWidth(s) + SCROLLBAR_W
+  activePopupSettings = s
   const mode = resolveDisplayMode(s, cardCount)
-  const winH = Math.min(estimatedWindowHeight(cardCount, s, mode), maxNotifierHeight(s))
+  const desiredCssHeight = estimatedWindowHeight(cardCount, s, mode)
+  const { workArea: wa } = resolveDisplay(s)
+  const { winW, winH, zoom } = computeNotifierWindowSize({
+    workArea: wa,
+    marginX: s.marginX,
+    marginY: s.marginY,
+    maxHeight: s.maxHeight,
+    popupScale: s.popupScale,
+    popupWidth: s.popupWidth,
+    desiredCssHeight
+  })
+  applyZoomFactor(win, zoom)
 
   const { x, y } = calcPosition(winW, winH, s)
   const bounds = { x, y, width: winW, height: winH }
@@ -341,8 +357,16 @@ function handleNotifierResume(): void {
 }
 
 function createNotifierWindow(s: NotificationSettings): BrowserWindow {
-  const initW = contentWidth(s) + SCROLLBAR_W
-  const initH = CARD_BASE_H + CLEAR_BAR_H + WIN_PAD
+  const { workArea: wa } = resolveDisplay(s)
+  const { winW: initW, winH: initH } = computeNotifierWindowSize({
+    workArea: wa,
+    marginX: s.marginX,
+    marginY: s.marginY,
+    maxHeight: s.maxHeight,
+    popupScale: s.popupScale,
+    popupWidth: s.popupWidth,
+    desiredCssHeight: CARD_BASE_H + CLEAR_BAR_H + WIN_PAD
+  })
   const { x, y } = calcPosition(initW, initH, s)
   const win = new BrowserWindow({
     x,
@@ -395,7 +419,11 @@ function createNotifierWindow(s: NotificationSettings): BrowserWindow {
   win.webContents.setBackgroundThrottling(false)
 
   notifierReady = new Promise<void>((resolve) => {
-    win.webContents.once('did-finish-load', () => resolve())
+    win.webContents.once('did-finish-load', () => {
+      const targetZoom = notificationScaleToZoomFactor((activePopupSettings ?? s).popupScale)
+      applyZoomFactor(win, targetZoom)
+      resolve()
+    })
   })
 
   const load =
@@ -457,6 +485,7 @@ export function hideNotifierWindow(): void {
     }
   }
   displayStack.length = 0
+  activePopupSettings = null
   isHovering = false
   if (hideTimer) {
     clearTimeout(hideTimer)
@@ -1178,9 +1207,22 @@ export function registerNotifierIpc(): void {
 
   ipcMain.on('notifier:resize', (_, height: number) => {
     if (!notifierWindow || notifierWindow.isDestroyed() || !height || height <= 0) return
-    const s = settings
-    const winW = contentWidth(s) + SCROLLBAR_W
-    const targetH = Math.min(Math.round(height), maxNotifierHeight(s))
+    const s = activePopupSettings ?? settings
+    const { workArea: wa } = resolveDisplay(s)
+    const {
+      winW,
+      winH: targetH,
+      zoom
+    } = computeNotifierWindowSize({
+      workArea: wa,
+      marginX: s.marginX,
+      marginY: s.marginY,
+      maxHeight: s.maxHeight,
+      popupScale: s.popupScale,
+      popupWidth: s.popupWidth,
+      desiredCssHeight: height
+    })
+    applyZoomFactor(notifierWindow, zoom)
     const currentBounds = notifierWindow.getBounds()
     if (currentBounds.height === targetH && currentBounds.width === winW) return
     const { x, y } = calcPosition(winW, targetH, s)

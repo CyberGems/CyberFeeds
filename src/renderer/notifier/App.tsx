@@ -19,6 +19,12 @@ import type { TranslationCatalog } from '@shared/translations'
 import { getTranslations } from '@shared/translations'
 import { intlLocale, isSupportedLanguage, resolveLanguage, htmlLang } from '@shared/languages'
 import { getReceivedAt } from '@shared/notification-time'
+import {
+  DEFAULT_NOTIFICATION_DURATION_MS,
+  NOTIFICATION_SCROLLBAR_W,
+  normalizeNotificationWidth,
+  shouldUseCompactActionButtons
+} from '@shared/notification-size'
 import { decodeThumbnailEntities } from '@shared/thumbnail-url'
 import { applyTintVars } from '@shared/tints'
 import Tooltip from '../src/components/Tooltip'
@@ -264,7 +270,10 @@ export default function NotifierApp(): JSX.Element {
     isHovering.current = true
     setIsHovered(true)
     stopCountdown()
-    const nominalSecs = Math.max(1, Math.round((Number(state.settings?.duration) || 6000) / 1000))
+    const nominalSecs = Math.max(
+      1,
+      Math.round((Number(state.settings?.duration) || DEFAULT_NOTIFICATION_DURATION_MS) / 1000)
+    )
     setCountdownSeconds(nominalSecs)
     window.api.setHover(true)
   }, [stopCountdown, state.settings?.duration])
@@ -422,7 +431,9 @@ export default function NotifierApp(): JSX.Element {
         }
         initialCursorPos.current = null
         if (!isHovering.current) {
-          const duration = Number((settingsPayload as NotificationSettings)?.duration) || 6000
+          const duration =
+            Number((settingsPayload as NotificationSettings)?.duration) ||
+            DEFAULT_NOTIFICATION_DURATION_MS
           startCountdown(duration + AUTO_HIDE_BUFFER_MS)
         }
         if (isSupportedLanguage(language)) setLang(resolveLanguage(language))
@@ -619,6 +630,8 @@ export default function NotifierApp(): JSX.Element {
   }, [
     state.stack,
     state.settings?.maxStack,
+    state.settings?.popupScale,
+    state.settings?.popupWidth,
     state.displayMode,
     computeBelowCount,
     measureAndResize
@@ -689,6 +702,21 @@ export default function NotifierApp(): JSX.Element {
   const cardOpenTooltip =
     state.settings?.openBehavior === 'browser' ? t.notifier.openTooltip : t.notifier.viewTooltip
   const isCompact = state.displayMode === 'compact'
+  const configuredWidth = normalizeNotificationWidth(state.settings?.popupWidth)
+  const effectiveLogicalWidth =
+    typeof window !== 'undefined' && window.innerWidth > 0
+      ? Math.min(configuredWidth, Math.max(0, window.innerWidth - NOTIFICATION_SCROLLBAR_W))
+      : configuredWidth
+  const compactActionButtons = shouldUseCompactActionButtons({
+    displayMode: state.displayMode,
+    effectiveLogicalWidth,
+    labels: {
+      markRead: t.notifier.markRead,
+      mute: t.notifier.mute,
+      view: t.notifier.view,
+      open: t.notifier.open
+    }
+  })
   const historyLimit = Number(state.settings?.historyLimit) || 0
   const isLimitReached = historyLimit > 0 && state.unseenCount >= historyLimit
   const historyTooltip = isLimitReached
@@ -719,6 +747,7 @@ export default function NotifierApp(): JSX.Element {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 4,
             paddingLeft: 4,
             paddingRight: Math.max(scrollbarW, 16) + 4,
             paddingBottom: 4,
@@ -732,6 +761,10 @@ export default function NotifierApp(): JSX.Element {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
+                minWidth: 0,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
                 backgroundColor: historyHovered ? 'var(--accent, #22d3ee)' : 'var(--bg-1, #161b22)',
                 borderColor: isLimitReached
                   ? 'var(--red, #f85149)'
@@ -774,7 +807,15 @@ export default function NotifierApp(): JSX.Element {
           <Tooltip label={snoozeTooltip} placement="bottom">
             <button
               className="clear-all-btn"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                minWidth: 0,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}
               onClick={(e) => {
                 e.stopPropagation()
                 window.api.snoozeNotifications(snoozeMinutes)
@@ -949,7 +990,7 @@ export default function NotifierApp(): JSX.Element {
                 <Tooltip label={t.notifier.markReadTooltip} placement="bottom">
                   <button
                     type="button"
-                    className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
+                    className={`notif-btn${compactActionButtons ? ' notif-btn-compact' : ''}`}
                     aria-label={t.notifier.markRead}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                     onClick={() => {
@@ -972,7 +1013,7 @@ export default function NotifierApp(): JSX.Element {
                   >
                     <button
                       type="button"
-                      className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
+                      className={`notif-btn${compactActionButtons ? ' notif-btn-compact' : ''}`}
                       aria-label={
                         confirmMuteFeedId === item.feedId ? t.notifier.confirmMute : t.notifier.mute
                       }
@@ -1004,7 +1045,7 @@ export default function NotifierApp(): JSX.Element {
                   <Tooltip label={t.notifier.viewTooltip} placement="bottom">
                     <button
                       type="button"
-                      className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
+                      className={`notif-btn${compactActionButtons ? ' notif-btn-compact' : ''}`}
                       aria-label={t.notifier.view}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       onClick={() => handleViewInApp(item)}
@@ -1018,7 +1059,7 @@ export default function NotifierApp(): JSX.Element {
                   <Tooltip label={t.notifier.openTooltip} placement="bottom">
                     <button
                       type="button"
-                      className={`notif-btn${isCompact ? ' notif-btn-compact' : ''}`}
+                      className={`notif-btn${compactActionButtons ? ' notif-btn-compact' : ''}`}
                       aria-label={t.notifier.open}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       onClick={() => handleOpenInBrowser(item)}

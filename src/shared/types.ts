@@ -2,6 +2,11 @@
 // This file intentionally has no Electron/Node imports
 
 import { DEFAULT_INTERFACE_SCALE } from './interface-scale'
+import {
+  DEFAULT_NOTIFICATION_DURATION_MS,
+  DEFAULT_NOTIFICATION_SCALE,
+  DEFAULT_NOTIFICATION_WIDTH
+} from './notification-size'
 import type { TintId } from './tints'
 
 /**
@@ -203,6 +208,10 @@ export interface NotificationSettings {
   marginX: number
   marginY: number
   maxWidth: number
+  /** Proportional zoom percentage applied to the notification popup (80–130). */
+  popupScale: number
+  /** Logical base popup width in pixels before scaling (360–640). */
+  popupWidth: number
   /** Maximum popup height as a percentage of the selected display work area. */
   maxHeight: number
   duration: number
@@ -317,9 +326,11 @@ export const DEFAULT_SETTINGS: AppSettings = {
     marginX: 16,
     marginY: 16,
     maxWidth: 360,
+    popupScale: DEFAULT_NOTIFICATION_SCALE,
+    popupWidth: DEFAULT_NOTIFICATION_WIDTH,
     // Percentage of the display work area reserved for the popup.
     maxHeight: 65,
-    duration: 6000,
+    duration: DEFAULT_NOTIFICATION_DURATION_MS,
     fontSize: 13,
     opacity: 0.97,
     soundEnabled: true,

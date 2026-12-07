@@ -15,6 +15,7 @@ import { DEFAULT_SETTINGS } from './types'
 import { hasRedditRemovalMarker, isRedditSourceUrl } from '../shared/reddit'
 import { normalizeSearchText } from '../shared/search-text'
 import { normalizeTintId } from '../shared/tints'
+import { normalizeNotificationScale, normalizeNotificationWidth } from '../shared/notification-size'
 import { articleHasVideo } from '../shared/youtube'
 import { resolveDbPath } from './db-file'
 import { migrateArticlesUniquePerFeed } from './db-migrations'
@@ -1204,7 +1205,12 @@ export function getSettings(): AppSettings {
       hasSeenTrayPinTip: Boolean(parsed.hasSeenTrayPinTip),
       theme: validTheme,
       tint: normalizeTintId(parsed.tint),
-      notifications: { ...DEFAULT_SETTINGS.notifications, ...parsed.notifications },
+      notifications: {
+        ...DEFAULT_SETTINGS.notifications,
+        ...parsed.notifications,
+        popupScale: normalizeNotificationScale(parsed.notifications?.popupScale),
+        popupWidth: normalizeNotificationWidth(parsed.notifications?.popupWidth)
+      },
       shortcuts: normalizeShortcutsOnLoad(parsed.shortcuts),
       filters: { ...DEFAULT_SETTINGS.filters, ...parsed.filters },
       autoBackup: { ...DEFAULT_SETTINGS.autoBackup, ...parsed.autoBackup },

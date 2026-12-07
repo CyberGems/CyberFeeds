@@ -36,6 +36,7 @@ import {
 } from './auto-backup'
 import { getTranslations, type TranslationCatalog } from '../shared/translations'
 import { normalizeTintId } from '../shared/tints'
+import { normalizeNotificationScale, normalizeNotificationWidth } from '../shared/notification-size'
 import {
   DEFAULT_LANGUAGE,
   alternateLanguage,
@@ -246,10 +247,16 @@ function sanitizeIncomingSettings(settings: unknown): AppSettings | null {
   const merged = { ...DEFAULT_SETTINGS, ...(settings as Partial<AppSettings>) } as AppSettings
   if (!isSafeSettingsPath(merged.customBrowserPath))
     merged.customBrowserPath = DEFAULT_SETTINGS.customBrowserPath
-  if (merged.notifications && !isSafeSettingsPath(merged.notifications.soundFile ?? '')) {
+  if (merged.notifications) {
+    const safeSoundFile = isSafeSettingsPath(merged.notifications.soundFile ?? '')
+      ? merged.notifications.soundFile
+      : DEFAULT_SETTINGS.notifications.soundFile
     merged.notifications = {
+      ...DEFAULT_SETTINGS.notifications,
       ...merged.notifications,
-      soundFile: DEFAULT_SETTINGS.notifications.soundFile
+      soundFile: safeSoundFile,
+      popupScale: normalizeNotificationScale(merged.notifications.popupScale),
+      popupWidth: normalizeNotificationWidth(merged.notifications.popupWidth)
     }
   }
   if (merged.autoBackup) {
