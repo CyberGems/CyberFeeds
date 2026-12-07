@@ -17,6 +17,7 @@ import { normalizeSearchText } from '../shared/search-text'
 import { normalizeTintId } from '../shared/tints'
 import { articleHasVideo } from '../shared/youtube'
 import { resolveDbPath } from './db-file'
+import { migrateArticlesUniquePerFeed } from './db-migrations'
 
 let db: Database.Database
 
@@ -183,6 +184,11 @@ function migrate(): void {
   } catch (err) {
     console.warn('[DB] Failed to run mig_articles_has_video_v1:', err)
   }
+  try {
+    migrateArticlesUniquePerFeed(db)
+  } catch (err) {
+    console.error('[DB] Failed to migrate articles UNIQUE(feedId, guid):', err)
+  }
 }
 
 function createSchema(): void {
@@ -219,7 +225,8 @@ function createSchema(): void {
       starred INTEGER NOT NULL DEFAULT 0,
       deletedAt INTEGER,
       guid TEXT NOT NULL,
-      UNIQUE(guid),
+      hasVideo INTEGER NOT NULL DEFAULT 0,
+      UNIQUE(feedId, guid),
       FOREIGN KEY (feedId) REFERENCES feeds(id) ON DELETE CASCADE
     );
 
