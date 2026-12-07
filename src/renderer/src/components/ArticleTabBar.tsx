@@ -15,6 +15,7 @@ import { FeedFavicon } from './ArticleList'
 import Tooltip from './Tooltip'
 import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
+import { TAB_HOVER_REVEAL_MS, computeClippedTabScrollDelta } from '@shared/tab-bar-scroll'
 
 interface TabContextMenuState {
   x: number
@@ -56,6 +57,10 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const scrollIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const titleHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const revealHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const draggedIndexRef = useRef<number | null>(null)
+  const suppressRevealUntilMove = useRef(false)
+  const revealPointerOrigin = useRef<{ x: number; y: number } | null>(null)
   const wheelScrollRaf = useRef<number | null>(null)
   const wheelScrollTarget = useRef<number | null>(null)
   const wheelScrollLastFrame = useRef<number | null>(null)
@@ -216,23 +221,34 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     return () => clearTimeout(timer)
   }, [activeTabId, updateScrollState])
 
-  const pauseTabHover = useCallback((strip: HTMLDivElement): void => {
-    if (titleHoverTimer.current) clearTimeout(titleHoverTimer.current)
-    if (scrollIdleTimer.current) {
-      clearTimeout(scrollIdleTimer.current)
-    } else {
-      strip.dataset.scrollHover = 'paused'
-      strip.querySelector('.article-tab-title[data-overflow]')?.removeAttribute('data-overflow')
+  const clearRevealHoverTimer = useCallback((): void => {
+    if (revealHoverTimer.current) {
+      clearTimeout(revealHoverTimer.current)
+      revealHoverTimer.current = null
     }
-    scrollIdleTimer.current = setTimeout(() => {
-      scrollIdleTimer.current = null
-      if (!strip.isConnected) return
-      // The pointer can stay still while a different tab scrolls underneath it.
-      const tab = strip.querySelector<HTMLDivElement>('.article-tab:hover')
-      if (tab) prepareTabTitleScroll(tab)
-      strip.dataset.scrollHover = 'ready'
-    }, TAB_SCROLL_IDLE_MS)
   }, [])
+
+  const pauseTabHover = useCallback(
+    (strip: HTMLDivElement): void => {
+      clearRevealHoverTimer()
+      if (titleHoverTimer.current) clearTimeout(titleHoverTimer.current)
+      if (scrollIdleTimer.current) {
+        clearTimeout(scrollIdleTimer.current)
+      } else {
+        strip.dataset.scrollHover = 'paused'
+        strip.querySelector('.article-tab-title[data-overflow]')?.removeAttribute('data-overflow')
+      }
+      scrollIdleTimer.current = setTimeout(() => {
+        scrollIdleTimer.current = null
+        if (!strip.isConnected) return
+        // The pointer can stay still while a different tab scrolls underneath it.
+        const tab = strip.querySelector<HTMLDivElement>('.article-tab:hover')
+        if (tab) prepareTabTitleScroll(tab)
+        strip.dataset.scrollHover = 'ready'
+      }, TAB_SCROLL_IDLE_MS)
+    },
+    [clearRevealHoverTimer]
+  )
 
   const handleTabScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>): void => {
@@ -294,26 +310,87 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     [animateWheelScroll, hasOverflow, pauseTabHover]
   )
 
-  const handleTabPointerEnter = useCallback((e: React.PointerEvent<HTMLDivElement>): void => {
-    if (scrollIdleTimer.current) return
-    const tab = e.currentTarget
-    if (titleHoverTimer.current) clearTimeout(titleHoverTimer.current)
-    titleHoverTimer.current = setTimeout(() => {
-      titleHoverTimer.current = null
-      if (tab.isConnected && tab.matches(':hover')) prepareTabTitleScroll(tab)
-    }, TAB_TITLE_HOVER_MS)
+  const handleTabPointerEnter = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>): void => {
+      const tab = e.currentTarget
+      const pointerPos = { x: e.clientX, y: e.clientY }
+
+      if (!scrollIdleTimer.current) {
+        if (titleHoverTimer.current) clearTimeout(titleHoverTimer.current)
+        titleHoverTimer.current = setTimeout(() => {
+          titleHoverTimer.current = null
+          if (tab.isConnected && tab.matches(':hover')) prepareTabTitleScroll(tab)
+        }, TAB_TITLE_HOVER_MS)
+      }
+
+      clearRevealHoverTimer()
+      const strip = scrollContainerRef.current
+      const stripHasOverflow = Boolean(strip && strip.scrollWidth > strip.clientWidth + 2)
+      if (
+        !stripHasOverflow ||
+        suppressRevealUntilMove.current ||
+        scrollIdleTimer.current ||
+        wheelScrollRaf.current !== null ||
+        draggedIndexRef.current !== null
+      ) {
+        return
+      }
+
+      revealHoverTimer.current = setTimeout(() => {
+        revealHoverTimer.current = null
+        const activeStrip = scrollContainerRef.current
+        if (
+          !activeStrip ||
+          !tab.isConnected ||
+          !tab.matches(':hover') ||
+          scrollIdleTimer.current ||
+          wheelScrollRaf.current !== null ||
+          draggedIndexRef.current !== null ||
+          suppressRevealUntilMove.current
+        ) {
+          return
+        }
+        const delta = computeClippedTabScrollDelta(
+          tab.getBoundingClientRect(),
+          activeStrip.getBoundingClientRect()
+        )
+        if (delta !== 0) {
+          suppressRevealUntilMove.current = true
+          revealPointerOrigin.current = pointerPos
+          activeStrip.scrollBy({ left: delta, behavior: 'smooth' })
+        }
+      }, TAB_HOVER_REVEAL_MS)
+    },
+    [clearRevealHoverTimer]
+  )
+
+  const handleStripPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>): void => {
+    if (!suppressRevealUntilMove.current) return
+    const origin = revealPointerOrigin.current
+    if (!origin || Math.abs(e.clientX - origin.x) >= 3 || Math.abs(e.clientY - origin.y) >= 3) {
+      suppressRevealUntilMove.current = false
+      revealPointerOrigin.current = null
+    }
   }, [])
+
+  const handleStripPointerLeave = useCallback((): void => {
+    clearRevealHoverTimer()
+    suppressRevealUntilMove.current = false
+    revealPointerOrigin.current = null
+  }, [clearRevealHoverTimer])
 
   useEffect(
     () => () => {
       if (wheelScrollRaf.current !== null) cancelAnimationFrame(wheelScrollRaf.current)
       if (scrollIdleTimer.current) clearTimeout(scrollIdleTimer.current)
       if (titleHoverTimer.current) clearTimeout(titleHoverTimer.current)
+      if (revealHoverTimer.current) clearTimeout(revealHoverTimer.current)
       wheelScrollRaf.current = null
       wheelScrollTarget.current = null
       wheelScrollLastFrame.current = null
       scrollIdleTimer.current = null
       titleHoverTimer.current = null
+      revealHoverTimer.current = null
     },
     []
   )
@@ -365,6 +442,8 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
 
   // Drag and drop handlers
   const handleDragStart = (e: React.DragEvent, index: number): void => {
+    draggedIndexRef.current = index
+    clearRevealHoverTimer()
     setDraggedIndex(index)
     e.dataTransfer.effectAllowed = 'move'
     e.dataTransfer.setData('text/plain', String(index))
@@ -383,11 +462,13 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     if (draggedIndex !== null && draggedIndex !== targetIndex) {
       reorderTabs(draggedIndex, targetIndex)
     }
+    draggedIndexRef.current = null
     setDraggedIndex(null)
     setDragOverIndex(null)
   }
 
   const handleDragEnd = (): void => {
+    draggedIndexRef.current = null
     setDraggedIndex(null)
     setDragOverIndex(null)
   }
@@ -422,6 +503,8 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
         data-scroll-hover="ready"
         onScroll={handleTabScroll}
         onWheel={handleWheel}
+        onPointerMove={handleStripPointerMove}
+        onPointerLeave={handleStripPointerLeave}
       >
         {tabs.map((tab, idx) => {
           const isActive = tab.id === activeTabId
@@ -455,6 +538,11 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                 onDragEnd={handleDragEnd}
                 onPointerEnter={handleTabPointerEnter}
                 onPointerLeave={(e) => {
+                  clearRevealHoverTimer()
+                  if (titleHoverTimer.current) {
+                    clearTimeout(titleHoverTimer.current)
+                    titleHoverTimer.current = null
+                  }
                   if (!scrollIdleTimer.current) {
                     e.currentTarget
                       .querySelector('.article-tab-title')
