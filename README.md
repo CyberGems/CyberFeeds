@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/apps/cyberfeeds/">
+    <img src="https://cybergems.org/featured/cyberfeeds-en.webp" alt="CyberFeeds featured desktop preview" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents
