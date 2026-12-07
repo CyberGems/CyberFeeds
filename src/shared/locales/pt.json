@@ -613,7 +613,8 @@
       "cleanSuccess_many": "Limpeza concluída: {count} artigos antigos excluídos e {trash} da lixeira. Banco de dados otimizado.",
       "cleanSuccessNoTrash_one": "Limpeza concluída: {count} artigo antigo excluído. Banco de dados otimizado.",
       "cleanSuccessNoTrash_other": "Limpeza concluída: {count} artigos antigos excluídos. Banco de dados otimizado.",
-      "cleanSuccessNoTrash_many": "Limpeza concluída: {count} artigos antigos excluídos. Banco de dados otimizado."
+      "cleanSuccessNoTrash_many": "Limpeza concluída: {count} artigos antigos excluídos. Banco de dados otimizado.",
+      "aggressiveCleanupWarning": "Com a limpeza automática ativada para artigos não lidos e um prazo curto, feeds que não publicam diariamente podem ficar vazios ao iniciar ou após uma atualização completa. Aumente os dias ou mude o escopo para \"Somente lidos\" para manter os itens recentes."
     },
     "keyboard": {
       "title": "Atalhos de teclado",

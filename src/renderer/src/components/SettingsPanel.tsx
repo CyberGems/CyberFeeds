@@ -37,7 +37,8 @@ import {
   History,
   HardDrive,
   Layers,
-  CheckCircle
+  CheckCircle,
+  AlertTriangle
 } from 'lucide-react'
 import { useUIStore } from '../store/ui.store'
 import { useSettingsStore } from '../store/settings.store'
@@ -3521,6 +3522,19 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     </span>
                   </label>
                 </div>
+
+                {local.autoCleanup &&
+                  (local.cleanupScope ?? 'all') !== 'read' &&
+                  local.cleanupReadDays <= 7 && (
+                    <div className="settings-cleanup-warning" role="note">
+                      <AlertTriangle
+                        size={15}
+                        className="settings-cleanup-warning-icon"
+                        aria-hidden="true"
+                      />
+                      <span>{t.settings.maintenance.aggressiveCleanupWarning}</span>
+                    </div>
+                  )}
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
                   <button

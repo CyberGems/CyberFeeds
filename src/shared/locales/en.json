@@ -601,7 +601,8 @@
       "cleanSuccess_one": "Clean up completed: {count} old article deleted and {trash} from trash. Database optimized.",
       "cleanSuccess_other": "Clean up completed: {count} old articles deleted and {trash} from trash. Database optimized.",
       "cleanSuccessNoTrash_one": "Clean up completed: {count} old article deleted. Database optimized.",
-      "cleanSuccessNoTrash_other": "Clean up completed: {count} old articles deleted. Database optimized."
+      "cleanSuccessNoTrash_other": "Clean up completed: {count} old articles deleted. Database optimized.",
+      "aggressiveCleanupWarning": "With automatic cleanup enabled for unread articles and a short retention window, feeds that do not publish daily can end up empty on startup or after a full sync. Raise the day limit or switch the scope to \"Read only\" to keep recent unread items."
     },
     "keyboard": {
       "title": "Keyboard Shortcuts",

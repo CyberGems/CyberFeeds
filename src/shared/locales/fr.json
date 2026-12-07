@@ -613,7 +613,8 @@
       "cleanSuccess_many": "Nettoyage terminé : {count} anciens articles supprimés et {trash} supprimés de la corbeille. Base de données optimisée.",
       "cleanSuccessNoTrash_one": "Nettoyage terminé : {count} ancien article supprimé. Base de données optimisée.",
       "cleanSuccessNoTrash_other": "Nettoyage terminé : {count} anciens articles supprimés. Base de données optimisée.",
-      "cleanSuccessNoTrash_many": "Nettoyage terminé : {count} anciens articles supprimés. Base de données optimisée."
+      "cleanSuccessNoTrash_many": "Nettoyage terminé : {count} anciens articles supprimés. Base de données optimisée.",
+      "aggressiveCleanupWarning": "Avec le nettoyage automatique activé pour les articles non lus et un délai court, les flux qui ne publient pas chaque jour peuvent se retrouver vides au démarrage ou après une synchronisation complète. Augmentez le nombre de jours ou choisissez \"Lus uniquement\" pour conserver les articles récents."
     },
     "keyboard": {
       "title": "Raccourcis clavier",

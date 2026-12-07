@@ -613,7 +613,8 @@
       "cleanSuccess_many": "Pulizia completata: {count} articoli vecchi eliminati e {trash} dal cestino. Database ottimizzato.",
       "cleanSuccessNoTrash_one": "Pulizia completata: {count} articolo vecchio eliminato. Database ottimizzato.",
       "cleanSuccessNoTrash_other": "Pulizia completata: {count} articoli vecchi eliminati. Database ottimizzato.",
-      "cleanSuccessNoTrash_many": "Pulizia completata: {count} articoli vecchi eliminati. Database ottimizzato."
+      "cleanSuccessNoTrash_many": "Pulizia completata: {count} articoli vecchi eliminati. Database ottimizzato.",
+      "aggressiveCleanupWarning": "Con la pulizia automatica attiva per gli articoli non letti e una soglia breve, i feed che non pubblicano ogni giorno possono risultare vuoti all'avvio o dopo un aggiornamento completo. Aumenta i giorni o imposta l'ambito su \"Solo letti\" per conservare gli articoli recenti."
     },
     "keyboard": {
       "title": "Scorciatoie da tastiera",

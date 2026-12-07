@@ -613,7 +613,8 @@
       "cleanSuccess_many": "Limpieza completada: se eliminaron {count} artículos antiguos y {trash} de la papelera. Base de datos optimizada.",
       "cleanSuccessNoTrash_one": "Limpieza completada: se eliminó {count} artículo antiguo. Base de datos optimizada.",
       "cleanSuccessNoTrash_other": "Limpieza completada: se eliminaron {count} artículos antiguos. Base de datos optimizada.",
-      "cleanSuccessNoTrash_many": "Limpieza completada: se eliminaron {count} artículos antiguos. Base de datos optimizada."
+      "cleanSuccessNoTrash_many": "Limpieza completada: se eliminaron {count} artículos antiguos. Base de datos optimizada.",
+      "aggressiveCleanupWarning": "Con la limpieza automática activada para artículos sin leer y un plazo corto, los feeds que no publican a diario pueden quedar vacíos al iniciar o tras una actualización completa. Aumenta los días o cambia el alcance a \"Solo leídos\" para conservar los artículos recientes."
     },
     "keyboard": {
       "title": "Atajos de teclado",

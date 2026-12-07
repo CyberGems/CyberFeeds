@@ -601,7 +601,8 @@
       "cleanSuccess_one": "Bereinigung abgeschlossen: {count} alter Artikel und {trash} aus dem Papierkorb gelöscht. Datenbank optimiert.",
       "cleanSuccess_other": "Bereinigung abgeschlossen: {count} alte Artikel und {trash} aus dem Papierkorb gelöscht. Datenbank optimiert.",
       "cleanSuccessNoTrash_one": "Bereinigung abgeschlossen: {count} alter Artikel gelöscht. Datenbank optimiert.",
-      "cleanSuccessNoTrash_other": "Bereinigung abgeschlossen: {count} alte Artikel gelöscht. Datenbank optimiert."
+      "cleanSuccessNoTrash_other": "Bereinigung abgeschlossen: {count} alte Artikel gelöscht. Datenbank optimiert.",
+      "aggressiveCleanupWarning": "Wenn die automatische Bereinigung für ungelesene Artikel mit einer kurzen Frist aktiviert ist, können Feeds ohne tägliche Beiträge beim Start oder nach einer vollständigen Aktualisierung leer bleiben. Erhöhen Sie die Tagesanzahl oder stellen Sie den Bereich auf \"Nur gelesene\" um."
     },
     "keyboard": {
       "title": "Tastenkombinationen",

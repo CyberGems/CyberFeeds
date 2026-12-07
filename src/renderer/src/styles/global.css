@@ -3221,6 +3221,24 @@ mark.reader-search-match.reader-search-active {
 .settings-card-hint.tint-hint {
   margin: 8px 0 0;
 }
+.settings-cleanup-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 0 0 14px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--orange) 12%, var(--bg-1));
+  border: 1px solid color-mix(in srgb, var(--orange) 35%, var(--border));
+}
+.settings-cleanup-warning-icon {
+  color: var(--orange);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
 .muted-feeds-list {
   max-height: 220px;
   overflow-y: auto;
