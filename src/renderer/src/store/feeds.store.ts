@@ -15,7 +15,7 @@ interface FeedsState {
     url: string,
     folderId: string,
     customTitle?: string
-  ) => Promise<{ error?: string; feed?: Feed }>
+  ) => Promise<{ error?: string; feed?: Feed; insertedCount?: number }>
   updateFeed: (id: string, changes: Partial<Feed>) => Promise<void>
   deleteFeed: (id: string) => Promise<void>
   deleteAllFeeds: () => Promise<{ deleted: number }>

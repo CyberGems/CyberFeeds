@@ -9,6 +9,12 @@ import { XMLParser } from 'fast-xml-parser'
 import { redditFeedThumbnail, redditListingThumbnail } from '../reddit-thumbnails'
 import type { ParsedArticle } from '../../shared/types'
 import {
+  assertValidYouTubeFeedResponse,
+  discoverFeedUrlFromHtml,
+  hasValidFeedRoot,
+  isHtmlDocument
+} from '../../shared/feed-discovery'
+import {
   FEED_USER_AGENT,
   fetchWithRetry,
   parseRedditFeedUrl,
@@ -335,9 +341,16 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
       // YouTube uses Atom XML which rss-parser can time out on via standard HTTP.
       // Use direct fetchWithTimeout + fast-xml-parser for instant parsing.
       const resp = await fetchWithTimeout(targetUrl)
+      if (!resp.ok) {
+        throw new Error(`YouTube HTTP ${resp.status}`)
+      }
       const text = await resp.text()
+      assertValidYouTubeFeedResponse(resp.ok, resp.status, text)
       const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
       const parsed = xmlParser.parse(text)
+      if (!hasValidFeedRoot(parsed)) {
+        throw new Error('YouTube returned an invalid feed document')
+      }
       const channel = parsed.rss?.channel || parsed.feed || parsed
       const rawItems = Array.isArray(channel.item)
         ? channel.item
@@ -383,28 +396,14 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
           err
         )
         const resp = await fetchWithTimeout(targetUrl)
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`)
+        }
         let text = await resp.text()
 
-        if (
-          text.trim().toLowerCase().startsWith('<!doctype html') ||
-          text.trim().toLowerCase().startsWith('<html')
-        ) {
-          const rssLinkMatch =
-            text.match(
-              /<link[^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+href=["']([^"']+)["']/i
-            ) ||
-            text.match(
-              /<link[^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+rel=["']alternate["'][^>]+href=["']([^"']+)["']/i
-            ) ||
-            text.match(
-              /<link[^>]+href=["']([^"']+)["'][^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["']/i
-            )
-          if (rssLinkMatch && rssLinkMatch[2]) {
-            let discoveredUrl = rssLinkMatch[2]
-            if (!discoveredUrl.startsWith('http')) {
-              const baseUrl = new URL(targetUrl)
-              discoveredUrl = new URL(discoveredUrl, baseUrl.origin).href
-            }
+        if (isHtmlDocument(text)) {
+          const discoveredUrl = discoverFeedUrlFromHtml(text, targetUrl)
+          if (discoveredUrl) {
             const subResp = await fetchWithTimeout(discoveredUrl)
             if (subResp.ok) text = await subResp.text()
           } else {
@@ -457,10 +456,7 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
         })
 
         if (items.length === 0) {
-          if (
-            text.trim().toLowerCase().startsWith('<!doctype html') ||
-            text.trim().toLowerCase().startsWith('<html')
-          ) {
+          if (isHtmlDocument(text)) {
             throw new Error('The URL provided is a webpage, not an RSS feed.')
           }
           throw err

@@ -59,6 +59,77 @@ interface ParsedItem {
   thumbnail?: string
   [key: string]: unknown
 }
+
+interface ParsedFeedResult {
+  title?: string
+  description?: string
+  link?: string
+  items?: ParsedItem[]
+  resolvedUrl?: string
+}
+
+interface CachedPreview {
+  inputUrl: string
+  resolvedUrl: string
+  channelPageUrl?: string
+  parsed: ParsedFeedResult
+  icon?: string
+  cachedAt: number
+}
+
+const PREVIEW_CACHE_TTL_MS = 2 * 60 * 1000
+const PREVIEW_CACHE_MAX_ENTRIES = 10
+const previewCache: CachedPreview[] = []
+
+function pruneExpiredPreviews(now = Date.now()): void {
+  for (let i = previewCache.length - 1; i >= 0; i--) {
+    if (now - previewCache[i].cachedAt > PREVIEW_CACHE_TTL_MS) {
+      previewCache.splice(i, 1)
+    }
+  }
+}
+
+function cachePreview(entry: CachedPreview): void {
+  pruneExpiredPreviews(entry.cachedAt)
+  for (let i = previewCache.length - 1; i >= 0; i--) {
+    if (
+      previewCache[i].inputUrl === entry.inputUrl ||
+      previewCache[i].resolvedUrl === entry.resolvedUrl
+    ) {
+      previewCache.splice(i, 1)
+    }
+  }
+  previewCache.push(entry)
+  while (previewCache.length > PREVIEW_CACHE_MAX_ENTRIES) {
+    previewCache.shift()
+  }
+}
+
+function consumeCachedPreview(normalizedInputUrl: string): CachedPreview | null {
+  pruneExpiredPreviews()
+  const idx = previewCache.findIndex(
+    (entry) => entry.inputUrl === normalizedInputUrl || entry.resolvedUrl === normalizedInputUrl
+  )
+  if (idx < 0) return null
+  const [entry] = previewCache.splice(idx, 1)
+  return entry
+}
+
+function resolveFeedIcon(
+  feedUrl: string,
+  parsedLink?: string,
+  channelPageUrl?: string
+): string | undefined {
+  const suiteIcon = getSuiteReleaseIcon(feedUrl)
+  if (suiteIcon) return suiteIcon
+  try {
+    const feedLink = parsedLink || channelPageUrl || feedUrl
+    const domain = new URL(feedLink).hostname
+    return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
+  } catch {
+    return undefined
+  }
+}
 import { textEditCommands, type TextEditCommand } from '../shared/text-edit'
 import { isRedditSourceUrl, normalizeFeedUrl } from '../shared/reddit'
 import {
@@ -321,40 +392,45 @@ export function registerIpc(): void {
 
   ipcMain.handle('feeds:add', async (_, url: string, folderId: string, customTitle?: string) => {
     try {
-      let feedUrl = normalizeFeedUrl(url)
-      let channelPageUrl: string | undefined
+      const normalizedInput = normalizeFeedUrl(url)
+      const findExistingFeed = (candidateUrl: string): Feed | undefined =>
+        db
+          .getFeeds()
+          .find((f) => normalizeFeedUrl(f.url) === candidateUrl || f.url === candidateUrl)
 
-      if (isYouTubeUrl(feedUrl)) {
-        if (!feedUrl.includes('youtube.com/feeds/videos.xml')) {
-          channelPageUrl = feedUrl.startsWith('http') ? feedUrl : `https://${feedUrl}`
+      let feedUrl = normalizedInput
+      let channelPageUrl: string | undefined
+      let parsed: ParsedFeedResult
+      let icon: string | undefined
+
+      const cached = consumeCachedPreview(normalizedInput)
+      if (cached) {
+        feedUrl = cached.resolvedUrl
+        channelPageUrl = cached.channelPageUrl
+        parsed = cached.parsed
+        icon = cached.icon
+        if (findExistingFeed(feedUrl)) return { error: 'Feed already exists' }
+      } else {
+        if (isYouTubeUrl(feedUrl)) {
+          if (!feedUrl.includes('youtube.com/feeds/videos.xml')) {
+            channelPageUrl = feedUrl.startsWith('http') ? feedUrl : `https://${feedUrl}`
+          }
+          const ytFeed = await resolveYouTubeFeedUrl(feedUrl)
+          if (ytFeed) feedUrl = ytFeed
         }
-        const ytFeed = await resolveYouTubeFeedUrl(feedUrl)
-        if (ytFeed) feedUrl = ytFeed
+
+        // Check for duplicate (including alternate Reddit and YouTube URL forms)
+        if (findExistingFeed(feedUrl)) return { error: 'Feed already exists' }
+
+        // Parse to get title and canonical resolved URL (using robust fallback)
+        parsed = (await robustParse(feedUrl)) as ParsedFeedResult
+        if (parsed.resolvedUrl) feedUrl = parsed.resolvedUrl
+        if (findExistingFeed(feedUrl)) return { error: 'Feed already exists' }
+
+        icon = resolveFeedIcon(feedUrl, parsed.link, channelPageUrl)
       }
 
-      // Check for duplicate (including alternate Reddit and YouTube URL forms)
-      const existing = db
-        .getFeeds()
-        .find((f) => normalizeFeedUrl(f.url) === feedUrl || f.url === feedUrl)
-      if (existing) return { error: 'Feed already exists' }
-
-      // Parse to get title (using robust fallback)
-      const parsed = await robustParse(feedUrl)
       const title = customTitle || parsed.title || feedUrl
-
-      // Favicon from Google API
-      let icon: string | undefined
-      const suiteIcon = getSuiteReleaseIcon(feedUrl)
-      if (suiteIcon) {
-        icon = suiteIcon
-      } else
-        try {
-          const feedLink = parsed.link || channelPageUrl || feedUrl
-          const domain = new URL(feedLink).hostname
-          icon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
-        } catch {
-          /* no icon */
-        }
 
       const feed: Feed = {
         id: uuid(),
@@ -367,7 +443,8 @@ export function registerIpc(): void {
       }
       db.addFeed(feed)
 
-      // Immediately insert parsed articles if available from robustParse
+      // Immediately insert parsed articles if available from robustParse or preview cache
+      let insertedCount = 0
       if (Array.isArray(parsed.items) && parsed.items.length > 0) {
         const initialArticles = parsed.items.slice(0, 100).map((item: ParsedItem) => {
           const ytGuid = getYouTubeCanonicalGuid(item)
@@ -438,20 +515,33 @@ export function registerIpc(): void {
                 ? item.author?.name
                 : item.creator || item.author || undefined,
             guid: String(guid),
-            thumbnail
+            thumbnail,
+            read: 0,
+            starred: 0,
+            deletedAt: null
           }
         })
 
         const inserted = db.insertArticles(initialArticles)
-        if (inserted.length > 0) {
-          db.updateFeed({ id: feed.id, lastFetched: Date.now() })
+        insertedCount = inserted.length
+        if (insertedCount > 0) {
+          const now = Date.now()
+          db.updateFeed({ id: feed.id, lastFetched: now })
+          feed.lastFetched = now
         }
       }
 
-      // Trigger background poll to sync remaining or newer items
-      polling.pollFeeds([feed])
+      rebuildTrayMenu()
 
-      return { feed }
+      // Only trigger a background poll if initial parsing yielded no inserted items
+      if (insertedCount === 0) {
+        polling.pollFeeds([feed], undefined, {
+          suppressNotifications: true,
+          skipAutoCleanup: true
+        })
+      }
+
+      return { feed, insertedCount }
     } catch (err) {
       return { error: err instanceof Error ? err.message : String(err) }
     }
@@ -459,7 +549,8 @@ export function registerIpc(): void {
 
   ipcMain.handle('feeds:preview', async (_, url: string) => {
     try {
-      let previewUrl = normalizeFeedUrl(url)
+      const normalizedInput = normalizeFeedUrl(url)
+      let previewUrl = normalizedInput
       let channelPageUrl: string | undefined
       if (isYouTubeUrl(previewUrl)) {
         if (!previewUrl.includes('youtube.com/feeds/videos.xml')) {
@@ -468,19 +559,18 @@ export function registerIpc(): void {
         const ytFeed = await resolveYouTubeFeedUrl(previewUrl)
         if (ytFeed) previewUrl = ytFeed
       }
-      const parsed = await robustParse(previewUrl)
-      let icon: string | undefined
-      const suitePreviewIcon = getSuiteReleaseIcon(previewUrl)
-      if (suitePreviewIcon) {
-        icon = suitePreviewIcon
-      } else
-        try {
-          const feedLink = parsed.link || channelPageUrl || previewUrl
-          const domain = new URL(feedLink).hostname
-          icon = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
-        } catch {
-          /* no icon */
-        }
+      const parsed = (await robustParse(previewUrl)) as ParsedFeedResult
+      if (parsed.resolvedUrl) previewUrl = parsed.resolvedUrl
+      const icon = resolveFeedIcon(previewUrl, parsed.link, channelPageUrl)
+
+      cachePreview({
+        inputUrl: normalizedInput,
+        resolvedUrl: previewUrl,
+        channelPageUrl,
+        parsed,
+        icon,
+        cachedAt: Date.now()
+      })
 
       return {
         title: parsed.title,

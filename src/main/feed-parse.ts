@@ -4,6 +4,7 @@ import * as db from './db'
 import { resolveLanguage } from '../shared/languages'
 import { getTranslations } from '../shared/translations'
 import { redditFeedThumbnail, redditListingThumbnail } from './reddit-thumbnails'
+import { discoverFeedUrlFromHtml, isHtmlDocument } from '../shared/feed-discovery'
 import {
   FEED_USER_AGENT,
   fetchWithRetry,
@@ -127,7 +128,8 @@ async function parseRedditFeed(url: string): Promise<any> {
           link: (feed.link || link)
             .replace('https://old.reddit.com/', 'https://www.reddit.com/')
             .replace('http://old.reddit.com/', 'https://www.reddit.com/'),
-          items: sanitizedItems
+          items: sanitizedItems,
+          resolvedUrl: redditCanonicalRssUrl(target)
         }
       }
       errors.push(`${rssUrl} → no items`)
@@ -146,7 +148,9 @@ async function parseRedditFeed(url: string): Promise<any> {
     if (resp.ok) {
       const data = await resp.json()
       const mapped = mapRedditListing(data, title, link)
-      if (data?.data?.children?.length) return mapped
+      if (data?.data?.children?.length) {
+        return { ...mapped, resolvedUrl: redditCanonicalRssUrl(target) }
+      }
       errors.push(`${jsonUrl} → no items`)
     } else {
       if (resp.status === 429 || resp.status === 503) rateLimited = true
@@ -172,7 +176,7 @@ export async function robustParse(url: string): Promise<any> {
   }
 
   let targetUrl = url
-  if (isYouTubeUrl(url)) {
+  if (isYouTubeUrl(url) && !url.includes('youtube.com/feeds/videos.xml')) {
     const resolved = await resolveYouTubeFeedUrl(url)
     if (resolved) targetUrl = resolved
   }
@@ -208,7 +212,7 @@ export async function robustParse(url: string): Promise<any> {
         return item
       })
     }
-    return feed
+    return { ...feed, resolvedUrl: targetUrl }
   } catch (err) {
     console.error(`Standard RSS parsing failed for ${targetUrl}, trying robust fallback...`, err)
 
@@ -219,31 +223,15 @@ export async function robustParse(url: string): Promise<any> {
     }
     let text = await resp.text()
 
-    if (
-      text.trim().toLowerCase().startsWith('<!doctype html') ||
-      text.trim().toLowerCase().startsWith('<html')
-    ) {
+    if (isHtmlDocument(text)) {
       console.log(`[Discovery] HTML detected at ${targetUrl}, searching for RSS links...`)
-      const rssLinkMatch =
-        text.match(
-          /<link[^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+href=["']([^"']+)["']/i
-        ) ||
-        text.match(
-          /<link[^>]+type=["']application\/(rss\+xml|atom\+xml)["'][^>]+rel=["']alternate["'][^>]+href=["']([^"']+)["']/i
-        ) ||
-        text.match(
-          /<link[^>]+href=["']([^"']+)["'][^>]+rel=["']alternate["'][^>]+type=["']application\/(rss\+xml|atom\+xml)["']/i
-        )
+      const discoveredUrl = discoverFeedUrlFromHtml(text, targetUrl)
 
-      if (rssLinkMatch && rssLinkMatch[2]) {
-        let discoveredUrl = rssLinkMatch[2]
-        if (!discoveredUrl.startsWith('http')) {
-          const baseUrl = new URL(targetUrl)
-          discoveredUrl = new URL(discoveredUrl, baseUrl.origin).href
-        }
+      if (discoveredUrl) {
         console.log(`[Discovery] Found RSS link: ${discoveredUrl}, fetching...`)
         const subResp = await fetchWithRetry(discoveredUrl, { headers })
         if (subResp.ok) {
+          targetUrl = discoveredUrl
           text = await subResp.text()
         }
       } else {
@@ -253,6 +241,7 @@ export async function robustParse(url: string): Promise<any> {
           console.log(`[Discovery] Guessing feed URL: ${guessUrl}`)
           const guessResp = await fetchWithRetry(guessUrl, { headers })
           if (guessResp.ok) {
+            targetUrl = guessUrl
             text = await guessResp.text()
           }
         }
@@ -323,10 +312,7 @@ export async function robustParse(url: string): Promise<any> {
     })
 
     if (items.length === 0) {
-      if (
-        text.trim().toLowerCase().startsWith('<!doctype html') ||
-        text.trim().toLowerCase().startsWith('<html')
-      ) {
+      if (isHtmlDocument(text)) {
         throw new Error(getTranslations(uiLang()).feedErrors.notAFeedUrl)
       }
       throw err
@@ -336,7 +322,8 @@ export async function robustParse(url: string): Promise<any> {
       title: channelTitle,
       description: channelDesc,
       link: channelLink,
-      items
+      items,
+      resolvedUrl: targetUrl
     }
   }
 }

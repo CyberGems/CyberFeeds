@@ -30,6 +30,8 @@ export interface PollOptions {
   suppressNotificationFeedIds?: string[]
   /** Lower this for large imports to reduce CPU, memory, and connection pressure. */
   concurrency?: number
+  /** Skip database-wide auto-cleanup after targeted single/folder/import polls. */
+  skipAutoCleanup?: boolean
 }
 
 let onNewArticlesCallback:
@@ -211,9 +213,10 @@ export async function pollFeeds(
         clearWatchdog()
         isPolling = false
         worker.terminate()
-        // Auto cleanup after poll cycle
+        // Auto cleanup only on full poll cycles unless explicitly skipped
         const settings = db.getSettings()
-        if (settings.autoCleanup && settings.cleanupReadDays > 0) {
+        const shouldRunAutoCleanup = !feeds && !pollOptions.skipAutoCleanup
+        if (shouldRunAutoCleanup && settings.autoCleanup && settings.cleanupReadDays > 0) {
           try {
             console.log(
               `[Polling] Running auto-cleanup (days: ${settings.cleanupReadDays}, scope: ${settings.cleanupScope || 'all'})`
@@ -231,7 +234,7 @@ export async function pollFeeds(
           } catch (err) {
             console.error('[Polling] Cleanup error:', err)
           }
-        } else {
+        } else if (!feeds) {
           try {
             db.purgeOldTrash(db.TRASH_RETENTION_DAYS)
           } catch (err) {

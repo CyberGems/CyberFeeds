@@ -74,7 +74,9 @@ export default function AddFeedModal(): JSX.Element {
     }
     if (result.feed) {
       selectFeed(result.feed.id)
-      setPendingFeedId(result.feed.id)
+      if ((result.insertedCount ?? 0) === 0) {
+        setPendingFeedId(result.feed.id)
+      }
     }
     closePanel()
   }
@@ -292,7 +294,11 @@ export default function AddFeedModal(): JSX.Element {
           <button className="btn btn-ghost" onClick={closePanel}>
             {t.sidebar.cancel}
           </button>
-          <button className="btn btn-primary" onClick={handleAdd} disabled={loading || !url}>
+          <button
+            className="btn btn-primary"
+            onClick={handleAdd}
+            disabled={loading || previewing || !url}
+          >
             {loading ? (
               <div className="spinner" style={{ width: 13, height: 13 }} />
             ) : (
