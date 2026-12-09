@@ -2,6 +2,7 @@ import { app } from 'electron'
 import path from 'path'
 import fs from 'fs'
 import * as db from './db'
+import { resolveBackupFilePath } from './backup-path'
 import type { AutoBackupFileInfo, AutoBackupFrequency } from '../shared/types'
 
 let checkIntervalTimer: ReturnType<typeof setInterval> | null = null
@@ -195,14 +196,38 @@ export async function listAutoBackups(): Promise<AutoBackupFileInfo[]> {
   }
 }
 
+/**
+ * Validates a path received over IPC against the backup directory, following
+ * symlinks when the file exists so a link inside the folder cannot escape it.
+ */
+function resolveAllowedBackupPath(filePath: unknown): string | null {
+  const directory = getResolvedBackupDirectory()
+  const resolved = resolveBackupFilePath(filePath, directory)
+  if (!resolved) return null
+
+  try {
+    const realDirectory = fs.realpathSync(directory)
+    const realTarget = fs.existsSync(resolved) ? fs.realpathSync(resolved) : resolved
+    const relative = path.relative(realDirectory, realTarget)
+    if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) return null
+    return realTarget
+  } catch {
+    return null
+  }
+}
+
 export async function restoreAutoBackup(
   filePath: string
 ): Promise<{ ok: boolean; error?: string }> {
+  const target = resolveAllowedBackupPath(filePath)
+  if (!target) {
+    return { ok: false, error: 'Invalid backup path' }
+  }
   try {
-    if (!fs.existsSync(filePath)) {
+    if (!fs.existsSync(target)) {
       return { ok: false, error: 'Backup file not found' }
     }
-    const content = fs.readFileSync(filePath, 'utf-8')
+    const content = fs.readFileSync(target, 'utf-8')
     const data = JSON.parse(content)
     db.restoreBackupData(data)
     return { ok: true }
@@ -214,13 +239,18 @@ export async function restoreAutoBackup(
 }
 
 export async function deleteAutoBackup(filePath: string): Promise<{ ok: boolean; error?: string }> {
+  const target = resolveAllowedBackupPath(filePath)
+  if (!target) {
+    return { ok: false, error: 'Invalid backup path' }
+  }
   try {
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath)
+    if (fs.existsSync(target)) {
+      fs.unlinkSync(target)
     }
     return { ok: true }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
+    console.error('[AutoBackup] Error deleting backup:', msg)
     return { ok: false, error: msg }
   }
 }

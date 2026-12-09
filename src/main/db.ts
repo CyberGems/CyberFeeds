@@ -19,6 +19,7 @@ import { normalizeNotificationScale, normalizeNotificationWidth } from '../share
 import { articleHasVideo } from '../shared/youtube'
 import { resolveDbPath } from './db-file'
 import { migrateArticlesUniquePerFeed } from './db-migrations'
+import { normalizeFeedUpdate } from './feed-update'
 
 let db: Database.Database
 
@@ -394,19 +395,14 @@ export function addFeeds(feeds: Feed[]): void {
 }
 
 export function updateFeed(feed: Partial<Feed> & { id: string }): void {
-  const sets: string[] = []
-  const values: (string | number | boolean | null)[] = []
-
-  for (const [key, value] of Object.entries(feed)) {
-    if (key === 'id') continue
-    sets.push(`${key} = ?`)
-    values.push(key === 'disabled' ? (value ? 1 : 0) : (value ?? null))
+  const { columns, values, rejected } = normalizeFeedUpdate(feed as Record<string, unknown>)
+  if (rejected.length > 0) {
+    console.warn(`[db] updateFeed ignored unsupported column(s): ${rejected.join(', ')}`)
   }
+  if (columns.length === 0) return
 
-  if (sets.length === 0) return
-
-  values.push(feed.id)
-  db.prepare(`UPDATE feeds SET ${sets.join(', ')} WHERE id = ?`).run(...values)
+  const sets = columns.map((column) => `${column} = ?`)
+  db.prepare(`UPDATE feeds SET ${sets.join(', ')} WHERE id = ?`).run(...values, feed.id)
 }
 
 export function deleteFeed(id: string): void {

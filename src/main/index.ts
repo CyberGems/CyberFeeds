@@ -3,6 +3,7 @@ import { app, BrowserWindow, screen, ipcMain, session, dialog, shell } from 'ele
 
 import path from 'path'
 import fs from 'fs'
+import { pathToFileURL } from 'node:url'
 import { is } from '@electron-toolkit/utils'
 import {
   initDb,
@@ -21,6 +22,7 @@ import { initNotifier, registerNotifierIpc, showNotificationsBatch } from './not
 import { createTray, destroyTray, rebuildTrayMenu } from './tray'
 import { registerTrayPinTipIpc, scheduleTrayPinTip, destroyTrayPinTip } from './tray-pin-tip'
 import { clampWindowBounds, MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT } from './window-bounds'
+import { isAppNavigation } from './window-navigation'
 import { initAutoBackup } from './auto-backup'
 import { initLogger } from './logger'
 import {
@@ -453,6 +455,19 @@ function createMainWindow(): BrowserWindow {
   win.webContents.setWindowOpenHandler(({ url }) => {
     openInConfiguredBrowser(url)
     return { action: 'deny' }
+  })
+
+  // The preload (and with it the whole IPC surface) survives a main-frame
+  // navigation, so the window may only navigate inside its own renderer.
+  // Anything else is cancelled and opened in the external browser.
+  win.webContents.on('will-navigate', (event, url) => {
+    const rendererUrl =
+      is.dev && process.env['ELECTRON_RENDERER_URL']
+        ? process.env['ELECTRON_RENDERER_URL']
+        : pathToFileURL(path.join(__dirname, '../renderer/index.html')).href
+    if (isAppNavigation(url, rendererUrl)) return
+    event.preventDefault()
+    openInConfiguredBrowser(url)
   })
 
   // Close behavior (ask choice on first close, or minimize to tray)

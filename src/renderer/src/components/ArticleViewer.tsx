@@ -29,6 +29,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import { isYouTubeUrl, extractYouTubeVideoId, getYouTubeThumbnailUrl } from '@shared/youtube'
 import { copyArticleImage } from '../lib/copyImage'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
+import { isAllowedEmbedUrl } from '../lib/embed-hosts'
 
 function formatFullDate(ts: number, lang: string): string {
   return new Date(ts).toLocaleString(lang, {
@@ -332,7 +333,7 @@ function stripUnplayableMedia(html: string): string {
 
   for (const iframe of Array.from(document.querySelectorAll('iframe'))) {
     const src = (iframe.getAttribute('src') || '').trim()
-    if (!src || !isHttpUrl(src)) {
+    if (!isAllowedEmbedUrl(src)) {
       const wrapper = iframe.parentElement
       iframe.remove()
       if (
@@ -342,7 +343,11 @@ function stripUnplayableMedia(html: string): string {
       ) {
         wrapper.remove()
       }
+      continue
     }
+    // The player host is trusted; its sandbox (and any other permissions the
+    // feed set) is not.
+    iframe.removeAttribute('sandbox')
   }
 
   for (const el of Array.from(document.querySelectorAll('div, span, p, section, figure'))) {
@@ -1123,7 +1128,10 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
           'referrerpolicy',
           'loading'
         ],
-        FORCE_BODY: true
+        FORCE_BODY: true,
+        // Feed HTML must not spoof app element ids, nor set its own iframe sandbox.
+        SANITIZE_NAMED_PROPS: true,
+        FORBID_ATTR: ['sandbox']
       })
     )
   }, [bodyHtml])
