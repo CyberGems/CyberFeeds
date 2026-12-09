@@ -720,10 +720,7 @@
     "downloadFailed": "La mise à jour n'a pas pu être téléchargée. Vous pouvez réessayer.",
     "cancelFailed": "Le téléchargement n'a pas pu être annulé.",
     "installFailed": "Le programme d'installation n'a pas pu démarrer. Vous pouvez réessayer.",
-    "openFailed": "Le lien n'a pas pu être ouvert.",
-    "moreInFullNotes_one": "+{count} de plus dans les notes de version complètes",
-    "moreInFullNotes_other": "+{count} de plus dans les notes de version complètes",
-    "moreInFullNotes_many": "+{count} de plus dans les notes de version complètes"
+    "openFailed": "Le lien n'a pas pu être ouvert."
   },
   "doctor": {
     "title": "Docteur des flux",

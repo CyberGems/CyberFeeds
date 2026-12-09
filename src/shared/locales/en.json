@@ -708,9 +708,7 @@
     "downloadFailed": "The update could not be downloaded. You can try again.",
     "cancelFailed": "The download could not be canceled.",
     "installFailed": "The installer could not start. You can try again.",
-    "openFailed": "The link could not be opened.",
-    "moreInFullNotes_one": "+{count} more in full release notes",
-    "moreInFullNotes_other": "+{count} more in full release notes"
+    "openFailed": "The link could not be opened."
   },
   "doctor": {
     "title": "Feeds Doctor",

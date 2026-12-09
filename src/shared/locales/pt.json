@@ -720,10 +720,7 @@
     "downloadFailed": "Não foi possível baixar a atualização. Você pode tentar novamente.",
     "cancelFailed": "Não foi possível cancelar o download.",
     "installFailed": "Não foi possível iniciar o instalador. Você pode tentar novamente.",
-    "openFailed": "Não foi possível abrir o link.",
-    "moreInFullNotes_one": "+{count} mais nas notas completas",
-    "moreInFullNotes_other": "+{count} mais nas notas completas",
-    "moreInFullNotes_many": "+{count} mais nas notas completas"
+    "openFailed": "Não foi possível abrir o link."
   },
   "doctor": {
     "title": "Feeds Doctor",
