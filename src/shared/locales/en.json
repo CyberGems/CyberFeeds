@@ -6,6 +6,7 @@
     "resizeArticleListVertical": "Drag to resize article list height"
   },
   "topBar": {
+    "updateAvailable": "Update available: v{version}",
     "inboxToday": "Inbox Today",
     "notificationHistory": "Notification History",
     "limitReached": "Limit reached",

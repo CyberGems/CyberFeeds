@@ -6,6 +6,7 @@
     "resizeArticleListVertical": "Arraste para redimensionar a altura da lista de artigos"
   },
   "topBar": {
+    "updateAvailable": "Atualização disponível: v{version}",
     "inboxToday": "Caixa de entrada de hoje",
     "notificationHistory": "Histórico de notificações",
     "limitReached": "Limite atingido",

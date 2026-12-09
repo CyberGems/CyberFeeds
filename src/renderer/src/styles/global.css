@@ -484,6 +484,22 @@ body {
   outline-offset: 2px;
 }
 
+/* The glyph answers the pointer with a small zoom, the suite's hover language for
+   this control. Nothing moves when the user asked for reduced motion. */
+.topbar-update-button > svg {
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+.topbar-update-button:is(:hover, :focus-visible) > svg {
+  transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar-update-button > svg { transition: none; }
+  .topbar-update-button:is(:hover, :focus-visible) > svg { transform: none; }
+}
+
 .topbar-drag {
   -webkit-app-region: drag;
   flex: 1;

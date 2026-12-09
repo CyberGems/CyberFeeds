@@ -6,6 +6,7 @@
     "resizeArticleListVertical": "Trascina per ridimensionare l'altezza dell'elenco articoli"
   },
   "topBar": {
+    "updateAvailable": "Aggiornamento disponibile: v{version}",
     "inboxToday": "Arrivi di oggi",
     "notificationHistory": "Cronologia notifiche",
     "limitReached": "Limite raggiunto",
