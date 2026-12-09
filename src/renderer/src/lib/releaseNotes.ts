@@ -64,7 +64,7 @@ function cleanItemText(raw: string): string {
     .trim()
 }
 
-export function parseChangelogPeek(markdown?: string, language: string = 'en'): ChangelogItem[] {
+export function releaseNotesHighlights(markdown?: string, language: string = 'en'): ChangelogItem[] {
   if (!markdown) return []
   const scoped = extractReleaseSection(markdown, language)
   const normalized = normalizeReleaseContent(scoped)
@@ -139,7 +139,7 @@ export function parseChangelogPeek(markdown?: string, language: string = 'en'): 
     }
   }
 
-  // Fallback 2: if no bullets exist, grab first few descriptive sentences
+  // Fallback 2: if no bullets exist, use the descriptive sentences
   if (items.length === 0) {
     for (const raw of lines) {
       const line = raw.trim()
@@ -147,7 +147,6 @@ export function parseChangelogPeek(markdown?: string, language: string = 'en'): 
         const text = cleanItemText(line)
         if (text.length > 15 && !/(?:not code-signed|no está firmada)/i.test(text)) {
           items.push({ text, isSubItem: false })
-          if (items.length >= 4) break
         }
       }
     }

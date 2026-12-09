@@ -2,9 +2,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { Sparkles, Rocket, ExternalLink, RefreshCw, X } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation'
 import Tooltip from './Tooltip'
-import { parseChangelogPeek } from '../lib/releaseNotes'
+import { releaseNotesHighlights } from '../lib/releaseNotes'
 import type { PendingUpdate } from '@shared/update'
-import { plural, pluralFamily } from '@shared/plural'
 
 const STARTS_WITH_EMOJI_REGEX =
   /^(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|[\u{1F300}-\u{1FAFF}]|[\u2600-\u27BF])/u
@@ -47,11 +46,9 @@ export function UpdateNotificationModal({
   }, [])
 
   const parsedItems = useMemo(
-    () => parseChangelogPeek(releaseNotes, language),
+    () => releaseNotesHighlights(releaseNotes, language),
     [releaseNotes, language]
   )
-  const peekItems = parsedItems.slice(0, 4)
-  const remainingCount = parsedItems.length - peekItems.length
   const title = {
     available: labels.available,
     downloading:
@@ -150,10 +147,10 @@ export function UpdateNotificationModal({
 
       <section className="update-changelog-box" aria-label={labels.whatsNew}>
         <h3 className="update-changelog-header">{labels.whatsNew}</h3>
-        {peekItems.length ? (
+        {parsedItems.length ? (
           <>
             <ul className="update-changelog-list">
-              {peekItems.map((item, index) => (
+              {parsedItems.map((item, index) => (
                 <li
                   key={index}
                   className={`update-changelog-item ${item.isSubItem ? 'update-changelog-subitem' : 'update-changelog-mainitem'}`}
@@ -167,11 +164,6 @@ export function UpdateNotificationModal({
                 </li>
               ))}
             </ul>
-            {remainingCount > 0 && (
-              <p className="update-notification-hint">
-                {plural(pluralFamily(t.updater, 'moreInFullNotes'), remainingCount, language)}
-              </p>
-            )}
           </>
         ) : (
           <p className="update-notification-hint">

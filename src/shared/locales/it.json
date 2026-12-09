@@ -720,10 +720,7 @@
     "downloadFailed": "Impossibile scaricare l'aggiornamento. Puoi riprovare.",
     "cancelFailed": "Impossibile annullare il download.",
     "installFailed": "Impossibile avviare il programma di installazione. Puoi riprovare.",
-    "openFailed": "Impossibile aprire il link.",
-    "moreInFullNotes_one": "+{count} altra novità nelle note di rilascio complete",
-    "moreInFullNotes_other": "+{count} altre novità nelle note di rilascio complete",
-    "moreInFullNotes_many": "+{count} altre novità nelle note di rilascio complete"
+    "openFailed": "Impossibile aprire il link."
   },
   "doctor": {
     "title": "Feeds Doctor",

@@ -720,10 +720,7 @@
     "downloadFailed": "No se pudo descargar la actualización. Puedes volver a intentarlo.",
     "cancelFailed": "No se pudo cancelar la descarga.",
     "installFailed": "No se pudo iniciar la instalación. Puedes volver a intentarlo.",
-    "openFailed": "No se pudo abrir el enlace.",
-    "moreInFullNotes_one": "+{count} más en las notas completas",
-    "moreInFullNotes_other": "+{count} más en las notas completas",
-    "moreInFullNotes_many": "+{count} más en las notas completas"
+    "openFailed": "No se pudo abrir el enlace."
   },
   "doctor": {
     "title": "Doctor de feeds",

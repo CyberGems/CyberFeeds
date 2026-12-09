@@ -708,9 +708,7 @@
     "downloadFailed": "Das Update konnte nicht heruntergeladen werden. Sie können es erneut versuchen.",
     "cancelFailed": "Der Download konnte nicht abgebrochen werden.",
     "installFailed": "Das Installationsprogramm konnte nicht gestartet werden. Sie können es erneut versuchen.",
-    "openFailed": "Der Link konnte nicht geöffnet werden.",
-    "moreInFullNotes_one": "+{count} weitere in den vollständigen Versionshinweisen",
-    "moreInFullNotes_other": "+{count} weitere in den vollständigen Versionshinweisen"
+    "openFailed": "Der Link konnte nicht geöffnet werden."
   },
   "doctor": {
     "title": "Feed-Doktor",
