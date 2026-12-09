@@ -594,7 +594,8 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('feeds:update', (_, id: string, changes: Partial<Feed>) => {
-    db.updateFeed({ id, ...changes })
+    // Spread the changes first: an `id` inside them must not replace the row id.
+    db.updateFeed({ ...changes, id })
     rebuildTrayMenu()
     return db.getFeedById(id)
   })
