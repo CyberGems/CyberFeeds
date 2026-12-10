@@ -184,8 +184,36 @@ try {
     assert.equal(await tabs.count(), 1, 'tabs to the right should be closed')
 
     // The main process counts IPC calls per channel when the counter is on, so
-    // the deletion below can be proven to run exactly once.
+    // each action below is proven to run exactly once.
     const ipcCounts = () => app.evaluate(() => ({ ...(globalThis.__ipcCounts ?? {}) }))
+    const countDelta = (countsBefore, countsAfter, channel) =>
+      (countsAfter[channel] ?? 0) - (countsBefore[channel] ?? 0)
+
+    await page.locator('.article-item').first().click({ button: 'right' })
+    await menu.waitFor({ state: 'visible' })
+    const countsBeforeMarkAll = await ipcCounts()
+    await page.getByRole('menuitem', { name: /mark all as read/i }).click()
+    const countsAfterMarkAll = await ipcCounts()
+    assert.equal(
+      countDelta(countsBeforeMarkAll, countsAfterMarkAll, 'articles:markAllFilteredRead'),
+      1,
+      'mark all as read should run once'
+    )
+    await menu.waitFor({ state: 'hidden' })
+
+    // Starring an article from its row button is also a single IPC call.
+    const starRow = page.locator('.article-item').first()
+    await starRow.hover()
+    const countsBeforeStar = await ipcCounts()
+    await starRow.locator('.article-item-star').click()
+    const countsAfterStar = await ipcCounts()
+    assert.equal(
+      countDelta(countsBeforeStar, countsAfterStar, 'articles:star'),
+      1,
+      'starring should run once'
+    )
+
+    // The feed deletion is counted the same way.
     const countsBefore = await ipcCounts()
 
     const feedRow = page.locator('.sidebar-item', { hasText: 'E2E Feed' })
