@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Cerrar",
+    "updateFailed": "No se pudo guardar el cambio",
     "resizeSidebar": "Arrastra para redimensionar la barra lateral",
     "resizeArticleList": "Arrastra para redimensionar la lista de artículos",
     "resizeArticleListVertical": "Arrastra para cambiar la altura de la lista de artículos"

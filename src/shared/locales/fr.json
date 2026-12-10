@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Fermer",
+    "updateFailed": "Impossible d'enregistrer la modification",
     "resizeSidebar": "Faites glisser pour redimensionner la barre latérale",
     "resizeArticleList": "Faites glisser pour redimensionner la liste des articles",
     "resizeArticleListVertical": "Faites glisser pour redimensionner la hauteur de la liste des articles"

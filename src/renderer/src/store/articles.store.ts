@@ -1,6 +1,10 @@
 import { create } from 'zustand'
+import { getTranslations } from '@shared/translations'
+import { resolveLanguage } from '@shared/languages'
 import type { Article, ArticleQuery } from '../types'
 import { useFeedsStore } from './feeds.store'
+import { useSettingsStore } from './settings.store'
+import { useToastsStore } from './toasts.store'
 
 /**
  * Applies an optimistic list update, runs the IPC call and rolls it back if it
@@ -20,6 +24,12 @@ async function withRollback(
   } catch (error) {
     rollback()
     console.error(`[Articles] ${label} failed, rolled back:`, error)
+    // Tell the user too: a rolled back action looks like nothing happened.
+    const language = resolveLanguage(useSettingsStore.getState().settings.language)
+    useToastsStore.getState().show({
+      title: getTranslations(language).common.updateFailed,
+      variant: 'error'
+    })
   }
 }
 
