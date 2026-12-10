@@ -1,14 +1,16 @@
 // End-to-end smoke over the real Electron app with Playwright.
 //
-// Launches the app with an isolated profile, skips onboarding, opens Settings
-// and verifies the dialog focus behavior (trap while open, restore on close)
-// with real browser event handling instead of the test harness.
+// First launch creates a profile; the feed and its articles are seeded straight
+// into its database; the second launch checks, with real browser events, the
+// Settings focus behavior and the article context menu (roles, focus and arrow
+// navigation).
 //
 // Requires a build: npm run build && npm run e2e
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import Database from 'better-sqlite3'
 import { _electron as electron } from '@playwright/test'
 
 const repo = path.resolve(import.meta.dirname, '..')
@@ -16,58 +18,114 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberfeeds-e2e-'))
 const env = { ...process.env, CYBERFEEDS_USER_DATA_DIR: dataDir }
 delete env.ELECTRON_RUN_AS_NODE
 
-const app = await electron.launch({ args: [repo], env })
-try {
+async function launch() {
+  const app = await electron.launch({ args: [repo], env })
   // firstWindow() can be the hidden tray window: pick the main renderer.
-  let page = null
-  for (let attempt = 0; attempt < 100 && !page; attempt++) {
+  for (let attempt = 0; attempt < 100; attempt++) {
     for (const candidate of app.windows()) {
       const url = candidate.url()
       if (url.endsWith('/index.html') && !url.includes('/tray') && !url.includes('/notifier')) {
         await candidate.waitForLoadState('domcontentloaded')
-        page = candidate
-        break
+        return { app, page: candidate }
       }
     }
-    if (!page) await new Promise((resolve) => setTimeout(resolve, 100))
+    await new Promise((resolve) => setTimeout(resolve, 100))
   }
-  assert.ok(page, 'main window should open')
-
-  // A fresh profile starts with the onboarding wizard.
-  await page.locator('.onboarding-overlay').waitFor({ state: 'visible' })
-  await page.locator('.onboarding-skip').click()
-  await page.locator('.onboarding-overlay').waitFor({ state: 'hidden' })
-
-  // Focus a real control so the restore can be observed later. Not an input:
-  // the app deliberately ignores shortcuts typed into editable fields.
-  const opener = page.locator('button.btn.btn-ghost.btn-icon.no-drag').first()
-  await opener.focus()
-
-  await page.keyboard.press('Control+,')
-  const panel = page.locator('.settings-panel')
-  await panel.waitFor({ state: 'visible' })
-  assert.equal(await panel.getAttribute('role'), 'dialog')
-  assert.equal(await panel.getAttribute('aria-modal'), 'true')
-
-  const focusInside = () =>
-    page.evaluate(() => {
-      const panel = document.querySelector('.settings-panel')
-      return Boolean(panel && document.activeElement && panel.contains(document.activeElement))
-    })
-
-  assert.equal(await focusInside(), true, 'opening should move focus into the panel')
-  for (let i = 0; i < 8; i++) await page.keyboard.press('Tab')
-  assert.equal(await focusInside(), true, 'Tab should stay inside the panel')
-
-  // Closing hands focus back to the element that had it before.
-  const openerHandle = await opener.elementHandle()
-  await page.locator('.settings-nav-close').click()
-  await panel.waitFor({ state: 'hidden' })
-  const restored = await page.evaluate((el) => document.activeElement === el, openerHandle)
-  assert.equal(restored, true, 'closing should restore focus to the opener')
-
-  console.log('E2E PASS: launch, onboarding, Settings focus trap and focus restore')
-} finally {
   await app.close()
+  throw new Error('main window did not open')
+}
+
+function seedProfile() {
+  const db = new Database(path.join(dataDir, 'CyberFeeds.db'))
+  const now = Date.now()
+  db.prepare(
+    `INSERT INTO feeds (id, title, url, link, folderId, errorCount, disabled)
+     VALUES (?, ?, ?, ?, ?, 0, 0)`
+  ).run('e2e-feed', 'E2E Feed', 'https://example.com/feed.xml', 'https://example.com', '')
+
+  const insert = db.prepare(
+    `INSERT INTO articles (id, feedId, title, link, pubDate, content, snippet, guid)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+  for (let i = 1; i <= 5; i++) {
+    insert.run(
+      `e2e-article-${i}`,
+      'e2e-feed',
+      `E2E article ${i}`,
+      `https://example.com/${i}`,
+      now - i * 60_000,
+      `<p>Body ${i}</p>`,
+      `Snippet ${i}`,
+      `e2e-guid-${i}`
+    )
+  }
+  db.close()
+}
+
+const focusInside = (page, selector) =>
+  page.evaluate((sel) => {
+    const container = document.querySelector(sel)
+    return Boolean(
+      container && document.activeElement && container.contains(document.activeElement)
+    )
+  }, selector)
+
+try {
+  // 1. First launch: the app creates its profile and database.
+  const first = await launch()
+  await first.page.locator('.onboarding-overlay').waitFor({ state: 'visible' })
+  await first.page.locator('.onboarding-skip').click()
+  await first.page.locator('.onboarding-overlay').waitFor({ state: 'hidden' })
+  await first.app.close()
+
+  seedProfile()
+
+  // 2. Second launch: real UI checks over the seeded library.
+  const { app, page } = await launch()
+  try {
+    // Settings is a dialog that traps focus and gives it back on close.
+    const opener = page.locator('button.btn.btn-ghost.btn-icon.no-drag').first()
+    await opener.focus()
+    await page.keyboard.press('Control+,')
+    const panel = page.locator('.settings-panel')
+    await panel.waitFor({ state: 'visible' })
+    assert.equal(await panel.getAttribute('role'), 'dialog')
+    assert.equal(await panel.getAttribute('aria-modal'), 'true')
+    assert.equal(await focusInside(page, '.settings-panel'), true, 'focus should enter Settings')
+    for (let i = 0; i < 8; i++) await page.keyboard.press('Tab')
+    assert.equal(await focusInside(page, '.settings-panel'), true, 'Tab should stay inside')
+    const openerHandle = await opener.elementHandle()
+    await page.locator('.settings-nav-close').click()
+    await panel.waitFor({ state: 'hidden' })
+    assert.equal(
+      await page.evaluate((el) => document.activeElement === el, openerHandle),
+      true,
+      'closing should restore focus'
+    )
+
+    // The article context menu is a keyboard-navigable menu.
+    await page.locator('.sidebar-item', { hasText: 'E2E Feed' }).click()
+    const row = page.locator('.article-item').first()
+    await row.waitFor({ state: 'visible' })
+    await row.click({ button: 'right' })
+    const menu = page.locator('.ctx-menu')
+    await menu.waitFor({ state: 'visible' })
+    const items = menu.locator('.ctx-item[role="menuitem"]')
+    assert.ok((await items.count()) > 1, 'menu items should be menuitems')
+    assert.equal(await focusInside(page, '.ctx-menu'), true, 'menu should take focus')
+
+    const before = await page.evaluate(() => document.activeElement?.textContent)
+    await page.keyboard.press('ArrowDown')
+    const after = await page.evaluate(() => document.activeElement?.textContent)
+    assert.notEqual(before, after, 'ArrowDown should move focus')
+
+    await page.keyboard.press('Escape')
+    await menu.waitFor({ state: 'hidden' })
+
+    console.log('E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard')
+  } finally {
+    await app.close()
+  }
+} finally {
   fs.rmSync(dataDir, { recursive: true, force: true })
 }
