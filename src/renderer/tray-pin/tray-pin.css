@@ -78,7 +78,7 @@ body {
   background: var(--pin-bg);
   border: 1px solid var(--pin-border);
   border-radius: 14px;
-  padding: 15px 16px 14px;
+  padding: 13px 14px 12px;
   color: var(--pin-text);
   box-shadow:
     0 10px 24px -2px rgba(0, 0, 0, 0.52),
@@ -86,7 +86,7 @@ body {
     0 0 0 1px rgba(var(--pin-accent-rgb), 0.08);
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 9px;
 }
 
 .pin-header {
@@ -160,7 +160,7 @@ body {
 /* 5.2s looping tray-overflow-to-taskbar drag animation */
 .pin-anim-stage {
   position: relative;
-  height: 112px;
+  height: 96px;
   border-radius: 10px;
   border: 1px solid var(--pin-border);
   background:
