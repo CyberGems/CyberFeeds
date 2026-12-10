@@ -31,6 +31,7 @@
     "i18n:check": "node scripts/check-i18n.mjs",
     "installer:check": "node scripts/check-installer-langs.mjs",
     "shots": "node scripts/capture-shots.mjs",
+    "e2e": "node scripts/e2e-smoke.mjs",
     "demo": "node scripts/record-demo.mjs"
   },
   "dependencies": {
