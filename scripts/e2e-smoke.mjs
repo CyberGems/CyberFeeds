@@ -124,6 +124,29 @@ try {
       }
     })
 
+    // The main process counts IPC calls per channel when the counter is on.
+    // Every scripted action must touch each mutating channel at most once, and
+    // the key channels are pinned to exactly one.
+    const ipcCounts = () => app.evaluate(() => ({ ...(globalThis.__ipcCounts ?? {}) }))
+    const countDelta = (countsBefore, countsAfter, channel) =>
+      (countsAfter[channel] ?? 0) - (countsBefore[channel] ?? 0)
+    // Read channels are noisy by nature (background count refreshes), so only
+    // writes are held to the once-per-action rule.
+    const isReadChannel = (channel) => /:(get|list|preview)/i.test(channel)
+    const expectSingleAction = async (label, action) => {
+      const before = await ipcCounts()
+      await action()
+      // Let trailing background refreshes land inside this window.
+      await page.waitForTimeout(150)
+      const after = await ipcCounts()
+      for (const channel of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (isReadChannel(channel)) continue
+        const delta = (after[channel] ?? 0) - (before[channel] ?? 0)
+        assert.ok(delta <= 1, `${label}: ${channel} ran ${delta} times for one action`)
+      }
+      return { before, after }
+    }
+
     // Settings is a dialog that traps focus and gives it back on close.
     const opener = page.locator('button.btn.btn-ghost.btn-icon.no-drag').first()
     await opener.focus()
@@ -173,9 +196,13 @@ try {
     assert.equal(await tabs.count(), 3, 'three tabs should be open')
     const [tabFirst, tabSecond, tabThird] = await tabTitles.allTextContents()
 
-    await page.locator('.article-tab[aria-selected="true"]').focus()
-    await page.keyboard.press('Shift+ArrowLeft')
-    await page.keyboard.press('Shift+ArrowLeft')
+    // The tab strip reorders without any write: the invariant confirms a
+    // single action does not fire anything twice.
+    await expectSingleAction('reorder tab', async () => {
+      await page.locator('.article-tab[aria-selected="true"]').focus()
+      await page.keyboard.press('Shift+ArrowLeft')
+      await page.keyboard.press('Shift+ArrowLeft')
+    })
     assert.deepEqual(await tabTitles.allTextContents(), [tabThird, tabFirst, tabSecond])
 
     // "Close other tabs" from the middle tab keeps only that one.
@@ -190,29 +217,6 @@ try {
     await tabs.first().click({ button: 'right' })
     await page.getByRole('menuitem', { name: /^close tabs to the right$/i }).click()
     assert.equal(await tabs.count(), 1, 'tabs to the right should be closed')
-
-    // The main process counts IPC calls per channel when the counter is on.
-    // Every scripted action must touch each mutating channel at most once, and
-    // the key channels are pinned to exactly one.
-    const ipcCounts = () => app.evaluate(() => ({ ...(globalThis.__ipcCounts ?? {}) }))
-    const countDelta = (countsBefore, countsAfter, channel) =>
-      (countsAfter[channel] ?? 0) - (countsBefore[channel] ?? 0)
-    // Read channels are noisy by nature (background count refreshes), so only
-    // writes are held to the once-per-action rule.
-    const isReadChannel = (channel) => /:(get|list|preview)/i.test(channel)
-    const expectSingleAction = async (label, action) => {
-      const before = await ipcCounts()
-      await action()
-      // Let trailing background refreshes land inside this window.
-      await page.waitForTimeout(150)
-      const after = await ipcCounts()
-      for (const channel of new Set([...Object.keys(before), ...Object.keys(after)])) {
-        if (isReadChannel(channel)) continue
-        const delta = (after[channel] ?? 0) - (before[channel] ?? 0)
-        assert.ok(delta <= 1, `${label}: ${channel} ran ${delta} times for one action`)
-      }
-      return { before, after }
-    }
 
     await page.locator('.article-item').first().click({ button: 'right' })
     await menu.waitFor({ state: 'visible' })
@@ -272,6 +276,20 @@ try {
       'deleteFolder should run once'
     )
     await page.locator('.sidebar-item', { hasText: 'E2E Filed Feed' }).waitFor({ state: 'visible' })
+
+    // Pausing a feed from its sidebar menu is a single write too. (The tray
+    // menu itself cannot be opened from the e2e: it needs a click on the tray
+    // icon.)
+    const filedFeedRow = page.locator('.sidebar-item', { hasText: 'E2E Filed Feed' })
+    const pause = await expectSingleAction('pause feed', async () => {
+      await filedFeedRow.click({ button: 'right' })
+      await page.getByRole('menuitem', { name: /pause feed/i }).click()
+    })
+    assert.equal(
+      countDelta(pause.before, pause.after, 'feeds:togglePause'),
+      1,
+      'pausing should run once'
+    )
 
     // Native file dialogs are stubbed in the main process, so the OPML import
     // also runs end to end from the sidebar button.
