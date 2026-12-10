@@ -45,9 +45,22 @@ const PLURAL_SAMPLES = [0, 1, 2, 5, 1000000, 2000000]
  */
 const failures = new Map()
 
-function recordFailure(category, count = 1) {
+export function recordFailure(category, count = 1) {
   if (count <= 0) return
   failures.set(category, (failures.get(category) ?? 0) + count)
+}
+
+/**
+ * Whether the guard must exit non-zero. Every recorded category counts, not
+ * only the ones a caller remembered to check, and the locale files themselves
+ * must agree with the registry.
+ */
+export function hasFailures(filesOk = true) {
+  return !filesOk || failures.size > 0
+}
+
+export function resetFailures() {
+  failures.clear()
 }
 
 function printFailureSummary() {
@@ -583,11 +596,12 @@ async function main() {
   if (checkCountedFamilies(referenceCode, reference)) failed = true
   if (await checkUnusedKeys(referenceTree)) failed = true
   if (checkInlineLanguageMaps(codes)) failed = true
-  if (failed) process.exitCode = 1
   checkUsedKeys(reference)
   checkInstallerLanguages(registry)
+  const failedOverall = failed || hasFailures(filesOk)
   printFailureSummary()
-  if (filesOk && !failed) {
+  if (failedOverall) process.exitCode = 1
+  if (!failedOverall) {
     console.log(
       `i18n:check: ${codes.length} locale(s) verified against ${referenceCode}.json (${reference.size} keys)`
     )
