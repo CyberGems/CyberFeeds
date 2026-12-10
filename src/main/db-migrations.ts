@@ -85,6 +85,24 @@ export function dedupeNotificationHistory(db: SqliteLike): void {
   `)
 }
 
+/**
+ * One-shot wrapper around {@link dedupeArticles}.
+ *
+ * The dedupe scans the whole table, and after `UNIQUE(feedId, guid)` is in
+ * place there is nothing left for it to clean on every startup, so it runs once
+ * and records a marker.
+ */
+export function migrateArticlesDedupe(db: SqliteLike): boolean {
+  const done = db.prepare('SELECT value FROM settings WHERE key = ?').get('mig_articles_dedupe_v2')
+  if (done) return false
+  dedupeArticles(db)
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
+    'mig_articles_dedupe_v2',
+    '1'
+  )
+  return true
+}
+
 export function seedSetting(db: SqliteLike, key: string, value: string): void {
   db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run(key, value)
 }

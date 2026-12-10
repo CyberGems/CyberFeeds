@@ -5,6 +5,7 @@ import {
   addColumnIfMissing,
   dedupeArticles,
   dedupeNotificationHistory,
+  migrateArticlesDedupe,
   migrateArticlesHasVideo,
   migrateArticlesUniquePerFeed,
   migratePollUnfocusedSetting,
@@ -376,5 +377,27 @@ test('migrateArticlesHasVideo backfills once with the given clause', () => {
       .hasVideo,
     0
   )
+  db.close()
+})
+
+test('migrateArticlesDedupe runs once and then leaves the table alone', () => {
+  const db = new DatabaseSync(':memory:')
+  createMigrationSchema(db)
+  const insert = db.prepare(
+    'INSERT INTO articles (id, feedId, title, link, guid) VALUES (?, ?, ?, ?, ?)'
+  )
+  insert.run('d1', 'f1', 'Title', 'https://example.com/1', 'g1')
+  insert.run('d2', 'f1', 'Title', 'https://example.com/1', 'g2')
+
+  assert.equal(migrateArticlesDedupe(db), true)
+  assert.deepEqual(
+    (db.prepare('SELECT id FROM articles ORDER BY id').all() as { id: string }[]).map((r) => r.id),
+    ['d1']
+  )
+
+  // The marker is set: a later duplicate is not cleaned on the next startup.
+  insert.run('d3', 'f1', 'Title', 'https://example.com/1', 'g3')
+  assert.equal(migrateArticlesDedupe(db), false)
+  assert.equal((db.prepare('SELECT COUNT(*) AS c FROM articles').get() as { c: number }).c, 2)
   db.close()
 })
