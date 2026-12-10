@@ -116,6 +116,14 @@ try {
   // 2. Second launch: real UI checks over the seeded library.
   const { app, page } = await launch()
   try {
+    // The pin tip opens on a fresh profile and keeps reporting its size. Close
+    // it so each per-action IPC window only contains the action itself.
+    await app.evaluate(({ BrowserWindow }) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (win.webContents.getURL().includes('/tray-pin')) win.close()
+      }
+    })
+
     // Settings is a dialog that traps focus and gives it back on close.
     const opener = page.locator('button.btn.btn-ghost.btn-icon.no-drag').first()
     await opener.focus()
