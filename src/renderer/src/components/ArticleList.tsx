@@ -47,7 +47,7 @@ import { copyArticleImage, featuredThumbImg } from '../lib/copyImage'
 import { articleHasVideo } from '@shared/youtube'
 import { normalizeSearchText } from '@shared/search-text'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
-import { useContextMenuKeyboard } from '../hooks/useContextMenuKeyboard'
+import { useContextMenuKeyboard, focusMenuTrigger } from '../hooks/useContextMenuKeyboard'
 
 function formatDate(ts: number, t: TranslationCatalog): string {
   const d = new Date(ts)
@@ -1793,6 +1793,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                     onSelect={selectArticle}
                     onContextMenu={(e, id) => {
                       e.preventDefault()
+                      focusMenuTrigger(e)
                       window.dispatchEvent(
                         new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleList' })
                       )
@@ -1844,6 +1845,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
             <div
               className="ctx-menu"
               ref={ctxMenuRef}
+              role="menu"
               style={{ left: ctx.x, top: Math.min(ctx.y, window.innerHeight - 220) }}
               onClick={(e) => e.stopPropagation()}
             >

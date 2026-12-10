@@ -35,7 +35,7 @@ import { plural, pluralFamily } from '@shared/plural'
 import type { TranslationCatalog } from '@shared/translations'
 import Tooltip from './Tooltip'
 import { moveListFocus, onActivate } from '../lib/keyboard-nav'
-import { useContextMenuKeyboard } from '../hooks/useContextMenuKeyboard'
+import { useContextMenuKeyboard, focusMenuTrigger } from '../hooks/useContextMenuKeyboard'
 
 const formatNum = (val: number): string => String(val).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
@@ -206,6 +206,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
   const openSmartContextMenu = useCallback(
     (e: React.MouseEvent, id: 'all' | 'unread' | 'read' | 'starred') => {
       e.preventDefault()
+      focusMenuTrigger(e)
       window.dispatchEvent(new CustomEvent('cyberfeeds:close-context-menus', { detail: 'sidebar' }))
       setCtx({ x: e.clientX, y: e.clientY, type: 'smart', id })
     },
@@ -374,6 +375,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
           onKeyDown={(e) => onActivate(e, () => selectFeed('trash'))}
           onContextMenu={(e) => {
             e.preventDefault()
+            focusMenuTrigger(e)
             window.dispatchEvent(
               new CustomEvent('cyberfeeds:close-context-menus', { detail: 'sidebar' })
             )
@@ -405,6 +407,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
               articleCounts={articleCounts}
               onContextMenu={(e, type, id) => {
                 e.preventDefault()
+                focusMenuTrigger(e)
                 window.dispatchEvent(
                   new CustomEvent('cyberfeeds:close-context-menus', { detail: 'sidebar' })
                 )
@@ -429,6 +432,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
                 total={articleCounts[feed.id] || 0}
                 onContextMenu={(e, id) => {
                   e.preventDefault()
+                  focusMenuTrigger(e)
                   window.dispatchEvent(
                     new CustomEvent('cyberfeeds:close-context-menus', { detail: 'sidebar' })
                   )
