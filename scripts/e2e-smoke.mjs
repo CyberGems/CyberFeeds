@@ -155,24 +155,33 @@ try {
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
 
-    // Article tabs: open two articles, reorder with Alt+ArrowLeft and close
-    // one of them from its context menu.
+    // Article tabs: open three articles, move the active tab two positions,
+    // then exercise "close other tabs" and "close tabs to the right".
     const articleRows = page.locator('.article-item')
-    await articleRows.nth(0).click()
-    await articleRows.nth(1).click()
+    for (const index of [0, 1, 2]) await articleRows.nth(index).click()
     const tabs = page.locator('.article-tab[data-tab-id]')
     const tabTitles = tabs.locator('.article-tab-title-text')
     await tabTitles.first().waitFor({ state: 'visible' })
-    assert.equal(await tabs.count(), 2, 'two tabs should be open')
-    const tabOrderBefore = await tabTitles.allTextContents()
+    assert.equal(await tabs.count(), 3, 'three tabs should be open')
+    const [tabFirst, tabSecond, tabThird] = await tabTitles.allTextContents()
 
     await page.locator('.article-tab[aria-selected="true"]').focus()
-    await page.keyboard.press('Alt+ArrowLeft')
-    assert.deepEqual(await tabTitles.allTextContents(), [tabOrderBefore[1], tabOrderBefore[0]])
+    await page.keyboard.press('Shift+ArrowLeft')
+    await page.keyboard.press('Shift+ArrowLeft')
+    assert.deepEqual(await tabTitles.allTextContents(), [tabThird, tabFirst, tabSecond])
 
+    // "Close other tabs" from the middle tab keeps only that one.
+    await tabs.nth(1).click({ button: 'right' })
+    await page.getByRole('menuitem', { name: /^close other tabs$/i }).click()
+    assert.equal(await tabs.count(), 1, 'only one tab should remain')
+
+    // Reopen two and close the ones on the right of the first.
+    await articleRows.nth(3).click()
+    await articleRows.nth(4).click()
+    assert.equal(await tabs.count(), 3, 'three tabs should be open again')
     await tabs.first().click({ button: 'right' })
-    await page.getByRole('menuitem', { name: /^close tab$/i }).click()
-    assert.equal(await tabs.count(), 1, 'the tab should be closed')
+    await page.getByRole('menuitem', { name: /^close tabs to the right$/i }).click()
+    assert.equal(await tabs.count(), 1, 'tabs to the right should be closed')
 
     // The main process counts IPC calls per channel when the counter is on, so
     // the deletion below can be proven to run exactly once.

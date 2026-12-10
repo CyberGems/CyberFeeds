@@ -25,6 +25,8 @@ export function moveListFocus(
   selector: string,
   orientation: 'vertical' | 'horizontal' = 'vertical'
 ): void {
+  // Modified arrows belong to other handlers (e.g. moving a tab).
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
   const previousKey = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
   const nextKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
   if (![previousKey, nextKey, 'Home', 'End'].includes(event.key)) return
