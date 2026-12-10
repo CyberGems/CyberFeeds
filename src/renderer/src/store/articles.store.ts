@@ -2,6 +2,27 @@ import { create } from 'zustand'
 import type { Article, ArticleQuery } from '../types'
 import { useFeedsStore } from './feeds.store'
 
+/**
+ * Applies an optimistic list update, runs the IPC call and rolls it back if it
+ * fails, so the UI never stays ahead of the database. Rollbacks only touch rows
+ * that still carry the optimistic value, so a newer change to the same row is
+ * never overwritten.
+ */
+async function withRollback(
+  apply: () => void,
+  rollback: () => void,
+  request: () => Promise<unknown>,
+  label: string
+): Promise<void> {
+  apply()
+  try {
+    await request()
+  } catch (error) {
+    rollback()
+    console.error(`[Articles] ${label} failed, rolled back:`, error)
+  }
+}
+
 interface ArticlesState {
   articles: Article[]
   totalCount: number
@@ -136,12 +157,23 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   markRead: async (id, read) => {
-    if (get().articles.find((a) => a.id === id)?.deletedAt) return
-    // Optimistic update
-    set((s) => ({
-      articles: s.articles.map((a) => (a.id === id ? { ...a, read: read ? 1 : 0 } : a))
-    }))
-    await window.api.markRead(id, read)
+    const article = get().articles.find((a) => a.id === id)
+    if (!article || article.deletedAt) return
+    const previous = article.read
+    await withRollback(
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) => (a.id === id ? { ...a, read: read ? 1 : 0 } : a))
+        })),
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) =>
+            a.id === id && a.read === (read ? 1 : 0) ? { ...a, read: previous } : a
+          )
+        })),
+      () => window.api.markRead(id, read),
+      'markRead'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
@@ -160,22 +192,45 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   starArticle: async (id, starred) => {
-    if (get().articles.find((a) => a.id === id)?.deletedAt) return
-    set((s) => ({
-      articles: s.articles.map((a) => (a.id === id ? { ...a, starred: starred ? 1 : 0 } : a))
-    }))
-    await window.api.starArticle(id, starred)
+    const article = get().articles.find((a) => a.id === id)
+    if (!article || article.deletedAt) return
+    const previous = article.starred
+    await withRollback(
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) => (a.id === id ? { ...a, starred: starred ? 1 : 0 } : a))
+        })),
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) =>
+            a.id === id && a.starred === (starred ? 1 : 0) ? { ...a, starred: previous } : a
+          )
+        })),
+      () => window.api.starArticle(id, starred),
+      'starArticle'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
   deleteArticle: async (id) => {
-    set((s) => {
-      if (!s.articles.some((a) => a.id === id && !a.deletedAt)) return s
-      return {
-        articles: s.articles.map((a) => (a.id === id ? { ...a, deletedAt: Date.now() } : a))
-      }
-    })
-    await window.api.deleteArticle(id)
+    const article = get().articles.find((a) => a.id === id)
+    if (!article || article.deletedAt) return
+    const previous = article.deletedAt ?? null
+    const deletedAt = Date.now()
+    await withRollback(
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) => (a.id === id ? { ...a, deletedAt } : a))
+        })),
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) =>
+            a.id === id && a.deletedAt === deletedAt ? { ...a, deletedAt: previous } : a
+          )
+        })),
+      () => window.api.deleteArticle(id),
+      'deleteArticle'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
@@ -194,11 +249,29 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
     const activeIds = get()
       .articles.filter((a) => ids.includes(a.id) && !a.deletedAt)
       .map((a) => a.id)
+    if (activeIds.length === 0) return
+    const previous = new Map(
+      get()
+        .articles.filter((a) => activeIds.includes(a.id))
+        .map((a) => [a.id, a.deletedAt ?? null])
+    )
     const deletedAt = Date.now()
-    set((s) => ({
-      articles: s.articles.map((a) => (activeIds.includes(a.id) ? { ...a, deletedAt } : a))
-    }))
-    await window.api.deleteMultipleArticles(activeIds)
+    await withRollback(
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) => (activeIds.includes(a.id) ? { ...a, deletedAt } : a))
+        })),
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) =>
+            previous.has(a.id) && a.deletedAt === deletedAt
+              ? { ...a, deletedAt: previous.get(a.id) }
+              : a
+          )
+        })),
+      () => window.api.deleteMultipleArticles(activeIds),
+      'deleteMultiple'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
@@ -265,10 +338,28 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   markMultipleRead: async (ids, read) => {
-    set((s) => ({
-      articles: s.articles.map((a) => (ids.includes(a.id) ? { ...a, read: read ? 1 : 0 } : a))
-    }))
-    await Promise.all(ids.map((id) => window.api.markRead(id, read)))
+    const previous = new Map(
+      get()
+        .articles.filter((a) => ids.includes(a.id))
+        .map((a) => [a.id, a.read])
+    )
+    if (previous.size === 0) return
+    await withRollback(
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) => (ids.includes(a.id) ? { ...a, read: read ? 1 : 0 } : a))
+        })),
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) =>
+            previous.has(a.id) && a.read === (read ? 1 : 0)
+              ? { ...a, read: previous.get(a.id) ?? a.read }
+              : a
+          )
+        })),
+      () => Promise.all(ids.map((id) => window.api.markRead(id, read))),
+      'markMultipleRead'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
