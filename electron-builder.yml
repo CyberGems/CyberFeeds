@@ -8,7 +8,27 @@ files:
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
-  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json,tsconfig.traycheck.json}'
+  # Local-only material: private control files, scratch folders, docs, tests,
+  # tooling and caches that must never ship inside the installer.
+  - '!AGENTS.md'
+  - '!CLAUDE.md'
+  - '!DOCS_AUDIT.md'
+  - '!README.es.md'
+  - '!winget-*.yaml'
+  - '!*.tsbuildinfo'
+  - '!package-lock.json'
+  - '!artifacts/**'
+  - '!scratch/**'
+  - '!tests/**'
+  - '!scripts/**'
+  - '!docs/**'
+  - '!test-results/**'
+  - '!.zcode/**'
+  - '!.debug-profile/**'
+  - '!.perch/**'
+  - '!.workbuddy-ai/**'
+  - '!.github/**'
 asarUnpack:
   - resources/**
 win:
