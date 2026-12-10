@@ -150,14 +150,6 @@ export function normalizeShortcuts(parsed?: Partial<KeyboardShortcuts> | null): 
     }
   }
 
-  const others = [merged.notifications, merged.settings, merged.fetch]
-  const comboFree = (combo: string): boolean => others.every((s) => s.accelerator !== combo)
-  if (
-    (merged.showHide.accelerator === 'Alt+Shift+S' || merged.showHide.accelerator === 'Alt+S') &&
-    comboFree('Alt+Shift+R')
-  ) {
-    merged.showHide.accelerator = 'Alt+Shift+R'
-  }
   merged.showHide.global = true
   merged.notifications.global = true
   merged.settings.global = true

@@ -1112,6 +1112,19 @@ export function getSettings(): AppSettings {
       parsed.theme === 'grayscale' || parsed.theme === 'light' || parsed.theme === 'dark'
         ? parsed.theme
         : DEFAULT_SETTINGS.theme
+    const shortcuts = normalizeShortcuts(parsed.shortcuts)
+    // Legacy profiles stored the old show/hide combos: move them to the
+    // current default unless another action already uses it.
+    const comboFree = [shortcuts.notifications, shortcuts.settings, shortcuts.fetch].every(
+      (s) => s.accelerator !== 'Alt+Shift+R'
+    )
+    if (
+      (shortcuts.showHide.accelerator === 'Alt+Shift+S' ||
+        shortcuts.showHide.accelerator === 'Alt+S') &&
+      comboFree
+    ) {
+      shortcuts.showHide.accelerator = 'Alt+Shift+R'
+    }
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
@@ -1124,7 +1137,7 @@ export function getSettings(): AppSettings {
         popupScale: normalizeNotificationScale(parsed.notifications?.popupScale),
         popupWidth: normalizeNotificationWidth(parsed.notifications?.popupWidth)
       },
-      shortcuts: normalizeShortcuts(parsed.shortcuts),
+      shortcuts,
       filters: { ...DEFAULT_SETTINGS.filters, ...parsed.filters },
       autoBackup: { ...DEFAULT_SETTINGS.autoBackup, ...parsed.autoBackup },
       recentSearches: Array.isArray(parsed.recentSearches) ? parsed.recentSearches : []
