@@ -1,6 +1,7 @@
 {
   "common": {
     "close": "Chiudi",
+    "updateFailed": "Impossibile salvare la modifica",
     "resizeSidebar": "Trascina per ridimensionare la barra laterale",
     "resizeArticleList": "Trascina per ridimensionare l'elenco articoli",
     "resizeArticleListVertical": "Trascina per ridimensionare l'altezza dell'elenco articoli"

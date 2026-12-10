@@ -29,6 +29,7 @@ import CloseDialog from './components/CloseDialog'
 import OnboardingWizard from './components/OnboardingWizard'
 import Tooltip from './components/Tooltip'
 import TextContextMenu from './components/TextContextMenu'
+import ToastHost from './components/ToastHost'
 import { UpdateNotificationModal } from './components/UpdateNotificationModal'
 import { CleanupBanner } from './components/CleanupBanner'
 import { interfaceScaleToZoomFactor } from '@shared/interface-scale'
@@ -798,6 +799,7 @@ export default function App(): JSX.Element {
       {/* Close Window Confirmation Dialog */}
       <CloseDialog isOpen={showCloseDialog} onClose={() => setShowCloseDialog(false)} />
       <TextContextMenu />
+      <ToastHost />
     </div>
   )
 }
