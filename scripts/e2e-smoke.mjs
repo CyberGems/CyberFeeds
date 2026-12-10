@@ -243,18 +243,45 @@ try {
     await folderHeader.waitFor({ state: 'detached' })
     await page.locator('.sidebar-item', { hasText: 'E2E Filed Feed' }).waitFor({ state: 'visible' })
 
+    // Native file dialogs are stubbed in the main process, so the OPML import
+    // also runs end to end from the sidebar button.
+    const opmlPath = path.join(dataDir, 'import.opml')
+    fs.writeFileSync(
+      opmlPath,
+      `<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>E2E import</title></head>
+  <body>
+    <outline text="Imported Feed" type="rss" xmlUrl="https://example.com/imported.xml" htmlUrl="https://example.com" />
+  </body>
+</opml>`
+    )
+    await app.evaluate(({ dialog }, filePath) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
+    }, opmlPath)
+    const countsBeforeImport = await ipcCounts()
+    await page.getByRole('button', { name: 'Import OPML' }).click()
+    await page.locator('.sidebar-item', { hasText: 'Imported Feed' }).waitFor({ state: 'visible' })
+    const countsAfterImport = await ipcCounts()
+    assert.equal(
+      countDelta(countsBeforeImport, countsAfterImport, 'opml:import'),
+      1,
+      'OPML import should run once'
+    )
+
     console.log(
-      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, feed and folder deletion'
+      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, tabs, feed/folder deletion, OPML import'
     )
   } finally {
     await app.close()
   }
 
-  // The database, not just the DOM, must reflect both deletions: the folder is
-  // gone, its feed survives unfiled and only its articles remain.
+  // The database, not just the DOM, must reflect every step: the folder is
+  // gone, its feed survives unfiled with its articles, and the imported feed
+  // was added.
   const db = new Database(path.join(dataDir, 'CyberFeeds.db'))
   assert.equal(db.prepare('SELECT COUNT(*) AS c FROM folders').get().c, 0)
-  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM feeds').get().c, 1)
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM feeds').get().c, 2)
   assert.equal(db.prepare('SELECT COUNT(*) AS c FROM articles').get().c, 3)
   db.close()
 } finally {

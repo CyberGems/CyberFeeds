@@ -485,6 +485,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
               style={{ flex: 0, padding: '6px 8px' }}
               onClick={handleImportOpml}
               disabled={importing}
+              aria-label={t.sidebar.importOpml}
             >
               {importing ? (
                 <div className="spinner" style={{ width: 12, height: 12 }} />
