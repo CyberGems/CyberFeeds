@@ -8,7 +8,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { typographyProblems, inlineLanguageMapProblems } from '../scripts/check-i18n.mjs'
+import {
+  typographyProblems,
+  inlineLanguageMapProblems,
+  hasFailures,
+  recordFailure,
+  resetFailures
+} from '../scripts/check-i18n.mjs'
 
 /** `entries` becomes the flat Map the guard builds before calling the rules. */
 const flat = (entries) => new Map(entries)
@@ -173,4 +179,19 @@ test('an entry nested two levels deep is still found', () => {
   const found = tableProblems(partial)
   assert.equal(found.length, 1)
   assert.deepEqual(found[0].missing, ['de', 'fr', 'it', 'pt'])
+})
+
+test('locale files that disagree with the registry fail the guard', () => {
+  // Regression: an orphan locale file printed a summary but exited 0.
+  resetFailures()
+  assert.equal(hasFailures(true), false)
+  assert.equal(hasFailures(false), true)
+})
+
+test('any recorded category fails the guard, even when no caller checks it', () => {
+  resetFailures()
+  recordFailure('Used keys')
+  assert.equal(hasFailures(true), true)
+  resetFailures()
+  assert.equal(hasFailures(true), false)
 })
