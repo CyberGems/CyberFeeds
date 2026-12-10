@@ -613,8 +613,8 @@ app
     initNotifier(settings.notifications)
 
     mainWindow = createMainWindow()
-    createTray(mainWindow)
-    scheduleTrayPinTip(2000)
+    const tray = createTray(mainWindow)
+    scheduleTrayPinTip(2000, tray.getBounds())
 
     // Wire new-article notifications
     setOnNewArticles((feedId, inserted, feedTitle, feedIcon, options, notifiable) => {
