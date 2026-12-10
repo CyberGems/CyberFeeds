@@ -58,6 +58,13 @@ const ARTICLE_LOAD_TIMEOUT_MS = 15_000
 
 let latestLoadRequest = 0
 
+/**
+ * Bumped whenever the article list is replaced wholesale (new query, refresh,
+ * trash emptied). Row updates keep it, so a page in flight can tell "the list
+ * changed under me" from "someone marked an article as read".
+ */
+let listGeneration = 0
+
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
@@ -109,6 +116,7 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
       return
     }
     const requestId = ++latestLoadRequest
+    listGeneration++
     set({
       loading: true,
       loadingMore: false,
@@ -137,6 +145,7 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   loadMore: async () => {
     const { articles, totalCount, loadingMore, currentQuery } = get()
     if (loadingMore || articles.length >= totalCount) return
+    const generation = listGeneration
     set({ loadingMore: true })
     try {
       const more = await withTimeout(
@@ -144,11 +153,13 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
         ARTICLE_LOAD_TIMEOUT_MS
       )
       const current = get()
-      // An older page has the wrong offset after a refresh or filter change.
-      if (current.currentQuery !== currentQuery || current.articles !== articles) return
-      const known = new Set(articles.map((article) => article.id))
+      // A query change or a wholesale list replacement makes this page stale
+      // (its offset no longer matches). Row updates such as read/star/delete do
+      // not, so they must not throw the page away.
+      if (current.currentQuery !== currentQuery || listGeneration !== generation) return
+      const known = new Set(current.articles.map((article) => article.id))
       const fresh = more.filter((article) => !known.has(article.id))
-      if (fresh.length > 0) set({ articles: [...articles, ...fresh] })
+      if (fresh.length > 0) set({ articles: [...current.articles, ...fresh] })
     } catch (error) {
       console.error('[Articles] Failed to load more articles:', error)
     } finally {
@@ -308,6 +319,7 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   restoreAllTrash: async () => {
     const wasViewingTrash = Boolean(get().currentQuery.trashOnly)
     if (wasViewingTrash) {
+      listGeneration++
       set({ articles: [], totalCount: 0 })
     }
     await window.api.restoreAllTrash()
@@ -331,6 +343,7 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
 
   emptyTrash: async () => {
     if (get().currentQuery.trashOnly) {
+      listGeneration++
       set({ articles: [], totalCount: 0 })
     }
     await window.api.emptyTrash()
@@ -371,7 +384,10 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
       window.api.getArticles(q),
       window.api.getArticleCount(currentQuery)
     ])
-    if (get().currentQuery === currentQuery) set({ articles, totalCount, incomingCount: 0 })
+    if (get().currentQuery === currentQuery) {
+      listGeneration++
+      set({ articles, totalCount, incomingCount: 0 })
+    }
   },
 
   setIncomingCount: (incomingCount) => set({ incomingCount }),
