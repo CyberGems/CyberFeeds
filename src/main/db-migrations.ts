@@ -8,6 +8,7 @@ export interface SqliteLike {
   prepare(sql: string): {
     all(...params: unknown[]): unknown[]
     get(...params: unknown[]): unknown
+    run(...params: unknown[]): unknown
   }
 }
 
@@ -23,6 +24,106 @@ interface IndexInfoRow {
 
 function quoteIdentifier(identifier: string): string {
   return `"${identifier.replace(/"/g, '""')}"`
+}
+
+/** Adds a column only when it is missing, so a real failure is not hidden. */
+export function addColumnIfMissing(
+  db: SqliteLike,
+  table: string,
+  column: string,
+  definition: string
+): boolean {
+  const columns = db.prepare(`PRAGMA table_info(${quoteIdentifier(table)})`).all() as {
+    name: string
+  }[]
+  if (columns.some((existing) => existing.name === column)) return false
+  db.exec(
+    `ALTER TABLE ${quoteIdentifier(table)} ADD COLUMN ${quoteIdentifier(column)} ${definition}`
+  )
+  return true
+}
+
+/**
+ * Removes duplicate articles, keeping one row per feed and article identity.
+ *
+ * Identity is the YouTube video id when the link points at YouTube, the link
+ * otherwise, or the title when there is no link. Among duplicates the starred
+ * row wins, then the read one, then the oldest, so a favorite is never the
+ * row that gets deleted.
+ */
+export function dedupeArticles(db: SqliteLike): void {
+  db.exec(`
+    DELETE FROM articles
+    WHERE rowid NOT IN (
+      SELECT rowid FROM (
+        SELECT
+          rowid,
+          ROW_NUMBER() OVER (
+            PARTITION BY feedId, CASE
+              WHEN link LIKE '%youtube.com/watch?v=%' THEN SUBSTR(link, INSTR(link, 'v=') + 2, 11)
+              WHEN link LIKE '%youtu.be/%' THEN SUBSTR(link, INSTR(link, 'youtu.be/') + 9, 11)
+              WHEN link != '' THEN link
+              ELSE title
+            END
+            ORDER BY starred DESC, read DESC, rowid ASC
+          ) AS rn
+        FROM articles
+      )
+      WHERE rn = 1
+    )
+  `)
+}
+
+export function dedupeNotificationHistory(db: SqliteLike): void {
+  db.exec(`
+    DELETE FROM notification_history
+    WHERE rowid NOT IN (
+      SELECT MIN(rowid)
+      FROM notification_history
+      GROUP BY feedName, link, title
+    )
+  `)
+}
+
+export function seedSetting(db: SqliteLike, key: string, value: string): void {
+  db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run(key, value)
+}
+
+/** One-shot: turns off pollOnlyWhenUnfocused once and records the marker. */
+export function migratePollUnfocusedSetting(db: SqliteLike): boolean {
+  const done = db.prepare('SELECT value FROM settings WHERE key = ?').get('mig_poll_unfocused_v2')
+  if (done) return false
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as
+    { value: string } | undefined
+  if (row) {
+    const parsed = JSON.parse(row.value)
+    parsed.pollOnlyWhenUnfocused = false
+    db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(JSON.stringify(parsed), 'app')
+  }
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
+    'mig_poll_unfocused_v2',
+    '1'
+  )
+  return true
+}
+
+/** One-shot: backfills hasVideo for existing rows using the caller's clause. */
+export function migrateArticlesHasVideo(
+  db: SqliteLike,
+  videoClause: { sql: string; params: string[] }
+): boolean {
+  const done = db
+    .prepare('SELECT value FROM settings WHERE key = ?')
+    .get('mig_articles_has_video_v1')
+  if (done) return false
+  db.prepare(`UPDATE articles SET hasVideo = 1 WHERE deletedAt IS NULL ${videoClause.sql}`).run(
+    ...videoClause.params
+  )
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
+    'mig_articles_has_video_v1',
+    '1'
+  )
+  return true
 }
 
 function getUniqueIndexColumnSets(db: SqliteLike, tableName: string): string[][] {

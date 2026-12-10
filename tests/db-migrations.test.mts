@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { migrateArticlesUniquePerFeed } from '../src/main/db-migrations.ts'
+import {
+  addColumnIfMissing,
+  dedupeArticles,
+  dedupeNotificationHistory,
+  migrateArticlesHasVideo,
+  migrateArticlesUniquePerFeed,
+  migratePollUnfocusedSetting,
+  seedSetting
+} from '../src/main/db-migrations.ts'
 
 function createLegacySchema(db: DatabaseSync): void {
   db.exec(`
@@ -200,5 +208,173 @@ test('migrateArticlesUniquePerFeed skips fresh schemas already using UNIQUE(feed
     );
   `)
   assert.equal(migrateArticlesUniquePerFeed(db), false)
+  db.close()
+})
+
+function createMigrationSchema(db: DatabaseSync): void {
+  db.exec(`
+    CREATE TABLE articles (
+      id TEXT PRIMARY KEY,
+      feedId TEXT NOT NULL,
+      title TEXT NOT NULL DEFAULT '',
+      link TEXT NOT NULL DEFAULT '',
+      pubDate INTEGER NOT NULL DEFAULT 0,
+      content TEXT NOT NULL DEFAULT '',
+      snippet TEXT NOT NULL DEFAULT '',
+      author TEXT,
+      thumbnail TEXT,
+      read INTEGER NOT NULL DEFAULT 0,
+      starred INTEGER NOT NULL DEFAULT 0,
+      deletedAt INTEGER,
+      guid TEXT NOT NULL,
+      hasVideo INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE notification_history (
+      id TEXT PRIMARY KEY,
+      feedName TEXT,
+      link TEXT,
+      title TEXT
+    );
+    CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
+  `)
+}
+
+test('addColumnIfMissing adds the column once and reports it', () => {
+  const db = new DatabaseSync(':memory:')
+  db.exec('CREATE TABLE articles (id TEXT PRIMARY KEY)')
+
+  assert.equal(addColumnIfMissing(db, 'articles', 'thumbnail', 'TEXT'), true)
+  assert.equal(addColumnIfMissing(db, 'articles', 'thumbnail', 'TEXT'), false)
+
+  const columns = db.prepare('PRAGMA table_info(articles)').all() as { name: string }[]
+  assert.deepEqual(
+    columns.map((column) => column.name),
+    ['id', 'thumbnail']
+  )
+  db.close()
+})
+
+test('dedupeArticles keeps one row per identity and prefers the starred duplicate', () => {
+  const db = new DatabaseSync(':memory:')
+  createMigrationSchema(db)
+  const insert = db.prepare(`
+    INSERT INTO articles (id, feedId, title, link, read, starred, guid)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `)
+  // Same YouTube video with different link shapes.
+  insert.run('a1', 'f1', 'Video', 'https://www.youtube.com/watch?v=abc12345678', 0, 0, 'g1')
+  insert.run('a2', 'f1', 'Video', 'https://youtu.be/abc12345678', 0, 1, 'g2')
+  // Same link in another feed is a different group.
+  insert.run('a3', 'f2', 'Video', 'https://www.youtube.com/watch?v=abc12345678', 0, 0, 'g3')
+  // Without a link the title is the identity; the read row wins over the oldest.
+  insert.run('a4', 'f1', 'Same title', '', 0, 0, 'g4')
+  insert.run('a5', 'f1', 'Same title', '', 1, 0, 'g5')
+
+  dedupeArticles(db)
+
+  const rows = db.prepare('SELECT id FROM articles ORDER BY id').all() as { id: string }[]
+  assert.deepEqual(
+    rows.map((row) => row.id),
+    ['a2', 'a3', 'a5']
+  )
+  db.close()
+})
+
+test('dedupeNotificationHistory keeps the earliest row per feed, link and title', () => {
+  const db = new DatabaseSync(':memory:')
+  createMigrationSchema(db)
+  const insert = db.prepare(
+    'INSERT INTO notification_history (id, feedName, link, title) VALUES (?, ?, ?, ?)'
+  )
+  insert.run('n1', 'Feed', 'https://example.com/1', 'Title')
+  insert.run('n2', 'Feed', 'https://example.com/1', 'Title')
+  insert.run('n3', 'Feed', 'https://example.com/2', 'Title')
+
+  dedupeNotificationHistory(db)
+
+  const rows = db.prepare('SELECT id FROM notification_history ORDER BY id').all() as {
+    id: string
+  }[]
+  assert.deepEqual(
+    rows.map((row) => row.id),
+    ['n1', 'n3']
+  )
+  db.close()
+})
+
+test('seedSetting inserts only when the key is missing', () => {
+  const db = new DatabaseSync(':memory:')
+  createMigrationSchema(db)
+
+  seedSetting(db, 'shortcuts', '{"a":1}')
+  seedSetting(db, 'shortcuts', '{"b":2}')
+
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('shortcuts') as {
+    value: string
+  }
+  assert.equal(row.value, '{"a":1}')
+  db.close()
+})
+
+test('migratePollUnfocusedSetting turns the flag off once and records the marker', () => {
+  const db = new DatabaseSync(':memory:')
+  createMigrationSchema(db)
+  db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run(
+    'app',
+    JSON.stringify({ pollOnlyWhenUnfocused: true, language: 'es' })
+  )
+
+  assert.equal(migratePollUnfocusedSetting(db), true)
+  const app = JSON.parse(
+    (db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as { value: string }).value
+  ) as { pollOnlyWhenUnfocused: boolean; language: string }
+  assert.equal(app.pollOnlyWhenUnfocused, false)
+  assert.equal(app.language, 'es')
+
+  // Already migrated: a later value is left alone.
+  db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(
+    JSON.stringify({ pollOnlyWhenUnfocused: true }),
+    'app'
+  )
+  assert.equal(migratePollUnfocusedSetting(db), false)
+  assert.equal(
+    JSON.parse(
+      (db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as { value: string }).value
+    ).pollOnlyWhenUnfocused,
+    true
+  )
+  db.close()
+})
+
+test('migrateArticlesHasVideo backfills once with the given clause', () => {
+  const db = new DatabaseSync(':memory:')
+  createMigrationSchema(db)
+  const insert = db.prepare(
+    'INSERT INTO articles (id, feedId, title, link, deletedAt, guid) VALUES (?, ?, ?, ?, ?, ?)'
+  )
+  insert.run('v1', 'f1', 'Video', 'https://youtube.com/watch?v=1', null, 'g1')
+  insert.run('v2', 'f1', 'Deleted video', 'https://youtube.com/watch?v=2', 1700000000000, 'g2')
+  insert.run('v3', 'f1', 'Text', 'https://example.com/post', null, 'g3')
+
+  const clause = { sql: ' AND link LIKE ?', params: ['%youtube%'] }
+  assert.equal(migrateArticlesHasVideo(db, clause), true)
+
+  const rows = db.prepare('SELECT id, hasVideo FROM articles ORDER BY id').all() as {
+    id: string
+    hasVideo: number
+  }[]
+  assert.deepEqual(
+    rows.map((row) => `${row.id}:${row.hasVideo}`),
+    ['v1:1', 'v2:0', 'v3:0']
+  )
+
+  // The marker prevents a second pass.
+  insert.run('v4', 'f1', 'Late video', 'https://youtube.com/watch?v=4', null, 'g4')
+  assert.equal(migrateArticlesHasVideo(db, clause), false)
+  assert.equal(
+    (db.prepare('SELECT hasVideo FROM articles WHERE id = ?').get('v4') as { hasVideo: number })
+      .hasVideo,
+    0
+  )
   db.close()
 })
