@@ -32,16 +32,20 @@ export default function AlertDialog({
     }
 
     const handleEnter = (e: KeyboardEvent): void => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
-        onClose()
-      }
+      if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return
+      // A focused control already handles Enter natively; acting here too
+      // would run the action twice.
+      const target = e.target
+      if (target instanceof Element && target.closest('button, a[href], input, select, textarea'))
+        return
+      onClose()
     }
 
-    window.addEventListener('keydown', handleEscape)
-    window.addEventListener('keydown', handleEnter)
+    document.addEventListener('keydown', handleEscape)
+    document.addEventListener('keydown', handleEnter)
     return () => {
-      window.removeEventListener('keydown', handleEscape)
-      window.removeEventListener('keydown', handleEnter)
+      document.removeEventListener('keydown', handleEscape)
+      document.removeEventListener('keydown', handleEnter)
     }
   }, [isOpen, onClose])
 
