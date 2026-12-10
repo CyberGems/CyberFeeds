@@ -566,9 +566,10 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                 }}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(e) => {
-                  // Alt+Left/Right moves the tab, so the strip can be ordered
-                  // without dragging.
-                  if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                  // Shift+Left/Right moves the tab, so the strip can be ordered
+                  // without dragging. Alt+arrows never reach the page
+                  // (Chromium uses them for back/forward).
+                  if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
                     e.preventDefault()
                     const target = idx + (e.key === 'ArrowLeft' ? -1 : 1)
                     if (target >= 0 && target < tabs.length) reorderTabs(idx, target)
