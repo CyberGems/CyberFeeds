@@ -6,30 +6,23 @@
 // that already have a key. This follows CyberSnap's Test-HardcodedUiText and the
 // port in CyberPaste's i18n:check.
 //
-// Only the attributes that actually render text are scanned, and a value is
-// allowed when it is an expression (already localized), a product name, or a
-// symbol with no words. Quoted values, string literals inside a JSX expression
-// and template literals without interpolation are all flagged.
+// The source is parsed with the TypeScript compiler API, so every text-bearing
+// attribute is seen whatever its quoting, line breaks or surrounding expression:
+// a value is flagged when it is a quoted string, a template without
+// interpolation, or a string literal inside the attribute's expression. Values
+// coming from the catalog (t.… or t('…')), interpolated templates, product
+// names and symbols are allowed.
 //
 // Usage: node scripts/check-inline-strings.mjs
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import ts from 'typescript'
 
 const SOURCE_ROOT = 'src'
-const ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'alt']
+const ATTRIBUTES = new Set(['title', 'aria-label', 'placeholder', 'alt'])
 // Product names are not translated on purpose.
 const BRAND_ONLY = /^(CyberFeeds|CyberGems)( Logo)?$/
-
-const ATTRIBUTE_VALUE = [
-  '"(?<double>[^"]*)"',
-  "'(?<single>[^']*)'",
-  '\\{\\s*"(?<exprDouble>[^"]*)"\\s*\\}',
-  "\\{\\s*'(?<exprSingle>[^']*)'\\s*\\}",
-  '\\{\\s*`(?<exprTemplate>[^`]*)`\\s*\\}'
-].join('|')
-
-const attributePattern = new RegExp(`\\b(${ATTRIBUTES.join('|')})=(${ATTRIBUTE_VALUE})`, 'g')
 
 function* sourceFiles(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -43,39 +36,55 @@ function* sourceFiles(dir) {
   }
 }
 
+/** Every fixed text an attribute can render. */
+function attributeTexts(initializer) {
+  if (!initializer) return []
+  if (ts.isStringLiteral(initializer) || ts.isNoSubstitutionTemplateLiteral(initializer)) {
+    return [initializer.text]
+  }
+  if (!ts.isJsxExpression(initializer) || !initializer.expression) return []
+
+  const texts = []
+  const walk = (node) => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      texts.push(node.text)
+      return
+    }
+    // An interpolated template is filled at runtime.
+    if (ts.isTemplateExpression(node)) return
+    // Call arguments are catalog keys or other runtime text, not inline UI text.
+    if (ts.isCallExpression(node)) return
+    ts.forEachChild(node, walk)
+  }
+  walk(initializer.expression)
+  return texts
+}
+
 /**
  * Scans JSX/TS source text for inline user-facing attribute values.
  * Returns the problems found and how many attribute values were inspected.
  */
 export function findInlineStrings(source, file = '<input>') {
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  const sourceFile = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind)
+
   const problems = []
   let checked = 0
-
-  const lines = source.split('\n')
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
-    if (/^\s*(\/\/|\*)/.test(line)) continue
-    for (const match of line.matchAll(attributePattern)) {
-      const attribute = match[1]
-      const groups = match.groups ?? {}
-      const value =
-        groups.double ??
-        groups.single ??
-        groups.exprDouble ??
-        groups.exprSingle ??
-        groups.exprTemplate ??
-        ''
-      if (value === '') continue // decorative alt=""
-      checked++
-      if (!/[A-Za-zÀ-ÿ]/.test(value)) continue
-      if (BRAND_ONLY.test(value)) continue
-      // Inside a template literal the value is filled at runtime, so the HTML
-      // built there carries no fixed text of its own.
-      if (value.includes('${')) continue
-      problems.push(`${file}:${i + 1}  ${attribute}="${value}"`)
+  const visit = (node) => {
+    if (ts.isJsxAttribute(node) && ATTRIBUTES.has(node.name.getText(sourceFile))) {
+      const attribute = node.name.getText(sourceFile)
+      for (const value of attributeTexts(node.initializer)) {
+        if (value === '') continue // decorative alt=""
+        checked++
+        if (!/[A-Za-zÀ-ÿ]/.test(value)) continue
+        if (BRAND_ONLY.test(value)) continue
+        const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1
+        problems.push(`${file}:${line}  ${attribute}="${value.replace(/\s+/g, ' ')}"`)
+      }
     }
+    ts.forEachChild(node, visit)
   }
-
+  visit(sourceFile)
   return { problems, checked }
 }
 
