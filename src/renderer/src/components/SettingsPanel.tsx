@@ -46,6 +46,7 @@ import { TINTS, type TintId } from '@shared/tints'
 import { useTabsStore } from '../store/tabs.store'
 import { useConfirm } from '../hooks/useConfirm'
 import { useAlert } from '../hooks/useAlert'
+import { useModalFocus } from '../hooks/useModalFocus'
 import ConfirmDialog from './ConfirmDialog'
 import AlertDialog from './AlertDialog'
 import Tooltip from './Tooltip'
@@ -405,7 +406,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     setActiveTab(initialTab)
     useUIStore.setState({ settingsInitialTab: null })
   }
-  const panelRef = useRef<HTMLDivElement>(null)
+  const panelRef = useModalFocus<HTMLDivElement>()
   const userNameInputRef = useRef<HTMLInputElement>(null)
   const maintenanceCardRef = useRef<HTMLDivElement>(null)
   const closeAfterNameConfirmRef = useRef(false)
@@ -1331,6 +1332,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       ref={panelRef}
       className="panel settings-panel"
       tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
       onKeyDown={handlePanelKeyDown}
     >
       <div className="settings-layout">
@@ -1339,7 +1343,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
             <span className="settings-nav-title-ico" aria-hidden="true">
               <Settings size={14} strokeWidth={2.1} />
             </span>
-            <span className="settings-nav-title-text">{t.settings.title}</span>
+            <span className="settings-nav-title-text" id="settings-title">
+              {t.settings.title}
+            </span>
           </div>
           <div className="settings-nav-search">
             <Search size={12} aria-hidden="true" />
