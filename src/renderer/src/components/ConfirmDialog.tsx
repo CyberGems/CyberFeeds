@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { AlertTriangle, Info, Trash2, X } from 'lucide-react'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
 import Tooltip from './Tooltip'
@@ -27,6 +27,21 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps): JSX.Element | null {
   const { t } = useTranslation()
   const overlayDismiss = useOverlayDismiss(onCancel)
+  const previouslyFocused = useRef<HTMLElement | null>(null)
+  const confirmButtonRef = useRef<HTMLButtonElement>(null)
+
+  // Capture the opener, then move focus in: React's autoFocus would run before
+  // this and the opener would be lost. On close, focus goes back to it.
+  useEffect(() => {
+    if (!isOpen) return
+    previouslyFocused.current = document.activeElement as HTMLElement | null
+    confirmButtonRef.current?.focus()
+    return () => {
+      const target = previouslyFocused.current
+      previouslyFocused.current = null
+      if (target && document.contains(target)) target.focus()
+    }
+  }, [isOpen])
 
   useEffect(() => {
     if (!isOpen) return
@@ -98,7 +113,7 @@ export default function ConfirmDialog({
           <button className="confirm-dialog-btn confirm-dialog-btn-secondary" onClick={onCancel}>
             {cancelText}
           </button>
-          <button className={getConfirmButtonClass()} onClick={onConfirm} autoFocus>
+          <button className={getConfirmButtonClass()} ref={confirmButtonRef} onClick={onConfirm}>
             {confirmText}
           </button>
         </div>

@@ -32,6 +32,9 @@ export function useContextMenuKeyboard({
     const container = containerRef.current
     if (!container) return
 
+    // Whatever had focus when the menu opened gets it back when it closes.
+    const previouslyFocused = document.activeElement as HTMLElement | null
+
     const items = (): HTMLElement[] =>
       Array.from(container.querySelectorAll<HTMLElement>('.ctx-item')).filter(
         (item) => item.getAttribute('aria-disabled') !== 'true'
@@ -79,6 +82,9 @@ export function useContextMenuKeyboard({
     }
 
     container.addEventListener('keydown', onKeyDown)
-    return () => container.removeEventListener('keydown', onKeyDown)
+    return () => {
+      container.removeEventListener('keydown', onKeyDown)
+      if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus()
+    }
   }, [isOpen, containerRef])
 }

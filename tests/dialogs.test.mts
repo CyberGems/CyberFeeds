@@ -72,3 +72,41 @@ test('AlertDialog closes once on Enter and leaves Enter on its button alone', as
     root.unmount()
   })
 })
+
+test('closing the confirm dialog returns focus to the trigger', async () => {
+  const root = createRoot(document.getElementById('root')!)
+  function Host(): React.JSX.Element {
+    const [open, setOpen] = React.useState(false)
+    return React.createElement(
+      React.Fragment,
+      null,
+      React.createElement('button', { id: 'trigger', onClick: () => setOpen(true) }, 'Open'),
+      React.createElement(ConfirmDialog, {
+        isOpen: open,
+        title: 'T',
+        message: 'M',
+        onConfirm: () => setOpen(false),
+        onCancel: () => setOpen(false)
+      })
+    )
+  }
+
+  await act(async () => {
+    root.render(React.createElement(Host))
+  })
+
+  const trigger = document.getElementById('trigger') as HTMLButtonElement
+  await act(async () => {
+    trigger.focus()
+    trigger.click()
+  })
+  assert.ok(document.querySelector('.confirm-dialog'))
+
+  await act(async () => pressEnter(document.body))
+
+  assert.equal(document.querySelector('.confirm-dialog'), null)
+  assert.equal(document.activeElement?.id, 'trigger')
+  await act(async () => {
+    root.unmount()
+  })
+})
