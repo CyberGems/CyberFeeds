@@ -12,16 +12,45 @@ let startupPollTimer: ReturnType<typeof setTimeout> | null = null
 let isPolling = false
 let pendingPoll = false
 let pendingPollOptions: PollOptions | null = null
-let activeWorker: Worker | null = null
-let pollWatchdog: ReturnType<typeof setTimeout> | null = null
 
 const POLL_WATCHDOG_MS = 5 * 60 * 1000 // 5 minutes
 
-function clearWatchdog(): void {
-  if (pollWatchdog) {
-    clearTimeout(pollWatchdog)
-    pollWatchdog = null
+/**
+ * One running poll. The watchdog and the completion flag live per cycle
+ * instead of in module globals: when a worker finishes and the next cycle
+ * starts immediately, the old worker's `exit` event must not clear the new
+ * cycle's watchdog or flip its `isPolling` back to false.
+ */
+interface PollCycle {
+  worker: Worker
+  onComplete?: () => void
+  watchdog: ReturnType<typeof setTimeout> | null
+  finished: boolean
+}
+let activeCycle: PollCycle | null = null
+
+/** End a cycle exactly once; only the current one may drive the global state. */
+function finishCycle(cycle: PollCycle, terminate = false): void {
+  if (cycle.finished) return
+  cycle.finished = true
+  if (cycle.watchdog) {
+    clearTimeout(cycle.watchdog)
+    cycle.watchdog = null
   }
+  if (terminate) void cycle.worker.terminate()
+
+  const ownsState = activeCycle === cycle
+  if (ownsState) {
+    activeCycle = null
+    isPolling = false
+    setTrayActivity('polling', false)
+    if (!pendingPoll) {
+      setPollingBatchHold(false)
+    }
+    rebuildTrayMenu()
+  }
+  cycle.onComplete?.()
+  if (ownsState) runPendingPoll()
 }
 export interface PollOptions {
   /** Do not create notification history or popups for an initial/backfill sync. */
@@ -78,6 +107,7 @@ function getWorkerPath(): string {
 function runPendingPoll(): void {
   if (!pendingPoll) return
 
+  console.log('[Polling] Starting pending poll...')
   const options = pendingPollOptions ?? undefined
   pendingPoll = false
   pendingPollOptions = null
@@ -113,7 +143,16 @@ export async function pollFeeds(
   pendingPoll = false
   pendingPollOptions = null
 
-  const settings = db.getSettings()
+  let settings: ReturnType<typeof db.getSettings>
+  try {
+    settings = db.getSettings()
+  } catch (err) {
+    console.error('[Polling] Could not read settings, aborting cycle:', err)
+    isPolling = false
+    setPollingBatchHold(false)
+    onComplete?.()
+    return
+  }
   if (!settings.pollingEnabled && !feeds) {
     console.log('[Polling] Automatic polling is globally disabled, skipping cycle.')
     isPolling = false
@@ -159,44 +198,38 @@ export async function pollFeeds(
     return
   }
 
+  const workerPath = getWorkerPath()
+  let worker: Worker
+  try {
+    worker = new Worker(workerPath, {
+      workerData: {
+        feeds: feedsToFetch.map((f) => ({ id: f.id, url: f.url })),
+        concurrency: (() => {
+          const requestedConcurrency = Number(pollOptions.concurrency ?? 5)
+          return Number.isFinite(requestedConcurrency)
+            ? Math.max(1, Math.min(5, Math.round(requestedConcurrency)))
+            : 5
+        })()
+      }
+    })
+  } catch (err) {
+    console.error('[Polling] Could not start the feed worker:', err)
+    isPolling = false
+    setPollingBatchHold(false)
+    onComplete?.()
+    return
+  }
+
+  const cycle: PollCycle = { worker, onComplete, watchdog: null, finished: false }
+  activeCycle = cycle
   setTrayActivity('polling', true)
   setPollingBatchHold(true)
 
-  const workerPath = getWorkerPath()
-  const worker = new Worker(workerPath, {
-    workerData: {
-      feeds: feedsToFetch.map((f) => ({ id: f.id, url: f.url })),
-      concurrency: (() => {
-        const requestedConcurrency = Number(pollOptions.concurrency ?? 5)
-        return Number.isFinite(requestedConcurrency)
-          ? Math.max(1, Math.min(5, Math.round(requestedConcurrency)))
-          : 5
-      })()
-    }
-  })
-  activeWorker = worker
-  let completed = false
-  const complete = (): void => {
-    if (completed) return
-    completed = true
-    if (activeWorker === worker) activeWorker = null
-    setTrayActivity('polling', false)
-    if (!pendingPoll) {
-      setPollingBatchHold(false)
-    }
-    rebuildTrayMenu()
-    onComplete?.()
-  }
-
-  clearWatchdog()
-  pollWatchdog = setTimeout(() => {
+  cycle.watchdog = setTimeout(() => {
     console.error(
       `[Polling] Watchdog triggered: worker did not complete within ${POLL_WATCHDOG_MS / 1000}s, terminating`
     )
-    worker.terminate()
-    isPolling = false
-    complete()
-    runPendingPoll()
+    finishCycle(cycle, true)
   }, POLL_WATCHDOG_MS)
 
   worker.on(
@@ -210,9 +243,6 @@ export async function pollFeeds(
     }) => {
       if (result.done) {
         console.log('[Polling] Cycle complete.')
-        clearWatchdog()
-        isPolling = false
-        worker.terminate()
         // Auto cleanup only on full poll cycles unless explicitly skipped
         const settings = db.getSettings()
         const shouldRunAutoCleanup = !feeds && !pollOptions.skipAutoCleanup
@@ -241,9 +271,7 @@ export async function pollFeeds(
             console.error('[Polling] Trash cleanup error:', err)
           }
         }
-        complete()
-        if (pendingPoll) console.log('[Polling] Starting pending poll...')
-        runPendingPoll()
+        finishCycle(cycle, true)
         return
       }
 
@@ -321,18 +349,12 @@ export async function pollFeeds(
   )
 
   worker.on('error', (err) => {
-    clearWatchdog()
     console.error('[Polling] Worker error:', err)
-    isPolling = false
-    complete()
-    runPendingPoll()
+    finishCycle(cycle)
   })
 
   worker.on('exit', () => {
-    clearWatchdog()
-    isPolling = false
-    complete()
-    runPendingPoll()
+    finishCycle(cycle)
   })
 }
 
@@ -402,9 +424,9 @@ export function stopPolling(): void {
 
 /** Cancel a feed fetch already in progress when polling is paused. */
 export function cancelActivePoll(): void {
-  if (!activeWorker) return
+  if (!activeCycle) return
   console.log('[Polling] Cancelling active fetch because polling was paused.')
-  void activeWorker.terminate()
+  void activeCycle.worker.terminate()
 }
 
 export function restartPolling(intervalMinutes: number): void {
