@@ -26,3 +26,16 @@ jobs:
       - run: npm run check:inline
       - run: npm test
       - run: node scripts/smoke.mjs
+
+  # The Electron e2e needs a real desktop and the Windows build of the native
+  # modules, so it runs on its own Windows job instead of the Ubuntu one.
+  e2e:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm run e2e
