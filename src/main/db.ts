@@ -18,7 +18,15 @@ import { normalizeTintId } from '../shared/tints'
 import { normalizeNotificationScale, normalizeNotificationWidth } from '../shared/notification-size'
 import { articleHasVideo } from '../shared/youtube'
 import { resolveDbPath } from './db-file'
-import { migrateArticlesUniquePerFeed } from './db-migrations'
+import {
+  addColumnIfMissing,
+  dedupeArticles,
+  dedupeNotificationHistory,
+  migrateArticlesHasVideo,
+  migrateArticlesUniquePerFeed,
+  migratePollUnfocusedSetting,
+  seedSetting
+} from './db-migrations'
 import { normalizeFeedUpdate } from './feed-update'
 import { validateBackupData } from './backup-data'
 
@@ -70,127 +78,55 @@ function createVisibilityViews(): void {
 }
 
 function migrate(): void {
-  try {
-    db.exec('ALTER TABLE articles ADD COLUMN thumbnail TEXT')
-  } catch {
-    /* already exists */
-  }
-  try {
-    db.exec('ALTER TABLE articles ADD COLUMN deletedAt INTEGER')
-  } catch {
-    /* already exists */
-  }
-  try {
-    db.exec('ALTER TABLE notification_history ADD COLUMN thumbnail TEXT')
-  } catch {
-    /* already exists */
-  }
-  // Receipt time of the notification (distinct from the article publication time).
-  // Legacy rows keep NULL and fall back to `createdAt` when queried.
-  try {
-    db.exec('ALTER TABLE notification_history ADD COLUMN receivedAt INTEGER')
-  } catch {
-    /* already exists */
-  }
-  try {
-    db.exec('ALTER TABLE feeds ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0')
-  } catch {
-    /* already exists */
-  }
-  try {
-    db.exec('CREATE INDEX IF NOT EXISTS idx_articles_deleted ON articles(deletedAt)')
-  } catch {
-    /* already exists */
-  }
-  try {
-    // Deduplicate any existing duplicate articles (keeping the earliest)
-    db.exec(`
-      DELETE FROM articles
-      WHERE rowid NOT IN (
-        SELECT MIN(rowid)
-        FROM articles
-        GROUP BY feedId, CASE 
-          WHEN link LIKE '%youtube.com/watch?v=%' THEN SUBSTR(link, INSTR(link, 'v=') + 2, 11)
-          WHEN link LIKE '%youtu.be/%' THEN SUBSTR(link, INSTR(link, 'youtu.be/') + 9, 11)
-          WHEN link != '' THEN link
-          ELSE title
-        END
-      );
-    `)
-  } catch {
-    /* ignore */
-  }
-  try {
-    // Deduplicate notification history
-    db.exec(`
-      DELETE FROM notification_history
-      WHERE rowid NOT IN (
-        SELECT MIN(rowid)
-        FROM notification_history
-        GROUP BY feedName, link, title
-      );
-    `)
-  } catch {
-    /* ignore */
-  }
-  try {
-    const shortcuts = JSON.stringify(DEFAULT_SETTINGS.shortcuts)
-    db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run(
-      'shortcuts',
-      shortcuts
-    )
-  } catch {
-    /* already exists */
-  }
-  try {
-    const mig = db.prepare('SELECT value FROM settings WHERE key = ?').get('mig_poll_unfocused_v2')
-    if (!mig) {
-      const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as
-        { value: string } | undefined
-      if (row) {
-        const parsed = JSON.parse(row.value)
-        parsed.pollOnlyWhenUnfocused = false
-        db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(JSON.stringify(parsed), 'app')
-      }
-      db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
-        'mig_poll_unfocused_v2',
-        '1'
-      )
+  // Each step is isolated: a failure is logged with the step name instead of
+  // being swallowed, and the remaining migrations still run.
+  const steps: [string, () => unknown][] = [
+    ['articles.thumbnail', () => addColumnIfMissing(db, 'articles', 'thumbnail', 'TEXT')],
+    ['articles.deletedAt', () => addColumnIfMissing(db, 'articles', 'deletedAt', 'INTEGER')],
+    [
+      'notification_history.thumbnail',
+      () => addColumnIfMissing(db, 'notification_history', 'thumbnail', 'TEXT')
+    ],
+    [
+      'notification_history.receivedAt',
+      () => addColumnIfMissing(db, 'notification_history', 'receivedAt', 'INTEGER')
+    ],
+    [
+      'feeds.disabled',
+      () => addColumnIfMissing(db, 'feeds', 'disabled', 'INTEGER NOT NULL DEFAULT 0')
+    ],
+    [
+      'idx_articles_deleted',
+      () => db.exec('CREATE INDEX IF NOT EXISTS idx_articles_deleted ON articles(deletedAt)')
+    ],
+    ['dedupe articles', () => dedupeArticles(db)],
+    ['dedupe notification history', () => dedupeNotificationHistory(db)],
+    [
+      'seed shortcuts',
+      () => seedSetting(db, 'shortcuts', JSON.stringify(DEFAULT_SETTINGS.shortcuts))
+    ],
+    ['mig_poll_unfocused_v2', () => migratePollUnfocusedSetting(db)],
+    [
+      'articles.hasVideo',
+      () => addColumnIfMissing(db, 'articles', 'hasVideo', 'INTEGER NOT NULL DEFAULT 0')
+    ],
+    [
+      'idx_articles_has_video',
+      () =>
+        db.exec(
+          'CREATE INDEX IF NOT EXISTS idx_articles_has_video ON articles(hasVideo, pubDate DESC)'
+        )
+    ],
+    ['mig_articles_has_video_v1', () => migrateArticlesHasVideo(db, buildVideoClause())],
+    ['articles UNIQUE(feedId, guid)', () => migrateArticlesUniquePerFeed(db)]
+  ]
+
+  for (const [name, step] of steps) {
+    try {
+      step()
+    } catch (err) {
+      console.warn(`[DB] Migration step "${name}" failed:`, err)
     }
-  } catch {
-    /* ignore */
-  }
-  try {
-    db.exec('ALTER TABLE articles ADD COLUMN hasVideo INTEGER NOT NULL DEFAULT 0')
-  } catch {
-    /* already exists */
-  }
-  try {
-    db.exec('CREATE INDEX IF NOT EXISTS idx_articles_has_video ON articles(hasVideo, pubDate DESC)')
-  } catch {
-    /* already exists */
-  }
-  try {
-    const migVideo = db
-      .prepare('SELECT value FROM settings WHERE key = ?')
-      .get('mig_articles_has_video_v1')
-    if (!migVideo) {
-      const videoClause = buildVideoClause()
-      db.prepare(`UPDATE articles SET hasVideo = 1 WHERE deletedAt IS NULL ${videoClause.sql}`).run(
-        ...videoClause.params
-      )
-      db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(
-        'mig_articles_has_video_v1',
-        '1'
-      )
-    }
-  } catch (err) {
-    console.warn('[DB] Failed to run mig_articles_has_video_v1:', err)
-  }
-  try {
-    migrateArticlesUniquePerFeed(db)
-  } catch (err) {
-    console.error('[DB] Failed to migrate articles UNIQUE(feedId, guid):', err)
   }
 }
 
