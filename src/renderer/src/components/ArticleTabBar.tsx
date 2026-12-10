@@ -16,6 +16,7 @@ import Tooltip from './Tooltip'
 import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
 import { TAB_HOVER_REVEAL_MS, computeClippedTabScrollDelta } from '@shared/tab-bar-scroll'
+import { moveListFocus, onActivate } from '../lib/keyboard-nav'
 
 interface TabContextMenuState {
   x: number
@@ -501,6 +502,9 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
         ref={scrollContainerRef}
         className="article-tab-bar-scroll"
         data-scroll-hover="ready"
+        role="tablist"
+        aria-label={t.articleTabs.tabsListTitle}
+        onKeyDown={(e) => moveListFocus(e, '[data-tab-id]', 'horizontal')}
         onScroll={handleTabScroll}
         onWheel={handleWheel}
         onPointerMove={handleStripPointerMove}
@@ -530,6 +534,9 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
             >
               <div
                 data-tab-id={tab.id}
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
                 className={`article-tab ${isActive ? 'active' : ''} ${isDragOver ? 'drag-over' : ''}`}
                 draggable
                 onDragStart={(e) => handleDragStart(e, idx)}
@@ -550,6 +557,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                   }
                 }}
                 onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => onActivate(e, () => setActiveTab(tab.id))}
                 onAuxClick={(e) => {
                   // Middle-click closes tab
                   if (e.button === 1) {

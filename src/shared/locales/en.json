@@ -96,6 +96,7 @@
     "videoBadgeTooltip": "Contains embedded video",
     "favorites": "Favorites",
     "allFeeds": "All Articles",
+    "listLabel": "Articles",
     "unreadArticles": "Unread articles",
     "readArticles": "Read articles",
     "monitoringActive": "Automatic feed updates enabled",

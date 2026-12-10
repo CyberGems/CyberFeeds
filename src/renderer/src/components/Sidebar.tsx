@@ -34,6 +34,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
 import type { TranslationCatalog } from '@shared/translations'
 import Tooltip from './Tooltip'
+import { moveListFocus, onActivate } from '../lib/keyboard-nav'
 
 const formatNum = (val: number): string => String(val).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
@@ -273,11 +274,17 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
 
   return (
     <div className="sidebar" onContextMenu={(e) => e.preventDefault()}>
-      <div className="sidebar-scroll">
+      <div className="sidebar-scroll" onKeyDown={(e) => moveListFocus(e, '[data-sidebar-item]')}>
         {/* All Articles */}
         <div
           className={`sidebar-item ${selectedFeedId === null && !unreadOnly && !readOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'all' ? 'context-active' : ''}`}
+          data-sidebar-item
+          role="button"
+          tabIndex={0}
           onClick={() => selectFeed(null, { unreadOnly: false, readOnly: false })}
+          onKeyDown={(e) =>
+            onActivate(e, () => selectFeed(null, { unreadOnly: false, readOnly: false }))
+          }
           onContextMenu={(e) => openSmartContextMenu(e, 'all')}
         >
           <Library size={15} className="smart-nav-icon" />
@@ -294,7 +301,13 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
 
         <div
           className={`sidebar-item ${selectedFeedId === null && unreadOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'unread' ? 'context-active' : ''}`}
+          data-sidebar-item
+          role="button"
+          tabIndex={0}
           onClick={() => selectFeed(null, { unreadOnly: true, readOnly: false })}
+          onKeyDown={(e) =>
+            onActivate(e, () => selectFeed(null, { unreadOnly: true, readOnly: false }))
+          }
           onContextMenu={(e) => openSmartContextMenu(e, 'unread')}
         >
           <Mail size={15} className="smart-nav-icon" />
@@ -311,7 +324,13 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
 
         <div
           className={`sidebar-item ${selectedFeedId === null && readOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'read' ? 'context-active' : ''}`}
+          data-sidebar-item
+          role="button"
+          tabIndex={0}
           onClick={() => selectFeed(null, { unreadOnly: false, readOnly: true })}
+          onKeyDown={(e) =>
+            onActivate(e, () => selectFeed(null, { unreadOnly: false, readOnly: true }))
+          }
           onContextMenu={(e) => openSmartContextMenu(e, 'read')}
         >
           <MailOpen size={15} className="smart-nav-icon" />
@@ -328,7 +347,11 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
 
         <div
           className={`sidebar-item ${selectedFeedId === 'starred' ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'starred' ? 'context-active' : ''}`}
+          data-sidebar-item
+          role="button"
+          tabIndex={0}
           onClick={() => selectFeed('starred')}
+          onKeyDown={(e) => onActivate(e, () => selectFeed('starred'))}
           onContextMenu={(e) => openSmartContextMenu(e, 'starred')}
         >
           <Star size={15} className="smart-nav-icon star-icon" />
@@ -338,7 +361,11 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
 
         <div
           className={`sidebar-item ${selectedFeedId === 'trash' ? 'active' : ''} ${ctx?.type === 'trash' ? 'context-active' : ''}`}
+          data-sidebar-item
+          role="button"
+          tabIndex={0}
           onClick={() => selectFeed('trash')}
+          onKeyDown={(e) => onActivate(e, () => selectFeed('trash'))}
           onContextMenu={(e) => {
             e.preventDefault()
             window.dispatchEvent(
@@ -882,7 +909,12 @@ const FolderSection = memo(function FolderSection({
     <div>
       <div
         className={`folder-header ${contextActive ? 'context-active' : ''}`}
+        data-sidebar-item
+        role="button"
+        tabIndex={0}
+        aria-expanded={!collapsed}
         onClick={() => onToggle(folder.id)}
+        onKeyDown={(e) => onActivate(e, () => onToggle(folder.id))}
         onContextMenu={(e) => onContextMenu(e, 'folder', folder.id)}
       >
         {refreshingFolder ? (
@@ -959,8 +991,12 @@ const FeedItem = memo(function FeedItem({
     >
       <div
         className={`sidebar-item ${selected ? 'active' : ''} ${contextActive ? 'context-active' : ''} ${feed.disabled ? 'paused' : ''}`}
+        data-sidebar-item
+        role="button"
+        tabIndex={0}
         style={indent ? { paddingLeft: 24 } : undefined}
         onClick={() => onSelect(feed.id)}
+        onKeyDown={(e) => onActivate(e, () => onSelect(feed.id))}
         onContextMenu={(e) => onContextMenu?.(e, feed.id)}
       >
         {/* Favicon BEFORE title, with colored letter fallback */}
