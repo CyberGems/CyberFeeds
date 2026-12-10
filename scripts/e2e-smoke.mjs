@@ -15,7 +15,12 @@ import { _electron as electron } from '@playwright/test'
 
 const repo = path.resolve(import.meta.dirname, '..')
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberfeeds-e2e-'))
-const env = { ...process.env, CYBERFEEDS_USER_DATA_DIR: dataDir }
+const env = {
+  ...process.env,
+  CYBERFEEDS_USER_DATA_DIR: dataDir,
+  // Enables the per-channel IPC counter the main process exposes for the e2e.
+  CYBERFEEDS_TEST_IPC_COUNTS: '1'
+}
 delete env.ELECTRON_RUN_AS_NODE
 
 async function launch() {
@@ -150,32 +155,10 @@ try {
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
 
-    // The bridged API is frozen, so the whole window.api is wrapped in a
-    // counting proxy when the property is writable. Either way the database
-    // check below covers the final effect.
-    const canCountCalls = await page.evaluate(() => {
-      try {
-        const original = window.api
-        let calls = 0
-        const proxy = new Proxy(original, {
-          get(target, property) {
-            const value = Reflect.get(target, property)
-            if (property === 'deleteFeed') {
-              return (...args) => {
-                calls += 1
-                return value(...args)
-              }
-            }
-            return typeof value === 'function' ? value.bind(target) : value
-          }
-        })
-        window.api = proxy
-        window.__deleteCalls = () => calls
-        return window.api !== original
-      } catch {
-        return false
-      }
-    })
+    // The main process counts IPC calls per channel when the counter is on, so
+    // the deletion below can be proven to run exactly once.
+    const ipcCounts = () => app.evaluate(() => ({ ...(globalThis.__ipcCounts ?? {}) }))
+    const countsBefore = await ipcCounts()
 
     const feedRow = page.locator('.sidebar-item', { hasText: 'E2E Feed' })
     await feedRow.click({ button: 'right' })
@@ -186,15 +169,12 @@ try {
     await dialog.waitFor({ state: 'hidden' })
     await feedRow.waitFor({ state: 'detached' })
     assert.equal(await page.locator('.article-item').count(), 0, 'its articles should be gone')
-    if (canCountCalls) {
-      assert.equal(
-        await page.evaluate(() => window.__deleteCalls()),
-        1,
-        'deleteFeed should run once'
-      )
-    } else {
-      console.log('e2e: window.api cannot be wrapped, call count not asserted')
-    }
+    const countsAfter = await ipcCounts()
+    assert.equal(
+      (countsAfter['feeds:delete'] ?? 0) - (countsBefore['feeds:delete'] ?? 0),
+      1,
+      'deleteFeed should run once'
+    )
 
     // Deleting a folder keeps its feeds: they move to the unfiled group and
     // their articles stay. It confirms through the same dialog.
