@@ -183,19 +183,36 @@ try {
     await page.getByRole('menuitem', { name: /^close tabs to the right$/i }).click()
     assert.equal(await tabs.count(), 1, 'tabs to the right should be closed')
 
-    // The main process counts IPC calls per channel when the counter is on, so
-    // each action below is proven to run exactly once.
+    // The main process counts IPC calls per channel when the counter is on.
+    // Every scripted action must touch each mutating channel at most once, and
+    // the key channels are pinned to exactly one.
     const ipcCounts = () => app.evaluate(() => ({ ...(globalThis.__ipcCounts ?? {}) }))
     const countDelta = (countsBefore, countsAfter, channel) =>
       (countsAfter[channel] ?? 0) - (countsBefore[channel] ?? 0)
+    // Read channels are noisy by nature (background count refreshes), so only
+    // writes are held to the once-per-action rule.
+    const isReadChannel = (channel) => /:(get|list|preview)/i.test(channel)
+    const expectSingleAction = async (label, action) => {
+      const before = await ipcCounts()
+      await action()
+      // Let trailing background refreshes land inside this window.
+      await page.waitForTimeout(150)
+      const after = await ipcCounts()
+      for (const channel of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (isReadChannel(channel)) continue
+        const delta = (after[channel] ?? 0) - (before[channel] ?? 0)
+        assert.ok(delta <= 1, `${label}: ${channel} ran ${delta} times for one action`)
+      }
+      return { before, after }
+    }
 
     await page.locator('.article-item').first().click({ button: 'right' })
     await menu.waitFor({ state: 'visible' })
-    const countsBeforeMarkAll = await ipcCounts()
-    await page.getByRole('menuitem', { name: /mark all as read/i }).click()
-    const countsAfterMarkAll = await ipcCounts()
+    const markAll = await expectSingleAction('mark all as read', () =>
+      page.getByRole('menuitem', { name: /mark all as read/i }).click()
+    )
     assert.equal(
-      countDelta(countsBeforeMarkAll, countsAfterMarkAll, 'articles:markAllFilteredRead'),
+      countDelta(markAll.before, markAll.after, 'articles:markAllFilteredRead'),
       1,
       'mark all as read should run once'
     )
@@ -204,43 +221,48 @@ try {
     // Starring an article from its row button is also a single IPC call.
     const starRow = page.locator('.article-item').first()
     await starRow.hover()
-    const countsBeforeStar = await ipcCounts()
-    await starRow.locator('.article-item-star').click()
-    const countsAfterStar = await ipcCounts()
+    const star = await expectSingleAction('star article', () =>
+      starRow.locator('.article-item-star').click()
+    )
     assert.equal(
-      countDelta(countsBeforeStar, countsAfterStar, 'articles:star'),
+      countDelta(star.before, star.after, 'articles:star'),
       1,
       'starring should run once'
     )
 
-    // The feed deletion is counted the same way.
-    const countsBefore = await ipcCounts()
-
-    const feedRow = page.locator('.sidebar-item', { hasText: 'E2E Feed' })
-    await feedRow.click({ button: 'right' })
-    await page.getByRole('menuitem', { name: /delete feed/i }).click()
     const dialog = page.locator('.confirm-dialog')
-    await dialog.waitFor({ state: 'visible' })
-    await page.keyboard.press('Enter')
-    await dialog.waitFor({ state: 'hidden' })
-    await feedRow.waitFor({ state: 'detached' })
-    assert.equal(await page.locator('.article-item').count(), 0, 'its articles should be gone')
-    const countsAfter = await ipcCounts()
+    const feedRow = page.locator('.sidebar-item', { hasText: 'E2E Feed' })
+    const feedDelete = await expectSingleAction('delete feed', async () => {
+      await feedRow.click({ button: 'right' })
+      await page.getByRole('menuitem', { name: /delete feed/i }).click()
+      await dialog.waitFor({ state: 'visible' })
+      await page.keyboard.press('Enter')
+      await dialog.waitFor({ state: 'hidden' })
+      await feedRow.waitFor({ state: 'detached' })
+    })
     assert.equal(
-      (countsAfter['feeds:delete'] ?? 0) - (countsBefore['feeds:delete'] ?? 0),
+      countDelta(feedDelete.before, feedDelete.after, 'feeds:delete'),
       1,
       'deleteFeed should run once'
     )
+    assert.equal(await page.locator('.article-item').count(), 0, 'its articles should be gone')
 
     // Deleting a folder keeps its feeds: they move to the unfiled group and
     // their articles stay. It confirms through the same dialog.
     const folderHeader = page.locator('.folder-header', { hasText: 'E2E Folder' })
-    await folderHeader.click({ button: 'right' })
-    await page.getByRole('menuitem', { name: /delete folder/i }).click()
-    await dialog.waitFor({ state: 'visible' })
-    await page.keyboard.press('Enter')
-    await dialog.waitFor({ state: 'hidden' })
-    await folderHeader.waitFor({ state: 'detached' })
+    const folderDelete = await expectSingleAction('delete folder', async () => {
+      await folderHeader.click({ button: 'right' })
+      await page.getByRole('menuitem', { name: /delete folder/i }).click()
+      await dialog.waitFor({ state: 'visible' })
+      await page.keyboard.press('Enter')
+      await dialog.waitFor({ state: 'hidden' })
+      await folderHeader.waitFor({ state: 'detached' })
+    })
+    assert.equal(
+      countDelta(folderDelete.before, folderDelete.after, 'folders:delete'),
+      1,
+      'deleteFolder should run once'
+    )
     await page.locator('.sidebar-item', { hasText: 'E2E Filed Feed' }).waitFor({ state: 'visible' })
 
     // Native file dialogs are stubbed in the main process, so the OPML import
@@ -259,12 +281,12 @@ try {
     await app.evaluate(({ dialog }, filePath) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
     }, opmlPath)
-    const countsBeforeImport = await ipcCounts()
-    await page.getByRole('button', { name: 'Import OPML' }).click()
+    const opmlImport = await expectSingleAction('import OPML', () =>
+      page.getByRole('button', { name: 'Import OPML' }).click()
+    )
     await page.locator('.sidebar-item', { hasText: 'Imported Feed' }).waitFor({ state: 'visible' })
-    const countsAfterImport = await ipcCounts()
     assert.equal(
-      countDelta(countsBeforeImport, countsAfterImport, 'opml:import'),
+      countDelta(opmlImport.before, opmlImport.after, 'opml:import'),
       1,
       'OPML import should run once'
     )
