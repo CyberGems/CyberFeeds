@@ -59,6 +59,7 @@ import {
   type CleanupScope
 } from '../types'
 import { applyTint } from '../lib/apply-tint'
+import { createPendingSave } from '../lib/pending-save'
 import { useTranslation } from '../hooks/useTranslation'
 import {
   DEFAULT_LANGUAGE,
@@ -728,10 +729,8 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
   const localRef = useRef(local)
   const saveGen = useRef(0)
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  // The save scheduled by the debounce, so closing the panel inside that
-  // window flushes it instead of dropping the last edit.
-  const pendingSave = useRef<(() => void) | null>(null)
+  // Coalesces debounced edits and flushes them if the panel closes first.
+  const debouncedSave = useRef(createPendingSave())
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const startPeeking = useCallback((target: HTMLElement) => {
@@ -792,6 +791,8 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   }, [settings.notifications.feedFilters])
 
   useEffect(() => {
+    // The ref is created once, so the cleanup can flush this exact object.
+    const pendingSave = debouncedSave.current
     window.api.getDisplays().then((raw: DisplayInfo[]) => {
       setDisplays(
         raw.map((d) => ({
@@ -803,9 +804,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       )
     })
     return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current)
-      pendingSave.current?.()
-      pendingSave.current = null
+      pendingSave.flush()
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
     }
   }, [])
@@ -831,10 +830,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       setLocal(next)
       localRef.current = next
 
-      if (debounceTimer.current) clearTimeout(debounceTimer.current)
-
       const run = async (): Promise<void> => {
-        pendingSave.current = null
         const toSave = localRef.current
         const gen = ++saveGen.current
 
@@ -870,11 +866,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
       if (debounceMs > 0) {
         // Keep current feedback stable while coalescing slider/number edits.
-        debounceTimer.current = setTimeout(() => {
-          void run()
-        }, debounceMs)
-        pendingSave.current = () => void run()
+        debouncedSave.current.schedule(() => void run(), debounceMs)
       } else {
+        // An immediate save supersedes any edit still waiting in the debounce.
+        debouncedSave.current.cancel()
         void run()
       }
     },
