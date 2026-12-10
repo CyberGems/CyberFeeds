@@ -26,7 +26,7 @@
     "build:win": "npm run build && electron-builder --win",
     "build:portable": "npm run build && electron-builder --win portable",
     "installer-graphics": "python scripts/generate-installer-graphics.py",
-    "test": "node --import ./tests/helpers/register-ts-resolver.mjs --test tests/tray-tooltip.test.mts tests/check-i18n.checks.mjs tests/key-reachability.checks.mjs tests/taskbar-settings.test.mts tests/tints.test.mts tests/db-file.test.mts tests/db-migrations.test.mts tests/feed-discovery.test.mts tests/notification-size.test.mts tests/tab-bar-scroll.test.mts tests/feed-update.test.mts tests/backup-path.test.mts tests/window-navigation.test.mts tests/embed-hosts.test.mts tests/backup-data.test.mts tests/check-inline.checks.mjs tests/settings-payload.test.mts tests/pending-requests.test.mts",
+    "test": "node --import ./tests/helpers/register-ts-resolver.mjs --test tests/tray-tooltip.test.mts tests/check-i18n.checks.mjs tests/key-reachability.checks.mjs tests/taskbar-settings.test.mts tests/tints.test.mts tests/db-file.test.mts tests/db-migrations.test.mts tests/feed-discovery.test.mts tests/notification-size.test.mts tests/tab-bar-scroll.test.mts tests/feed-update.test.mts tests/backup-path.test.mts tests/window-navigation.test.mts tests/embed-hosts.test.mts tests/backup-data.test.mts tests/check-inline.checks.mjs tests/settings-payload.test.mts tests/pending-requests.test.mts tests/articles-store.test.mts",
     "check:inline": "node scripts/check-inline-strings.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
     "installer:check": "node scripts/check-installer-langs.mjs",
