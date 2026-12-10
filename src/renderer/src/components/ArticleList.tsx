@@ -873,6 +873,9 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
       if (useUIStore.getState().activePanel) return
       if (useUIStore.getState().topbarMenuOpen) return
       if (confirmState.isOpen) return
+      // Any dialog (also the sidebar's) owns the keyboard while it is open:
+      // swallowing Enter here would cancel the focused button's activation.
+      if (document.querySelector('.confirm-dialog-overlay')) return
 
       if (isEditableTarget(e.target)) {
         if (e.key === 'ArrowDown') {

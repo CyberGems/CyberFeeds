@@ -762,6 +762,9 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
                     })
                     if (confirmed) {
                       await deleteFeed(ctx.id)
+                      // The deleted feed may be the one on screen: reload so
+                      // its articles do not stay as orphan rows.
+                      await useArticlesStore.getState().refresh()
                     }
                   }
                   setCtx(null)

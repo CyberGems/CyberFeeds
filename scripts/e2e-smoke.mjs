@@ -122,7 +122,21 @@ try {
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
 
-    console.log('E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard')
+    // Deleting a feed goes through the real confirm dialog. The dialog focuses
+    // its confirm button, so Enter is the button's native activation.
+    const feedRow = page.locator('.sidebar-item', { hasText: 'E2E Feed' })
+    await feedRow.click({ button: 'right' })
+    await page.getByRole('menuitem', { name: /delete feed/i }).click()
+    const dialog = page.locator('.confirm-dialog')
+    await dialog.waitFor({ state: 'visible' })
+    await page.keyboard.press('Enter')
+    await dialog.waitFor({ state: 'hidden' })
+    await feedRow.waitFor({ state: 'detached' })
+    assert.equal(await page.locator('.article-item').count(), 0, 'its articles should be gone')
+
+    console.log(
+      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, feed deletion'
+    )
   } finally {
     await app.close()
   }
