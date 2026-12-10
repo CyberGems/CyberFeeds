@@ -17,6 +17,8 @@ import { useSettingsStore } from '../store/settings.store'
 import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
 import { LANGUAGE_OPTIONS } from '@shared/languages'
+import { TINT_IDS, TINTS, type TintId } from '@shared/tints'
+import { applyTint } from '../lib/apply-tint'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
 import logoPng from '../../../../resources/icon.png'
@@ -62,6 +64,19 @@ export default function OnboardingWizard({
       /* ignore */
     }
     update({ theme })
+    // A tint has one value per face, so the current one is repainted for the
+    // theme that was just picked.
+    applyTint(document.documentElement, useSettingsStore.getState().settings.tint, theme)
+  }
+
+  const selectTint = (tint: TintId): void => {
+    applyTint(document.documentElement, tint, settings.theme)
+    try {
+      localStorage.setItem('cyberfeeds-tint', tint)
+    } catch {
+      /* ignore */
+    }
+    update({ tint })
   }
 
   const finish = async (): Promise<void> => {
@@ -247,6 +262,31 @@ export default function OnboardingWizard({
                           ? t.onboarding.themeGrayHint
                           : t.onboarding.themeLightHint}
                     </small>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="onboarding-fieldset">
+              <div className="onboarding-legend">{t.onboarding.tintLegend}</div>
+              <div className="onboarding-tintgrid">
+                {TINT_IDS.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="onboarding-tint"
+                    aria-pressed={settings.tint === id}
+                    onClick={() => selectTint(id)}
+                  >
+                    <span
+                      className="onboarding-tint-swatch"
+                      style={{
+                        background: TINTS.find((tint) => tint.id === id)?.[
+                          settings.theme === 'light' ? 'light' : 'dark'
+                        ]
+                      }}
+                      aria-hidden="true"
+                    />
+                    <b>{t.settings.general.tints[id]}</b>
                   </button>
                 ))}
               </div>
