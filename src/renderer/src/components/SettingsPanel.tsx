@@ -49,6 +49,7 @@ import { useAlert } from '../hooks/useAlert'
 import ConfirmDialog from './ConfirmDialog'
 import AlertDialog from './AlertDialog'
 import Tooltip from './Tooltip'
+import Toggle from './Toggle'
 import {
   DEFAULT_SETTINGS,
   type AppSettings,
@@ -1592,15 +1593,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       cursor: 'pointer',
                       userSelect: 'none'
                     }}
-                    onClick={() =>
-                      update({ showWelcomeGreeting: local.showWelcomeGreeting === false })
-                    }
                   >
-                    <div
-                      className={`toggle-track ${local.showWelcomeGreeting !== false ? 'on' : ''}`}
-                    >
-                      <div className="toggle-thumb" />
-                    </div>
+                    <Toggle
+                      checked={local.showWelcomeGreeting !== false}
+                      onChange={(next) => update({ showWelcomeGreeting: next })}
+                      label={t.settings.general.showWelcomeGreeting}
+                    />
                     <div>
                       <span
                         style={{ fontSize: 13, color: 'var(--text-primary)', display: 'block' }}
@@ -1675,12 +1673,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         cursor: 'pointer'
                       }}
                     >
-                      <div
-                        className={`toggle-track ${local.fetchOnStartup !== false ? 'on' : ''}`}
-                        onClick={() => update({ fetchOnStartup: local.fetchOnStartup === false })}
-                      >
-                        <div className="toggle-thumb" />
-                      </div>
+                      <Toggle
+                        checked={local.fetchOnStartup !== false}
+                        onChange={(next) => update({ fetchOnStartup: next })}
+                        label={t.settings.general.fetchOnStartup}
+                      />
                       <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                         {t.settings.general.fetchOnStartup}
                       </span>
@@ -1720,11 +1717,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       cursor: 'pointer',
                       userSelect: 'none'
                     }}
-                    onClick={() => update({ pollOnlyWhenUnfocused: !local.pollOnlyWhenUnfocused })}
                   >
-                    <div className={`toggle-track ${local.pollOnlyWhenUnfocused ? 'on' : ''}`}>
-                      <div className="toggle-thumb" />
-                    </div>
+                    <Toggle
+                      checked={Boolean(local.pollOnlyWhenUnfocused)}
+                      onChange={(next) => update({ pollOnlyWhenUnfocused: next })}
+                      label={t.settings.general.pollOnlyWhenUnfocused}
+                    />
                     <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
                       {t.settings.general.pollOnlyWhenUnfocused}
                     </span>
@@ -1749,13 +1747,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     cursor: 'pointer',
                     userSelect: 'none'
                   }}
-                  onClick={() =>
-                    update({ instantSearch: local.instantSearch === false ? true : false })
-                  }
                 >
-                  <div className={`toggle-track ${local.instantSearch !== false ? 'on' : ''}`}>
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={local.instantSearch !== false}
+                    onChange={(next) => update({ instantSearch: next })}
+                    label={t.settings.general.instantSearch}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
                     {t.settings.general.instantSearch}
                   </span>
@@ -1779,15 +1776,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     cursor: 'pointer',
                     userSelect: 'none'
                   }}
-                  onClick={() =>
-                    update({ selectionToolbarEnabled: local.selectionToolbarEnabled === false })
-                  }
                 >
-                  <div
-                    className={`toggle-track ${local.selectionToolbarEnabled !== false ? 'on' : ''}`}
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={local.selectionToolbarEnabled !== false}
+                    onChange={(next) => update({ selectionToolbarEnabled: next })}
+                    label={t.settings.general.selectionToolbar}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
                     {t.settings.general.selectionToolbar}
                   </span>
@@ -1806,11 +1800,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     cursor: 'pointer',
                     userSelect: 'none'
                   }}
-                  onClick={() => update({ autoPlayYouTube: !local.autoPlayYouTube })}
                 >
-                  <div className={`toggle-track ${local.autoPlayYouTube ? 'on' : ''}`}>
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={Boolean(local.autoPlayYouTube)}
+                    onChange={(next) => update({ autoPlayYouTube: next })}
+                    label={t.settings.general.autoPlayYouTube}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
                     {t.settings.general.autoPlayYouTube}
                   </span>
@@ -1905,18 +1900,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   {t.settings.general.articleTabsTitle}
                 </CardTitle>
                 <label className="toggle" style={{ marginBottom: 14 }}>
-                  <div
-                    className={`toggle-track ${local.openArticlesInTabs !== false ? 'on' : ''}`}
-                    onClick={() => {
-                      const next = local.openArticlesInTabs === false ? true : false
+                  <Toggle
+                    checked={local.openArticlesInTabs !== false}
+                    onChange={(next) => {
                       update({ openArticlesInTabs: next })
                       if (!next) {
                         useTabsStore.getState().closeAllTabs()
                       }
                     }}
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                    label={t.settings.general.openArticlesInTabs}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-primary)' }}>
                     {t.settings.general.openArticlesInTabs}
                   </span>
@@ -1959,25 +1952,22 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   {t.settings.general.systemTitle}
                 </CardTitle>
                 <label className="toggle">
-                  <div
-                    className={`toggle-track ${local.autoStart ? 'on' : ''}`}
-                    onClick={() => update({ autoStart: !local.autoStart })}
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={Boolean(local.autoStart)}
+                    onChange={(next) => update({ autoStart: next })}
+                    label={t.settings.general.startWithWindows}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                     {t.settings.general.startWithWindows}
                   </span>
                 </label>
                 <label className={`toggle ${!local.autoStart ? 'disabled' : ''}`}>
-                  <div
-                    className={`toggle-track ${local.startMinimized && local.autoStart ? 'on' : ''}`}
-                    onClick={() => {
-                      if (local.autoStart) update({ startMinimized: !local.startMinimized })
-                    }}
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={Boolean(local.startMinimized && local.autoStart)}
+                    onChange={(next) => update({ startMinimized: next })}
+                    label={t.settings.general.startMinimized}
+                    disabled={!local.autoStart}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                     {t.settings.general.startMinimized}
                     {!local.autoStart && (
@@ -1988,14 +1978,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   </span>
                 </label>
                 <label className="toggle" style={{ marginBottom: 0 }}>
-                  <div
-                    className={`toggle-track ${local.minimizeToTray ? 'on' : ''}`}
-                    onClick={() =>
-                      update({ minimizeToTray: !local.minimizeToTray, closeChoiceRemembered: true })
+                  <Toggle
+                    checked={Boolean(local.minimizeToTray)}
+                    onChange={(next) =>
+                      update({ minimizeToTray: next, closeChoiceRemembered: true })
                     }
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                    label={t.settings.general.minimizeToTray}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                     {t.settings.general.minimizeToTray}
                   </span>
@@ -2136,12 +2125,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   </option>
                 </select>
                 <label className="toggle" style={{ marginTop: 12, marginBottom: 0 }}>
-                  <div
-                    className={`toggle-track ${local.showArticleThumbnails ? 'on' : ''}`}
-                    onClick={() => update({ showArticleThumbnails: !local.showArticleThumbnails })}
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={Boolean(local.showArticleThumbnails)}
+                    onChange={(next) => update({ showArticleThumbnails: next })}
+                    label={t.settings.general.showThumbnails}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                     {t.settings.general.showThumbnails}
                   </span>
@@ -2354,11 +2342,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     cursor: 'pointer',
                     userSelect: 'none'
                   }}
-                  onClick={() => update({ showSuitePromo: local.showSuitePromo === false })}
                 >
-                  <div className={`toggle-track ${local.showSuitePromo !== false ? 'on' : ''}`}>
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={local.showSuitePromo !== false}
+                    onChange={(next) => update({ showSuitePromo: next })}
+                    label={t.settings.general.showSuitePromo}
+                  />
                   <div>
                     <span style={{ fontSize: 13, color: 'var(--text-primary)', display: 'block' }}>
                       {t.settings.general.showSuitePromo}
@@ -2522,26 +2511,22 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               {/* Card 1: General Notifications */}
               <div className="settings-card">
                 <label className="toggle" style={{ marginBottom: 14 }}>
-                  <div
-                    className={`toggle-track ${local.notifications.enabled ? 'on' : ''}`}
-                    onClick={() => updateNotif({ enabled: !local.notifications.enabled })}
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={Boolean(local.notifications.enabled)}
+                    onChange={(next) => updateNotif({ enabled: next })}
+                    label={t.settings.notifications.enable}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                     {t.settings.notifications.enable}
                   </span>
                 </label>
 
                 <label className="toggle" style={{ marginBottom: 14 }}>
-                  <div
-                    className={`toggle-track ${local.notifications.showThumbnails ? 'on' : ''}`}
-                    onClick={() =>
-                      updateNotif({ showThumbnails: !local.notifications.showThumbnails })
-                    }
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={Boolean(local.notifications.showThumbnails)}
+                    onChange={(next) => updateNotif({ showThumbnails: next })}
+                    label={t.settings.notifications.showThumbnails}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                     {t.settings.notifications.showThumbnails}
                   </span>
@@ -2577,14 +2562,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 </div>
 
                 <label className="toggle" style={{ marginBottom: 14 }}>
-                  <div
-                    className={`toggle-track ${local.notifications.disableOnFullscreen ? 'on' : ''}`}
-                    onClick={() =>
-                      updateNotif({ disableOnFullscreen: !local.notifications.disableOnFullscreen })
-                    }
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={Boolean(local.notifications.disableOnFullscreen)}
+                    onChange={(next) => updateNotif({ disableOnFullscreen: next })}
+                    label={t.settings.notifications.disableOnFullscreen}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                     {t.settings.notifications.disableOnFullscreen}
                   </span>
@@ -2592,14 +2574,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
                 <div style={{ marginBottom: 14 }}>
                   <label className="toggle" style={{ marginBottom: 6 }}>
-                    <div
-                      className={`toggle-track ${local.notifications.closeOnViewInApp ? 'on' : ''}`}
-                      onClick={() =>
-                        updateNotif({ closeOnViewInApp: !local.notifications.closeOnViewInApp })
-                      }
-                    >
-                      <div className="toggle-thumb" />
-                    </div>
+                    <Toggle
+                      checked={Boolean(local.notifications.closeOnViewInApp)}
+                      onChange={(next) => updateNotif({ closeOnViewInApp: next })}
+                      label={t.settings.notifications.closeOnViewInApp}
+                    />
                     <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                       {t.settings.notifications.closeOnViewInApp}
                     </span>
@@ -2849,14 +2828,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
 
                 <div style={{ marginBottom: 14 }}>
                   <label className="toggle" style={{ marginBottom: 6 }}>
-                    <div
-                      className={`toggle-track ${local.notifications.alwaysPauseOnHover ? 'on' : ''}`}
-                      onClick={() =>
-                        updateNotif({ alwaysPauseOnHover: !local.notifications.alwaysPauseOnHover })
-                      }
-                    >
-                      <div className="toggle-thumb" />
-                    </div>
+                    <Toggle
+                      checked={Boolean(local.notifications.alwaysPauseOnHover)}
+                      onChange={(next) => updateNotif({ alwaysPauseOnHover: next })}
+                      label={t.settings.notifications.alwaysPauseOnHover}
+                    />
                     <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                       {t.settings.notifications.alwaysPauseOnHover}
                     </span>
@@ -2959,12 +2935,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   {t.settings.notifications.soundTitle}
                 </CardTitle>
                 <label className="toggle" style={{ marginBottom: 14 }}>
-                  <div
-                    className={`toggle-track ${local.notifications.soundEnabled ? 'on' : ''}`}
-                    onClick={() => updateNotif({ soundEnabled: !local.notifications.soundEnabled })}
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                  <Toggle
+                    checked={Boolean(local.notifications.soundEnabled)}
+                    onChange={(next) => updateNotif({ soundEnabled: next })}
+                    label={t.settings.notifications.soundEnabled}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                     {t.settings.notifications.soundEnabled}
                   </span>
@@ -3243,15 +3218,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 <p className="settings-card-hint">{t.settings.autoBackup.explanation}</p>
 
                 <label className="toggle" style={{ marginBottom: 14 }}>
-                  <div
-                    className={`toggle-track ${(local.autoBackup || DEFAULT_SETTINGS.autoBackup).enabled ? 'on' : ''}`}
-                    onClick={() => {
+                  <Toggle
+                    checked={Boolean((local.autoBackup || DEFAULT_SETTINGS.autoBackup).enabled)}
+                    onChange={(next) => {
                       const cur = local.autoBackup || DEFAULT_SETTINGS.autoBackup
-                      update({ autoBackup: { ...cur, enabled: !cur.enabled } })
+                      update({ autoBackup: { ...cur, enabled: next } })
                     }}
-                  >
-                    <div className="toggle-thumb" />
-                  </div>
+                    label={t.settings.autoBackup.enabled}
+                  />
                   <span style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 600 }}>
                     {t.settings.autoBackup.enabled}
                   </span>
@@ -3604,11 +3578,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       cursor: 'pointer',
                       userSelect: 'none'
                     }}
-                    onClick={() => update({ autoCleanup: !local.autoCleanup })}
                   >
-                    <div className={`toggle-track ${local.autoCleanup ? 'on' : ''}`}>
-                      <div className="toggle-thumb" />
-                    </div>
+                    <Toggle
+                      checked={Boolean(local.autoCleanup)}
+                      onChange={(next) => update({ autoCleanup: next })}
+                      label={t.settings.maintenance.autoClean}
+                    />
                     <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                       {t.settings.maintenance.autoClean}
                     </span>
@@ -3624,17 +3599,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       cursor: 'pointer',
                       userSelect: 'none'
                     }}
-                    onClick={() =>
-                      update({
-                        cleanupShowBanner: local.cleanupShowBanner === false ? true : false
-                      })
-                    }
                   >
-                    <div
-                      className={`toggle-track ${local.cleanupShowBanner !== false ? 'on' : ''}`}
-                    >
-                      <div className="toggle-thumb" />
-                    </div>
+                    <Toggle
+                      checked={local.cleanupShowBanner !== false}
+                      onChange={(next) => update({ cleanupShowBanner: next })}
+                      label={t.settings.maintenance.showBanner}
+                    />
                     <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                       {t.settings.maintenance.showBanner}
                     </span>
