@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]'
 
 /**
  * Focus management for a modal that mounts while it is open.
@@ -22,7 +21,10 @@ export function useModalFocus<T extends HTMLElement>(
     const previous = document.activeElement as HTMLElement | null
     const focusables = (): HTMLElement[] =>
       Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-        (element) => element.offsetParent !== null || element === document.activeElement
+        (element) =>
+          !element.hasAttribute('disabled') &&
+          element.getAttribute('tabindex') !== '-1' &&
+          (element.offsetParent !== null || element === document.activeElement)
       )
 
     const target = initialFocus?.current ?? focusables()[0]

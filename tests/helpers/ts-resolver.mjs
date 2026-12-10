@@ -8,6 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import ts from 'typescript'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 
@@ -44,4 +45,22 @@ export async function resolve(specifier, context, nextResolve) {
     }
     throw error
   }
+}
+
+// Node strips types from .ts but cannot parse JSX, so .tsx modules are
+// transpiled with the TypeScript compiler before they reach the loader.
+export async function load(url, context, nextLoad) {
+  if (url.endsWith('.tsx')) {
+    const source = fs.readFileSync(fileURLToPath(url), 'utf8')
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: {
+        jsx: ts.JsxEmit.ReactJSX,
+        module: ts.ModuleKind.ESNext,
+        target: ts.ScriptTarget.ES2022
+      },
+      fileName: fileURLToPath(url)
+    })
+    return { format: 'module', source: outputText, shortCircuit: true }
+  }
+  return nextLoad(url, context)
 }
