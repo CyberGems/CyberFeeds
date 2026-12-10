@@ -43,6 +43,22 @@ function seedProfile() {
      VALUES (?, ?, ?, ?, ?, 0, 0)`
   ).run('e2e-feed', 'E2E Feed', 'https://example.com/feed.xml', 'https://example.com', '')
 
+  // A second feed inside a folder, for the folder deletion check.
+  db.prepare('INSERT INTO folders (id, name, sortOrder) VALUES (?, ?, 0)').run(
+    'e2e-folder',
+    'E2E Folder'
+  )
+  db.prepare(
+    `INSERT INTO feeds (id, title, url, link, folderId, errorCount, disabled)
+     VALUES (?, ?, ?, ?, ?, 0, 0)`
+  ).run(
+    'e2e-filed-feed',
+    'E2E Filed Feed',
+    'https://example.com/filed.xml',
+    'https://example.com',
+    'e2e-folder'
+  )
+
   const insert = db.prepare(
     `INSERT INTO articles (id, feedId, title, link, pubDate, content, snippet, guid)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
@@ -57,6 +73,18 @@ function seedProfile() {
       `<p>Body ${i}</p>`,
       `Snippet ${i}`,
       `e2e-guid-${i}`
+    )
+  }
+  for (let i = 1; i <= 3; i++) {
+    insert.run(
+      `e2e-filed-article-${i}`,
+      'e2e-filed-feed',
+      `E2E filed article ${i}`,
+      `https://example.com/filed/${i}`,
+      now - i * 60_000,
+      `<p>Filed body ${i}</p>`,
+      `Filed snippet ${i}`,
+      `e2e-filed-guid-${i}`
     )
   }
   db.close()
@@ -168,17 +196,30 @@ try {
       console.log('e2e: window.api cannot be wrapped, call count not asserted')
     }
 
+    // Deleting a folder keeps its feeds: they move to the unfiled group and
+    // their articles stay. It confirms through the same dialog.
+    const folderHeader = page.locator('.folder-header', { hasText: 'E2E Folder' })
+    await folderHeader.click({ button: 'right' })
+    await page.getByRole('menuitem', { name: /delete folder/i }).click()
+    await dialog.waitFor({ state: 'visible' })
+    await page.keyboard.press('Enter')
+    await dialog.waitFor({ state: 'hidden' })
+    await folderHeader.waitFor({ state: 'detached' })
+    await page.locator('.sidebar-item', { hasText: 'E2E Filed Feed' }).waitFor({ state: 'visible' })
+
     console.log(
-      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, feed deletion'
+      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, feed and folder deletion'
     )
   } finally {
     await app.close()
   }
 
-  // The database, not just the DOM, must reflect the deletion.
+  // The database, not just the DOM, must reflect both deletions: the folder is
+  // gone, its feed survives unfiled and only its articles remain.
   const db = new Database(path.join(dataDir, 'CyberFeeds.db'))
-  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM feeds').get().c, 0)
-  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM articles').get().c, 0)
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM folders').get().c, 0)
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM feeds').get().c, 1)
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM articles').get().c, 3)
   db.close()
 } finally {
   fs.rmSync(dataDir, { recursive: true, force: true })
