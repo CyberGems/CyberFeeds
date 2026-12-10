@@ -155,6 +155,25 @@ try {
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
 
+    // Article tabs: open two articles, reorder with Alt+ArrowLeft and close
+    // one of them from its context menu.
+    const articleRows = page.locator('.article-item')
+    await articleRows.nth(0).click()
+    await articleRows.nth(1).click()
+    const tabs = page.locator('.article-tab[data-tab-id]')
+    const tabTitles = tabs.locator('.article-tab-title-text')
+    await tabTitles.first().waitFor({ state: 'visible' })
+    assert.equal(await tabs.count(), 2, 'two tabs should be open')
+    const tabOrderBefore = await tabTitles.allTextContents()
+
+    await page.locator('.article-tab[aria-selected="true"]').focus()
+    await page.keyboard.press('Alt+ArrowLeft')
+    assert.deepEqual(await tabTitles.allTextContents(), [tabOrderBefore[1], tabOrderBefore[0]])
+
+    await tabs.first().click({ button: 'right' })
+    await page.getByRole('menuitem', { name: /^close tab$/i }).click()
+    assert.equal(await tabs.count(), 1, 'the tab should be closed')
+
     // The main process counts IPC calls per channel when the counter is on, so
     // the deletion below can be proven to run exactly once.
     const ipcCounts = () => app.evaluate(() => ({ ...(globalThis.__ipcCounts ?? {}) }))
