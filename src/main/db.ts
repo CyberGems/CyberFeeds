@@ -20,8 +20,8 @@ import { articleHasVideo } from '../shared/youtube'
 import { resolveDbPath } from './db-file'
 import {
   addColumnIfMissing,
-  dedupeArticles,
   dedupeNotificationHistory,
+  migrateArticlesDedupe,
   migrateArticlesHasVideo,
   migrateArticlesUniquePerFeed,
   migratePollUnfocusedSetting,
@@ -99,7 +99,7 @@ function migrate(): void {
       'idx_articles_deleted',
       () => db.exec('CREATE INDEX IF NOT EXISTS idx_articles_deleted ON articles(deletedAt)')
     ],
-    ['dedupe articles', () => dedupeArticles(db)],
+    ['dedupe articles', () => migrateArticlesDedupe(db)],
     ['dedupe notification history', () => dedupeNotificationHistory(db)],
     [
       'seed shortcuts',
