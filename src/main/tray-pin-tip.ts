@@ -23,11 +23,22 @@ function buildTrayPinState(automatic: boolean): TrayPinTipState {
   }
 }
 
+// Display anchor of the tray the tip belongs to (its icon bounds), kept while
+// the window lives so every resize keeps the same monitor.
+let trayPinAnchor: Electron.Rectangle | null = null
+
 function positionTrayPinTip(win: BrowserWindow, height: number): void {
-  // The tray sits on a taskbar that can live on any monitor, so follow the
-  // pointer (where the user just clicked the tray) instead of assuming the
-  // primary display. workArea already excludes a docked taskbar.
-  const workArea = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
+  // The tray lives on the taskbar, so the tip belongs to the display that
+  // holds it, not to the display under the pointer (the cursor is often on
+  // another monitor) and not always the primary one.
+  const display =
+    trayPinAnchor && trayPinAnchor.width > 0 && trayPinAnchor.height > 0
+      ? screen.getDisplayNearestPoint({
+          x: trayPinAnchor.x + Math.round(trayPinAnchor.width / 2),
+          y: trayPinAnchor.y + Math.round(trayPinAnchor.height / 2)
+        })
+      : screen.getPrimaryDisplay()
+  const workArea = display.workArea
   const width = 380
   const clampedH = Math.max(240, Math.min(440, Math.round(height)))
   const x = Math.max(workArea.x, workArea.x + workArea.width - width - 12)
@@ -81,16 +92,18 @@ export function registerTrayPinTipIpc(): void {
   })
 }
 
-export function showTrayPinTip(automatic: boolean): void {
+export function showTrayPinTip(automatic: boolean, anchor?: Electron.Rectangle): void {
   if (isQuitting() || process.platform !== 'win32') return
   if (trayPinTimer) {
     clearTimeout(trayPinTimer)
     trayPinTimer = null
   }
   trayPinAutomatic = automatic
+  trayPinAnchor = anchor && anchor.width > 0 && anchor.height > 0 ? anchor : null
 
   if (trayPinWin && !trayPinWin.isDestroyed()) {
     trayPinWin.webContents.send('trayPin:state', buildTrayPinState(automatic))
+    positionTrayPinTip(trayPinWin, trayPinWin.getBounds().height)
     if (!trayPinWin.isVisible()) {
       trayPinWin.showInactive()
     }
@@ -163,7 +176,7 @@ export function showTrayPinTip(automatic: boolean): void {
   })
 }
 
-export function scheduleTrayPinTip(delayMs = 2000): void {
+export function scheduleTrayPinTip(delayMs = 2000, anchor?: Electron.Rectangle): void {
   if (isQuitting() || process.platform !== 'win32') return
   const settings = db.getSettings()
   // Respect onboarding gating: keep the popup hidden until onboarding finishes
@@ -178,7 +191,7 @@ export function scheduleTrayPinTip(delayMs = 2000): void {
     trayPinTimer = null
     const latest = db.getSettings()
     if (!isQuitting() && latest.onboardingDone && !latest.hasSeenTrayPinTip) {
-      showTrayPinTip(true)
+      showTrayPinTip(true, anchor)
     }
   }, delayMs)
 }

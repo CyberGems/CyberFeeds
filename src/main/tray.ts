@@ -693,7 +693,7 @@ function handleTrayAction(action: string): void {
     }
     case 'pinTray': {
       hideTrayMenu()
-      showTrayPinTip(false)
+      showTrayPinTip(false, tray?.getBounds())
       break
     }
     case 'quit': {
