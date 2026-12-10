@@ -17,6 +17,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
 import { TAB_HOVER_REVEAL_MS, computeClippedTabScrollDelta } from '@shared/tab-bar-scroll'
 import { moveListFocus, onActivate } from '../lib/keyboard-nav'
+import { useContextMenuKeyboard } from '../hooks/useContextMenuKeyboard'
 
 interface TabContextMenuState {
   x: number
@@ -67,6 +68,12 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
   const wheelScrollLastFrame = useRef<number | null>(null)
   const counterBtnRef = useRef<HTMLButtonElement>(null)
   const [ctxMenu, setCtxMenu] = useState<TabContextMenuState | null>(null)
+  const ctxMenuRef = useRef<HTMLDivElement>(null)
+  useContextMenuKeyboard({
+    isOpen: Boolean(ctxMenu),
+    containerRef: ctxMenuRef,
+    onClose: () => setCtxMenu(null)
+  })
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
   const [hasOverflow, setHasOverflow] = useState(false)
@@ -743,6 +750,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
       {ctxMenu && (
         <div
           className="ctx-menu"
+          ref={ctxMenuRef}
           style={{ left: ctxMenu.x, top: ctxMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >
