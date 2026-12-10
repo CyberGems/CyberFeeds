@@ -20,6 +20,7 @@ import { articleHasVideo } from '../shared/youtube'
 import { resolveDbPath } from './db-file'
 import { migrateArticlesUniquePerFeed } from './db-migrations'
 import { normalizeFeedUpdate } from './feed-update'
+import { validateBackupData } from './backup-data'
 
 let db: Database.Database
 
@@ -1294,73 +1295,73 @@ export function getBackupData(): BackupData {
   }
 }
 
-export function restoreBackupData(data: Partial<BackupData>): void {
+export function restoreBackupData(raw: unknown): void {
+  const validation = validateBackupData(raw)
+  if (!validation.ok) {
+    // Validate before the transaction: the delete below must never run on a
+    // file that is not a real backup.
+    throw new Error(validation.error)
+  }
+  const data = validation.data
+
   db.transaction(() => {
     // Clear current data
     db.prepare('DELETE FROM feeds').run()
     db.prepare('DELETE FROM folders').run()
     db.prepare('DELETE FROM articles').run()
 
-    // Restore folders
-    if (Array.isArray(data.folders)) {
-      for (const f of data.folders) {
-        db.prepare('INSERT INTO folders (id, name, sortOrder) VALUES (?, ?, ?)').run(
-          f.id,
-          f.name,
-          f.sortOrder
-        )
-      }
+    for (const f of data.folders) {
+      db.prepare('INSERT INTO folders (id, name, sortOrder) VALUES (?, ?, ?)').run(
+        f.id,
+        f.name,
+        f.sortOrder
+      )
     }
 
-    // Restore feeds
-    if (Array.isArray(data.feeds)) {
-      for (const f of data.feeds) {
-        db.prepare(
-          `
-          INSERT INTO feeds (id, title, url, link, folderId, icon, lastFetched, errorCount, disabled)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    for (const f of data.feeds) {
+      db.prepare(
         `
-        ).run(
-          f.id,
-          f.title,
-          f.url,
-          f.link,
-          f.folderId,
-          f.icon,
-          f.lastFetched,
-          f.errorCount,
-          f.disabled ? 1 : 0
-        )
-      }
+        INSERT INTO feeds (id, title, url, link, folderId, icon, lastFetched, errorCount, disabled)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `
+      ).run(
+        f.id,
+        f.title,
+        f.url,
+        f.link ?? null,
+        f.folderId,
+        f.icon ?? null,
+        f.lastFetched ?? null,
+        f.errorCount,
+        f.disabled ? 1 : 0
+      )
     }
 
-    // Restore starred articles
-    if (Array.isArray(data.starredArticles)) {
-      const stmt = db.prepare(`
-        INSERT OR IGNORE INTO articles (id, feedId, title, link, pubDate, content, snippet, author, thumbnail, read, starred, guid)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
-      for (const a of data.starredArticles) {
-        stmt.run(
-          a.id,
-          a.feedId,
-          a.title,
-          a.link,
-          a.pubDate,
-          a.content,
-          a.snippet,
-          a.author,
-          a.thumbnail,
-          a.read,
-          a.starred,
-          a.guid
-        )
-      }
+    const stmt = db.prepare(`
+      INSERT OR IGNORE INTO articles (id, feedId, title, link, pubDate, content, snippet, author, thumbnail, read, starred, guid)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `)
+    for (const a of data.starredArticles) {
+      stmt.run(
+        a.id,
+        a.feedId,
+        a.title,
+        a.link,
+        a.pubDate,
+        a.content,
+        a.snippet,
+        a.author ?? null,
+        a.thumbnail ?? null,
+        a.read,
+        a.starred,
+        a.guid
+      )
     }
 
-    // Restore settings
+    // Restore settings on top of the current ones so a partial backup keeps
+    // every key it does not carry.
     if (data.settings) {
-      saveSettings(data.settings)
+      saveSettings({ ...getSettings(), ...(data.settings as Partial<AppSettings>) })
     }
   })()
 }
