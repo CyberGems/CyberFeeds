@@ -30,6 +30,7 @@ import { isYouTubeUrl, extractYouTubeVideoId, getYouTubeThumbnailUrl } from '@sh
 import { copyArticleImage } from '../lib/copyImage'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
 import { isAllowedEmbedUrl } from '../lib/embed-hosts'
+import { useContextMenuKeyboard } from '../hooks/useContextMenuKeyboard'
 
 function formatFullDate(ts: number, lang: string): string {
   return new Date(ts).toLocaleString(lang, {
@@ -522,6 +523,12 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     imageUrl?: string
     isTitle?: boolean
   } | null>(null)
+  const ctxMenuRef = useRef<HTMLDivElement>(null)
+  useContextMenuKeyboard({
+    isOpen: Boolean(ctx),
+    containerRef: ctxMenuRef,
+    onClose: () => setCtx(null)
+  })
 
   useEffect(() => {
     const handleUp = (): void => setCtx(null)
@@ -1819,6 +1826,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
       {ctx && article && (
         <div
           className="ctx-menu"
+          ref={ctxMenuRef}
           style={{
             left: Math.max(10, Math.min(ctx.x, window.innerWidth - 220)),
             top: Math.max(10, Math.min(ctx.y, window.innerHeight - 240))

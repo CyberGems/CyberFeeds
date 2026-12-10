@@ -47,6 +47,7 @@ import { copyArticleImage, featuredThumbImg } from '../lib/copyImage'
 import { articleHasVideo } from '@shared/youtube'
 import { normalizeSearchText } from '@shared/search-text'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
+import { useContextMenuKeyboard } from '../hooks/useContextMenuKeyboard'
 
 function formatDate(ts: number, t: TranslationCatalog): string {
   const d = new Date(ts)
@@ -247,6 +248,12 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     setQuickFilter
   } = useUIStore()
   const [ctx, setCtx] = React.useState<{ x: number; y: number; id: string } | null>(null)
+  const ctxMenuRef = React.useRef<HTMLDivElement>(null)
+  useContextMenuKeyboard({
+    isOpen: Boolean(ctx),
+    containerRef: ctxMenuRef,
+    onClose: () => setCtx(null)
+  })
   const [windowFocused, setWindowFocused] = useState(() =>
     typeof document !== 'undefined' ? document.hasFocus() : true
   )
@@ -1836,6 +1843,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
           return (
             <div
               className="ctx-menu"
+              ref={ctxMenuRef}
               style={{ left: ctx.x, top: Math.min(ctx.y, window.innerHeight - 220) }}
               onClick={(e) => e.stopPropagation()}
             >

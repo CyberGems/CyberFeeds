@@ -35,6 +35,7 @@ import { plural, pluralFamily } from '@shared/plural'
 import type { TranslationCatalog } from '@shared/translations'
 import Tooltip from './Tooltip'
 import { moveListFocus, onActivate } from '../lib/keyboard-nav'
+import { useContextMenuKeyboard } from '../hooks/useContextMenuKeyboard'
 
 const formatNum = (val: number): string => String(val).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
@@ -122,6 +123,11 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
   } | null>(null)
   const ctxMenuRef = React.useRef<HTMLDivElement>(null)
   const [ctxMenuPosition, setCtxMenuPosition] = useState<{ left: number; top: number } | null>(null)
+  useContextMenuKeyboard({
+    isOpen: Boolean(ctx),
+    containerRef: ctxMenuRef,
+    onClose: () => setCtx(null)
+  })
   const { confirm, confirmState, handleConfirm, handleCancel } = useConfirm()
   const {
     restoreAllTrash,
