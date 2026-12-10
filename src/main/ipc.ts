@@ -21,6 +21,7 @@ import { app } from 'electron'
 import { execFile } from 'child_process'
 import * as db from './db'
 import { sanitizeIncomingSettings } from './settings-payload'
+import { PendingRequests } from './pending-requests'
 import * as polling from './polling'
 import { importOpml, exportOpml } from './opml'
 import { updateNotifierSettings, updateNotifierTheme, pruneFeedFilter } from './notifications'
@@ -276,7 +277,7 @@ interface ExtractedContent {
   error?: string
 }
 
-const pendingExtractions = new Map<string, (result: ExtractedContent) => void>()
+const pendingExtractions = new PendingRequests<ExtractedContent>()
 
 function getExtractorWorker(): Worker {
   if (extractorWorker) return extractorWorker
@@ -287,17 +288,17 @@ function getExtractorWorker(): Worker {
 
   extractorWorker = new Worker(workerPath)
   extractorWorker.on('message', (result: ExtractedContent & { reqId: string }) => {
-    const resolve = pendingExtractions.get(result.reqId)
-    if (resolve) {
-      pendingExtractions.delete(result.reqId)
-      resolve(result)
-    }
+    pendingExtractions.settle(result.reqId, result)
   })
+  // A dead worker must settle its requests now instead of leaving them to the
+  // timeout, and the next request starts a fresh worker.
   extractorWorker.on('error', () => {
     extractorWorker = null
+    pendingExtractions.failAll({ error: 'Extractor unavailable' })
   })
   extractorWorker.on('exit', () => {
     extractorWorker = null
+    pendingExtractions.failAll({ error: 'Extractor stopped' })
   })
   return extractorWorker
 }
@@ -305,15 +306,14 @@ function getExtractorWorker(): Worker {
 function extractContent(url: string, thumbnailOnly = false): Promise<ExtractedContent> {
   return new Promise((resolve) => {
     const reqId = uuid()
-    pendingExtractions.set(reqId, resolve)
-    getExtractorWorker().postMessage({ reqId, url, thumbnailOnly })
-    // Timeout safety
-    setTimeout(() => {
-      if (pendingExtractions.has(reqId)) {
-        pendingExtractions.delete(reqId)
-        resolve({ error: 'Timeout' })
-      }
-    }, 15000)
+    pendingExtractions.request(reqId, resolve, 15000, () => ({ error: 'Timeout' }))
+    try {
+      getExtractorWorker().postMessage({ reqId, url, thumbnailOnly })
+    } catch (err) {
+      pendingExtractions.settle(reqId, {
+        error: err instanceof Error ? err.message : String(err)
+      })
+    }
   })
 }
 
