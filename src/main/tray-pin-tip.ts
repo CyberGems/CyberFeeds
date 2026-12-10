@@ -24,11 +24,14 @@ function buildTrayPinState(automatic: boolean): TrayPinTipState {
 }
 
 function positionTrayPinTip(win: BrowserWindow, height: number): void {
-  const workArea = screen.getPrimaryDisplay().workArea
+  // The tray sits on a taskbar that can live on any monitor, so follow the
+  // pointer (where the user just clicked the tray) instead of assuming the
+  // primary display. workArea already excludes a docked taskbar.
+  const workArea = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
   const width = 380
   const clampedH = Math.max(240, Math.min(440, Math.round(height)))
-  const x = workArea.x + workArea.width - width - 12
-  const y = workArea.y + workArea.height - clampedH - 8
+  const x = Math.max(workArea.x, workArea.x + workArea.width - width - 12)
+  const y = Math.max(workArea.y, workArea.y + workArea.height - clampedH - 8)
   win.setBounds({ x, y, width, height: clampedH })
 }
 
@@ -136,7 +139,9 @@ export function showTrayPinTip(automatic: boolean): void {
     openWebLink(url)
   })
 
-  win.setAlwaysOnTop(true, 'pop-up-menu')
+  // Same topmost level as the notification toasts: the taskbar must never
+  // cover this notice.
+  win.setAlwaysOnTop(true, 'screen-saver')
   positionTrayPinTip(win, 360)
 
   const load =
