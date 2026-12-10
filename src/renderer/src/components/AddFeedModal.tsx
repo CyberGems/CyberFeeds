@@ -38,6 +38,8 @@ export default function AddFeedModal(): JSX.Element {
         return
       }
       setPreview(result)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setPreviewing(false)
     }

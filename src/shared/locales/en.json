@@ -2,6 +2,7 @@
   "common": {
     "close": "Close",
     "updateFailed": "Couldn't save the change",
+    "copyFailed": "Couldn't copy",
     "resizeSidebar": "Drag to resize sidebar",
     "resizeArticleList": "Drag to resize article list",
     "resizeArticleListVertical": "Drag to resize article list height"
