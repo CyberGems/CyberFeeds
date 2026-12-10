@@ -23,6 +23,7 @@ import { createTray, destroyTray, rebuildTrayMenu } from './tray'
 import { registerTrayPinTipIpc, scheduleTrayPinTip, destroyTrayPinTip } from './tray-pin-tip'
 import { clampWindowBounds, MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT } from './window-bounds'
 import { isAppNavigation } from './window-navigation'
+import { installIpcCounter } from './test-ipc-counter'
 import { initAutoBackup } from './auto-backup'
 import { initLogger } from './logger'
 import {
@@ -607,6 +608,8 @@ app
       }
     )
 
+    // Test-only: counts IPC calls per channel when the e2e asks for it.
+    installIpcCounter()
     registerIpc()
     registerNotifierIpc()
     registerTrayPinTipIpc()
