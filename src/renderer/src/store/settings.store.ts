@@ -1,6 +1,9 @@
 import { create } from 'zustand'
+import { getTranslations } from '@shared/translations'
+import { resolveLanguage } from '@shared/languages'
 import type { AppSettings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
+import { useToastsStore } from './toasts.store'
 
 interface SettingsState {
   settings: AppSettings
@@ -30,7 +33,15 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   update: (partial) => {
     const updated = { ...get().settings, ...partial }
     set({ settings: updated })
-    window.api.saveSettings(updated)
+    // Fire and forget, but not silently: a lost write would look applied.
+    window.api.saveSettings(updated).catch((error: unknown) => {
+      console.error('[Settings] Failed to save settings:', error)
+      const language = resolveLanguage(get().settings.language)
+      useToastsStore.getState().show({
+        title: getTranslations(language).common.updateFailed,
+        variant: 'error'
+      })
+    })
   },
 
   togglePolling: async () => {
