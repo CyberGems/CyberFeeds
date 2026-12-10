@@ -8,8 +8,7 @@ import type {
   BackupData,
   NotificationHistoryItem,
   WindowState,
-  CleanupScope,
-  KeyboardShortcuts
+  CleanupScope
 } from './types'
 import { DEFAULT_SETTINGS } from './types'
 import { hasRedditRemovalMarker, isRedditSourceUrl } from '../shared/reddit'
@@ -17,6 +16,7 @@ import { normalizeSearchText } from '../shared/search-text'
 import { normalizeTintId } from '../shared/tints'
 import { normalizeNotificationScale, normalizeNotificationWidth } from '../shared/notification-size'
 import { articleHasVideo } from '../shared/youtube'
+import { normalizeShortcuts } from '../shared/shortcuts'
 import { resolveDbPath } from './db-file'
 import {
   addColumnIfMissing,
@@ -1098,26 +1098,6 @@ export function getUnseenNotificationCount(): number {
  * the remaining shortcuts exist to be used from any app, so they default to
  * global too.
  */
-function normalizeShortcutsOnLoad(parsed?: Partial<KeyboardShortcuts>): KeyboardShortcuts {
-  const merged: KeyboardShortcuts = { ...DEFAULT_SETTINGS.shortcuts, ...parsed }
-  const others = [merged.notifications, merged.settings, merged.fetch]
-  const comboFree = (combo: string): boolean => others.every((s) => s?.accelerator !== combo)
-
-  if (merged.showHide) {
-    if (
-      (merged.showHide.accelerator === 'Alt+Shift+S' || merged.showHide.accelerator === 'Alt+S') &&
-      comboFree('Alt+Shift+R')
-    ) {
-      merged.showHide = { ...merged.showHide, accelerator: 'Alt+Shift+R' }
-    }
-    merged.showHide = { ...merged.showHide, global: true }
-  }
-  merged.notifications = { ...merged.notifications, global: true }
-  merged.settings = { ...merged.settings, global: true }
-  merged.fetch = { ...merged.fetch, global: true }
-  return merged
-}
-
 export function getSettings(): AppSettings {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as
     { value: string } | undefined
@@ -1132,6 +1112,19 @@ export function getSettings(): AppSettings {
       parsed.theme === 'grayscale' || parsed.theme === 'light' || parsed.theme === 'dark'
         ? parsed.theme
         : DEFAULT_SETTINGS.theme
+    const shortcuts = normalizeShortcuts(parsed.shortcuts)
+    // Legacy profiles stored the old show/hide combos: move them to the
+    // current default unless another action already uses it.
+    const comboFree = [shortcuts.notifications, shortcuts.settings, shortcuts.fetch].every(
+      (s) => s.accelerator !== 'Alt+Shift+R'
+    )
+    if (
+      (shortcuts.showHide.accelerator === 'Alt+Shift+S' ||
+        shortcuts.showHide.accelerator === 'Alt+S') &&
+      comboFree
+    ) {
+      shortcuts.showHide.accelerator = 'Alt+Shift+R'
+    }
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
@@ -1144,7 +1137,7 @@ export function getSettings(): AppSettings {
         popupScale: normalizeNotificationScale(parsed.notifications?.popupScale),
         popupWidth: normalizeNotificationWidth(parsed.notifications?.popupWidth)
       },
-      shortcuts: normalizeShortcutsOnLoad(parsed.shortcuts),
+      shortcuts,
       filters: { ...DEFAULT_SETTINGS.filters, ...parsed.filters },
       autoBackup: { ...DEFAULT_SETTINGS.autoBackup, ...parsed.autoBackup },
       recentSearches: Array.isArray(parsed.recentSearches) ? parsed.recentSearches : []

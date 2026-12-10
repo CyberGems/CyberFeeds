@@ -20,6 +20,7 @@ import { Worker } from 'worker_threads'
 import { app } from 'electron'
 import { execFile } from 'child_process'
 import * as db from './db'
+import { sanitizeIncomingSettings } from './settings-payload'
 import * as polling from './polling'
 import { importOpml, exportOpml } from './opml'
 import { updateNotifierSettings, updateNotifierTheme, pruneFeedFilter } from './notifications'
@@ -35,8 +36,6 @@ import {
   rescheduleAutoBackup
 } from './auto-backup'
 import { getTranslations, type TranslationCatalog } from '../shared/translations'
-import { normalizeTintId } from '../shared/tints'
-import { normalizeNotificationScale, normalizeNotificationWidth } from '../shared/notification-size'
 import {
   DEFAULT_LANGUAGE,
   alternateLanguage,
@@ -226,57 +225,9 @@ export function setAutoStart(autoStart: boolean, startMinimized: boolean): void 
   }
 }
 
-// The settings payload crosses the sandbox, and a few of its fields reach
-// real capabilities: customBrowserPath is executed, customPath and soundFile
-// are paths the main process writes or reads. Those fields are checked here,
-// and every side effect of the save takes its values from the sanitized
-// object, never from the raw payload.
-const MAX_SETTINGS_PATH_LENGTH = 4096
-
-function isSafeSettingsPath(value: unknown): boolean {
-  return (
-    value === '' ||
-    (typeof value === 'string' &&
-      value.length <= MAX_SETTINGS_PATH_LENGTH &&
-      path.isAbsolute(value))
-  )
-}
-
-function sanitizeIncomingSettings(settings: unknown): AppSettings | null {
-  if (!settings || typeof settings !== 'object') return null
-  const merged = { ...DEFAULT_SETTINGS, ...(settings as Partial<AppSettings>) } as AppSettings
-  if (!isSafeSettingsPath(merged.customBrowserPath))
-    merged.customBrowserPath = DEFAULT_SETTINGS.customBrowserPath
-  if (merged.notifications) {
-    const safeSoundFile = isSafeSettingsPath(merged.notifications.soundFile ?? '')
-      ? merged.notifications.soundFile
-      : DEFAULT_SETTINGS.notifications.soundFile
-    merged.notifications = {
-      ...DEFAULT_SETTINGS.notifications,
-      ...merged.notifications,
-      soundFile: safeSoundFile,
-      popupScale: normalizeNotificationScale(merged.notifications.popupScale),
-      popupWidth: normalizeNotificationWidth(merged.notifications.popupWidth)
-    }
-  }
-  if (merged.autoBackup) {
-    if (!isSafeSettingsPath(merged.autoBackup.customPath ?? '')) {
-      merged.autoBackup = {
-        ...merged.autoBackup,
-        customPath: DEFAULT_SETTINGS.autoBackup.customPath
-      }
-    }
-  }
-  const interval = merged.pollingInterval
-  merged.pollingInterval =
-    typeof interval === 'number' && Number.isFinite(interval)
-      ? Math.min(1440, Math.max(1, Math.floor(interval)))
-      : DEFAULT_SETTINGS.pollingInterval
-  // The renderer sends the whole settings object, so a tint it does not know
-  // (a downgrade, a hand-edited profile) must not reach the database.
-  merged.tint = normalizeTintId(merged.tint)
-  return merged
-}
+// The settings payload crosses the sandbox: sanitizeIncomingSettings checks
+// every field that reaches a capability, and every side effect of the save
+// takes its values from the sanitized object, never from the raw payload.
 
 export function openInConfiguredBrowser(url: string): void {
   // The url crosses the sandbox, so only web and mail links reach the
