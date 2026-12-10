@@ -30,7 +30,7 @@ import { isYouTubeUrl, extractYouTubeVideoId, getYouTubeThumbnailUrl } from '@sh
 import { copyArticleImage } from '../lib/copyImage'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
 import { isAllowedEmbedUrl } from '../lib/embed-hosts'
-import { useContextMenuKeyboard } from '../hooks/useContextMenuKeyboard'
+import { useContextMenuKeyboard, focusMenuTrigger } from '../hooks/useContextMenuKeyboard'
 
 function formatFullDate(ts: number, lang: string): string {
   return new Date(ts).toLocaleString(lang, {
@@ -1383,6 +1383,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
               }}
               onContextMenu={(e) => {
                 e.preventDefault()
+                focusMenuTrigger(e)
                 e.stopPropagation()
                 window.dispatchEvent(
                   new CustomEvent('cyberfeeds:close-context-menus', { detail: 'viewer' })
@@ -1430,6 +1431,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
           }}
           onContextMenu={(e) => {
             e.preventDefault()
+            focusMenuTrigger(e)
             window.dispatchEvent(
               new CustomEvent('cyberfeeds:close-context-menus', { detail: 'viewer' })
             )
@@ -1827,6 +1829,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
         <div
           className="ctx-menu"
           ref={ctxMenuRef}
+          role="menu"
           style={{
             left: Math.max(10, Math.min(ctx.x, window.innerWidth - 220)),
             top: Math.max(10, Math.min(ctx.y, window.innerHeight - 240))

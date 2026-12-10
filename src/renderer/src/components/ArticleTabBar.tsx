@@ -17,7 +17,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
 import { TAB_HOVER_REVEAL_MS, computeClippedTabScrollDelta } from '@shared/tab-bar-scroll'
 import { moveListFocus, onActivate } from '../lib/keyboard-nav'
-import { useContextMenuKeyboard } from '../hooks/useContextMenuKeyboard'
+import { useContextMenuKeyboard, focusMenuTrigger } from '../hooks/useContextMenuKeyboard'
 
 interface TabContextMenuState {
   x: number
@@ -405,6 +405,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
 
   const handleContextMenu = useCallback((e: React.MouseEvent, tab: ArticleTab) => {
     e.preventDefault()
+    focusMenuTrigger(e)
     e.stopPropagation()
     window.dispatchEvent(
       new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleTabBar' })
@@ -751,6 +752,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
         <div
           className="ctx-menu"
           ref={ctxMenuRef}
+          role="menu"
           style={{ left: ctxMenu.x, top: ctxMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >

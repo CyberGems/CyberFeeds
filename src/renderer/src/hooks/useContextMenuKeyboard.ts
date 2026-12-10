@@ -7,6 +7,15 @@ interface ContextMenuKeyboardOptions {
 }
 
 /**
+ * Focuses the element a context menu was opened from, so focus goes back there
+ * when the menu closes. Right click does not focus anything on its own.
+ */
+export function focusMenuTrigger(event: React.MouseEvent<Element>): void {
+  const target = event.currentTarget
+  if (target instanceof HTMLElement) target.focus()
+}
+
+/**
  * Keyboard and screen-reader behavior for a context menu.
  *
  * The menus are plain divs with click handlers, so the roles and focus are
@@ -43,6 +52,9 @@ export function useContextMenuKeyboard({
     for (const item of items()) {
       if (!item.hasAttribute('role')) item.setAttribute('role', 'menuitem')
       item.setAttribute('tabindex', '-1')
+    }
+    for (const divider of container.querySelectorAll('.ctx-divider')) {
+      if (!divider.hasAttribute('role')) divider.setAttribute('role', 'separator')
     }
     items()[0]?.focus()
 
