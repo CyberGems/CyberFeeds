@@ -496,8 +496,12 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .topbar-update-button > svg { transition: none; }
-  .topbar-update-button:is(:hover, :focus-visible) > svg { transform: none; }
+  .topbar-update-button > svg {
+    transition: none;
+  }
+  .topbar-update-button:is(:hover, :focus-visible) > svg {
+    transform: none;
+  }
 }
 
 .topbar-drag {
@@ -6806,6 +6810,45 @@ input[type='radio'] {
   color: var(--text-secondary);
 }
 
+.onboarding-tintgrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.onboarding-tint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--bg-3);
+  border-radius: 9px;
+  background: var(--bg-1);
+  padding: 7px 9px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 11.5px;
+}
+
+.onboarding-tint[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.onboarding-tint-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  flex-shrink: 0;
+}
+
+.onboarding-tint b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .onboarding-exgrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7062,6 +7105,9 @@ button.onboarding-aux:hover {
   .onboarding-exgrid,
   .onboarding-themegrid {
     grid-template-columns: 1fr;
+  }
+  .onboarding-tintgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
