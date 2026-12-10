@@ -2,6 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react
 import { createPortal } from 'react-dom'
 import { Search, Copy, Check, Languages, Loader2 } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation'
+import { useToastsStore } from '../store/toasts.store'
 import Tooltip from './Tooltip'
 
 interface SelectionFlyoutProps {
@@ -288,22 +289,34 @@ export default function SelectionFlyout({
   const handleCopy = (e: React.MouseEvent): void => {
     e.stopPropagation()
     if (!selectedText) return
-    navigator.clipboard.writeText(selectedText).then(() => {
-      setCopied(true)
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
-      copyTimerRef.current = setTimeout(() => setCopied(false), 1600)
-    })
+    navigator.clipboard
+      .writeText(selectedText)
+      .then(() => {
+        setCopied(true)
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+        copyTimerRef.current = setTimeout(() => setCopied(false), 1600)
+      })
+      .catch((error: unknown) => {
+        console.warn('[SelectionFlyout] Clipboard write failed:', error)
+        useToastsStore.getState().show({ title: t.common.copyFailed, variant: 'error' })
+      })
   }
 
   // Copy translated text
   const handleCopyTranslation = (e: React.MouseEvent): void => {
     e.stopPropagation()
     if (!translationResult?.translation) return
-    navigator.clipboard.writeText(translationResult.translation).then(() => {
-      setTransCopied(true)
-      if (transCopyTimerRef.current) clearTimeout(transCopyTimerRef.current)
-      transCopyTimerRef.current = setTimeout(() => setTransCopied(false), 1600)
-    })
+    navigator.clipboard
+      .writeText(translationResult.translation)
+      .then(() => {
+        setTransCopied(true)
+        if (transCopyTimerRef.current) clearTimeout(transCopyTimerRef.current)
+        transCopyTimerRef.current = setTimeout(() => setTransCopied(false), 1600)
+      })
+      .catch((error: unknown) => {
+        console.warn('[SelectionFlyout] Clipboard write failed:', error)
+        useToastsStore.getState().show({ title: t.common.copyFailed, variant: 'error' })
+      })
   }
 
   // Search in Google

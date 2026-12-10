@@ -2,6 +2,7 @@
   "common": {
     "close": "Fechar",
     "updateFailed": "Não foi possível salvar a alteração",
+    "copyFailed": "Não foi possível copiar",
     "resizeSidebar": "Arraste para redimensionar a barra lateral",
     "resizeArticleList": "Arraste para redimensionar a lista de artigos",
     "resizeArticleListVertical": "Arraste para redimensionar a altura da lista de artigos"

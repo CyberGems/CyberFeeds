@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
 interface ConfirmOptions {
   title: string
@@ -10,7 +10,6 @@ interface ConfirmOptions {
 
 interface ConfirmState extends ConfirmOptions {
   isOpen: boolean
-  resolve?: (value: boolean) => void
 }
 
 interface UseConfirmResult {
@@ -29,28 +28,38 @@ export function useConfirm(): UseConfirmResult {
     cancelText: 'Cancel',
     variant: 'info'
   })
+  const resolveRef = useRef<((value: boolean) => void) | null>(null)
 
   const confirm = useCallback((options: ConfirmOptions): Promise<boolean> => {
     return new Promise((resolve) => {
+      resolveRef.current = resolve
       setState({
         isOpen: true,
-        ...options,
-        resolve
+        ...options
       })
     })
   }, [])
 
-  const { resolve } = state
+  // If the owning panel unmounts while the dialog is open, settle the promise
+  // as a cancel: callers await it and would otherwise hang forever.
+  useEffect(() => {
+    return () => {
+      resolveRef.current?.(false)
+      resolveRef.current = null
+    }
+  }, [])
 
   const handleConfirm = useCallback(() => {
-    resolve?.(true)
+    resolveRef.current?.(true)
+    resolveRef.current = null
     setState((prev) => ({ ...prev, isOpen: false }))
-  }, [resolve])
+  }, [])
 
   const handleCancel = useCallback(() => {
-    resolve?.(false)
+    resolveRef.current?.(false)
+    resolveRef.current = null
     setState((prev) => ({ ...prev, isOpen: false }))
-  }, [resolve])
+  }, [])
 
   return {
     confirm,

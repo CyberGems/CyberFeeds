@@ -2,6 +2,7 @@
   "common": {
     "close": "Schließen",
     "updateFailed": "Änderung konnte nicht gespeichert werden",
+    "copyFailed": "Kopieren fehlgeschlagen",
     "resizeSidebar": "Ziehen, um die Seitenleiste anzupassen",
     "resizeArticleList": "Ziehen, um die Artikelliste anzupassen",
     "resizeArticleListVertical": "Ziehen, um die Höhe der Artikelliste anzupassen"

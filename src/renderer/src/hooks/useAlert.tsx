@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
 interface AlertOptions {
   title: string
@@ -9,7 +9,6 @@ interface AlertOptions {
 
 interface AlertState extends AlertOptions {
   isOpen: boolean
-  resolve?: () => void
 }
 
 interface UseAlertResult {
@@ -26,23 +25,32 @@ export function useAlert(): UseAlertResult {
     confirmText: 'OK',
     variant: 'info'
   })
+  const resolveRef = useRef<(() => void) | null>(null)
 
   const alert = useCallback((options: AlertOptions): Promise<void> => {
     return new Promise((resolve) => {
+      resolveRef.current = resolve
       setState({
         isOpen: true,
-        ...options,
-        resolve
+        ...options
       })
     })
   }, [])
 
-  const { resolve } = state
+  // If the owning panel unmounts while the alert is open, settle the promise:
+  // callers await it before continuing and would otherwise hang forever.
+  useEffect(() => {
+    return () => {
+      resolveRef.current?.()
+      resolveRef.current = null
+    }
+  }, [])
 
   const handleClose = useCallback(() => {
-    resolve?.()
+    resolveRef.current?.()
+    resolveRef.current = null
     setState((prev) => ({ ...prev, isOpen: false }))
-  }, [resolve])
+  }, [])
 
   return {
     alert,
