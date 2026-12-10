@@ -8,6 +8,7 @@ import type { NotificationHistoryItem } from '../types'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
 import { normalizeSearchText } from '@shared/search-text'
 import { useTranslation } from '../hooks/useTranslation'
+import { useModalFocus } from '../hooks/useModalFocus'
 import Tooltip from './Tooltip'
 
 import type { TranslationCatalog } from '@shared/translations'
@@ -209,6 +210,7 @@ export default function NotificationHistoryPanel(): JSX.Element {
   const searchRef = useRef<HTMLInputElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const { t, locale, language } = useTranslation()
+  const modalRef = useModalFocus<HTMLDivElement>()
 
   const handleSelectArticle = useCallback((id: string) => {
     const found = useArticlesStore.getState().articles.find((a) => a.id === id)
@@ -378,10 +380,16 @@ export default function NotificationHistoryPanel(): JSX.Element {
   const showThumbnails = settings.showArticleThumbnails
 
   return (
-    <div className="panel">
+    <div
+      className="panel"
+      ref={modalRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="history-title"
+    >
       <div className="panel-header">
         <Bell size={16} style={{ color: 'var(--accent)' }} />
-        <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <h2 id="history-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {t.topBar.notificationHistory}
           {newNotifications.length > 0 && (
             <span className="cyber-badge" style={{ fontSize: 10, padding: '2px 6px' }}>

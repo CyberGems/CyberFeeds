@@ -1,0 +1,57 @@
+import { useEffect, useRef } from 'react'
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/**
+ * Focus management for a modal that mounts while it is open.
+ *
+ * Moves focus inside when it opens (to `initialFocus` or the first control),
+ * keeps Tab and Shift+Tab cycling inside it, and gives focus back to whatever
+ * was focused before it closed. The returned ref must go on the modal root.
+ */
+export function useModalFocus<T extends HTMLElement>(
+  initialFocus?: React.RefObject<HTMLElement | null>
+): React.RefObject<T | null> {
+  const containerRef = useRef<T>(null)
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const previous = document.activeElement as HTMLElement | null
+    const focusables = (): HTMLElement[] =>
+      Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (element) => element.offsetParent !== null || element === document.activeElement
+      )
+
+    const target = initialFocus?.current ?? focusables()[0]
+    target?.focus()
+
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Tab') return
+      const items = focusables()
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      if (event.shiftKey && (active === first || !container.contains(active))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    container.addEventListener('keydown', onKeyDown)
+    return () => {
+      container.removeEventListener('keydown', onKeyDown)
+      if (previous && document.contains(previous)) previous.focus()
+    }
+    // The modal mounts while open, so the initial focus is only read once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return containerRef
+}

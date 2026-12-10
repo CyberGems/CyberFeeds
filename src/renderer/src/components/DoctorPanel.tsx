@@ -15,6 +15,7 @@ import { useConfirm } from '../hooks/useConfirm'
 import ConfirmDialog from './ConfirmDialog'
 import { useTranslation } from '../hooks/useTranslation'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
+import { useModalFocus } from '../hooks/useModalFocus'
 
 interface ScanResult {
   id: string
@@ -29,6 +30,7 @@ export default function DoctorPanel(): JSX.Element {
   const { confirm, confirmState, handleConfirm, handleCancel } = useConfirm()
   const { t } = useTranslation()
   const overlayDismiss = useOverlayDismiss(closePanel)
+  const modalRef = useModalFocus<HTMLDivElement>()
 
   const [results, setResults] = useState<ScanResult[]>(() => {
     const saved = localStorage.getItem('doctor_results')
@@ -74,10 +76,17 @@ export default function DoctorPanel(): JSX.Element {
 
   return (
     <div className="panel-overlay" {...overlayDismiss}>
-      <div className="panel cyber-panel" style={{ width: 520 }}>
+      <div
+        className="panel cyber-panel"
+        style={{ width: 520 }}
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="doctor-title"
+      >
         <div className="panel-header">
           <Stethoscope size={18} color="var(--accent)" />
-          <h2>{t.doctor.title}</h2>
+          <h2 id="doctor-title">{t.doctor.title}</h2>
           <button className="btn btn-ghost btn-icon" onClick={closePanel}>
             <X size={18} />
           </button>

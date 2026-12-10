@@ -5,6 +5,7 @@ import { useTabsStore } from '../store/tabs.store'
 import { useArticlesStore } from '../store/articles.store'
 import type { Article } from '../types'
 import { useTranslation } from '../hooks/useTranslation'
+import { useModalFocus } from '../hooks/useModalFocus'
 import Tooltip from './Tooltip'
 import { FeedFavicon } from './ArticleList'
 
@@ -21,6 +22,7 @@ export default function InboxPanel(): JSX.Element {
   const [articles, setArticles] = useState<Article[]>([])
   const [loading, setLoading] = useState(true)
   const { t } = useTranslation()
+  const modalRef = useModalFocus<HTMLDivElement>()
 
   // ── Incremental rendering ─────────────────────────────────────────────────
   const [visibleCount, setVisibleCount] = useState(RENDER_BATCH)
@@ -100,10 +102,16 @@ export default function InboxPanel(): JSX.Element {
   const hasMore = visibleCount < articles.length
 
   return (
-    <div className="panel">
+    <div
+      className="panel"
+      ref={modalRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="inbox-title"
+    >
       <div className="panel-header">
         <Inbox size={16} style={{ color: 'var(--accent)' }} />
-        <h2>{t.inbox.title}</h2>
+        <h2 id="inbox-title">{t.inbox.title}</h2>
         <span className="text-muted text-sm">
           {articles.length} {t.inbox.articlesSuffix}
         </span>

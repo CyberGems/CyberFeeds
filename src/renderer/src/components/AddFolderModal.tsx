@@ -4,6 +4,7 @@ import { useFeedsStore } from '../store/feeds.store'
 import { useUIStore } from '../store/ui.store'
 import { useTranslation } from '../hooks/useTranslation'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
+import { useModalFocus } from '../hooks/useModalFocus'
 
 export default function AddFolderModal(): JSX.Element {
   const [name, setName] = useState('')
@@ -13,6 +14,7 @@ export default function AddFolderModal(): JSX.Element {
   const { closePanel } = useUIStore()
   const { t } = useTranslation()
   const overlayDismiss = useOverlayDismiss(closePanel)
+  const modalRef = useModalFocus<HTMLDivElement>()
 
   const handleAdd = async (): Promise<void> => {
     if (!name.trim()) return
@@ -30,10 +32,17 @@ export default function AddFolderModal(): JSX.Element {
 
   return (
     <div className="modal-overlay" {...overlayDismiss}>
-      <div className="modal" style={{ maxWidth: 400 }}>
+      <div
+        className="modal"
+        style={{ maxWidth: 400 }}
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-folder-title"
+      >
         <div className="modal-header">
           <FolderPlus size={16} style={{ color: 'var(--accent)' }} />
-          <h2>{t.addFolder.title}</h2>
+          <h2 id="add-folder-title">{t.addFolder.title}</h2>
           <button className="btn btn-ghost btn-icon" onClick={closePanel}>
             <X size={15} />
           </button>
