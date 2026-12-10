@@ -122,8 +122,33 @@ try {
     await page.keyboard.press('Escape')
     await menu.waitFor({ state: 'hidden' })
 
-    // Deleting a feed goes through the real confirm dialog. The dialog focuses
-    // its confirm button, so Enter is the button's native activation.
+    // The bridged API is frozen, so the whole window.api is wrapped in a
+    // counting proxy when the property is writable. Either way the database
+    // check below covers the final effect.
+    const canCountCalls = await page.evaluate(() => {
+      try {
+        const original = window.api
+        let calls = 0
+        const proxy = new Proxy(original, {
+          get(target, property) {
+            const value = Reflect.get(target, property)
+            if (property === 'deleteFeed') {
+              return (...args) => {
+                calls += 1
+                return value(...args)
+              }
+            }
+            return typeof value === 'function' ? value.bind(target) : value
+          }
+        })
+        window.api = proxy
+        window.__deleteCalls = () => calls
+        return window.api !== original
+      } catch {
+        return false
+      }
+    })
+
     const feedRow = page.locator('.sidebar-item', { hasText: 'E2E Feed' })
     await feedRow.click({ button: 'right' })
     await page.getByRole('menuitem', { name: /delete feed/i }).click()
@@ -133,6 +158,15 @@ try {
     await dialog.waitFor({ state: 'hidden' })
     await feedRow.waitFor({ state: 'detached' })
     assert.equal(await page.locator('.article-item').count(), 0, 'its articles should be gone')
+    if (canCountCalls) {
+      assert.equal(
+        await page.evaluate(() => window.__deleteCalls()),
+        1,
+        'deleteFeed should run once'
+      )
+    } else {
+      console.log('e2e: window.api cannot be wrapped, call count not asserted')
+    }
 
     console.log(
       'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, feed deletion'
@@ -140,6 +174,12 @@ try {
   } finally {
     await app.close()
   }
+
+  // The database, not just the DOM, must reflect the deletion.
+  const db = new Database(path.join(dataDir, 'CyberFeeds.db'))
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM feeds').get().c, 0)
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM articles').get().c, 0)
+  db.close()
 } finally {
   fs.rmSync(dataDir, { recursive: true, force: true })
 }
