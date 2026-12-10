@@ -426,8 +426,9 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
 }))
 
 // Dev-only test seam: lets CDP tooling drive store operations directly to
-// reproduce races (loadMore vs refresh) in a controlled way.
-if (import.meta.env.DEV) {
+// reproduce races (loadMore vs refresh) in a controlled way. `env` is absent
+// when the store is imported by Node tests instead of Vite.
+if (import.meta.env?.DEV) {
   ;(window as unknown as { __articlesStore?: typeof useArticlesStore }).__articlesStore =
     useArticlesStore
 }

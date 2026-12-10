@@ -1,16 +1,45 @@
-// Test helper: resolves extensionless relative imports to their TypeScript
-// file, mirroring what the Vite bundler does for the app. Without it, a test
-// can only import modules that have no local imports of their own.
+// Test helper: resolves imports the way the Vite bundler does for the app.
+//
+// - Extensionless relative imports map to their TypeScript file (or folder
+//   index), which Node cannot do on its own.
+// - The `@shared/*` alias maps to `src/shared/*`.
+// - Renderer modules get stubs for the modules that import JSON catalogs,
+//   which Node cannot load without an import attribute.
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = fileURLToPath(new URL('../../', import.meta.url))
+
+const STUBS = new Map([
+  ['@shared/translations', 'tests/helpers/stubs/translations.mjs'],
+  ['@shared/languages', 'tests/helpers/stubs/languages.mjs']
+])
+
+const CANDIDATES = ['.ts', '.tsx', '.js', '/index.ts', '/index.tsx', '/index.js']
+
 export async function resolve(specifier, context, nextResolve) {
+  const stub = STUBS.get(specifier)
+  if (stub && context.parentURL?.includes('/src/renderer/')) {
+    return { url: pathToFileURL(path.join(root, stub)).href, shortCircuit: true }
+  }
+
   try {
     return await nextResolve(specifier, context)
   } catch (error) {
-    if (!specifier.startsWith('.') || /\.[a-z0-9]+$/i.test(specifier)) throw error
-    for (const extension of ['.ts', '.tsx', '.js']) {
-      try {
-        return await nextResolve(specifier + extension, context)
-      } catch {
-        /* try the next extension */
+    let base
+    if (specifier.startsWith('@shared/')) {
+      base = path.join(root, 'src', 'shared', specifier.slice('@shared/'.length))
+    } else if (specifier.startsWith('.')) {
+      base = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier)
+    } else {
+      throw error
+    }
+
+    for (const extension of CANDIDATES) {
+      const candidate = base + extension
+      if (fs.existsSync(candidate)) {
+        return { url: pathToFileURL(candidate).href, shortCircuit: true }
       }
     }
     throw error
