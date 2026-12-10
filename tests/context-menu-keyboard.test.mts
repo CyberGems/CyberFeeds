@@ -88,3 +88,32 @@ test('arrows move focus, Enter activates and Escape closes', async () => {
     root.unmount()
   })
 })
+
+test('closing the menu returns focus to the opener', async () => {
+  const opener = document.createElement('button')
+  opener.id = 'opener'
+  document.body.appendChild(opener)
+  opener.focus()
+
+  function StatefulMenu(): React.JSX.Element | null {
+    const [open, setOpen] = React.useState(true)
+    const ref = React.useRef<HTMLDivElement>(null)
+    useContextMenuKeyboard({ isOpen: open, containerRef: ref, onClose: () => setOpen(false) })
+    if (!open) return null
+    return React.createElement(
+      'div',
+      { ref, id: 'menu-stateful' },
+      React.createElement('div', { className: 'ctx-item' }, 'Only')
+    )
+  }
+
+  const root = await mount(React.createElement(StatefulMenu))
+  await act(async () => press(document.getElementById('menu-stateful')!, 'Escape'))
+
+  assert.equal(document.getElementById('menu-stateful'), null)
+  assert.equal(document.activeElement?.id, 'opener')
+  opener.remove()
+  await act(async () => {
+    root.unmount()
+  })
+})
