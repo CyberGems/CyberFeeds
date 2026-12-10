@@ -4,12 +4,14 @@ import { useFeedsStore } from '../store/feeds.store'
 import { useUIStore } from '../store/ui.store'
 import { useTranslation } from '../hooks/useTranslation'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
+import { useModalFocus } from '../hooks/useModalFocus'
 
 export default function EditFeedModal(): JSX.Element | null {
   const { feeds, folders, updateFeed } = useFeedsStore()
   const { closePanel, editFeedId } = useUIStore()
   const { t } = useTranslation()
   const overlayDismiss = useOverlayDismiss(closePanel)
+  const modalRef = useModalFocus<HTMLDivElement>()
 
   const feed = feeds.find((f) => f.id === editFeedId)
 
@@ -32,10 +34,16 @@ export default function EditFeedModal(): JSX.Element | null {
 
   return (
     <div className="modal-overlay" {...overlayDismiss}>
-      <div className="modal">
+      <div
+        className="modal"
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-feed-title"
+      >
         <div className="modal-header">
           <Edit2 size={16} style={{ color: 'var(--accent)' }} />
-          <h2>{t.editFeed.title}</h2>
+          <h2 id="edit-feed-title">{t.editFeed.title}</h2>
           <button className="btn btn-ghost btn-icon" onClick={closePanel}>
             <X size={15} />
           </button>

@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { X, Globe, ChevronDown } from 'lucide-react'
 import { useFeedsStore } from '../store/feeds.store'
 import { useUIStore } from '../store/ui.store'
 import { useTranslation } from '../hooks/useTranslation'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
+import { useModalFocus } from '../hooks/useModalFocus'
 import { FeedFavicon } from './ArticleList'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
@@ -19,11 +20,9 @@ export default function AddFeedModal(): JSX.Element {
   const [showExamples, setShowExamples] = useState(false)
   const customTitleRef = React.useRef<HTMLInputElement>(null)
   const urlRef = React.useRef<HTMLInputElement>(null)
+  const modalRef = useModalFocus<HTMLDivElement>(urlRef)
   const { t } = useTranslation()
 
-  useEffect(() => {
-    urlRef.current?.focus()
-  }, [])
   const { folders, addFeed } = useFeedsStore()
   const { closePanel, selectFeed, setPendingFeedId } = useUIStore()
   const overlayDismiss = useOverlayDismiss(closePanel)
@@ -83,10 +82,16 @@ export default function AddFeedModal(): JSX.Element {
 
   return (
     <div className="modal-overlay" {...overlayDismiss}>
-      <div className="modal">
+      <div
+        className="modal"
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-feed-title"
+      >
         <div className="modal-header">
           <Globe size={16} style={{ color: 'var(--accent)' }} />
-          <h2>{t.addFeed.title}</h2>
+          <h2 id="add-feed-title">{t.addFeed.title}</h2>
           <button className="btn btn-ghost btn-icon" onClick={closePanel}>
             <X size={15} />
           </button>
