@@ -36,6 +36,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The tag drives the release notes and the winget manifests, while the
+      # installer and the updater metadata carry package.json's version. A tag
+      # that disagrees with it would publish broken links and wrong metadata.
+      - name: Verify tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          if ($version -ne $tag) {
+            throw "Tag ${{ github.ref_name }} does not match package.json version $version."
+          }
+          Write-Host "Tag and package.json agree on $version."
+
+      # A tag must never publish code that does not pass the checks.
+      - name: Verify code before packaging
+        run: npm run lint && npm run typecheck && npm run check:inline && npm test
+
       # The installer guard runs before packaging: a LangString missing for one of
       # the configured installer languages aborts makensis late, after the whole
       # build has already run.
