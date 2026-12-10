@@ -1,3 +1,6 @@
+import { DEFAULT_SETTINGS } from './types'
+import type { KeyboardShortcut, KeyboardShortcuts } from './types'
+
 export const BUILTIN_SHORTCUTS = new Set([
   'alt+m',
   'f11',
@@ -120,4 +123,44 @@ export function matchesAccelerator(e: KeyboardEvent, accelerator?: string): bool
   const pressedKey = normalizeKey(e.key, e.code).toLowerCase()
   const targetKey = normalizeKey(keyPart).toLowerCase()
   return pressedKey === targetKey
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Rebuilds the shortcuts from stored or received data, entry by entry.
+ *
+ * Profiles can carry partial or corrupt values (an old version, a hand-edited
+ * file, a bad IPC payload). Every entry becomes a full object with the right
+ * types, so callers can read `shortcut.enabled` and `shortcut.accelerator`
+ * without guards, and a null entry can never crash the tray at startup.
+ */
+export function normalizeShortcuts(parsed?: Partial<KeyboardShortcuts> | null): KeyboardShortcuts {
+  const source = isRecord(parsed) ? parsed : {}
+  const merged = {} as KeyboardShortcuts
+  for (const key of Object.keys(DEFAULT_SETTINGS.shortcuts) as (keyof KeyboardShortcuts)[]) {
+    const fallback = DEFAULT_SETTINGS.shortcuts[key]
+    const entry = isRecord(source[key]) ? (source[key] as Partial<KeyboardShortcut>) : {}
+    merged[key] = {
+      enabled: typeof entry.enabled === 'boolean' ? entry.enabled : fallback.enabled,
+      accelerator: typeof entry.accelerator === 'string' ? entry.accelerator : fallback.accelerator,
+      global: typeof entry.global === 'boolean' ? entry.global : fallback.global
+    }
+  }
+
+  const others = [merged.notifications, merged.settings, merged.fetch]
+  const comboFree = (combo: string): boolean => others.every((s) => s.accelerator !== combo)
+  if (
+    (merged.showHide.accelerator === 'Alt+Shift+S' || merged.showHide.accelerator === 'Alt+S') &&
+    comboFree('Alt+Shift+R')
+  ) {
+    merged.showHide.accelerator = 'Alt+Shift+R'
+  }
+  merged.showHide.global = true
+  merged.notifications.global = true
+  merged.settings.global = true
+  merged.fetch.global = true
+  return merged
 }
