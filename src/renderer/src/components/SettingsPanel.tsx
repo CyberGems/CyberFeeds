@@ -729,6 +729,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const localRef = useRef(local)
   const saveGen = useRef(0)
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The save scheduled by the debounce, so closing the panel inside that
+  // window flushes it instead of dropping the last edit.
+  const pendingSave = useRef<(() => void) | null>(null)
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const startPeeking = useCallback((target: HTMLElement) => {
@@ -801,6 +804,8 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     })
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
+      pendingSave.current?.()
+      pendingSave.current = null
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current)
     }
   }, [])
@@ -829,6 +834,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
 
       const run = async (): Promise<void> => {
+        pendingSave.current = null
         const toSave = localRef.current
         const gen = ++saveGen.current
 
@@ -867,6 +873,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
         debounceTimer.current = setTimeout(() => {
           void run()
         }, debounceMs)
+        pendingSave.current = () => void run()
       } else {
         void run()
       }
