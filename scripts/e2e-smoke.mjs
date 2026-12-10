@@ -116,6 +116,14 @@ try {
   // 2. Second launch: real UI checks over the seeded library.
   const { app, page } = await launch()
   try {
+    // The pin tip opens on a fresh profile and keeps reporting its size. Close
+    // it so each per-action IPC window only contains the action itself.
+    await app.evaluate(({ BrowserWindow }) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (win.webContents.getURL().includes('/tray-pin')) win.close()
+      }
+    })
+
     // Settings is a dialog that traps focus and gives it back on close.
     const opener = page.locator('button.btn.btn-ghost.btn-icon.no-drag').first()
     await opener.focus()
@@ -291,20 +299,77 @@ try {
       'OPML import should run once'
     )
 
+    // Restoring a backup runs from Settings through two dialogs and a reload.
+    // The payload is a minimal valid backup, so the restore replaces the
+    // library and the final database check can assert its exact contents.
+    const backupPath = path.join(dataDir, 'restore.json')
+    fs.writeFileSync(
+      backupPath,
+      JSON.stringify({
+        version: 2,
+        settings: {},
+        folders: [],
+        feeds: [
+          {
+            id: 'e2e-restored-feed',
+            title: 'Restored Feed',
+            url: 'https://example.com/restored.xml',
+            link: 'https://example.com',
+            folderId: '',
+            errorCount: 0,
+            disabled: false
+          }
+        ],
+        starredArticles: [
+          {
+            id: 'e2e-restored-article',
+            feedId: 'e2e-restored-feed',
+            title: 'Restored article',
+            link: 'https://example.com/restored',
+            pubDate: 1700000000000,
+            content: '<p>Restored</p>',
+            snippet: 'Restored',
+            read: 1,
+            starred: 1,
+            guid: 'e2e-restored-guid'
+          }
+        ]
+      })
+    )
+    await app.evaluate(({ dialog }, filePath) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
+    }, backupPath)
+
+    await page.keyboard.press('Control+,')
+    await page.getByRole('button', { name: 'Backup & Data' }).click()
+    const restore = await expectSingleAction('restore backup', async () => {
+      await page.getByRole('button', { name: 'Import Backup' }).click()
+      // 1. Confirm the overwrite, then 2. dismiss the success alert, which reloads.
+      await dialog.waitFor({ state: 'visible' })
+      await page.keyboard.press('Enter')
+      await dialog.waitFor({ state: 'visible' })
+      await page.keyboard.press('Enter')
+    })
+    assert.equal(
+      countDelta(restore.before, restore.after, 'app:importBackup'),
+      1,
+      'backup restore should run once'
+    )
+    await page.locator('.sidebar-item', { hasText: 'Restored Feed' }).waitFor({ state: 'visible' })
+
     console.log(
-      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, tabs, feed/folder deletion, OPML import'
+      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, tabs, feed/folder deletion, OPML import, backup restore'
     )
   } finally {
     await app.close()
   }
 
-  // The database, not just the DOM, must reflect every step: the folder is
-  // gone, its feed survives unfiled with its articles, and the imported feed
-  // was added.
+  // The database, not just the DOM, must reflect every step. The backup restore
+  // came last, so the library is exactly what it contained.
   const db = new Database(path.join(dataDir, 'CyberFeeds.db'))
   assert.equal(db.prepare('SELECT COUNT(*) AS c FROM folders').get().c, 0)
-  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM feeds').get().c, 2)
-  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM articles').get().c, 3)
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM feeds').get().c, 1)
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM articles').get().c, 1)
   db.close()
 } finally {
   fs.rmSync(dataDir, { recursive: true, force: true })
