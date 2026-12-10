@@ -1531,7 +1531,13 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
         )}
 
         {/* Virtual list */}
-        <div className="article-list-scroll" ref={parentRef} onScroll={handleListScroll}>
+        <div
+          className="article-list-scroll"
+          ref={parentRef}
+          role="listbox"
+          aria-label={t.articleList.listLabel}
+          onScroll={handleListScroll}
+        >
           {isEmptyLibrary ? (
             <div
               style={{
@@ -2178,6 +2184,11 @@ const ArticleItem = memo(
         data-index={dataIndex}
         className={`article-item ${selected ? 'active' : ''} ${contextActive ? 'context-active' : ''} ${article.read ? 'read' : ''} ${article.deletedAt ? 'deleted' : ''}`}
         data-article-id={article.id}
+        role="option"
+        aria-selected={selected}
+        // Roving tab stop: the selected row, or the first one when nothing is
+        // selected. The existing global shortcuts handle the arrow keys.
+        tabIndex={selected || dataIndex === 0 ? 0 : -1}
         onClick={handleClick}
         onAuxClick={handleAuxClick}
         onContextMenu={(e) => onContextMenu(e, article.id)}
