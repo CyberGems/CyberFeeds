@@ -251,7 +251,9 @@ try {
       await feedRow.click({ button: 'right' })
       await page.getByRole('menuitem', { name: /delete feed/i }).click()
       await dialog.waitFor({ state: 'visible' })
-      await page.keyboard.press('Enter')
+      // Destructive confirmations start focus on Cancel, so activate the
+      // confirm button explicitly instead of pressing Enter.
+      await dialog.locator('.confirm-dialog-footer button').last().click()
       await dialog.waitFor({ state: 'hidden' })
       await feedRow.waitFor({ state: 'detached' })
     })
@@ -269,7 +271,7 @@ try {
       await folderHeader.click({ button: 'right' })
       await page.getByRole('menuitem', { name: /delete folder/i }).click()
       await dialog.waitFor({ state: 'visible' })
-      await page.keyboard.press('Enter')
+      await dialog.locator('.confirm-dialog-footer button').last().click()
       await dialog.waitFor({ state: 'hidden' })
       await folderHeader.waitFor({ state: 'detached' })
     })
@@ -367,7 +369,7 @@ try {
       await page.getByRole('button', { name: 'Import Backup' }).click()
       // 1. Confirm the overwrite, then 2. dismiss the success alert, which reloads.
       await dialog.waitFor({ state: 'visible' })
-      await page.keyboard.press('Enter')
+      await dialog.locator('.confirm-dialog-footer button').last().click()
       await dialog.waitFor({ state: 'visible' })
       await page.keyboard.press('Enter')
     })
