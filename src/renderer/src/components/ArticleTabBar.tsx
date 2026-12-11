@@ -216,16 +216,35 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
     }
   }, [])
 
-  // Auto-scroll active tab into view
+  // Auto-scroll the active tab fully into view. scrollIntoView with smooth
+  // behavior on mount could be interrupted mid-animation (layout still
+  // settling) and leave the active tab clipped at the strip edge, only
+  // revealed later by the hover auto-reveal. Align manually instead, and
+  // re-align once after the initial layout settles.
+  const firstTabAlignRef = useRef(true)
   useEffect(() => {
     if (!activeTabId || !scrollContainerRef.current) return
-    const activeEl = scrollContainerRef.current.querySelector<HTMLElement>(
-      `[data-tab-id="${activeTabId}"]`
-    )
-    if (activeEl) {
-      activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+    const container = scrollContainerRef.current
+    const alignActiveTab = (behavior: ScrollBehavior): void => {
+      const activeEl = container.querySelector<HTMLElement>(`[data-tab-id="${activeTabId}"]`)
+      if (!activeEl) return
+      const margin = 8
+      const elLeft = activeEl.offsetLeft
+      const elRight = elLeft + activeEl.offsetWidth
+      const viewLeft = container.scrollLeft
+      const viewRight = viewLeft + container.clientWidth
+      if (elLeft < viewLeft + margin) {
+        container.scrollTo({ left: Math.max(0, elLeft - margin), behavior })
+      } else if (elRight > viewRight - margin) {
+        container.scrollTo({ left: elRight - container.clientWidth + margin, behavior })
+      }
     }
-    const timer = setTimeout(updateScrollState, 250)
+    alignActiveTab(firstTabAlignRef.current ? 'auto' : 'smooth')
+    firstTabAlignRef.current = false
+    const timer = setTimeout(() => {
+      alignActiveTab('auto')
+      updateScrollState()
+    }, 350)
     return () => clearTimeout(timer)
   }, [activeTabId, updateScrollState])
 

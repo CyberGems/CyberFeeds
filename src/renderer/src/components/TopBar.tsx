@@ -699,7 +699,16 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
           label={withShortcut(t.topBar.minimize, maximized ? undefined : 'Win+↓')}
           placement="bottom"
         >
-          <button className="win-btn" onClick={() => window.api.windowMinimize()}>
+          <button
+            className="win-btn"
+            aria-label={t.topBar.minimize}
+            onClick={(e) => {
+              window.api.windowMinimize()
+              // Do not keep the pressed/focused styling alive across the
+              // minimize-restore cycle.
+              e.currentTarget.blur()
+            }}
+          >
             <Minus size={13} />
           </button>
         </Tooltip>
@@ -710,7 +719,14 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
           )}
           placement="bottom"
         >
-          <button className="win-btn" onClick={() => window.api.windowMaximize()}>
+          <button
+            className="win-btn"
+            aria-label={maximized ? t.topBar.restore : t.topBar.maximize}
+            onClick={(e) => {
+              window.api.windowMaximize()
+              e.currentTarget.blur()
+            }}
+          >
             {maximized ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
           </button>
         </Tooltip>
@@ -719,7 +735,10 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
             className="win-btn close"
             aria-label={closeLabel}
             aria-keyshortcuts="Alt+F4"
-            onClick={() => window.api.windowClose()}
+            onClick={(e) => {
+              window.api.windowClose()
+              e.currentTarget.blur()
+            }}
           >
             <X size={13} />
           </button>

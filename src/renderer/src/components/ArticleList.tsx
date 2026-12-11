@@ -1186,7 +1186,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
             }
             style={{
               paddingLeft: 28,
-              paddingRight: searchInput ? 48 : 28,
+              paddingRight: searchInput ? 30 : 10,
               width: '100%'
             }}
             placeholder={
@@ -1238,39 +1238,6 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                 <X size={12} />
               </button>
             ) : null}
-
-            <Tooltip label={t.articleList.searchHistory} placement="bottom">
-              <button
-                type="button"
-                className={`btn btn-ghost${historyOpen ? ' is-active' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  window.dispatchEvent(
-                    new CustomEvent('cyberfeeds:close-context-menus', { detail: 'articleList' })
-                  )
-                  setHistoryOpen((prev) => !prev)
-                }}
-                style={{
-                  padding: 0,
-                  width: 20,
-                  height: 20,
-                  minWidth: 20,
-                  border: 'none',
-                  background: historyOpen ? 'var(--accent-subtle)' : 'transparent',
-                  color: historyOpen ? 'var(--accent)' : 'var(--text-muted)',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 4
-                }}
-                aria-label={t.articleList.searchHistory}
-                aria-expanded={historyOpen}
-                aria-controls={historyOpen ? 'article-search-history' : undefined}
-              >
-                <History size={13} />
-              </button>
-            </Tooltip>
           </div>
 
           {historyOpen && (

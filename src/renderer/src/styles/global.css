@@ -4703,6 +4703,10 @@ input[type='radio'] {
 }
 .notif-card:hover {
   border-color: var(--accent);
+  /* At notification zoom the 1px right border can snap away (its physical
+     coverage depends on the fractional edge position); a 2px inset shadow
+     paints the hover outline inside the border box at any scale. */
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .notif-card:active {
   transform: scale(0.985);

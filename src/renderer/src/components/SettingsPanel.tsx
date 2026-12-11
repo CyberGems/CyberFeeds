@@ -45,6 +45,7 @@ import { useSettingsStore } from '../store/settings.store'
 import { TINTS, type TintId } from '@shared/tints'
 import { useTabsStore } from '../store/tabs.store'
 import { useConfirm } from '../hooks/useConfirm'
+import { moveListFocus } from '../lib/keyboard-nav'
 import { useAlert } from '../hooks/useAlert'
 import { useModalFocus } from '../hooks/useModalFocus'
 import ConfirmDialog from './ConfirmDialog'
@@ -1443,7 +1444,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
           {searchQuery.trim() && searchMatchCount === 0 && searchOtherTabsList.length === 0 && (
             <div className="settings-nav-search-empty">{t.settings.search.noMatches}</div>
           )}
-          <div className="settings-nav-items">
+          <div
+            className="settings-nav-items"
+            onKeyDown={(e) => moveListFocus(e, '.settings-nav-btn', 'vertical')}
+          >
             {navItems.map((item) => {
               if (searchMatchedTabs && !searchMatchedTabs.has(item.id) && item.id !== activeTab) {
                 return null
