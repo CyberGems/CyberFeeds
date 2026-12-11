@@ -287,6 +287,7 @@
     "saved": "Salvato",
     "saving": "Salvataggio…",
     "saveError": "Impossibile salvare le impostazioni",
+    "invalidNumber": "Inserisci un numero valido.",
     "tabs": {
       "general": "Generali",
       "appearance": "Aspetto",
@@ -408,6 +409,7 @@
       "muteActionHide": "Nascondi l'articolo dall'elenco",
       "muteActionAutoRead": "Segna automaticamente come letto",
       "addKeyword": "Aggiungi",
+      "duplicateKeyword": "Questa parola chiave è già nell'elenco.",
       "removeKeyword": "Rimuovi {keyword}",
       "noKeywords": "Nessuna parola chiave aggiunta."
     },
@@ -649,6 +651,7 @@
       "scopeAppHint": "Funziona solo quando CyberFeeds è attiva",
       "scopeRequiresShortcut": "Assegna una scorciatoia prima di cambiarne l'ambito",
       "resetToDefaults": "Ripristina predefiniti",
+      "resetConfirmMsg": "L'operazione ripristina tutte le scorciatoie alle associazioni predefinite. Le tue scorciatoie personalizzate andranno perse.",
       "save": "Salva",
       "validation": {
         "invalidFormat": "Formato non valido. Usa un formato come Ctrl+A o Alt+S",
