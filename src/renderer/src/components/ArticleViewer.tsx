@@ -504,7 +504,6 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const [summary, setSummary] = useState('')
   const [hoveredLink, setHoveredLink] = useState<string | null>(null)
   const [linkCopied, setLinkCopied] = useState(false)
-  const [showScrollTop, setShowScrollTop] = useState(false)
   const [isPlayingVideo, setIsPlayingVideo] = useState(false)
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -586,7 +585,6 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     }
     if (copiedTimer.current) clearTimeout(copiedTimer.current)
     setLinkCopied(false)
-    setShowScrollTop(false)
     setIsPlayingVideo(false)
     if (contentRef.current) contentRef.current.scrollTop = 0
     const found = articles.find((a) => a.id === selectedArticleId)
@@ -862,7 +860,6 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
       const el = contentRef.current
       if (!el) return
       setShowStickyTitle(el.scrollTop > 100)
-      setShowScrollTop(el.scrollTop > 400)
     })
   }, [])
 
@@ -1381,15 +1378,6 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
           >
             <div
               className="viewer-sticky-header-content"
-              onClick={scrollToTop}
-              role="button"
-              tabIndex={showStickyTitle ? 0 : -1}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  scrollToTop()
-                }
-              }}
               onContextMenu={(e) => {
                 e.preventDefault()
                 focusMenuTrigger(e)
@@ -1479,32 +1467,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
           }}
         >
           <div className="reader-wrap" style={{ maxWidth: settings.readingMaxWidth || 720 }}>
-            <h1 className="reader-title">
-              <Tooltip label={t.articleViewer.openDefaultBrowser} placement="bottom">
-                <a
-                  role="link"
-                  tabIndex={0}
-                  draggable={false}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    const selection = window.getSelection()?.toString()
-                    if (selection && selection.trim().length > 0) return
-                    window.api.openExternal(article.link)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      window.api.openExternal(article.link)
-                    }
-                  }}
-                  onMouseOver={() => setHoveredLink(article.link)}
-                  onMouseLeave={() => setHoveredLink(null)}
-                  style={{ color: 'inherit', textDecoration: 'none' }}
-                >
-                  {article.title}
-                </a>
-              </Tooltip>
-            </h1>
+            <h1 className="reader-title">{article.title}</h1>
             <div className="reader-meta">
               {(article.feedIcon || article.feedTitle) && (
                 <FeedFavicon icon={article.feedIcon} title={article.feedTitle} size={15} />
@@ -1792,19 +1755,6 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
           </div>
         </div>
       </div>
-
-      {showScrollTop && (
-        <Tooltip label={t.articleViewer.backToTop} placement="bottom">
-          <button
-            type="button"
-            className="scroll-top-fab"
-            onClick={scrollToTop}
-            aria-label={t.articleViewer.backToTop}
-          >
-            <ArrowUp size={16} />
-          </button>
-        </Tooltip>
-      )}
 
       {hoveredLink && (
         <div

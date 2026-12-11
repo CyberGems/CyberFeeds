@@ -78,6 +78,16 @@ export default function AddFeedModal(): JSX.Element {
       if ((result.insertedCount ?? 0) === 0) {
         setPendingFeedId(result.feed.id)
       }
+      // Bring the new feed into view in the sidebar column: expand its
+      // folder if collapsed and scroll its row to the center.
+      window.dispatchEvent(
+        new CustomEvent('cyberfeeds:reveal-feed', {
+          detail: {
+            feedId: result.feed.id,
+            folderId: result.feed.folderId || folderId || undefined
+          }
+        })
+      )
     }
     closePanel()
   }

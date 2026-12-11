@@ -20,7 +20,9 @@ import {
   Bell,
   BellOff,
   CheckCheck,
-  Trash2
+  Search,
+  Trash2,
+  X
 } from 'lucide-react'
 import { useFeedsStore } from '../store/feeds.store'
 import { useArticlesStore } from '../store/articles.store'
@@ -111,6 +113,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
     },
     []
   )
+  const [feedQuery, setFeedQuery] = useState('')
   const [importing, setImporting] = useState(false)
   const [importMsg, setImportMsg] = useState('')
   const [refreshingFeedIds, setRefreshingFeedIds] = useState<Set<string>>(new Set())
@@ -154,6 +157,32 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
       window.removeEventListener('cyberfeeds:close-context-menus', handleOtherMenu)
     }
   }, [])
+
+  // A just-added feed must be findable without hunting through the column:
+  // expand its folder and scroll its row into view.
+  React.useEffect(() => {
+    const onReveal = (e: Event): void => {
+      const detail = (e as CustomEvent<{ feedId?: string; folderId?: string }>).detail
+      if (!detail?.feedId) return
+      const { feedId, folderId } = detail
+      if (folderId) {
+        setCollapsed((prev) => {
+          if (!prev.has(folderId)) return prev
+          const next = new Set(prev)
+          next.delete(folderId)
+          return next
+        })
+      }
+      const scroll = (): void => {
+        document
+          .querySelector(`[data-feed-id="${CSS.escape(feedId)}"]`)
+          ?.scrollIntoView({ block: 'center' })
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(scroll, 30)))
+    }
+    window.addEventListener('cyberfeeds:reveal-feed', onReveal)
+    return () => window.removeEventListener('cyberfeeds:reveal-feed', onReveal)
+  }, [setCollapsed])
 
   React.useLayoutEffect(() => {
     if (!ctx || !ctxMenuRef.current) {
@@ -223,6 +252,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
         return
       }
       await loadAll()
+      setCollapsed(new Set())
       setImportMsg(`✓ ${result.added} ${t.sidebar.feedsAdded}`)
       setTimeout(() => setImportMsg(''), 3000)
     } catch {
@@ -230,7 +260,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
       setTimeout(() => setImportMsg(''), 3000)
     }
     setImporting(false)
-  }, [loadAll, t])
+  }, [loadAll, t, setCollapsed])
 
   const handleRefreshFeed = useCallback(
     async (id: string) => {
@@ -279,124 +309,171 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
 
   const unfiledFeeds = sortedFeeds.filter((f) => !f.folderId || f.folderId === '')
 
+  const feedSearchQuery = feedQuery.trim().toLowerCase()
+  const searching = feedSearchQuery.length > 0
+  const matchesFeed = (f: Feed): boolean =>
+    !searching ||
+    f.title.toLowerCase().includes(feedSearchQuery) ||
+    f.url.toLowerCase().includes(feedSearchQuery)
+  const visibleFolders = searching
+    ? sortedFolders.filter((folder) =>
+        sortedFeeds.some((f) => f.folderId === folder.id && matchesFeed(f))
+      )
+    : sortedFolders
+  const visibleUnfiled = unfiledFeeds.filter(matchesFeed)
+  const hasFeedMatches = sortedFeeds.some(matchesFeed)
+
   return (
     <div className="sidebar" onContextMenu={(e) => e.preventDefault()}>
-      <div className="sidebar-scroll" onKeyDown={(e) => moveListFocus(e, '[data-sidebar-item]')}>
-        {/* All Articles */}
-        <div
-          className={`sidebar-item ${selectedFeedId === null && !unreadOnly && !readOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'all' ? 'context-active' : ''}`}
-          data-sidebar-item
-          role="button"
-          tabIndex={0}
-          onClick={() => selectFeed(null, { unreadOnly: false, readOnly: false })}
-          onKeyDown={(e) =>
-            onActivate(e, () => selectFeed(null, { unreadOnly: false, readOnly: false }))
-          }
-          onContextMenu={(e) => openSmartContextMenu(e, 'all')}
-        >
-          <Library size={15} className="smart-nav-icon" />
-          <span className="item-label">{t.sidebar.allFeeds}</span>
-          {totalAll > 0 && (
-            <Tooltip
-              label={formatCountBreakdown(totalUnread, totalAll, t.sidebar, language)}
-              placement="right"
-            >
-              <div className="cyber-badge folder-badge">{formatNum(totalAll)}</div>
-            </Tooltip>
-          )}
-        </div>
-
-        <div
-          className={`sidebar-item ${selectedFeedId === null && unreadOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'unread' ? 'context-active' : ''}`}
-          data-sidebar-item
-          role="button"
-          tabIndex={0}
-          onClick={() => selectFeed(null, { unreadOnly: true, readOnly: false })}
-          onKeyDown={(e) =>
-            onActivate(e, () => selectFeed(null, { unreadOnly: true, readOnly: false }))
-          }
-          onContextMenu={(e) => openSmartContextMenu(e, 'unread')}
-        >
-          <Mail size={15} className="smart-nav-icon" />
-          <span className="item-label">{t.sidebar.unreadArticles}</span>
-          {totalUnread > 0 && (
-            <Tooltip
-              label={formatCountBreakdown(totalUnread, totalAll, t.sidebar, language)}
-              placement="right"
-            >
-              <div className="cyber-badge">{formatNum(totalUnread)}</div>
-            </Tooltip>
-          )}
-        </div>
-
-        <div
-          className={`sidebar-item ${selectedFeedId === null && readOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'read' ? 'context-active' : ''}`}
-          data-sidebar-item
-          role="button"
-          tabIndex={0}
-          onClick={() => selectFeed(null, { unreadOnly: false, readOnly: true })}
-          onKeyDown={(e) =>
-            onActivate(e, () => selectFeed(null, { unreadOnly: false, readOnly: true }))
-          }
-          onContextMenu={(e) => openSmartContextMenu(e, 'read')}
-        >
-          <MailOpen size={15} className="smart-nav-icon" />
-          <span className="item-label">{t.sidebar.readArticles}</span>
-          {totalRead > 0 && (
-            <Tooltip
-              label={formatCountBreakdown(0, totalRead, t.sidebar, language)}
-              placement="right"
-            >
-              <div className="cyber-badge">{formatNum(totalRead)}</div>
-            </Tooltip>
-          )}
-        </div>
-
-        <div
-          className={`sidebar-item ${selectedFeedId === 'starred' ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'starred' ? 'context-active' : ''}`}
-          data-sidebar-item
-          role="button"
-          tabIndex={0}
-          onClick={() => selectFeed('starred')}
-          onKeyDown={(e) => onActivate(e, () => selectFeed('starred'))}
-          onContextMenu={(e) => openSmartContextMenu(e, 'starred')}
-        >
-          <Star size={15} className="smart-nav-icon star-icon" />
-          <span className="item-label">{t.sidebar.favorites}</span>
-          {totalStarred > 0 && <div className="cyber-badge">{formatNum(totalStarred)}</div>}
-        </div>
-
-        <div
-          className={`sidebar-item ${selectedFeedId === 'trash' ? 'active' : ''} ${ctx?.type === 'trash' ? 'context-active' : ''}`}
-          data-sidebar-item
-          role="button"
-          tabIndex={0}
-          onClick={() => selectFeed('trash')}
-          onKeyDown={(e) => onActivate(e, () => selectFeed('trash'))}
-          onContextMenu={(e) => {
-            e.preventDefault()
-            focusMenuTrigger(e)
-            window.dispatchEvent(
-              new CustomEvent('cyberfeeds:close-context-menus', { detail: 'sidebar' })
-            )
-            setCtx({ x: e.clientX, y: e.clientY, type: 'trash', id: 'trash' })
+      <div className="sidebar-search">
+        <Search size={13} aria-hidden="true" className="sidebar-search-icon" />
+        <input
+          type="search"
+          className="sidebar-search-input"
+          value={feedQuery}
+          onChange={(e) => setFeedQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setFeedQuery('')
           }}
-        >
-          <Trash2 size={15} className="smart-nav-icon" />
-          <span className="item-label">{t.sidebar.trash}</span>
-          {trashCount > 0 && <div className="cyber-badge trash-badge">{formatNum(trashCount)}</div>}
-        </div>
+          placeholder={t.sidebar.searchFeeds}
+          aria-label={t.sidebar.searchFeeds}
+          spellCheck={false}
+        />
+        {feedQuery && (
+          <button
+            type="button"
+            className="sidebar-search-clear"
+            aria-label={t.common.close}
+            onClick={() => setFeedQuery('')}
+          >
+            <X size={12} />
+          </button>
+        )}
+      </div>
+      <div className="sidebar-scroll" onKeyDown={(e) => moveListFocus(e, '[data-sidebar-item]')}>
+        {!searching && (
+          <>
+            {/* All Articles */}
+            <div
+              className={`sidebar-item ${selectedFeedId === null && !unreadOnly && !readOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'all' ? 'context-active' : ''}`}
+              data-sidebar-item
+              role="button"
+              tabIndex={0}
+              onClick={() => selectFeed(null, { unreadOnly: false, readOnly: false })}
+              onKeyDown={(e) =>
+                onActivate(e, () => selectFeed(null, { unreadOnly: false, readOnly: false }))
+              }
+              onContextMenu={(e) => openSmartContextMenu(e, 'all')}
+            >
+              <Library size={15} className="smart-nav-icon" />
+              <span className="item-label">{t.sidebar.allFeeds}</span>
+              {totalAll > 0 && (
+                <Tooltip
+                  label={formatCountBreakdown(totalUnread, totalAll, t.sidebar, language)}
+                  placement="right"
+                >
+                  <div className="cyber-badge folder-badge">{formatNum(totalAll)}</div>
+                </Tooltip>
+              )}
+            </div>
 
-        <div className="divider" />
+            <div
+              className={`sidebar-item ${selectedFeedId === null && unreadOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'unread' ? 'context-active' : ''}`}
+              data-sidebar-item
+              role="button"
+              tabIndex={0}
+              onClick={() => selectFeed(null, { unreadOnly: true, readOnly: false })}
+              onKeyDown={(e) =>
+                onActivate(e, () => selectFeed(null, { unreadOnly: true, readOnly: false }))
+              }
+              onContextMenu={(e) => openSmartContextMenu(e, 'unread')}
+            >
+              <Mail size={15} className="smart-nav-icon" />
+              <span className="item-label">{t.sidebar.unreadArticles}</span>
+              {totalUnread > 0 && (
+                <Tooltip
+                  label={formatCountBreakdown(totalUnread, totalAll, t.sidebar, language)}
+                  placement="right"
+                >
+                  <div className="cyber-badge">{formatNum(totalUnread)}</div>
+                </Tooltip>
+              )}
+            </div>
+
+            <div
+              className={`sidebar-item ${selectedFeedId === null && readOnly ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'read' ? 'context-active' : ''}`}
+              data-sidebar-item
+              role="button"
+              tabIndex={0}
+              onClick={() => selectFeed(null, { unreadOnly: false, readOnly: true })}
+              onKeyDown={(e) =>
+                onActivate(e, () => selectFeed(null, { unreadOnly: false, readOnly: true }))
+              }
+              onContextMenu={(e) => openSmartContextMenu(e, 'read')}
+            >
+              <MailOpen size={15} className="smart-nav-icon" />
+              <span className="item-label">{t.sidebar.readArticles}</span>
+              {totalRead > 0 && (
+                <Tooltip
+                  label={formatCountBreakdown(0, totalRead, t.sidebar, language)}
+                  placement="right"
+                >
+                  <div className="cyber-badge is-muted">{formatNum(totalRead)}</div>
+                </Tooltip>
+              )}
+            </div>
+
+            <div
+              className={`sidebar-item ${selectedFeedId === 'starred' ? 'active' : ''} ${ctx?.type === 'smart' && ctx.id === 'starred' ? 'context-active' : ''}`}
+              data-sidebar-item
+              role="button"
+              tabIndex={0}
+              onClick={() => selectFeed('starred')}
+              onKeyDown={(e) => onActivate(e, () => selectFeed('starred'))}
+              onContextMenu={(e) => openSmartContextMenu(e, 'starred')}
+            >
+              <Star size={15} className="smart-nav-icon star-icon" />
+              <span className="item-label">{t.sidebar.favorites}</span>
+              {totalStarred > 0 && (
+                <div className="cyber-badge is-muted">{formatNum(totalStarred)}</div>
+              )}
+            </div>
+
+            <div
+              className={`sidebar-item ${selectedFeedId === 'trash' ? 'active' : ''} ${ctx?.type === 'trash' ? 'context-active' : ''}`}
+              data-sidebar-item
+              role="button"
+              tabIndex={0}
+              onClick={() => selectFeed('trash')}
+              onKeyDown={(e) => onActivate(e, () => selectFeed('trash'))}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                focusMenuTrigger(e)
+                window.dispatchEvent(
+                  new CustomEvent('cyberfeeds:close-context-menus', { detail: 'sidebar' })
+                )
+                setCtx({ x: e.clientX, y: e.clientY, type: 'trash', id: 'trash' })
+              }}
+            >
+              <Trash2 size={15} className="smart-nav-icon" />
+              <span className="item-label">{t.sidebar.trash}</span>
+              {trashCount > 0 && (
+                <div className="cyber-badge trash-badge">{formatNum(trashCount)}</div>
+              )}
+            </div>
+
+            <div className="divider" />
+          </>
+        )}
 
         {/* Folders */}
-        {sortedFolders.map((folder) => (
+        {visibleFolders.map((folder) => (
           <React.Fragment key={folder.id}>
             <FolderSection
               folder={folder}
-              feeds={sortedFeeds.filter((f) => f.folderId === folder.id)}
-              collapsed={collapsed.has(folder.id)}
-              onToggle={toggleFolder}
+              feeds={sortedFeeds.filter((f) => f.folderId === folder.id && matchesFeed(f))}
+              collapsed={searching ? false : collapsed.has(folder.id)}
+              onToggle={searching ? () => {} : toggleFolder}
               selectedFeedId={selectedFeedId}
               contextActive={ctx?.type === 'folder' && ctx.id === folder.id}
               contextFeedId={ctx?.type === 'feed' ? ctx.id : null}
@@ -418,9 +495,9 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
         ))}
 
         {/* Unfiled */}
-        {unfiledFeeds.length > 0 && (
+        {visibleUnfiled.length > 0 && (
           <div style={{ marginTop: 8 }}>
-            {unfiledFeeds.map((feed) => (
+            {visibleUnfiled.map((feed) => (
               <FeedItem
                 key={feed.id}
                 feed={feed}
@@ -440,6 +517,11 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
                 }}
               />
             ))}
+          </div>
+        )}
+        {searching && !hasFeedMatches && (
+          <div className="sidebar-search-empty" role="status">
+            {t.sidebar.noFeedsFound}
           </div>
         )}
       </div>
@@ -1010,6 +1092,7 @@ const FeedItem = memo(function FeedItem({
       <div
         className={`sidebar-item ${selected ? 'active' : ''} ${contextActive ? 'context-active' : ''} ${feed.disabled ? 'paused' : ''}`}
         data-sidebar-item
+        data-feed-id={feed.id}
         role="button"
         tabIndex={0}
         style={indent ? { paddingLeft: 24 } : undefined}
