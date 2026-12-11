@@ -97,7 +97,7 @@ const FEED_TITLES = [
   'Indie Web',
   'Hardware Lab',
   'Security Brief',
-  'DevOps Notes',
+  'DevOps Notes'
 ]
 
 /**
@@ -112,7 +112,13 @@ function seedProfile(dataDir, heroDataUrl) {
     'INSERT INTO feeds (id, title, url, link, folderId, errorCount, disabled) VALUES (?, ?, ?, ?, ?, 0, 0)'
   )
   FEED_TITLES.forEach((title, i) => {
-    insertFeed.run(`cf-feed-${i}`, title, `https://example.com/feed-${i}.xml`, 'https://example.com', '')
+    insertFeed.run(
+      `cf-feed-${i}`,
+      title,
+      `https://example.com/feed-${i}.xml`,
+      'https://example.com',
+      ''
+    )
   })
   const insertArticle = db.prepare(
     'INSERT INTO articles (id, feedId, title, link, pubDate, content, snippet, guid, thumbnail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
@@ -154,11 +160,14 @@ async function assertReaderScene(page) {
     const withBadge = feedRows.filter((e) => e.querySelector('.cyber-badge')).length
     const tabs = document.querySelectorAll('.article-tab[data-tab-id]').length
     const hero = document.querySelector('.reader-featured-image img')
-    if (!layout || !sidebar || !reader) return { ok: false, why: 'the three-panel layout is missing' }
-    if (feedRows.length < 8) return { ok: false, why: 'the feed sidebar shows fewer than eight items' }
+    if (!layout || !sidebar || !reader)
+      return { ok: false, why: 'the three-panel layout is missing' }
+    if (feedRows.length < 8)
+      return { ok: false, why: 'the feed sidebar shows fewer than eight items' }
     if (withBadge < 5) return { ok: false, why: 'the feed sidebar shows no unread counts' }
     if (tabs < 4) return { ok: false, why: 'fewer than four reader tabs are open' }
-    if (!hero || !hero.complete || hero.naturalWidth === 0) return { ok: false, why: 'the featured article shows no hero image' }
+    if (!hero || !hero.complete || hero.naturalWidth === 0)
+      return { ok: false, why: 'the featured article shows no hero image' }
     return { ok: true }
   })
   if (!result?.ok) throw new Error(`Capture assertion failed: ${result?.why || 'reader scene'}.`)
