@@ -9,6 +9,7 @@ import { useColumnResize } from './hooks/useColumnResize'
 import { useRowResize } from './hooks/useRowResize'
 import { useOverlayDismiss } from './hooks/useOverlayDismiss'
 import { useTranslation } from './hooks/useTranslation'
+import { useArticleKeyboardNav } from './components/ArticleList'
 import { htmlLang } from '@shared/languages'
 import TopBar from './components/TopBar'
 import Sidebar from './components/Sidebar'
@@ -170,7 +171,7 @@ export default function App(): JSX.Element {
     max: sidebarMax,
     startDrag: startSidebarDrag,
     onKeyDown: onSidebarKeyDown
-  } = useColumnResize('sidebar', 220, 260, 480)
+  } = useColumnResize('sidebar', 260, 260, 480)
   // Do not cap the article list at a fixed width. On wide or high-DPI displays
   // that leaves the reader wider than its real minimum size.
   const getArticleListMaxWidth = useCallback(() => {
@@ -674,6 +675,28 @@ export default function App(): JSX.Element {
     return () => window.removeEventListener('keydown', handleKey, true)
   }, [handleKey])
 
+  // Below this width the three-panel minimums (sidebar 260 + list 180 +
+  // reader 250) squeeze the reader, so the sidebar collapses away and the
+  // layout behaves as two-panel until the window grows again.
+  const [narrowWindow, setNarrowWindow] = useState(
+    () => window.matchMedia('(max-width: 859px)').matches
+  )
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 859px)')
+    const onChange = (e: MediaQueryListEvent): void => setNarrowWindow(e.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  // ArticleList unmounts in one-panel, so the shared article navigation
+  // keys run from here instead (see useArticleKeyboardNav). Delete stays
+  // list-only: its confirm-and-advance flow is not wired in one-panel.
+  useArticleKeyboardNav({
+    enabled: layout === 'one-panel',
+    isTrash: selectedFeedId === 'trash',
+    confirmOpen: false
+  })
+
   // Drag handlers (track active state for .active class on handle)
   const handleSidebarDrag = useCallback(
     (e: React.MouseEvent) => {
@@ -715,7 +738,7 @@ export default function App(): JSX.Element {
   )
 
   const showArticleList = layout !== 'one-panel'
-  const showSidebar = layout === 'three-panel' || layout === 'horizontal-split'
+  const showSidebar = (layout === 'three-panel' || layout === 'horizontal-split') && !narrowWindow
   const isHorizontalSplit = layout === 'horizontal-split'
 
   return (

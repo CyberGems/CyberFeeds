@@ -78,20 +78,31 @@ const FeedFavicon = memo(function FeedFavicon({
   size?: number
 }) {
   // Retry medicine: if the network is temporarily down, don't permanently fall back.
-  const [, setAttempt] = React.useState(0)
+  const [attempt, setAttempt] = React.useState(0)
   const [failed, setFailed] = React.useState(false)
   const [retryToken, setRetryToken] = React.useState(0)
+  const [retryStamp, setRetryStamp] = React.useState(0)
 
   const retryTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  React.useEffect(() => {
-    // Reset when icon changes
+  // Reset retry state when the icon changes, during render (the documented
+  // adjust-state pattern) instead of synchronizing state in an effect.
+  const [prevIcon, setPrevIcon] = React.useState(icon)
+  if (icon !== prevIcon) {
+    setPrevIcon(icon)
     setAttempt(0)
     setFailed(false)
     setRetryToken(0)
-    if (retryTimeoutRef.current) {
-      clearTimeout(retryTimeoutRef.current)
-      retryTimeoutRef.current = null
+    setRetryStamp(0)
+  }
+
+  // A pending retry belongs to the previous icon; drop it on change.
+  React.useEffect(() => {
+    return () => {
+      if (retryTimeoutRef.current) {
+        clearTimeout(retryTimeoutRef.current)
+        retryTimeoutRef.current = null
+      }
     }
   }, [icon])
 
@@ -138,11 +149,11 @@ const FeedFavicon = memo(function FeedFavicon({
     // Data URLs (e.g. bundled suite icons) must be used as-is: appending a
     // query string corrupts the base64 payload and breaks the image.
     if (icon.startsWith('data:')) return icon
-    // Ensure retries don't get stuck on a cached failure: add a busting query using retryToken and timestamp.
+    // Ensure retries don't get stuck on a cached failure: a busting query
+    // from the retry counter and the stamp taken when the retry fired.
     const sep = icon.includes('?') ? '&' : '?'
-    const ts = Date.now()
-    return `${icon}${sep}bb_retry=${retryToken}&t=${ts}`
-  }, [icon, retryToken])
+    return `${icon}${sep}bb_retry=${retryToken}&t=${retryStamp}`
+  }, [icon, retryToken, retryStamp])
 
   const scheduleRetry = React.useCallback(
     (nextAttempt: number) => {
@@ -160,6 +171,7 @@ const FeedFavicon = memo(function FeedFavicon({
       retryTimeoutRef.current = setTimeout(() => {
         setFailed(false)
         setRetryToken((t) => t + 1)
+        setRetryStamp(Date.now())
       }, delay)
     },
     [icon]
@@ -178,12 +190,10 @@ const FeedFavicon = memo(function FeedFavicon({
       height={size}
       style={{ borderRadius: 3, objectFit: 'contain', flexShrink: 0, display: 'block' }}
       onError={() => {
-        setAttempt((a) => {
-          const next = a + 1
-          setFailed(true)
-          scheduleRetry(next)
-          return next
-        })
+        const next = attempt + 1
+        setAttempt(next)
+        setFailed(true)
+        scheduleRetry(next)
       }}
       onLoad={() => {
         // If it finally loads, stop falling back.
@@ -212,6 +222,175 @@ function recordRecentSearch(current: string[] | undefined, query: string, limit 
 function removeRecentSearch(current: string[] | undefined, query: string): string[] {
   const trimmed = query.trim().toLowerCase()
   return (current || []).filter((item) => item.toLowerCase() !== trimmed)
+}
+
+/**
+ * The article navigation keys: ArrowUp/Down, J/K, Home/End, Enter and M.
+ *
+ * One implementation shared by this list (all list layouts) and App
+ * (one-panel, where the list is unmounted but the shortcuts announced by
+ * the welcome lounge and onboarding must still work). The suite shortcut
+ * diagnostics flag a chord claimed by two handler sites and only scan
+ * this file (not hooks), so the hook lives here and App imports it.
+ * Delete stays optional: its confirm-and-advance flow belongs to the
+ * list and is not wired in one-panel.
+ */
+interface ArticleKeyboardNavOptions {
+  enabled: boolean
+  isTrash: boolean
+  confirmOpen: boolean
+  searchAreaRef?: React.RefObject<HTMLElement | null>
+  onDelete?: (id: string) => void
+}
+
+// eslint-disable-next-line react-refresh/only-export-components -- the shortcut diagnostics only scan this file for handlers, so the shared hook lives here
+export function useArticleKeyboardNav({
+  enabled,
+  isTrash,
+  confirmOpen,
+  searchAreaRef,
+  onDelete
+}: ArticleKeyboardNavOptions): void {
+  useEffect(() => {
+    if (!enabled) return
+
+    const isEditableTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false
+      return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
+    }
+
+    const selectByIndex = (index: number): void => {
+      const list = useArticlesStore.getState().articles
+      const next = list[index]
+      if (!next) return
+      useUIStore.getState().selectArticle(next.id)
+    }
+
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return
+      if (useUIStore.getState().activePanel) return
+      if (useUIStore.getState().topbarMenuOpen) return
+      if (confirmOpen) return
+      // Any dialog or transient layer (also the sidebar's) owns the keyboard
+      // while it is open: swallowing Enter here would cancel the focused
+      // button's activation.
+      if (
+        document.querySelector(
+          '[data-dialog-open], .confirm-dialog-overlay, [data-text-context-menu], .selection-flyout, .article-tabs-dropdown'
+        )
+      )
+        return
+
+      if (isEditableTarget(e.target)) {
+        if (e.key === 'ArrowDown') {
+          ;(e.target as HTMLElement).blur()
+          selectByIndex(0)
+        }
+        return
+      }
+      if (e.target instanceof Node && searchAreaRef?.current?.contains(e.target)) return
+
+      if (e.key === 'Delete' && onDelete) {
+        if (e.repeat) return
+        const id = useUIStore.getState().selectedArticleId
+        if (!id) return
+        e.preventDefault()
+        e.stopPropagation()
+        onDelete(id)
+        return
+      }
+
+      const keyLower = e.key.toLowerCase()
+
+      // Toggle read / unread with M
+      if (keyLower === 'm') {
+        if (e.repeat) return
+        const selected = useUIStore.getState().selectedArticleId
+        const list = useArticlesStore.getState().articles
+        if (list.length === 0) return
+        const targetId = selected || list[0]?.id
+        if (!targetId) return
+        const article = list.find((a) => a.id === targetId)
+        if (!article) return
+
+        e.preventDefault()
+        e.stopPropagation()
+        void useArticlesStore.getState().markRead(targetId, !article.read)
+        return
+      }
+
+      // Open / focus reading with Enter
+      if (e.key === 'Enter') {
+        if (e.repeat) return
+        // A focused real button, link or tab activates natively on Enter;
+        // swallowing it here (capture phase) would break every toolbar and
+        // dropdown button in the app. Article rows are plain divs, so their
+        // Enter path below is unaffected.
+        if (e.target instanceof Element && e.target.closest('button, a[href], [role="tab"]')) return
+        const list = useArticlesStore.getState().articles
+        if (list.length === 0) return
+
+        e.preventDefault()
+        e.stopPropagation()
+
+        const selected = useUIStore.getState().selectedArticleId
+        if (!selected) {
+          selectByIndex(0)
+          return
+        }
+
+        const article = list.find((a) => a.id === selected)
+        if (article && !article.read && !isTrash) {
+          void useArticlesStore.getState().markRead(selected, true)
+        }
+        const reader = document.querySelector<HTMLElement>(
+          '.viewer-content, .reader-pane, .article-viewer'
+        )
+        reader?.focus?.()
+        return
+      }
+
+      const isNext = e.key === 'ArrowDown' || keyLower === 'j'
+      const isPrev = e.key === 'ArrowUp' || keyLower === 'k'
+
+      if (isNext || isPrev || e.key === 'Home' || e.key === 'End') {
+        // The tab strip owns its arrow/Home/End focus movement.
+        if (e.target instanceof Element && e.target.closest('[role="tablist"]')) return
+        const list = useArticlesStore.getState().articles
+        if (list.length === 0) return
+
+        e.preventDefault()
+        e.stopPropagation()
+
+        // Home → first article, End → last preloaded article
+        if (e.key === 'Home') {
+          selectByIndex(0)
+          return
+        }
+        if (e.key === 'End') {
+          selectByIndex(list.length - 1)
+          return
+        }
+
+        const selected = useUIStore.getState().selectedArticleId
+        const idx = selected ? list.findIndex((a) => a.id === selected) : -1
+        if (idx < 0) {
+          selectByIndex(0)
+          return
+        }
+        const nextIdx = isNext ? idx + 1 : idx - 1
+        if (nextIdx < 0) return
+        if (nextIdx >= list.length) {
+          void useArticlesStore.getState().loadMore()
+          return
+        }
+        selectByIndex(nextIdx)
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [enabled, isTrash, confirmOpen, searchAreaRef, onDelete])
 }
 
 const ArticleList = memo(function ArticleList(): JSX.Element {
@@ -518,6 +697,9 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     [articles, settings.showArticleThumbnails]
   )
 
+  // TanStack Virtual returns helpers the React Compiler cannot memoize; the
+  // virtualizer stays local to this render and its rows are not memoized.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const rowVirtualizer = useVirtualizer({
     count: articles.length,
     getScrollElement: () => parentRef.current,
@@ -855,127 +1037,13 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     }
   }, [])
 
-  useEffect(() => {
-    const isEditableTarget = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false
-      return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
-    }
-
-    const selectByIndex = (index: number): void => {
-      const list = useArticlesStore.getState().articles
-      const next = list[index]
-      if (!next) return
-      useUIStore.getState().selectArticle(next.id)
-    }
-
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return
-      if (useUIStore.getState().activePanel) return
-      if (useUIStore.getState().topbarMenuOpen) return
-      if (confirmState.isOpen) return
-      // Any dialog (also the sidebar's) owns the keyboard while it is open:
-      // swallowing Enter here would cancel the focused button's activation.
-      if (document.querySelector('.confirm-dialog-overlay')) return
-
-      if (isEditableTarget(e.target)) {
-        if (e.key === 'ArrowDown') {
-          ;(e.target as HTMLElement).blur()
-          selectByIndex(0)
-        }
-        return
-      }
-      if (e.target instanceof Node && searchAreaRef.current?.contains(e.target)) return
-
-      if (e.key === 'Delete') {
-        if (e.repeat) return
-        const id = useUIStore.getState().selectedArticleId
-        if (!id) return
-        e.preventDefault()
-        e.stopPropagation()
-        deleteArticleAndAdvance(id)
-        return
-      }
-
-      const keyLower = e.key.toLowerCase()
-
-      // Toggle read / unread with M
-      if (keyLower === 'm') {
-        if (e.repeat) return
-        const selected = useUIStore.getState().selectedArticleId
-        const list = useArticlesStore.getState().articles
-        if (list.length === 0) return
-        const targetId = selected || list[0]?.id
-        if (!targetId) return
-        const article = list.find((a) => a.id === targetId)
-        if (!article) return
-
-        e.preventDefault()
-        e.stopPropagation()
-        void markRead(targetId, !article.read)
-        return
-      }
-
-      // Open / focus reading with Enter
-      if (e.key === 'Enter') {
-        if (e.repeat) return
-        const list = useArticlesStore.getState().articles
-        if (list.length === 0) return
-
-        e.preventDefault()
-        e.stopPropagation()
-
-        const selected = useUIStore.getState().selectedArticleId
-        if (!selected) {
-          selectByIndex(0)
-          return
-        }
-
-        const article = list.find((a) => a.id === selected)
-        if (article && !article.read && !isTrash) {
-          void markRead(selected, true)
-        }
-        const reader = document.querySelector<HTMLElement>(
-          '.viewer-content, .reader-pane, .article-viewer'
-        )
-        reader?.focus?.()
-        return
-      }
-
-      const isNext = e.key === 'ArrowDown' || keyLower === 'j'
-      const isPrev = e.key === 'ArrowUp' || keyLower === 'k'
-
-      if (isNext || isPrev || e.key === 'Home' || e.key === 'End') {
-        const list = useArticlesStore.getState().articles
-        if (list.length === 0) return
-
-        e.preventDefault()
-        e.stopPropagation()
-
-        // Home → first article, End → last preloaded article
-        if (e.key === 'Home') {
-          selectByIndex(0)
-          return
-        }
-        if (e.key === 'End') {
-          selectByIndex(list.length - 1)
-          return
-        }
-
-        const selected = useUIStore.getState().selectedArticleId
-        const idx = selected ? list.findIndex((a) => a.id === selected) : -1
-        if (idx < 0) {
-          selectByIndex(0)
-          return
-        }
-        const nextIdx = isNext ? idx + 1 : idx - 1
-        if (nextIdx < 0 || nextIdx >= list.length) return
-        selectByIndex(nextIdx)
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [deleteArticleAndAdvance, confirmState.isOpen, isTrash, markRead])
+  useArticleKeyboardNav({
+    enabled: true,
+    isTrash,
+    confirmOpen: confirmState.isOpen,
+    searchAreaRef,
+    onDelete: deleteArticleAndAdvance
+  })
 
   return (
     <div className="article-list-pane" onContextMenu={(e) => e.preventDefault()}>
@@ -1083,27 +1151,44 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
             }
             placement="bottom"
           >
-            <div
+            <button
+              type="button"
+              aria-label={
+                settings.instantSearch
+                  ? t.articleList.searchTooltipInstant
+                  : t.articleList.searchTooltipEnter
+              }
               style={{
                 position: 'absolute',
-                left: 8,
+                left: 4,
                 top: '50%',
                 transform: 'translateY(-50%)',
                 color: 'var(--text-muted)',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
+                width: 28,
+                height: 28,
+                padding: 0,
+                background: 'none',
+                border: 'none',
                 cursor: 'pointer',
                 zIndex: 2
               }}
               onClick={() => submitSearch(searchInput)}
             >
               <Search size={13} />
-            </div>
+            </button>
           </Tooltip>
           <input
             ref={searchInputRef}
             className="search-input"
             data-article-search="true"
+            aria-label={
+              settings.instantSearch === false
+                ? t.articleList.searchPlaceholderEnter
+                : t.articleList.searchPlaceholder
+            }
             style={{
               paddingLeft: 28,
               paddingRight: searchInput ? 48 : 28,
@@ -1337,7 +1422,8 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
         </div>
 
         <Tooltip label={badgeTooltip} placement="bottom">
-          <div
+          <button
+            type="button"
             className={`cyber-badge no-brackets article-filter-badge${badgeCanToggle ? '' : ' is-static'}`}
             onClick={() => {
               if (!badgeCanToggle) return
@@ -1350,7 +1436,9 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
               }
             }}
             aria-label={badgeTooltip}
+            aria-pressed={unreadOnly || readOnly}
             aria-disabled={!badgeCanToggle}
+            tabIndex={badgeCanToggle ? 0 : -1}
             style={{
               cursor: badgeCanToggle ? 'pointer' : 'default',
               userSelect: 'none',
@@ -1374,7 +1462,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                 : `${formatNum(unreadDisplayCount)} / ${formatNum(totalCount)}`}
               ]
             </span>
-          </div>
+          </button>
         </Tooltip>
 
         <Tooltip label={refreshTooltip} placement="bottom">

@@ -202,7 +202,7 @@ try {
     // The tab strip reorders without any write: the invariant confirms a
     // single action does not fire anything twice.
     await expectSingleAction('reorder tab', async () => {
-      await page.locator('.article-tab[aria-selected="true"]').focus()
+      await page.locator('[role="tab"][aria-selected="true"]').focus()
       await page.keyboard.press('Shift+ArrowLeft')
       await page.keyboard.press('Shift+ArrowLeft')
     })
