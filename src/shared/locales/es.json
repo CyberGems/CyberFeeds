@@ -617,6 +617,8 @@
       "runCleanBtn": "Ejecutar limpieza ahora",
       "runningClean": "Limpiando base de datos...",
       "cleanNoArticles": "No se encontraron artículos antiguos para eliminar. Tu biblioteca ya está al día.",
+      "cleanConfirmMsg": "Esto elimina permanentemente los artículos que coincidan con el alcance y la antigüedad configurados arriba. Los artículos marcados con estrella se conservan. Esta acción no se puede deshacer.",
+      "cleanFailed": "La limpieza falló. Tu biblioteca no cambió. Inténtalo de nuevo.",
       "configure": "Configurar",
       "cleanSuccess_one": "Limpieza completada: se eliminó {count} artículo antiguo y {trash} de la papelera. Base de datos optimizada.",
       "cleanSuccess_other": "Limpieza completada: se eliminaron {count} artículos antiguos y {trash} de la papelera. Base de datos optimizada.",
@@ -661,7 +663,6 @@
     "empty": "Sin artículos hoy"
   },
   "about": {
-    "title": "Acerca de CyberFeeds",
     "version": "Versión {version}",
     "desc": "Tu lector de RSS personal. Rápido, privado y sin distracciones.",
     "maintenance": "Sistema y Actualizaciones",
@@ -863,6 +864,7 @@
   "notificationHistory": {
     "newCount": "nuevas",
     "clearAll": "Limpiar todo",
+    "clearConfirmMsg": "Esto elimina permanentemente todo el historial de notificaciones. Esta acción no se puede deshacer.",
     "markAllSeen": "Marcar todas como vistas",
     "empty": "Sin notificaciones",
     "search": "Buscar notificaciones",

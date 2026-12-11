@@ -629,6 +629,10 @@ export default function App(): JSX.Element {
           document.querySelector('[data-text-context-menu]')
         )
           return
+        // Layers that own Escape themselves: confirm/alert/close dialogs and
+        // the selection flyout. Defer to their handlers instead of closing
+        // the panel or the active tab underneath them.
+        if (document.querySelector('[data-dialog-open], .selection-flyout')) return
         if (
           e.target instanceof Element &&
           e.target.closest(

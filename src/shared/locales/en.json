@@ -607,6 +607,8 @@
       "runCleanBtn": "Run Clean Up Now",
       "runningClean": "Cleaning database...",
       "cleanNoArticles": "No old articles found to delete. Your library is already up to date.",
+      "cleanConfirmMsg": "This permanently deletes articles matching the scope and age configured above. Starred articles are kept. This action cannot be undone.",
+      "cleanFailed": "Cleanup failed. Your library was not changed. Please try again.",
       "configure": "Configure",
       "cleanSuccess_one": "Clean up completed: {count} old article deleted and {trash} from trash. Database optimized.",
       "cleanSuccess_other": "Clean up completed: {count} old articles deleted and {trash} from trash. Database optimized.",
@@ -649,7 +651,6 @@
     "empty": "No articles today"
   },
   "about": {
-    "title": "About CyberFeeds",
     "version": "Version {version}",
     "desc": "Your personal RSS reader. Fast, private, and distraction-free.",
     "maintenance": "System & Updates",
@@ -847,6 +848,7 @@
   "notificationHistory": {
     "newCount": "new",
     "clearAll": "Clear all",
+    "clearConfirmMsg": "This permanently removes the entire notification history. This cannot be undone.",
     "markAllSeen": "Mark all as seen",
     "empty": "No notifications",
     "search": "Search notifications",

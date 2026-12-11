@@ -28,6 +28,31 @@ interface TooltipProps {
 const VIEWPORT_MARGIN = 8 // separación mínima respecto al borde de la ventana
 const GAP = 8 // separación respecto al elemento ancla
 const HOVER_DELAY_MS = 300
+
+// Shared input modality. A tooltip shown on focus must only appear for
+// keyboard-driven focus: mouse users get focus restored to the opener when a
+// modal closes (useModalFocus does that), and showing the tooltip then left
+// it floating over the UI with no hover to ever dismiss it.
+let inputModality: 'keyboard' | 'pointer' = 'keyboard'
+let modalityListenersInstalled = false
+function installModalityListeners(): void {
+  if (modalityListenersInstalled) return
+  modalityListenersInstalled = true
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      inputModality = 'pointer'
+    },
+    true
+  )
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Tab') inputModality = 'keyboard'
+    },
+    true
+  )
+}
 const NESTED_TRIGGER = '[data-has-tooltip="true"], button, a, [role="button"]'
 
 function clamp(value: number, min: number, max: number): number {
@@ -126,6 +151,10 @@ export default function Tooltip({
     setPos({ left, top, arrow })
   }, [anchor, placement])
 
+  useEffect(() => {
+    installModalityListeners()
+  }, [])
+
   // Ocultar al hacer scroll para que el tooltip no quede "flotando".
   useEffect(() => {
     if (!anchor) return
@@ -145,9 +174,35 @@ export default function Tooltip({
     }
     window.addEventListener('scroll', hide, true)
     window.addEventListener('wheel', hide, true)
+
+    // A modal that opens over the anchor (or a dialog that covers it) leaves
+    // no mouseleave to fire, so poll the hit test and dismiss when another
+    // element now sits on top of the anchor. Escape and an outside
+    // pointerdown dismiss it too.
+    const watchdog = setInterval(() => {
+      if (!anchor.isConnected) {
+        setAnchor(null)
+        return
+      }
+      const rect = anchor.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) return
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+      if (!hit || !(hit === anchor || anchor.contains(hit))) setAnchor(null)
+    }, 200)
+    const onPointerDown = (e: PointerEvent): void => {
+      if (e.target instanceof Node && !anchor.contains(e.target)) setAnchor(null)
+    }
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setAnchor(null)
+    }
+    window.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('keydown', onKeyDown, true)
     return () => {
       window.removeEventListener('scroll', hide, true)
       window.removeEventListener('wheel', hide, true)
+      window.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('keydown', onKeyDown, true)
+      clearInterval(watchdog)
     }
   }, [anchor, scheduleShow])
 
@@ -221,7 +276,9 @@ export default function Tooltip({
       clearTimeout(delayTimer.current)
       delayTimer.current = null
     }
-    if (label) setAnchor(e.currentTarget)
+    // Pointer-driven focus (clicks, focus restored after a modal closes)
+    // must not raise the tooltip: there is no hover to dismiss it later.
+    if (label && inputModality === 'keyboard') setAnchor(e.currentTarget)
   }
   const hideOnBlur = (e: ReactFocusEvent<HTMLElement>): void => {
     child.props.onBlur?.(e)

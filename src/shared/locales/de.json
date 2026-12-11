@@ -607,6 +607,8 @@
       "runCleanBtn": "Bereinigung jetzt starten",
       "runningClean": "Datenbank wird bereinigt...",
       "cleanNoArticles": "Keine alten Artikel zum Löschen gefunden. Ihre Bibliothek ist bereits aktuell.",
+      "cleanConfirmMsg": "Dadurch werden Artikel entsprechend dem oben festgelegten Umfang und Alter dauerhaft gelöscht. Artikel mit einem Stern bleiben erhalten. Dies kann nicht rückgängig gemacht werden.",
+      "cleanFailed": "Die Bereinigung ist fehlgeschlagen. Ihre Bibliothek wurde nicht verändert. Bitte versuchen Sie es erneut.",
       "configure": "Konfigurieren",
       "cleanSuccess_one": "Bereinigung abgeschlossen: {count} alter Artikel und {trash} aus dem Papierkorb gelöscht. Datenbank optimiert.",
       "cleanSuccess_other": "Bereinigung abgeschlossen: {count} alte Artikel und {trash} aus dem Papierkorb gelöscht. Datenbank optimiert.",
@@ -649,7 +651,6 @@
     "empty": "Heute keine Artikel"
   },
   "about": {
-    "title": "Über CyberFeeds",
     "version": "Version {version}",
     "desc": "Ihr persönlicher RSS-Reader. Schnell, privat und ohne Ablenkung.",
     "maintenance": "System & Updates",
@@ -847,6 +848,7 @@
   "notificationHistory": {
     "newCount": "neu",
     "clearAll": "Alle löschen",
+    "clearConfirmMsg": "Dadurch wird der gesamte Benachrichtigungsverlauf dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden.",
     "markAllSeen": "Alle als gesehen markieren",
     "empty": "Keine Benachrichtigungen",
     "search": "Benachrichtigungen durchsuchen",
