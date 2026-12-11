@@ -282,6 +282,7 @@
     "saved": "Saved",
     "saving": "Saving…",
     "saveError": "Could not save settings",
+    "invalidNumber": "Enter a valid number.",
     "tabs": {
       "general": "General",
       "appearance": "Appearance",
@@ -403,6 +404,7 @@
       "muteActionHide": "Hide article from list",
       "muteActionAutoRead": "Mark as read automatically",
       "addKeyword": "Add",
+      "duplicateKeyword": "This keyword is already in the list.",
       "removeKeyword": "Remove {keyword}",
       "noKeywords": "No keywords added yet."
     },
@@ -637,6 +639,7 @@
       "scopeAppHint": "Works only while CyberFeeds is focused",
       "scopeRequiresShortcut": "Assign a shortcut before changing its scope",
       "resetToDefaults": "Reset to Defaults",
+      "resetConfirmMsg": "This restores all shortcuts to their default bindings. Your custom shortcuts will be lost.",
       "save": "Save",
       "validation": {
         "invalidFormat": "Invalid format. Use format like Ctrl+A or Alt+S",

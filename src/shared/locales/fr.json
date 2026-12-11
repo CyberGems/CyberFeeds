@@ -287,6 +287,7 @@
     "saved": "Enregistré",
     "saving": "Enregistrement…",
     "saveError": "Impossible d'enregistrer les paramètres",
+    "invalidNumber": "Saisissez un nombre valide.",
     "tabs": {
       "general": "Général",
       "appearance": "Apparence",
@@ -408,6 +409,7 @@
       "muteActionHide": "Masquer l'article de la liste",
       "muteActionAutoRead": "Marquer automatiquement comme lu",
       "addKeyword": "Ajouter",
+      "duplicateKeyword": "Ce mot-clé figure déjà dans la liste.",
       "removeKeyword": "Retirer {keyword}",
       "noKeywords": "Aucun mot-clé pour l'instant."
     },
@@ -649,6 +651,7 @@
       "scopeAppHint": "Fonctionne uniquement lorsque CyberFeeds est actif",
       "scopeRequiresShortcut": "Attribuez un raccourci avant de changer sa portée",
       "resetToDefaults": "Rétablir les valeurs par défaut",
+      "resetConfirmMsg": "Ceci rétablit tous les raccourcis à leurs valeurs par défaut. Vos raccourcis personnalisés seront perdus.",
       "save": "Enregistrer",
       "validation": {
         "invalidFormat": "Format non valide. Utilisez un format comme Ctrl+A ou Alt+S",

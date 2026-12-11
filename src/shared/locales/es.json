@@ -287,6 +287,7 @@
     "saved": "Guardado",
     "saving": "Guardando…",
     "saveError": "No se pudo guardar",
+    "invalidNumber": "Introduce un número válido.",
     "tabs": {
       "general": "General",
       "appearance": "Apariencia",
@@ -408,6 +409,7 @@
       "muteActionHide": "Ocultar artículo de la lista",
       "muteActionAutoRead": "Marcar como leído automáticamente",
       "addKeyword": "Añadir",
+      "duplicateKeyword": "Esta palabra clave ya está en la lista.",
       "removeKeyword": "Quitar {keyword}",
       "noKeywords": "No se han añadido palabras clave aún."
     },
@@ -649,6 +651,7 @@
       "scopeAppHint": "Solo funciona con CyberFeeds en primer plano",
       "scopeRequiresShortcut": "Asigna un atajo antes de cambiar su alcance",
       "resetToDefaults": "Restablecer valores predeterminados",
+      "resetConfirmMsg": "Esto restaura todos los atajos a sus valores predeterminados. Se perderán tus atajos personalizados.",
       "save": "Guardar",
       "validation": {
         "invalidFormat": "Formato inválido. Usa formato como Ctrl+A o Alt+S",

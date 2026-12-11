@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback, type KeyboardEvent } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, useId, type KeyboardEvent } from 'react'
 import {
   Settings,
   Bell,
@@ -223,6 +223,7 @@ interface HotkeyRecorderProps {
   onChange: (newValue: string) => void
   shortcuts: KeyboardShortcuts
   t: ReturnType<typeof useTranslation>['t']
+  label: string
 }
 
 function HotkeyRecorder({
@@ -230,11 +231,13 @@ function HotkeyRecorder({
   value,
   onChange,
   shortcuts,
-  t
+  t,
+  label
 }: HotkeyRecorderProps): JSX.Element {
   const [recording, setRecording] = useState(false)
   const [tempValue, setTempValue] = useState('')
   const [formatError, setFormatError] = useState(false)
+  const errorId = useId()
 
   const formatDisplay = (val: string): string => {
     if (!val) return t.settings.keyboard.empty
@@ -321,6 +324,9 @@ function HotkeyRecorder({
           type="text"
           className={inputClass}
           readOnly
+          aria-label={label}
+          aria-invalid={hasFormatIssue || Boolean(conflictType) || undefined}
+          aria-describedby={hasFormatIssue || conflictType ? errorId : undefined}
           value={recording ? tempValue : formatDisplay(value)}
           onFocus={() => {
             setRecording(true)
@@ -337,10 +343,12 @@ function HotkeyRecorder({
       </Tooltip>
       {hasFormatIssue && (
         <span
+          id={errorId}
+          role="alert"
           style={{
-            fontSize: 9,
+            fontSize: 11.5,
             color: 'var(--orange)',
-            marginTop: 2,
+            marginTop: 4,
             textAlign: 'left',
             display: 'block'
           }}
@@ -350,10 +358,12 @@ function HotkeyRecorder({
       )}
       {!hasFormatIssue && conflictType === 'configurable' && (
         <span
+          id={errorId}
+          role="alert"
           style={{
-            fontSize: 9,
+            fontSize: 11.5,
             color: 'var(--orange)',
-            marginTop: 2,
+            marginTop: 4,
             textAlign: 'left',
             display: 'block'
           }}
@@ -363,10 +373,12 @@ function HotkeyRecorder({
       )}
       {!hasFormatIssue && conflictType === 'builtin' && (
         <span
+          id={errorId}
+          role="alert"
           style={{
-            fontSize: 9,
+            fontSize: 11.5,
             color: 'var(--orange)',
-            marginTop: 2,
+            marginTop: 4,
             textAlign: 'left',
             display: 'block'
           }}
@@ -416,6 +428,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const [savePulse, setSavePulse] = useState(0)
   const [newPriorityInput, setNewPriorityInput] = useState('')
   const [newMuteInput, setNewMuteInput] = useState('')
+  const [priorityKeywordError, setPriorityKeywordError] = useState(false)
+  const [muteKeywordError, setMuteKeywordError] = useState(false)
+  // Per-field invalid-number flags, surfaced inline instead of silently
+  // discarding what the user typed.
+  const [numericErrors, setNumericErrors] = useState<Record<string, boolean>>({})
+  const setNumericError = (key: string, invalid: boolean): void => {
+    setNumericErrors((prev) => (prev[key] === invalid ? prev : { ...prev, [key]: invalid }))
+  }
   const [autoBackupsList, setAutoBackupsList] = useState<AutoBackupFileInfo[]>([])
   const [loadingAutoBackups, setLoadingAutoBackups] = useState(false)
   const [isCleaning, setIsCleaning] = useState(false)
@@ -482,6 +502,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
           st.general.layout,
           st.general.theme,
           st.general.themes,
+          st.general.suitePromoTitle,
           st.fontSizes
         ])
       },
@@ -490,7 +511,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       { id: 'keyboard', strings: grab((st) => st.keyboard) },
       {
         id: 'backupMaintenance',
-        strings: grab((st) => [st.autoBackup, st.backupData, st.maintenance, st.backup])
+        strings: grab((st) => [
+          st.autoBackup,
+          st.backupData,
+          st.maintenance,
+          st.backup,
+          t.doctor.explanation,
+          t.sidebar.feedsDoctor
+        ])
       }
     ]
   }, [t])
@@ -545,7 +573,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
         return
       }
       const ranges: Range[] = []
-      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
+      // The no-results message lives inside the container; never let the
+      // search match its own text and hide everything else.
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode: (node: Node): number =>
+          node.parentElement?.closest('[data-settings-empty]')
+            ? NodeFilter.FILTER_REJECT
+            : NodeFilter.FILTER_ACCEPT
+      })
       const lower = q.toLowerCase()
       let node = walker.nextNode()
       while (node) {
@@ -573,7 +608,10 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
         }
       }
       for (const child of Array.from(container.children) as HTMLElement[]) {
-        child.toggleAttribute('data-search-hidden', !visibleChildren.has(child))
+        child.toggleAttribute(
+          'data-search-hidden',
+          !visibleChildren.has(child) && !child.hasAttribute('data-settings-empty')
+        )
       }
       searchRangesRef.current = ranges
       registry.set('cf-settings-matches', new Highlight(...ranges))
@@ -931,11 +969,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     if (!val) return
     const current = local.filters?.priorityKeywords ?? []
     if (current.some((k) => normalizeSearchText(k) === normalizeSearchText(val))) {
-      setNewPriorityInput('')
+      setPriorityKeywordError(true)
       return
     }
     const next = [...current, val]
     update({ filters: { ...(local.filters || DEFAULT_SETTINGS.filters), priorityKeywords: next } })
+    setPriorityKeywordError(false)
     setNewPriorityInput('')
   }
 
@@ -951,11 +990,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     if (!val) return
     const current = local.filters?.muteKeywords ?? []
     if (current.some((k) => normalizeSearchText(k) === normalizeSearchText(val))) {
-      setNewMuteInput('')
+      setMuteKeywordError(true)
       return
     }
     const next = [...current, val]
     update({ filters: { ...(local.filters || DEFAULT_SETTINGS.filters), muteKeywords: next } })
+    setMuteKeywordError(false)
     setNewMuteInput('')
   }
 
@@ -1311,6 +1351,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   ]
   const activeNavItem = navItems.find((item) => item.id === activeTab) ?? navItems[0]
 
+  // Switching tabs lands at the top of the new tab instead of wherever the
+  // previous tab happened to be scrolled to.
+  const handleTabSelect = (id: ActiveTab): void => {
+    setActiveTab(id)
+    contentRef.current?.scrollTo({ top: 0 })
+  }
+
   const themes: Array<{ id: AppSettings['theme']; label: string }> = [
     { id: 'dark', label: t.settings.general.themes.dark },
     { id: 'grayscale', label: t.settings.general.themes.grayscale },
@@ -1385,7 +1432,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   key={hit.id}
                   type="button"
                   className="settings-nav-search-tab"
-                  onClick={() => setActiveTab(hit.id)}
+                  onClick={() => handleTabSelect(hit.id)}
                 >
                   <span>{hit.label}</span>
                   <span className="count">{hit.count}</span>
@@ -1406,7 +1453,8 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   key={item.id}
                   type="button"
                   className={`settings-nav-btn${activeTab === item.id ? ' active' : ''}`}
-                  onClick={() => setActiveTab(item.id)}
+                  aria-current={activeTab === item.id || undefined}
+                  onClick={() => handleTabSelect(item.id)}
                   style={{ ['--nav-accent' as string]: TAB_META[item.id].accent }}
                 >
                   <span className="settings-nav-ico" aria-hidden="true">
@@ -1446,6 +1494,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
             description={t.settings.tabIntros[activeTab]}
             accent={TAB_META[activeTab].accent}
           />
+          {searchQuery.trim() && searchMatchCount === 0 && (
+            <div className="settings-content-empty" data-settings-empty="true" role="status">
+              {t.settings.search.noMatches}
+            </div>
+          )}
 
           {activeTab === 'general' && (
             <>
@@ -1510,7 +1563,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       marginBottom: 6
                     }}
                   >
-                    <label className="form-label" style={{ margin: 0 }}>
+                    <label className="form-label" style={{ margin: 0 }} htmlFor="settings-username">
                       {t.settings.general.userName}
                     </label>
                     <div style={{ display: 'flex', gap: 6 }}>
@@ -1551,6 +1604,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   <div style={{ position: 'relative' }}>
                     <input
                       ref={userNameInputRef}
+                      id="settings-username"
                       className="form-input"
                       type="text"
                       maxLength={40}
@@ -1635,22 +1689,49 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     marginBottom: 14
                   }}
                 >
-                  <span style={{ fontSize: 13, color: 'var(--text-primary)' }}>
+                  <label
+                    htmlFor="settings-polling-interval"
+                    style={{ fontSize: 13, color: 'var(--text-primary)' }}
+                  >
                     {t.settings.general.pollingInterval}
-                  </span>
+                  </label>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <input
+                      id="settings-polling-interval"
                       className="form-input"
                       style={{ width: 64, textAlign: 'center', padding: '4px 6px' }}
                       type="number"
                       min={1}
                       max={1440}
+                      aria-invalid={numericErrors.polling || undefined}
+                      aria-describedby={
+                        numericErrors.polling ? 'settings-polling-error' : undefined
+                      }
                       value={local.pollingInterval}
-                      onChange={(e) => update({ pollingInterval: Number(e.target.value) }, 300)}
+                      onChange={(e) => {
+                        const raw = e.target.value
+                        const val = Number(raw)
+                        if (raw.trim() === '' || !Number.isFinite(val) || val < 1 || val > 1440) {
+                          setNumericError('polling', true)
+                          return
+                        }
+                        setNumericError('polling', false)
+                        update({ pollingInterval: Math.round(val) }, 300)
+                      }}
                     />
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>min</span>
                   </div>
                 </div>
+                {numericErrors.polling && (
+                  <p
+                    id="settings-polling-error"
+                    className="settings-field-error"
+                    role="alert"
+                    style={{ margin: '-8px 0 12px' }}
+                  >
+                    {t.settings.invalidNumber}
+                  </p>
+                )}
 
                 <div
                   style={{
@@ -2013,17 +2094,12 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   )}
                 </label>
                 <div className="toggle" style={{ marginTop: 12, marginBottom: 0 }}>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={local.autoUpdate}
-                    aria-label={t.about.autoUpdates}
-                    aria-describedby="settings-update-notifications-desc"
-                    className={`toggle-track ${local.autoUpdate ? 'on' : ''}`}
-                    onClick={() => update({ autoUpdate: !local.autoUpdate })}
-                  >
-                    <span className="toggle-thumb" aria-hidden="true" />
-                  </button>
+                  <Toggle
+                    checked={Boolean(local.autoUpdate)}
+                    onChange={(next) => update({ autoUpdate: next })}
+                    label={t.about.autoUpdates}
+                    describedBy="settings-update-notifications-desc"
+                  />
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
                       {t.about.autoUpdates}
@@ -2150,13 +2226,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   {t.settings.fontSizes.interfaceScaleTitle}
                 </CardTitle>
                 <div className="form-group" style={{ marginBottom: 8 }}>
-                  <label className="form-label">
+                  <label className="form-label" htmlFor="settings-interface-scale">
                     {t.settings.fontSizes.interfaceScale.replace(
                       '{size}',
                       String(normalizeInterfaceScale(local.interfaceScale))
                     )}
                   </label>
                   <input
+                    id="settings-interface-scale"
                     type="range"
                     min={INTERFACE_SCALE_MIN}
                     max={INTERFACE_SCALE_MAX}
@@ -2208,13 +2285,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 </CardTitle>
                 <p className="settings-card-hint">{t.settings.fontSizes.explanation}</p>
                 <div className="form-group">
-                  <label className="form-label">
+                  <label className="form-label" htmlFor="settings-sidebar-font-size">
                     {t.settings.fontSizes.sidebar.replace(
                       '{size}',
                       String(local.sidebarFontSize ?? 13)
                     )}
                   </label>
                   <input
+                    id="settings-sidebar-font-size"
                     type="range"
                     min={10}
                     max={16}
@@ -2256,13 +2334,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   />
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label">
+                  <label className="form-label" htmlFor="settings-list-font-size">
                     {t.settings.fontSizes.articleList.replace(
                       '{size}',
                       String(local.listFontSize ?? 13)
                     )}
                   </label>
                   <input
+                    id="settings-list-font-size"
                     type="range"
                     min={10}
                     max={16}
@@ -2304,13 +2383,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   />
                 </div>
                 <div className="form-group" style={{ marginTop: 14, marginBottom: 0 }}>
-                  <label className="form-label">
+                  <label className="form-label" htmlFor="settings-reader-font-size">
                     {t.settings.fontSizes.reader.replace(
                       '{size}',
                       String(local.readingFontSize ?? 16)
                     )}
                   </label>
                   <input
+                    id="settings-reader-font-size"
                     type="range"
                     min={12}
                     max={24}
@@ -2391,7 +2471,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     style={{ flex: 1 }}
                     placeholder={t.settings.filters.priorityPlaceholder}
                     value={newPriorityInput}
-                    onChange={(e) => setNewPriorityInput(e.target.value)}
+                    aria-label={t.settings.filters.priorityPlaceholder}
+                    aria-invalid={priorityKeywordError || undefined}
+                    aria-describedby={
+                      priorityKeywordError ? 'settings-priority-keyword-error' : undefined
+                    }
+                    onChange={(e) => {
+                      setNewPriorityInput(e.target.value)
+                      setPriorityKeywordError(false)
+                    }}
                   />
                   <button
                     type="submit"
@@ -2403,6 +2491,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <span>{t.settings.filters.addKeyword}</span>
                   </button>
                 </form>
+                {priorityKeywordError && (
+                  <p
+                    id="settings-priority-keyword-error"
+                    className="settings-field-error"
+                    role="alert"
+                    style={{ margin: '-6px 0 12px' }}
+                  >
+                    {t.settings.filters.duplicateKeyword}
+                  </p>
+                )}
 
                 <div className="settings-keyword-chips-container">
                   {(local.filters?.priorityKeywords ?? []).length === 0 ? (
@@ -2477,7 +2575,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     style={{ flex: 1 }}
                     placeholder={t.settings.filters.mutePlaceholder}
                     value={newMuteInput}
-                    onChange={(e) => setNewMuteInput(e.target.value)}
+                    aria-label={t.settings.filters.mutePlaceholder}
+                    aria-invalid={muteKeywordError || undefined}
+                    aria-describedby={muteKeywordError ? 'settings-mute-keyword-error' : undefined}
+                    onChange={(e) => {
+                      setNewMuteInput(e.target.value)
+                      setMuteKeywordError(false)
+                    }}
                   />
                   <button
                     type="submit"
@@ -2489,6 +2593,16 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <span>{t.settings.filters.addKeyword}</span>
                   </button>
                 </form>
+                {muteKeywordError && (
+                  <p
+                    id="settings-mute-keyword-error"
+                    className="settings-field-error"
+                    role="alert"
+                    style={{ margin: '-6px 0 12px' }}
+                  >
+                    {t.settings.filters.duplicateKeyword}
+                  </p>
+                )}
 
                 <div className="settings-keyword-chips-container">
                   {(local.filters?.muteKeywords ?? []).length === 0 ? (
@@ -2519,6 +2633,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
             <>
               {/* Card 1: General Notifications */}
               <div className="settings-card">
+                <CardTitle icon={Bell} accent={TAB_META.notifications.accent}>
+                  {t.settings.notifications.title}
+                </CardTitle>
                 <label className="toggle" style={{ marginBottom: 14 }}>
                   <Toggle
                     checked={Boolean(local.notifications.enabled)}
@@ -2603,6 +2720,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <button
                       type="button"
                       className={`open-behavior-option${(local.notifications.openBehavior || 'app') === 'app' ? ' is-active' : ''}`}
+                      aria-pressed={(local.notifications.openBehavior || 'app') === 'app'}
                       onClick={() => updateNotif({ openBehavior: 'app' })}
                     >
                       {t.settings.notifications.openInApp}
@@ -2610,6 +2728,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     <button
                       type="button"
                       className={`open-behavior-option${local.notifications.openBehavior === 'browser' ? ' is-active' : ''}`}
+                      aria-pressed={local.notifications.openBehavior === 'browser'}
                       onClick={() => updateNotif({ openBehavior: 'browser' })}
                     >
                       {t.settings.notifications.openInBrowser}
@@ -2814,25 +2933,41 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   {t.settings.notifications.timingTitle}
                 </CardTitle>
                 <div className="form-group">
-                  <label className="form-label">{t.settings.notifications.duration}</label>
+                  <label className="form-label" htmlFor="settings-notification-duration">
+                    {t.settings.notifications.duration}
+                  </label>
                   <input
+                    id="settings-notification-duration"
                     className="form-input"
                     type="number"
                     min={1}
                     max={60}
                     step={0.5}
+                    aria-invalid={numericErrors.duration || undefined}
+                    aria-describedby={
+                      numericErrors.duration ? 'settings-duration-error' : undefined
+                    }
                     value={
                       local.notifications.duration
                         ? local.notifications.duration / 1000
                         : DEFAULT_NOTIFICATION_DURATION_MS / 1000
                     }
                     onChange={(e) => {
-                      const val = Number(e.target.value)
-                      if (!isNaN(val) && val > 0) {
-                        updateNotif({ duration: Math.round(val * 1000) }, 300)
+                      const raw = e.target.value
+                      const val = Number(raw)
+                      if (raw.trim() === '' || !Number.isFinite(val) || val <= 0 || val > 60) {
+                        setNumericError('duration', true)
+                        return
                       }
+                      setNumericError('duration', false)
+                      updateNotif({ duration: Math.round(val * 1000) }, 300)
                     }}
                   />
+                  {numericErrors.duration && (
+                    <p id="settings-duration-error" className="settings-field-error" role="alert">
+                      {t.settings.invalidNumber}
+                    </p>
+                  )}
                 </div>
 
                 <div style={{ marginBottom: 14 }}>
@@ -2855,40 +2990,89 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   className="form-group"
                   style={{ borderTop: '1px solid var(--border-muted)', paddingTop: 14 }}
                 >
-                  <label className="form-label">{t.settings.notifications.maxStack}</label>
+                  <label className="form-label" htmlFor="settings-notification-max-stack">
+                    {t.settings.notifications.maxStack}
+                  </label>
                   <input
+                    id="settings-notification-max-stack"
                     className="form-input"
                     type="number"
                     min={1}
                     max={10}
+                    step={1}
+                    aria-invalid={numericErrors.maxStack || undefined}
+                    aria-describedby={
+                      numericErrors.maxStack ? 'settings-max-stack-error' : undefined
+                    }
                     value={local.notifications.maxStack}
-                    onChange={(e) => updateNotif({ maxStack: Number(e.target.value) }, 300)}
+                    onChange={(e) => {
+                      const raw = e.target.value
+                      const val = Number(raw)
+                      if (
+                        raw.trim() === '' ||
+                        !Number.isFinite(val) ||
+                        !Number.isInteger(val) ||
+                        val < 1 ||
+                        val > 10
+                      ) {
+                        setNumericError('maxStack', true)
+                        return
+                      }
+                      setNumericError('maxStack', false)
+                      updateNotif({ maxStack: val }, 300)
+                    }}
                   />
+                  {numericErrors.maxStack && (
+                    <p id="settings-max-stack-error" className="settings-field-error" role="alert">
+                      {t.settings.invalidNumber}
+                    </p>
+                  )}
                   <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
                     {t.settings.notifications.maxStackHint}
                   </p>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">{t.settings.notifications.maxHeight}</label>
+                  <label className="form-label" htmlFor="settings-notification-max-height">
+                    {t.settings.notifications.maxHeight}
+                  </label>
                   <input
+                    id="settings-notification-max-height"
                     className="form-input"
                     type="number"
                     min={35}
                     max={90}
                     step={5}
+                    aria-invalid={numericErrors.maxHeight || undefined}
+                    aria-describedby={
+                      numericErrors.maxHeight ? 'settings-max-height-error' : undefined
+                    }
                     value={
                       local.notifications.maxHeight >= 35 && local.notifications.maxHeight <= 90
                         ? local.notifications.maxHeight
                         : 65
                     }
                     onChange={(e) => {
-                      const value = Number(e.target.value)
-                      if (Number.isFinite(value) && value >= 35 && value <= 90) {
-                        updateNotif({ maxHeight: value }, 300)
+                      const raw = e.target.value
+                      const value = Number(raw)
+                      if (
+                        raw.trim() === '' ||
+                        !Number.isFinite(value) ||
+                        value < 35 ||
+                        value > 90
+                      ) {
+                        setNumericError('maxHeight', true)
+                        return
                       }
+                      setNumericError('maxHeight', false)
+                      updateNotif({ maxHeight: value }, 300)
                     }}
                   />
+                  {numericErrors.maxHeight && (
+                    <p id="settings-max-height-error" className="settings-field-error" role="alert">
+                      {t.settings.invalidNumber}
+                    </p>
+                  )}
                   <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
                     {t.settings.notifications.maxHeightHint}
                   </p>
@@ -2962,10 +3146,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     pointerEvents: local.notifications.soundEnabled ? 'auto' : 'none'
                   }}
                 >
-                  <label className="form-label">{t.settings.notifications.alertSound}</label>
+                  <label className="form-label" htmlFor="settings-alert-sound-browse">
+                    {t.settings.notifications.alertSound}
+                  </label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <button
                       type="button"
+                      id="settings-alert-sound-browse"
                       className="btn btn-secondary"
                       style={{ fontSize: 12 }}
                       disabled={!local.notifications.soundEnabled}
@@ -3083,6 +3270,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                     <HotkeyRecorder
                       actionKey={key}
+                      label={
+                        t.settings.keyboard.actions[key as keyof typeof t.settings.keyboard.actions]
+                      }
                       value={shortcut.accelerator}
                       onChange={(newVal) => {
                         const cur = localRef.current.shortcuts
@@ -3156,36 +3346,34 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       }
                       placement="bottom"
                     >
-                      <label
+                      <div
                         className={`toggle${shortcut.accelerator.trim() ? '' : ' disabled'}`}
-                        aria-disabled={!shortcut.accelerator.trim()}
                         style={{ margin: 0 }}
                       >
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={shortcut.global}
+                        <Toggle
+                          checked={shortcut.global}
                           disabled={!shortcut.accelerator.trim()}
-                          className={`toggle-track ${shortcut.global ? 'on' : ''}`}
-                          onClick={() => {
-                            if (!shortcut.accelerator.trim()) return
+                          label={
+                            shortcut.global
+                              ? t.settings.keyboard.scopeGlobal
+                              : t.settings.keyboard.scopeApp
+                          }
+                          onChange={(next) => {
                             const cur = localRef.current.shortcuts
                             const newShortcuts = { ...cur }
                             newShortcuts[key as keyof KeyboardShortcuts] = {
                               ...cur[key as keyof KeyboardShortcuts],
-                              global: !cur[key as keyof KeyboardShortcuts].global
+                              global: next
                             }
                             updateShortcuts(newShortcuts)
                           }}
-                        >
-                          <div className="toggle-thumb" />
-                        </button>
+                        />
                         <span
                           style={{
                             fontSize: 11,
                             color: 'var(--text-secondary)',
                             display: 'inline-block',
-                            width: 42,
+                            minWidth: 42,
                             textAlign: 'left'
                           }}
                         >
@@ -3193,7 +3381,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                             ? t.settings.keyboard.scopeGlobal
                             : t.settings.keyboard.scopeApp}
                         </span>
-                      </label>
+                      </div>
                     </Tooltip>
                   )}
                 </div>
@@ -3204,6 +3392,14 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 className="btn btn-secondary"
                 style={{ fontSize: 11, marginTop: 12 }}
                 onClick={async () => {
+                  const confirmed = await confirm({
+                    title: t.settings.keyboard.resetToDefaults,
+                    message: t.settings.keyboard.resetConfirmMsg,
+                    confirmText: t.settings.keyboard.resetToDefaults,
+                    cancelText: t.sidebar.cancel,
+                    variant: 'warning'
+                  })
+                  if (!confirmed) return
                   const result = (await window.api.resetShortcuts()) as {
                     ok?: boolean
                     shortcuts?: KeyboardShortcuts
@@ -3800,6 +3996,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                   <FolderOpen size={14} />
                   {t.settings.backupData.openDataFolder}
                 </button>
+              </div>
+
+              <div className="settings-card">
                 <CardTitle icon={Stethoscope} accent={TAB_META.backupMaintenance.accent}>
                   {t.sidebar.feedsDoctor}
                 </CardTitle>
