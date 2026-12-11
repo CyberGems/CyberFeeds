@@ -408,6 +408,7 @@
       "muteActionHide": "Nascondi l'articolo dall'elenco",
       "muteActionAutoRead": "Segna automaticamente come letto",
       "addKeyword": "Aggiungi",
+      "removeKeyword": "Rimuovi {keyword}",
       "noKeywords": "Nessuna parola chiave aggiunta."
     },
     "notifications": {

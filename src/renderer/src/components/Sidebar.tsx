@@ -456,6 +456,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
               className="add-feed-btn"
               style={{ flex: 0, padding: '6px 8px' }}
               onClick={toggleAll}
+              aria-label={collapsed.size > 0 ? t.sidebar.expandAll : t.sidebar.collapseAll}
             >
               {collapsed.size > 0 ? <ChevronsUpDown size={13} /> : <ChevronsDownUp size={13} />}
             </button>
@@ -466,6 +467,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
               className="add-feed-btn"
               style={{ flex: 0, padding: '6px 8px' }}
               onClick={handleAddFolder}
+              aria-label={t.sidebar.newFolder}
             >
               <FolderPlus size={13} />
             </button>
@@ -499,6 +501,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
               className="add-feed-btn"
               style={{ flex: 0, padding: '6px 8px' }}
               onClick={() => window.api.exportOpml()}
+              aria-label={t.sidebar.exportOpml}
             >
               <Upload size={13} />
             </button>
@@ -508,6 +511,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
               className="add-feed-btn"
               style={{ flex: 0, padding: '6px 8px' }}
               onClick={() => openPanel('doctor')}
+              aria-label={t.sidebar.feedsDoctor}
             >
               <Stethoscope size={13} />
             </button>

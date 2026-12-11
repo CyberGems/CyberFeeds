@@ -43,7 +43,11 @@ export default function AddFolderModal(): JSX.Element {
         <div className="modal-header">
           <FolderPlus size={16} style={{ color: 'var(--accent)' }} />
           <h2 id="add-folder-title">{t.addFolder.title}</h2>
-          <button className="btn btn-ghost btn-icon" onClick={closePanel}>
+          <button
+            className="btn btn-ghost btn-icon"
+            onClick={closePanel}
+            aria-label={t.common.close}
+          >
             <X size={15} />
           </button>
         </div>

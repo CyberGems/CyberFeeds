@@ -122,7 +122,7 @@ const NotifCard = memo(function NotifCard({
               justifyContent: 'center',
               fontSize: 9,
               fontWeight: 700,
-              color: '#0d1117',
+              color: 'var(--on-accent, #0d1117)',
               flexShrink: 0
             }}
           >

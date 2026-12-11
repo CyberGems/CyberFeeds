@@ -408,6 +408,7 @@
       "muteActionHide": "Ocultar artículo de la lista",
       "muteActionAutoRead": "Marcar como leído automáticamente",
       "addKeyword": "Añadir",
+      "removeKeyword": "Quitar {keyword}",
       "noKeywords": "No se han añadido palabras clave aún."
     },
     "notifications": {

@@ -87,7 +87,11 @@ export default function DoctorPanel(): JSX.Element {
         <div className="panel-header">
           <Stethoscope size={18} color="var(--accent)" />
           <h2 id="doctor-title">{t.doctor.title}</h2>
-          <button className="btn btn-ghost btn-icon" onClick={closePanel}>
+          <button
+            className="btn btn-ghost btn-icon"
+            onClick={closePanel}
+            aria-label={t.common.close}
+          >
             <X size={18} />
           </button>
         </div>
@@ -211,6 +215,7 @@ export default function DoctorPanel(): JSX.Element {
                         <button
                           className="btn btn-ghost btn-icon"
                           onClick={() => handleDelete(res.id)}
+                          aria-label={`${t.doctor.deleteFeedTitle}: ${res.title}`}
                           style={{ color: 'var(--red)' }}
                         >
                           <Trash2 size={14} />

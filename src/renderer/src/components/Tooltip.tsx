@@ -4,10 +4,17 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useId,
   cloneElement,
   isValidElement
 } from 'react'
-import type { ReactElement, ReactNode, MouseEvent as ReactMouseEvent, CSSProperties } from 'react'
+import type {
+  ReactElement,
+  ReactNode,
+  MouseEvent as ReactMouseEvent,
+  FocusEvent as ReactFocusEvent,
+  CSSProperties
+} from 'react'
 import { createPortal } from 'react-dom'
 
 type Placement = 'top' | 'bottom' | 'left' | 'right'
@@ -41,6 +48,7 @@ export default function Tooltip({
   const cardRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number; arrow: CSSProperties } | null>(null)
   const delayTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const tooltipId = useId()
 
   const scheduleShow = useCallback((trigger: HTMLElement): void => {
     const showWhenReady = (): void => {
@@ -205,12 +213,38 @@ export default function Tooltip({
     }
   }
 
+  // Keyboard focus shows the tooltip at once: the hover path waits 300 ms
+  // and requires :hover, neither of which a tab stop ever satisfies.
+  const showOnFocus = (e: ReactFocusEvent<HTMLElement>): void => {
+    child.props.onFocus?.(e)
+    if (delayTimer.current) {
+      clearTimeout(delayTimer.current)
+      delayTimer.current = null
+    }
+    if (label) setAnchor(e.currentTarget)
+  }
+  const hideOnBlur = (e: ReactFocusEvent<HTMLElement>): void => {
+    child.props.onBlur?.(e)
+    if (delayTimer.current) {
+      clearTimeout(delayTimer.current)
+      delayTimer.current = null
+    }
+    // Clicking keeps focus but hides via clickHide; blur outside still closes.
+    if (anchor === e.currentTarget) setAnchor(null)
+  }
+
+  const existingDescribedBy = child.props['aria-describedby'] as string | undefined
   // eslint-disable-next-line react-hooks/refs
   const cloned = cloneElement(child, {
     onMouseEnter: show,
     onMouseLeave: hide,
     onClick: clickHide,
     onMouseMove: handleMouseMove,
+    onFocus: showOnFocus,
+    onBlur: hideOnBlur,
+    'aria-describedby': label
+      ? [existingDescribedBy, tooltipId].filter(Boolean).join(' ')
+      : existingDescribedBy,
     'data-has-tooltip': 'true'
   })
 
@@ -233,16 +267,18 @@ export default function Tooltip({
           >
             <div
               ref={cardRef}
+              id={tooltipId}
+              role="tooltip"
               style={{
                 position: 'relative',
-                background: 'rgba(15, 15, 20, 0.97)',
+                background: 'var(--tooltip-bg, rgba(15, 15, 20, 0.97))',
                 backdropFilter: 'blur(10px)',
                 border: '1px solid var(--border)',
                 outline: 'none',
                 boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4), 0 0 4px var(--accent-glow)',
                 borderRadius: 8,
                 padding: '6px 10px',
-                color: 'rgba(255, 255, 255, 0.95)',
+                color: 'var(--tooltip-fg, rgba(255, 255, 255, 0.95))',
                 fontSize: 11,
                 fontWeight: 600,
                 whiteSpace: 'nowrap',
@@ -259,7 +295,7 @@ export default function Tooltip({
                   position: 'absolute',
                   width: 8,
                   height: 8,
-                  background: 'rgba(15, 15, 20, 0.97)',
+                  background: 'var(--tooltip-bg, rgba(15, 15, 20, 0.97))',
                   transform: 'rotate(45deg)',
                   ...(pos?.arrow || {})
                 }}

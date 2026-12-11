@@ -115,7 +115,7 @@ export default function InboxPanel(): JSX.Element {
         <span className="text-muted text-sm">
           {articles.length} {t.inbox.articlesSuffix}
         </span>
-        <button className="btn btn-ghost btn-icon" onClick={closePanel}>
+        <button className="btn btn-ghost btn-icon" onClick={closePanel} aria-label={t.common.close}>
           <X size={15} />
         </button>
       </div>
@@ -227,6 +227,10 @@ export default function InboxPanel(): JSX.Element {
                               <button
                                 className={`digest-action-btn ${a.starred ? 'active' : ''}`}
                                 onClick={() => handleStar(a.id, !a.starred)}
+                                aria-label={
+                                  a.starred ? t.articleViewer.unstar : t.articleViewer.star
+                                }
+                                aria-pressed={Boolean(a.starred)}
                               >
                                 <Star
                                   size={12}
@@ -241,6 +245,7 @@ export default function InboxPanel(): JSX.Element {
                                 <button
                                   className="digest-action-btn"
                                   onClick={() => handleMarkRead(a.id, true)}
+                                  aria-label={t.notifier.markReadTooltip}
                                 >
                                   <Check size={12} />
                                 </button>

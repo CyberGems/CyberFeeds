@@ -464,17 +464,29 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
         </button>
       </Tooltip>
       <Tooltip label={withShortcut(t.topBar.inboxToday, 'Ctrl+I')} placement="bottom">
-        <button className="btn btn-ghost btn-icon no-drag" onClick={() => openPanel('inbox')}>
+        <button
+          className="btn btn-ghost btn-icon no-drag"
+          onClick={() => openPanel('inbox')}
+          aria-label={t.topBar.inboxToday}
+        >
           <Inbox size={15} />
         </button>
       </Tooltip>
       <Tooltip label={withShortcut(t.topBar.toggleLayout, 'Ctrl+L')} placement="bottom">
-        <button className="btn btn-ghost btn-icon no-drag" onClick={cycleLayout}>
+        <button
+          className="btn btn-ghost btn-icon no-drag"
+          onClick={cycleLayout}
+          aria-label={t.topBar.toggleLayout}
+        >
           <LayoutTemplate size={15} />
         </button>
       </Tooltip>
       <Tooltip label={withShortcut(t.topBar.settings, 'Ctrl+,')} placement="bottom">
-        <button className="btn btn-ghost btn-icon no-drag" onClick={() => openPanel('settings')}>
+        <button
+          className="btn btn-ghost btn-icon no-drag"
+          onClick={() => openPanel('settings')}
+          aria-label={t.topBar.settings}
+        >
           <Settings size={15} />
         </button>
       </Tooltip>

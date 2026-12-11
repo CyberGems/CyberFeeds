@@ -2417,7 +2417,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                           type="button"
                           className="settings-keyword-delete"
                           onClick={() => handleRemovePriorityKeyword(kw)}
-                          aria-label={`Remove ${kw}`}
+                          aria-label={t.settings.filters.removeKeyword.replace('{keyword}', kw)}
                         >
                           <X size={12} />
                         </button>
@@ -2502,7 +2502,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                           type="button"
                           className="settings-keyword-delete"
                           onClick={() => handleRemoveMuteKeyword(kw)}
-                          aria-label={`Remove ${kw}`}
+                          aria-label={t.settings.filters.removeKeyword.replace('{keyword}', kw)}
                         >
                           <X size={12} />
                         </button>

@@ -403,6 +403,7 @@
       "muteActionHide": "Hide article from list",
       "muteActionAutoRead": "Mark as read automatically",
       "addKeyword": "Add",
+      "removeKeyword": "Remove {keyword}",
       "noKeywords": "No keywords added yet."
     },
     "notifications": {
