@@ -918,6 +918,11 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
       // Open / focus reading with Enter
       if (e.key === 'Enter') {
         if (e.repeat) return
+        // A focused real button, link or tab activates natively on Enter;
+        // swallowing it here (capture phase) would break every toolbar and
+        // dropdown button in the app. Article rows are plain divs, so their
+        // Enter path below is unaffected.
+        if (e.target instanceof Element && e.target.closest('button, a[href], [role="tab"]')) return
         const list = useArticlesStore.getState().articles
         if (list.length === 0) return
 
@@ -1083,27 +1088,44 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
             }
             placement="bottom"
           >
-            <div
+            <button
+              type="button"
+              aria-label={
+                settings.instantSearch
+                  ? t.articleList.searchTooltipInstant
+                  : t.articleList.searchTooltipEnter
+              }
               style={{
                 position: 'absolute',
-                left: 8,
+                left: 4,
                 top: '50%',
                 transform: 'translateY(-50%)',
                 color: 'var(--text-muted)',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
+                width: 28,
+                height: 28,
+                padding: 0,
+                background: 'none',
+                border: 'none',
                 cursor: 'pointer',
                 zIndex: 2
               }}
               onClick={() => submitSearch(searchInput)}
             >
               <Search size={13} />
-            </div>
+            </button>
           </Tooltip>
           <input
             ref={searchInputRef}
             className="search-input"
             data-article-search="true"
+            aria-label={
+              settings.instantSearch === false
+                ? t.articleList.searchPlaceholderEnter
+                : t.articleList.searchPlaceholder
+            }
             style={{
               paddingLeft: 28,
               paddingRight: searchInput ? 48 : 28,
@@ -1337,7 +1359,8 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
         </div>
 
         <Tooltip label={badgeTooltip} placement="bottom">
-          <div
+          <button
+            type="button"
             className={`cyber-badge no-brackets article-filter-badge${badgeCanToggle ? '' : ' is-static'}`}
             onClick={() => {
               if (!badgeCanToggle) return
@@ -1350,7 +1373,9 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
               }
             }}
             aria-label={badgeTooltip}
+            aria-pressed={unreadOnly || readOnly}
             aria-disabled={!badgeCanToggle}
+            tabIndex={badgeCanToggle ? 0 : -1}
             style={{
               cursor: badgeCanToggle ? 'pointer' : 'default',
               userSelect: 'none',
@@ -1374,7 +1399,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                 : `${formatNum(unreadDisplayCount)} / ${formatNum(totalCount)}`}
               ]
             </span>
-          </div>
+          </button>
         </Tooltip>
 
         <Tooltip label={refreshTooltip} placement="bottom">

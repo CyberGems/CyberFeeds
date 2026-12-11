@@ -16,7 +16,7 @@ import Tooltip from './Tooltip'
 import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
 import { TAB_HOVER_REVEAL_MS, computeClippedTabScrollDelta } from '@shared/tab-bar-scroll'
-import { moveListFocus, onActivate } from '../lib/keyboard-nav'
+import { moveListFocus } from '../lib/keyboard-nav'
 import { useContextMenuKeyboard, focusMenuTrigger } from '../hooks/useContextMenuKeyboard'
 
 interface TabContextMenuState {
@@ -512,7 +512,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
         data-scroll-hover="ready"
         role="tablist"
         aria-label={t.articleTabs.tabsListTitle}
-        onKeyDown={(e) => moveListFocus(e, '[data-tab-id]', 'horizontal')}
+        onKeyDown={(e) => moveListFocus(e, '.article-tab-main', 'horizontal')}
         onScroll={handleTabScroll}
         onWheel={handleWheel}
         onPointerMove={handleStripPointerMove}
@@ -542,9 +542,6 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
             >
               <div
                 data-tab-id={tab.id}
-                role="tab"
-                aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
                 className={`article-tab ${isActive ? 'active' : ''} ${isDragOver ? 'drag-over' : ''}`}
                 draggable
                 onDragStart={(e) => handleDragStart(e, idx)}
@@ -564,19 +561,6 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                       ?.removeAttribute('data-overflow')
                   }
                 }}
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(e) => {
-                  // Shift+Left/Right moves the tab, so the strip can be ordered
-                  // without dragging. Alt+arrows never reach the page
-                  // (Chromium uses them for back/forward).
-                  if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-                    e.preventDefault()
-                    const target = idx + (e.key === 'ArrowLeft' ? -1 : 1)
-                    if (target >= 0 && target < tabs.length) reorderTabs(idx, target)
-                    return
-                  }
-                  onActivate(e, () => setActiveTab(tab.id))
-                }}
                 onAuxClick={(e) => {
                   // Middle-click closes tab
                   if (e.button === 1) {
@@ -586,12 +570,30 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                 }}
                 onContextMenu={(e) => handleContextMenu(e, tab)}
               >
-                <div className="article-tab-favicon">
-                  <FeedFavicon icon={tab.feedIcon} title={tab.feedTitle || tab.title} size={14} />
-                </div>
-                <span className="article-tab-title">
-                  <span className="article-tab-title-text">{tab.title}</span>
-                </span>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  tabIndex={isActive ? 0 : -1}
+                  className="article-tab-main"
+                  onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(e) => {
+                    // Shift+Left/Right moves the tab, so the strip can be ordered
+                    // without dragging. Enter/Space activate natively.
+                    if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                      e.preventDefault()
+                      const target = idx + (e.key === 'ArrowLeft' ? -1 : 1)
+                      if (target >= 0 && target < tabs.length) reorderTabs(idx, target)
+                    }
+                  }}
+                >
+                  <span className="article-tab-favicon">
+                    <FeedFavicon icon={tab.feedIcon} title={tab.feedTitle || tab.title} size={14} />
+                  </span>
+                  <span className="article-tab-title">
+                    <span className="article-tab-title-text">{tab.title}</span>
+                  </span>
+                </button>
                 <Tooltip label={t.articleTabs.closeTab} placement="bottom">
                   <button
                     type="button"
@@ -600,7 +602,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                       e.stopPropagation()
                       closeTab(tab.id)
                     }}
-                    aria-label={t.articleTabs.closeTab}
+                    aria-label={`${t.articleTabs.closeTab}: ${tab.title}`}
                   >
                     <X size={11} strokeWidth={2.4} />
                   </button>
@@ -639,6 +641,8 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
             type="button"
             className={`article-tab-counter-btn ${showTabList ? 'active' : ''}`}
             onClick={toggleTabList}
+            aria-haspopup="true"
+            aria-expanded={showTabList}
             aria-label={plural(
               pluralFamily(t.articleTabs, 'tabCountTooltip'),
               tabs.length,
@@ -683,6 +687,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                 <button
                   type="button"
                   onClick={() => setFilterQuery('')}
+                  aria-label={t.common.close}
                   style={{
                     background: 'transparent',
                     border: 'none',
@@ -716,13 +721,23 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                   <div
                     key={tab.id}
                     className={`article-tabs-dropdown-item ${isActive ? 'active' : ''}`}
-                    onClick={() => {
-                      setActiveTab(tab.id)
-                      setShowTabList(false)
-                    }}
                   >
-                    <FeedFavicon icon={tab.feedIcon} title={tab.feedTitle || tab.title} size={14} />
-                    <span className="article-tabs-dropdown-item-title">{tab.title}</span>
+                    <button
+                      type="button"
+                      className="article-tabs-dropdown-item-main"
+                      aria-current={isActive || undefined}
+                      onClick={() => {
+                        setActiveTab(tab.id)
+                        setShowTabList(false)
+                      }}
+                    >
+                      <FeedFavicon
+                        icon={tab.feedIcon}
+                        title={tab.feedTitle || tab.title}
+                        size={14}
+                      />
+                      <span className="article-tabs-dropdown-item-title">{tab.title}</span>
+                    </button>
                     <button
                       type="button"
                       className="article-tabs-dropdown-item-close"
@@ -733,7 +748,7 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
                           setShowTabList(false)
                         }
                       }}
-                      aria-label={t.articleTabs.closeTab}
+                      aria-label={`${t.articleTabs.closeTab}: ${tab.title}`}
                     >
                       <X size={11} strokeWidth={2.4} />
                     </button>

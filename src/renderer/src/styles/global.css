@@ -56,7 +56,7 @@ a {
   --tooltip-bg: rgba(15, 15, 20, 0.97);
   --tooltip-fg: rgba(255, 255, 255, 0.95);
   /* Panel widths — overridden by useColumnResize CSS vars */
-  --col-sidebar: 220px;
+  --col-sidebar: 260px;
   --col-articleList: 320px;
   /* Horizontal split list height — overridden by useRowResize */
   --row-articleList: 320px;
@@ -2716,6 +2716,30 @@ mark.reader-search-match.reader-search-active {
   font-size: 13px;
   line-height: 1.4;
   transition: color 0.15s;
+}
+.digest-item-title-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.notif-title-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
 }
 .digest-item:hover .digest-item-title {
   color: var(--accent);
@@ -5776,6 +5800,48 @@ input[type='radio'] {
   display: none;
 }
 
+.article-filter-badge {
+  font-family: inherit;
+  font-size: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.article-tab-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.article-tab-main:focus-visible {
+  outline-offset: -2px;
+}
+.article-tabs-dropdown-item-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 .article-tab {
   display: inline-flex;
   align-items: center;

@@ -65,6 +65,17 @@ const NotifCard = memo(function NotifCard({
   t,
   locale
 }: NotifCardProps): JSX.Element {
+  // Shared by the card click (mouse) and the title button (keyboard).
+  const handleOpen = (): void => {
+    if (openBehavior === 'browser') {
+      if (item.link) window.api.openExternal(item.link)
+    } else {
+      if (item.feedId) onSelectFeed(item.feedId)
+      if (item.articleId) onSelectArticle(item.articleId)
+      onClosePanel()
+    }
+  }
+
   return (
     <div
       className="notif-card"
@@ -74,15 +85,7 @@ const NotifCard = memo(function NotifCard({
         transition: 'opacity 0.2s, border-color 0.15s',
         marginBottom: 8
       }}
-      onClick={() => {
-        if (openBehavior === 'browser') {
-          if (item.link) window.api.openExternal(item.link)
-        } else {
-          if (item.feedId) onSelectFeed(item.feedId)
-          if (item.articleId) onSelectArticle(item.articleId)
-          onClosePanel()
-        }
-      }}
+      onClick={handleOpen}
     >
       {item.thumbnail && showThumbnails && (
         <div className="notif-thumbnail">
@@ -140,9 +143,17 @@ const NotifCard = memo(function NotifCard({
         </div>
       </div>
       <div className="notif-content-wrap">
-        <div className="notif-title" style={{ fontSize: 13, fontWeight: 600 }}>
+        <button
+          type="button"
+          className="notif-title notif-title-btn"
+          style={{ fontSize: 13, fontWeight: 600 }}
+          onClick={(e) => {
+            e.stopPropagation()
+            handleOpen()
+          }}
+        >
           {item.title}
-        </div>
+        </button>
         {item.body && <div className="notif-body">{item.body}</div>}
       </div>
       <div className="notif-actions" onClick={(e) => e.stopPropagation()}>

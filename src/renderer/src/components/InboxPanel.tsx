@@ -68,6 +68,15 @@ export default function InboxPanel(): JSX.Element {
     [markRead]
   )
 
+  // Shared by the row click (mouse) and the title button (keyboard): Ctrl or
+  // Cmd opens in the background, a plain click activates and closes the panel.
+  const openDigestItem = (a: Article, background: boolean): void => {
+    useTabsStore
+      .getState()
+      .openTab({ id: a.id, title: a.title, feedId: a.feedId, url: a.link }, !background)
+    if (!background) closePanel()
+  }
+
   // Group by feed, memoized
   const grouped = useMemo(
     () =>
@@ -147,34 +156,14 @@ export default function InboxPanel(): JSX.Element {
                           key={a.id}
                           className="digest-item"
                           onClick={(e) => {
-                            if (e.ctrlKey || e.metaKey) {
-                              e.stopPropagation()
-                              useTabsStore
-                                .getState()
-                                .openTab(
-                                  { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
-                                  false
-                                )
-                              return
-                            }
-                            useTabsStore
-                              .getState()
-                              .openTab(
-                                { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
-                                true
-                              )
-                            closePanel()
+                            if (e.ctrlKey || e.metaKey) e.stopPropagation()
+                            openDigestItem(a, e.ctrlKey || e.metaKey)
                           }}
                           onAuxClick={(e) => {
                             if (e.button === 1) {
                               e.preventDefault()
                               e.stopPropagation()
-                              useTabsStore
-                                .getState()
-                                .openTab(
-                                  { id: a.id, title: a.title, feedId: a.feedId, url: a.link },
-                                  false
-                                )
+                              openDigestItem(a, true)
                             }
                           }}
                         >
@@ -188,15 +177,20 @@ export default function InboxPanel(): JSX.Element {
                           )}
 
                           <div className="digest-item-content">
-                            <div
-                              className="digest-item-title"
+                            <button
+                              type="button"
+                              className="digest-item-title digest-item-title-btn"
                               style={{
                                 fontWeight: isNew ? 600 : 400,
                                 color: isNew ? 'var(--text-primary)' : 'var(--text-secondary)'
                               }}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                openDigestItem(a, e.ctrlKey || e.metaKey)
+                              }}
                             >
                               {a.title}
-                            </div>
+                            </button>
 
                             <div className="digest-item-meta">
                               <span>{formattedTime}</span>
