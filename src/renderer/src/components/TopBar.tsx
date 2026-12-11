@@ -400,7 +400,9 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     settings.closeChoiceRemembered && settings.minimizeToTray
       ? t.topBar.minimizeToTray
       : t.topBar.close
-  const updateLabel = updateVersion ? t.topBar.updateAvailable.replace('{version}', updateVersion) : ''
+  const updateLabel = updateVersion
+    ? t.topBar.updateAvailable.replace('{version}', updateVersion)
+    : ''
 
   return (
     <div className="topbar">
