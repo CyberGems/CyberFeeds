@@ -933,8 +933,10 @@ export default function NotifierApp(): JSX.Element {
             flexDirection: 'column',
             gap: 6,
             paddingTop: 4,
-            // Keep card right edge aligned whether or not the scrollbar is visible
-            paddingRight: scrollbarW > 0 ? 0 : 16
+            // Keep card right edge aligned whether or not the scrollbar is visible.
+            // Never 0: flush against the scrollport edge, the card's right
+            // border gets snapped/clipped away at notification zoom levels.
+            paddingRight: scrollbarW > 0 ? 4 : 16
           }}
         >
           {state.stack.map((item) => (

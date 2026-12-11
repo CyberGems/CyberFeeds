@@ -90,9 +90,11 @@ export function computeNotifierWindowSize(params: {
     params.marginY,
     params.maxHeight
   )
+  // +2 safety: at zoom the DIP rounding can leave the CSS viewport a
+  // fraction under logicalW + scrollbar, clipping the card's right border.
   const winW = Math.min(
     maxWinW,
-    Math.max(240, Math.round((logicalW + NOTIFICATION_SCROLLBAR_W) * zoom))
+    Math.max(240, Math.round((logicalW + NOTIFICATION_SCROLLBAR_W) * zoom) + 2)
   )
   const winH = Math.min(
     maxWinH,

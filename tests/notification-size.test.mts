@@ -48,7 +48,7 @@ test('computeNotifierWindowSize scales proportionally and clamps strictly inside
     desiredCssHeight: 300
   })
   assert.equal(desktop.zoom, 1.2)
-  assert.equal(desktop.winW, Math.round((500 + 16) * 1.2))
+  assert.equal(desktop.winW, Math.round((500 + 16) * 1.2) + 2)
   assert.equal(desktop.winH, 360)
   assert.ok(desktop.winW <= desktop.maxWinW)
   assert.ok(desktop.winH <= desktop.maxWinH)

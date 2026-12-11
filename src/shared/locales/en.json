@@ -119,7 +119,6 @@
     "searchPlaceholderEnter": "Search articles... (Press Enter)",
     "searchTooltipInstant": "Instant search active (Esc to clear)",
     "searchTooltipEnter": "Press Enter to search (Esc to clear)",
-    "searchHistory": "Search history",
     "recentSearches": "Recent searches",
     "noRecentSearches": "No recent searches",
     "clearSearchHistory": "Clear history",
