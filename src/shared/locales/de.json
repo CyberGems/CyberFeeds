@@ -403,6 +403,7 @@
       "muteActionHide": "Artikel aus der Liste ausblenden",
       "muteActionAutoRead": "Automatisch als gelesen markieren",
       "addKeyword": "Hinzufügen",
+      "removeKeyword": "{keyword} entfernen",
       "noKeywords": "Noch keine Stichwörter hinzugefügt."
     },
     "notifications": {

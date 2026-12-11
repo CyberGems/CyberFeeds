@@ -1173,6 +1173,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
                 color: settings.autoFetchFullContent ? 'var(--accent)' : 'inherit'
               }}
               onClick={() => update({ autoFetchFullContent: !settings.autoFetchFullContent })}
+              aria-pressed={settings.autoFetchFullContent}
             >
               <BookOpen size={13} />
               <span className="viewer-toolbar-label">{t.articleViewer.autoFetch}</span>
@@ -1192,6 +1193,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
                 update({ autoPlayYouTube: next })
                 setIsPlayingVideo(next)
               }}
+              aria-pressed={settings.autoPlayYouTube}
             >
               <Play size={13} fill={settings.autoPlayYouTube ? 'currentColor' : 'none'} />
               <span className="viewer-toolbar-label">{t.articleViewer.autoPlayYouTube}</span>
@@ -1206,6 +1208,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
               color: searchOpen ? 'var(--accent)' : 'inherit'
             }}
             onClick={toggleSearch}
+            aria-expanded={searchOpen}
           >
             <Search size={13} />
             <span className="viewer-toolbar-label">{t.articleViewer.searchBtn}</span>
@@ -1260,6 +1263,8 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             onClick={() =>
               update({ readingFontSize: Math.max(12, (settings.readingFontSize || 15) - 1) })
             }
+            aria-label={t.articleViewer.decreaseFont}
+            disabled={(settings.readingFontSize || 15) <= 12}
           >
             <span style={{ fontSize: 11, fontWeight: 700 }}>A-</span>
           </button>
@@ -1270,6 +1275,8 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             onClick={() =>
               update({ readingFontSize: Math.min(24, (settings.readingFontSize || 15) + 1) })
             }
+            aria-label={t.articleViewer.increaseFont}
+            disabled={(settings.readingFontSize || 15) >= 24}
           >
             <span style={{ fontSize: 13, fontWeight: 700 }}>A+</span>
           </button>
@@ -1283,6 +1290,8 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             <button
               className="btn btn-ghost btn-icon"
               onClick={() => starArticle(article.id, !article.starred)}
+              aria-label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
+              aria-pressed={Boolean(article.starred)}
             >
               <Star
                 size={15}

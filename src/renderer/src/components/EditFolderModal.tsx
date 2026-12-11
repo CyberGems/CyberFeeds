@@ -50,7 +50,11 @@ export default function EditFolderModal(): JSX.Element | null {
         <div className="modal-header">
           <Edit2 size={16} style={{ color: 'var(--accent)' }} />
           <h2 id="edit-folder-title">{t.editFolder.title}</h2>
-          <button className="btn btn-ghost btn-icon" onClick={closePanel}>
+          <button
+            className="btn btn-ghost btn-icon"
+            onClick={closePanel}
+            aria-label={t.common.close}
+          >
             <X size={15} />
           </button>
         </div>

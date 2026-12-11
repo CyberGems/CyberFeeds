@@ -1382,11 +1382,8 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
             className="btn btn-ghost btn-icon"
             onClick={handleRefresh}
             disabled={isFetching}
-            style={{
-              flexShrink: 0,
-              width: 24,
-              height: 24
-            }}
+            aria-label={refreshTooltip}
+            style={{ flexShrink: 0 }}
           >
             <RefreshCw
               size={14}
@@ -1414,7 +1411,8 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                   selectArticle(null)
                 }
               }}
-              style={{ flexShrink: 0, width: 24, height: 24 }}
+              aria-label={t.articleList.emptyTrash}
+              style={{ flexShrink: 0 }}
             >
               <Trash2 size={14} />
             </button>
@@ -1432,11 +1430,12 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
           <button
             className="btn btn-ghost btn-icon"
             onClick={() => togglePolling()}
-            style={{
-              flexShrink: 0,
-              width: 24,
-              height: 24
-            }}
+            aria-label={
+              settings.pollingEnabled
+                ? t.articleList.pauseAutoUpdates
+                : t.articleList.resumeAutoUpdates
+            }
+            style={{ flexShrink: 0 }}
           >
             {settings.pollingEnabled ? (
               <Pause size={14} />
@@ -2258,7 +2257,12 @@ const ArticleItem = memo(
               label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
               placement="bottom"
             >
-              <button onClick={handleStar} className="article-item-star">
+              <button
+                onClick={handleStar}
+                className="article-item-star"
+                aria-label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
+                aria-pressed={Boolean(article.starred)}
+              >
                 <Star
                   size={13}
                   fill={article.starred ? 'var(--star)' : 'none'}

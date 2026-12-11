@@ -164,7 +164,13 @@ export default function App(): JSX.Element {
   const [sidebarDragging, setSidebarDragging] = useState(false)
   const [listDragging, setListDragging] = useState(false)
   const [listRowDragging, setListRowDragging] = useState(false)
-  const { startDrag: startSidebarDrag } = useColumnResize('sidebar', 220, 260, 480)
+  const {
+    width: sidebarWidth,
+    min: sidebarMin,
+    max: sidebarMax,
+    startDrag: startSidebarDrag,
+    onKeyDown: onSidebarKeyDown
+  } = useColumnResize('sidebar', 220, 260, 480)
   // Do not cap the article list at a fixed width. On wide or high-DPI displays
   // that leaves the reader wider than its real minimum size.
   const getArticleListMaxWidth = useCallback(() => {
@@ -175,13 +181,20 @@ export default function App(): JSX.Element {
       availableWidth - ARTICLE_VIEWER_MIN_WIDTH - RESIZE_HANDLE_WIDTH
     )
   }, [])
-  const { startDrag: startListDrag } = useColumnResize(
-    'articleList',
-    320,
-    ARTICLE_LIST_MIN_WIDTH,
-    getArticleListMaxWidth
-  )
-  const { startDrag: startListRowDrag } = useRowResize('articleList', 320, 160, 600)
+  const {
+    width: listWidth,
+    min: listMin,
+    max: listMax,
+    startDrag: startListDrag,
+    onKeyDown: onListKeyDown
+  } = useColumnResize('articleList', 320, ARTICLE_LIST_MIN_WIDTH, getArticleListMaxWidth)
+  const {
+    height: listHeight,
+    min: listRowMin,
+    max: listRowMax,
+    startDrag: startListRowDrag,
+    onKeyDown: onListRowKeyDown
+  } = useRowResize('articleList', 320, 160, 600)
 
   // Bootstrap
   useEffect(() => {
@@ -717,7 +730,15 @@ export default function App(): JSX.Element {
           <Tooltip label={t.common.resizeSidebar} placement="right">
             <div
               className={`resize-handle${sidebarDragging ? ' active' : ''}`}
+              role="separator"
+              tabIndex={0}
+              aria-orientation="vertical"
+              aria-label={t.common.resizeSidebar}
+              aria-valuemin={sidebarMin}
+              aria-valuemax={sidebarMax}
+              aria-valuenow={sidebarWidth}
               onMouseDown={handleSidebarDrag}
+              onKeyDown={onSidebarKeyDown}
             />
           </Tooltip>
         )}
@@ -732,7 +753,19 @@ export default function App(): JSX.Element {
             >
               <div
                 className={`resize-handle${isHorizontalSplit ? ' resize-handle-horizontal' : ''}${(isHorizontalSplit ? listRowDragging : listDragging) ? ' active' : ''}`}
+                role="separator"
+                tabIndex={0}
+                aria-orientation={isHorizontalSplit ? 'horizontal' : 'vertical'}
+                aria-label={
+                  isHorizontalSplit
+                    ? t.common.resizeArticleListVertical
+                    : t.common.resizeArticleList
+                }
+                aria-valuemin={isHorizontalSplit ? listRowMin : listMin}
+                aria-valuemax={isHorizontalSplit ? listRowMax : listMax}
+                aria-valuenow={isHorizontalSplit ? listHeight : listWidth}
                 onMouseDown={isHorizontalSplit ? handleListRowDrag : handleListDrag}
+                onKeyDown={isHorizontalSplit ? onListRowKeyDown : onListKeyDown}
               />
             </Tooltip>
           )}

@@ -94,7 +94,11 @@ export default function AddFeedModal(): JSX.Element {
         <div className="modal-header">
           <Globe size={16} style={{ color: 'var(--accent)' }} />
           <h2 id="add-feed-title">{t.addFeed.title}</h2>
-          <button className="btn btn-ghost btn-icon" onClick={closePanel}>
+          <button
+            className="btn btn-ghost btn-icon"
+            onClick={closePanel}
+            aria-label={t.common.close}
+          >
             <X size={15} />
           </button>
         </div>

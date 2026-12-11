@@ -101,7 +101,7 @@ export default function ConfirmDialog({
             <h2 className="confirm-dialog-title">{title}</h2>
           </div>
           <Tooltip label={t.common.close} placement="left">
-            <button className="confirm-dialog-close" onClick={onCancel}>
+            <button className="confirm-dialog-close" onClick={onCancel} aria-label={t.common.close}>
               <X size={18} />
             </button>
           </Tooltip>

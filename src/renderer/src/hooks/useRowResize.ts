@@ -10,7 +10,13 @@ export function useRowResize(
   defaultHeight: number,
   min: number,
   max: number
-): { height: number; startDrag: (e: React.MouseEvent) => void } {
+): {
+  height: number
+  min: number
+  max: number
+  startDrag: (e: React.MouseEvent) => void
+  onKeyDown: (e: React.KeyboardEvent) => void
+} {
   const storageKey = `cyberfeeds-row-${key}`
   const cssVar = `--row-${key}`
 
@@ -62,5 +68,35 @@ export function useRowResize(
     [height, cssVar, min, max, storageKey]
   )
 
-  return { height, startDrag }
+  const commit = useCallback(
+    (next: number): void => {
+      const clamped = Math.min(max, Math.max(min, next))
+      setHeight(clamped)
+      try {
+        localStorage.setItem(storageKey, String(clamped))
+      } catch {
+        /* ignore */
+      }
+    },
+    [max, min, storageKey]
+  )
+
+  // Same keyboard contract as the column resize: arrows step, Shift takes a
+  // larger step, Home/End jump. Down grows the list, matching the drag.
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent): void => {
+      const step = e.shiftKey ? 32 : 8
+      let next: number | null = null
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = height + step
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = height - step
+      else if (e.key === 'Home') next = min
+      else if (e.key === 'End') next = max
+      if (next === null) return
+      e.preventDefault()
+      commit(next)
+    },
+    [height, min, max, commit]
+  )
+
+  return { height, min, max, startDrag, onKeyDown }
 }

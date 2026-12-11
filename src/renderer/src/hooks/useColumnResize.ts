@@ -17,7 +17,13 @@ export function useColumnResize(
   defaultWidth: number,
   min: number,
   max: ResizeLimit
-): { width: number; startDrag: (e: React.MouseEvent) => void } {
+): {
+  width: number
+  min: number
+  max: number
+  startDrag: (e: React.MouseEvent) => void
+  onKeyDown: (e: React.KeyboardEvent) => void
+} {
   const storageKey = `cyberfeeds-col-${key}`
   const cssVar = `--col-${key}`
 
@@ -74,5 +80,37 @@ export function useColumnResize(
     [width, cssVar, min, max, storageKey]
   )
 
-  return { width, startDrag }
+  const commit = useCallback(
+    (next: number): void => {
+      const clamped = Math.min(resolveMax(max, min), Math.max(min, next))
+      setWidth(clamped)
+      try {
+        localStorage.setItem(storageKey, String(clamped))
+      } catch {
+        /* ignore */
+      }
+    },
+    [max, min, storageKey]
+  )
+
+  // Arrow keys step the width, Shift takes a larger step, Home/End jump to
+  // the limits. Mirrors the mouse drag so the separator is fully operable
+  // without a pointer.
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent): void => {
+      const resolvedMax = resolveMax(max, min)
+      const step = e.shiftKey ? 32 : 8
+      let next: number | null = null
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = width + step
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = width - step
+      else if (e.key === 'Home') next = min
+      else if (e.key === 'End') next = resolvedMax
+      if (next === null) return
+      e.preventDefault()
+      commit(next)
+    },
+    [width, min, max, commit]
+  )
+
+  return { width, min, max: resolveMax(max, min), startDrag, onKeyDown }
 }
