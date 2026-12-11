@@ -133,6 +133,9 @@ try {
     // Read channels are noisy by nature (background count refreshes), so only
     // writes are held to the once-per-action rule.
     const isReadChannel = (channel) => /:(get|list|preview)/i.test(channel)
+    // The tray tip reports its height whenever its state re-renders: that is
+    // positioning plumbing driven by tray broadcasts, not a data write.
+    const isPositioningChannel = (channel) => channel === 'trayPin:ready'
     const expectSingleAction = async (label, action) => {
       const before = await ipcCounts()
       await action()
@@ -140,7 +143,7 @@ try {
       await page.waitForTimeout(150)
       const after = await ipcCounts()
       for (const channel of new Set([...Object.keys(before), ...Object.keys(after)])) {
-        if (isReadChannel(channel)) continue
+        if (isReadChannel(channel) || isPositioningChannel(channel)) continue
         const delta = (after[channel] ?? 0) - (before[channel] ?? 0)
         assert.ok(delta <= 1, `${label}: ${channel} ran ${delta} times for one action`)
       }
