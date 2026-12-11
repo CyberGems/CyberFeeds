@@ -601,17 +601,6 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
       : selectedFeedId === 'starred'
         ? t.articleList.favorites
         : t.articleList.allFeeds)
-  const badgeCanToggle = !isTrash
-  const badgeTooltip = badgeCanToggle
-    ? selectedFeedId === null
-      ? unreadOnly || readOnly
-        ? t.articleList.showAllArticles
-        : t.articleList.showAllUnreadArticles
-      : (unreadOnly || readOnly ? t.articleList.showAllFor : t.articleList.showUnreadFor).replace(
-          '{feed}',
-          badgeScopeName
-        )
-    : t.articleList.showingFilter.replace('{filter}', badgeScopeName)
   const updatesHeldBack =
     settings.pollingEnabled && Boolean(settings.pollOnlyWhenUnfocused) && windowFocused
   const monitoringTooltip = !settings.pollingEnabled
@@ -660,6 +649,12 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     }
     return unreadCounts[selectedFeedId || ''] || 0
   }, [selectedFeedId, unreadCounts, totalCount, feeds, isTrash])
+
+  // The badge is read-only information: filtering lives in the chips above
+  // the list and in the sidebar smart feeds, so this no longer also toggles.
+  const badgeTooltip = isTrash
+    ? t.articleList.showingFilter.replace('{filter}', badgeScopeName)
+    : `${formatNum(unreadDisplayCount)} ${t.sidebar.unreadCount} · ${formatNum(Math.max(0, totalCount - unreadDisplayCount))} ${plural(pluralFamily(t.sidebar, 'readCount'), Math.max(0, totalCount - unreadDisplayCount), language)}`
 
   const viewingFolderId = selectedFeedId?.startsWith('folder:')
     ? selectedFeedId.slice('folder:'.length)
@@ -1422,25 +1417,9 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
         </div>
 
         <Tooltip label={badgeTooltip} placement="bottom">
-          <button
-            type="button"
-            className={`cyber-badge no-brackets article-filter-badge${badgeCanToggle ? '' : ' is-static'}`}
-            onClick={() => {
-              if (!badgeCanToggle) return
-              if (unreadOnly || readOnly) {
-                setUnreadOnly(false)
-                setReadOnly(false)
-              } else {
-                setReadOnly(false)
-                setUnreadOnly(true)
-              }
-            }}
-            aria-label={badgeTooltip}
-            aria-pressed={unreadOnly || readOnly}
-            aria-disabled={!badgeCanToggle}
-            tabIndex={badgeCanToggle ? 0 : -1}
+          <span
+            className="cyber-badge no-brackets article-filter-badge is-static"
             style={{
-              cursor: badgeCanToggle ? 'pointer' : 'default',
               userSelect: 'none',
               display: 'flex',
               alignItems: 'center',
@@ -1462,7 +1441,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                 : `${formatNum(unreadDisplayCount)} / ${formatNum(totalCount)}`}
               ]
             </span>
-          </button>
+          </span>
         </Tooltip>
 
         <Tooltip label={refreshTooltip} placement="bottom">
