@@ -617,6 +617,8 @@
       "runCleanBtn": "Esegui pulizia ora",
       "runningClean": "Pulizia del database...",
       "cleanNoArticles": "Nessun articolo vecchio da eliminare. La tua libreria è già aggiornata.",
+      "cleanConfirmMsg": "L'operazione elimina definitivamente gli articoli corrispondenti all'ambito e all'età configurati sopra. Gli articoli con stella vengono conservati. L'azione non può essere annullata.",
+      "cleanFailed": "La pulizia non è riuscita. La tua libreria non è stata modificata. Riprova.",
       "configure": "Configura",
       "cleanSuccess_one": "Pulizia completata: {count} articolo vecchio eliminato e {trash} dal cestino. Database ottimizzato.",
       "cleanSuccess_other": "Pulizia completata: {count} articoli vecchi eliminati e {trash} dal cestino. Database ottimizzato.",
@@ -661,7 +663,6 @@
     "empty": "Nessun articolo oggi"
   },
   "about": {
-    "title": "Informazioni su CyberFeeds",
     "version": "Versione {version}",
     "desc": "Il tuo lettore RSS personale. Veloce, privato e senza distrazioni.",
     "maintenance": "Sistema e aggiornamenti",
@@ -863,6 +864,7 @@
   "notificationHistory": {
     "newCount": "nuove",
     "clearAll": "Cancella tutto",
+    "clearConfirmMsg": "L'operazione rimuove definitivamente l'intera cronologia delle notifiche. L'azione non può essere annullata.",
     "markAllSeen": "Segna tutte come viste",
     "empty": "Nessuna notifica",
     "search": "Cerca notifiche",

@@ -9,7 +9,9 @@ import { getThumbnailUrl } from '@shared/thumbnail-url'
 import { normalizeSearchText } from '@shared/search-text'
 import { useTranslation } from '../hooks/useTranslation'
 import { useModalFocus } from '../hooks/useModalFocus'
+import { useConfirm } from '../hooks/useConfirm'
 import Tooltip from './Tooltip'
+import ConfirmDialog from './ConfirmDialog'
 
 import type { TranslationCatalog } from '@shared/translations'
 import { getReceivedAt } from '@shared/notification-time'
@@ -210,7 +212,11 @@ export default function NotificationHistoryPanel(): JSX.Element {
   const searchRef = useRef<HTMLInputElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const { t, locale, language } = useTranslation()
-  const modalRef = useModalFocus<HTMLDivElement>()
+  // Land on the search field, not on the first header button: when nothing
+  // is new that used to be "Clear all", one stray Enter away from wiping the
+  // history.
+  const modalRef = useModalFocus<HTMLDivElement>(searchRef)
+  const { confirm, confirmState, handleConfirm, handleCancel } = useConfirm()
 
   const handleSelectArticle = useCallback((id: string) => {
     const found = useArticlesStore.getState().articles.find((a) => a.id === id)
@@ -318,6 +324,14 @@ export default function NotificationHistoryPanel(): JSX.Element {
   }, [])
 
   const handleClear = useCallback(async (): Promise<void> => {
+    const confirmed = await confirm({
+      title: t.notificationHistory.clearAll,
+      message: t.notificationHistory.clearConfirmMsg,
+      confirmText: t.notificationHistory.clearAll,
+      cancelText: t.sidebar.cancel,
+      variant: 'danger'
+    })
+    if (!confirmed) return
     await window.api.clearNotificationHistory()
     setHistory([])
     const now = Date.now()
@@ -325,7 +339,7 @@ export default function NotificationHistoryPanel(): JSX.Element {
     localStorage.setItem('lastCheckedNotificationsTime', String(now))
     await window.api.markNotificationsChecked(now)
     useUIStore.setState({ unseenNotificationsCount: 0 })
-  }, [])
+  }, [confirm, t])
 
   // ── Memoized partitioning ───────────────────────────────────────────────
   const { newNotifications, seenNotifications } = useMemo(() => {
@@ -584,6 +598,16 @@ export default function NotificationHistoryPanel(): JSX.Element {
           </>
         )}
       </div>
+      <ConfirmDialog
+        isOpen={confirmState.isOpen}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        variant={confirmState.variant}
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+      />
     </div>
   )
 }

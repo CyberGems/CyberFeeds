@@ -423,6 +423,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     deletedArticles: number
     purgedTrash: number
   } | null>(null)
+  const [cleanupError, setCleanupError] = useState<string | null>(null)
   const [runningAutoBackup, setRunningAutoBackup] = useState(false)
   const [actionFile, setActionFile] = useState<string | null>(null)
   const [appVersion, setAppVersion] = useState('')
@@ -3639,6 +3640,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                     disabled={isCleaning}
                     style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                     onClick={async () => {
+                      const confirmed = await confirm({
+                        title: t.settings.maintenance.runCleanBtn,
+                        message: t.settings.maintenance.cleanConfirmMsg,
+                        confirmText: t.settings.maintenance.runCleanBtn,
+                        cancelText: t.sidebar.cancel,
+                        variant: 'danger'
+                      })
+                      if (!confirmed) return
+                      setCleanupError(null)
                       setIsCleaning(true)
                       try {
                         const res = await window.api.cleanup(
@@ -3664,6 +3674,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                         }
                       } catch (err) {
                         console.error('Failed to cleanup database:', err)
+                        setCleanupError(t.settings.maintenance.cleanFailed)
                       } finally {
                         setIsCleaning(false)
                       }
@@ -3675,6 +3686,43 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                       : t.settings.maintenance.runCleanBtn}
                   </button>
                 </div>
+
+                {cleanupError && (
+                  <div
+                    role="alert"
+                    style={{
+                      marginTop: 14,
+                      padding: '10px 14px',
+                      borderRadius: 'var(--radius)',
+                      background: 'color-mix(in srgb, var(--red) 12%, transparent)',
+                      border: '1px solid color-mix(in srgb, var(--red) 35%, transparent)',
+                      color: 'var(--text-primary)',
+                      fontSize: 13,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10
+                    }}
+                  >
+                    <span>{cleanupError}</span>
+                    <button
+                      type="button"
+                      onClick={() => setCleanupError(null)}
+                      aria-label={t.common.close}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'var(--text-secondary)',
+                        cursor: 'pointer',
+                        padding: 4,
+                        display: 'inline-flex',
+                        alignItems: 'center'
+                      }}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
 
                 {cleanupStatus && (
                   <div

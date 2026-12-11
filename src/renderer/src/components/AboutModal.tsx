@@ -17,6 +17,7 @@ import { useUIStore } from '../store/ui.store'
 import { useSettingsStore } from '../store/settings.store'
 import { useTranslation } from '../hooks/useTranslation'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
+import { useModalFocus } from '../hooks/useModalFocus'
 import Tooltip from './Tooltip'
 
 import logoPng from '../../../../resources/icon.png'
@@ -71,6 +72,7 @@ export default function AboutModal({
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { t, language } = useTranslation()
   const { giveStar, starState, starLabel } = useGitHubStar(() => window.api.starRepository(), t)
+  const modalRef = useModalFocus<HTMLDivElement>()
 
   const appVersion = versions?.app || ''
 
@@ -164,10 +166,11 @@ export default function AboutModal({
   return (
     <div className="modal-overlay" {...overlayDismiss}>
       <div
+        ref={modalRef}
         className="modal about-modal"
         role="dialog"
         aria-modal="true"
-        aria-label={t.about.title}
+        aria-labelledby="about-modal-title"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: 440,
@@ -253,7 +256,8 @@ export default function AboutModal({
           <div style={{ margin: '0 auto 16px', display: 'flex', justifyContent: 'center' }}>
             <img
               src={logoPng}
-              alt="CyberFeeds"
+              alt=""
+              aria-hidden="true"
               style={{
                 width: 72,
                 height: 72,
@@ -263,6 +267,7 @@ export default function AboutModal({
           </div>
 
           <h1
+            id="about-modal-title"
             style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 4px' }}
           >
             Cyber<span style={{ color: 'var(--accent)' }}>Feeds</span>

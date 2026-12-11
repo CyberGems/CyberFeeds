@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Download, Power, X } from 'lucide-react'
 import { useTranslation } from '../hooks/useTranslation'
 import { useSettingsStore } from '../store/settings.store'
+import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
 import Tooltip from './Tooltip'
 
 interface CloseDialogProps {
@@ -13,6 +14,23 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
   const { t } = useTranslation()
   const { update } = useSettingsStore()
   const [remember, setRemember] = useState(false)
+  const overlayDismiss = useOverlayDismiss(onClose)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const previouslyFocused = useRef<HTMLElement | null>(null)
+
+  // Move focus into the dialog on open (onto the safe cancel action) and
+  // restore it on close, matching the other dialogs.
+  useEffect(() => {
+    if (!isOpen) return
+    previouslyFocused.current = document.activeElement as HTMLElement | null
+    closeButtonRef.current?.focus()
+    return () => {
+      const target = previouslyFocused.current
+      previouslyFocused.current = null
+      if (target && document.contains(target)) target.focus()
+    }
+  }, [isOpen])
 
   // Reset the checkbox each time the dialog opens. Adjusting state during render
   // is React's documented alternative to an effect here: the reset lands in the
@@ -47,6 +65,26 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
         return
       }
 
+      if (e.key === 'Tab') {
+        const container = containerRef.current
+        if (!container) return
+        const items = Array.from(
+          container.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea')
+        ).filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null)
+        if (items.length === 0) return
+        const first = items[0]
+        const last = items[items.length - 1]
+        const active = document.activeElement
+        if (e.shiftKey && (active === first || !container.contains(active))) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault()
+          first.focus()
+        }
+        return
+      }
+
       const activeTag = (document.activeElement as HTMLElement | null)?.tagName
 
       if (e.key === 'Enter') {
@@ -71,8 +109,9 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
   if (!isOpen) return null
 
   return (
-    <div className="close-dialog-overlay" onClick={onClose}>
+    <div className="close-dialog-overlay" data-dialog-open="true" {...overlayDismiss}>
       <div
+        ref={containerRef}
         className="close-dialog"
         role="dialog"
         aria-modal="true"
@@ -87,6 +126,7 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
             <button
               type="button"
               className="close-dialog-close"
+              ref={closeButtonRef}
               onClick={onClose}
               aria-label={t.closeDialog.cancel}
             >

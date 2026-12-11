@@ -3966,6 +3966,7 @@ input[type='radio'] {
   border-radius: var(--radius);
   width: 440px;
   max-width: 90vw;
+  max-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
   animation: fadeScale 0.18s ease;
@@ -3994,6 +3995,8 @@ input[type='radio'] {
 }
 .modal-body {
   padding: 16px;
+  overflow-y: auto;
+  min-height: 0;
 }
 .modal-footer {
   display: flex;

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { CheckCircle2, Info, AlertTriangle, XCircle, X } from 'lucide-react'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
 import Tooltip from './Tooltip'
@@ -25,6 +25,8 @@ export default function AlertDialog({
   const overlayDismiss = useOverlayDismiss(onClose)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
 
   // Capture the opener, then move focus in: React's autoFocus would run before
   // this and the opener would be lost. On close, focus goes back to it.
@@ -56,11 +58,35 @@ export default function AlertDialog({
       onClose()
     }
 
+    // Keep Tab cycling inside the dialog instead of leaking to the page
+    // behind the overlay.
+    const handleTab = (e: KeyboardEvent): void => {
+      if (e.key !== 'Tab') return
+      const container = containerRef.current
+      if (!container) return
+      const items = Array.from(
+        container.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea')
+      ).filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null)
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      if (e.shiftKey && (active === first || !container.contains(active))) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
     document.addEventListener('keydown', handleEscape)
     document.addEventListener('keydown', handleEnter)
+    document.addEventListener('keydown', handleTab)
     return () => {
       document.removeEventListener('keydown', handleEscape)
       document.removeEventListener('keydown', handleEnter)
+      document.removeEventListener('keydown', handleTab)
     }
   }, [isOpen, onClose])
 
@@ -93,12 +119,21 @@ export default function AlertDialog({
   }
 
   return (
-    <div className="confirm-dialog-overlay" {...overlayDismiss}>
-      <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
+    <div className="confirm-dialog-overlay" data-dialog-open="true" {...overlayDismiss}>
+      <div
+        ref={containerRef}
+        className="confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="confirm-dialog-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {getIcon()}
-            <h2 className="confirm-dialog-title">{title}</h2>
+            <h2 id={titleId} className="confirm-dialog-title">
+              {title}
+            </h2>
           </div>
           <Tooltip label={t.common.close} placement="left">
             <button className="confirm-dialog-close" onClick={onClose} aria-label={t.common.close}>
