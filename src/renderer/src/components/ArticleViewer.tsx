@@ -504,6 +504,8 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const [summary, setSummary] = useState('')
   const [hoveredLink, setHoveredLink] = useState<string | null>(null)
   const [linkCopied, setLinkCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
+  const [fullFetchFailed, setFullFetchFailed] = useState(false)
   const [isPlayingVideo, setIsPlayingVideo] = useState(false)
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -585,6 +587,8 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     }
     if (copiedTimer.current) clearTimeout(copiedTimer.current)
     setLinkCopied(false)
+    setCopyFailed(false)
+    setFullFetchFailed(false)
     setIsPlayingVideo(false)
     if (contentRef.current) contentRef.current.scrollTop = 0
     const found = articles.find((a) => a.id === selectedArticleId)
@@ -631,6 +635,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const fetchFullContent = useCallback(() => {
     if (!article) return
     setLoading(true)
+    setFullFetchFailed(false)
     setFullHtml(null)
 
     window.api
@@ -647,12 +652,16 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             setFullHtml(result.html)
           } else {
             console.log('Extracted content is too short, falling back to original')
+            setFullFetchFailed(true)
           }
+        } else {
+          setFullFetchFailed(true)
         }
       })
       .catch((err) => {
         setLoading(false)
         console.error('Failed to fetch full article content:', err)
+        setFullFetchFailed(true)
       })
   }, [article])
 
@@ -677,6 +686,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
 
     let active = true
     setLoading(true)
+    setFullFetchFailed(false)
     setFullHtml(null)
     pendingFullHtmlRef.current = null
 
@@ -718,6 +728,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
         if (!active) return
         setLoading(false)
         console.error('Failed to fetch full article content:', err)
+        setFullFetchFailed(true)
       })
 
     return () => {
@@ -1050,10 +1061,13 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     try {
       await navigator.clipboard.writeText(article.link)
       setLinkCopied(true)
+      setCopyFailed(false)
       if (copiedTimer.current) clearTimeout(copiedTimer.current)
       copiedTimer.current = setTimeout(() => setLinkCopied(false), 1800)
     } catch {
-      /* ignore clipboard errors */
+      setCopyFailed(true)
+      if (copiedTimer.current) clearTimeout(copiedTimer.current)
+      copiedTimer.current = setTimeout(() => setCopyFailed(false), 2500)
     }
   }, [article])
 
@@ -1253,6 +1267,9 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             </span>
           </button>
         </Tooltip>
+        <span className="sr-only" role="status">
+          {copyFailed ? t.articleViewer.copyFailed : ''}
+        </span>
         <div className="viewer-toolbar-sep" />
         <Tooltip label={t.articleViewer.decreaseFont} placement="bottom">
           <button
@@ -1731,7 +1748,28 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
               onLinkHover={setHoveredLink}
             />
             {!fullHtml && !loading && !isYt && !isReddit && (
-              <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
+              <div
+                style={{
+                  marginTop: 24,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 10
+                }}
+              >
+                {fullFetchFailed && (
+                  <p
+                    role="status"
+                    style={{
+                      margin: 0,
+                      fontSize: 12.5,
+                      color: 'var(--text-muted)',
+                      textAlign: 'center'
+                    }}
+                  >
+                    {t.articleViewer.fullFetchFailed}
+                  </p>
+                )}
                 <button
                   className="btn btn-ghost has-label"
                   onClick={fetchFullContent}

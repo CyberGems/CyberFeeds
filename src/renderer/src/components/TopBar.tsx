@@ -93,6 +93,23 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
   const [menuKeyboardIndex, setMenuKeyboardIndex] = useState<number | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const winControlsRef = useRef<HTMLDivElement>(null)
+
+  // Minimizing keeps the last hovered window button painted until the next
+  // pointermove inside the restored window. Mark controls inactive on blur
+  // (CSS suppresses their hover) and clear the mark on the next move.
+  useEffect(() => {
+    const controls = winControlsRef.current
+    if (!controls) return
+    const onBlur = (): void => controls.classList.add('is-inactive')
+    const onPointerMove = (): void => controls.classList.remove('is-inactive')
+    window.addEventListener('blur', onBlur)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    return () => {
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('pointermove', onPointerMove)
+    }
+  }, [])
 
   const totalFeeds = feeds.length
   const totalUnread = useMemo(
@@ -694,7 +711,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
 
       <div className="divider" style={{ width: 1, height: 18, margin: '0 4px' }} />
 
-      <div className="win-controls">
+      <div className="win-controls" ref={winControlsRef}>
         <Tooltip
           label={withShortcut(t.topBar.minimize, maximized ? undefined : 'Win+↓')}
           placement="bottom"
