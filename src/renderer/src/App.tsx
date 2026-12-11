@@ -9,6 +9,7 @@ import { useColumnResize } from './hooks/useColumnResize'
 import { useRowResize } from './hooks/useRowResize'
 import { useOverlayDismiss } from './hooks/useOverlayDismiss'
 import { useTranslation } from './hooks/useTranslation'
+import { useArticleKeyboardNav } from './hooks/useArticleKeyboardNav'
 import { htmlLang } from '@shared/languages'
 import TopBar from './components/TopBar'
 import Sidebar from './components/Sidebar'
@@ -687,111 +688,14 @@ export default function App(): JSX.Element {
     return () => query.removeEventListener('change', onChange)
   }, [])
 
-  // ArticleList owns ↑/↓/J/K/Enter/M in list layouts, but it unmounts in
-  // one-panel, where the shortcuts advertised by the welcome lounge and the
-  // onboarding wizard must still work. This mirrors that contract against
-  // the stores directly (no list to scroll here), minus Delete, whose
-  // confirm-and-advance flow stays with the list.
-  useEffect(() => {
-    if (layout !== 'one-panel') return
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return
-      const ui = useUIStore.getState()
-      if (ui.activePanel || ui.topbarMenuOpen) return
-      if (
-        document.querySelector(
-          '[data-dialog-open], [data-text-context-menu], .selection-flyout, .article-tabs-dropdown'
-        )
-      )
-        return
-
-      const list = useArticlesStore.getState().articles
-      const selectByIndex = (index: number): void => {
-        const next = list[index]
-        if (next) useUIStore.getState().selectArticle(next.id)
-      }
-
-      const target = e.target
-      const editable =
-        target instanceof HTMLElement &&
-        Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
-      if (editable) {
-        if (e.key === 'ArrowDown') {
-          ;(target as HTMLElement).blur()
-          selectByIndex(0)
-        }
-        return
-      }
-      if (list.length === 0) return
-
-      const keyLower = e.key.toLowerCase()
-      if (keyLower === 'm') {
-        if (e.repeat) return
-        const targetId = ui.selectedArticleId || list[0]?.id
-        const article = targetId ? list.find((a) => a.id === targetId) : undefined
-        if (!targetId || !article) return
-        e.preventDefault()
-        e.stopPropagation()
-        void useArticlesStore.getState().markRead(targetId, !article.read)
-        return
-      }
-
-      if (e.key === 'Enter') {
-        if (e.repeat) return
-        // A focused button or tab activates natively; do not swallow it.
-        if (
-          target instanceof Element &&
-          target.closest('button, a[href], [role="button"], [role="tab"]')
-        )
-          return
-        if (!ui.selectedArticleId) {
-          selectByIndex(0)
-          return
-        }
-        e.preventDefault()
-        e.stopPropagation()
-        const article = list.find((a) => a.id === ui.selectedArticleId)
-        if (article && !article.read && ui.selectedFeedId !== 'trash') {
-          void useArticlesStore.getState().markRead(article.id, true)
-        }
-        document
-          .querySelector<HTMLElement>('.viewer-content, .reader-pane, .article-viewer')
-          ?.focus?.()
-        return
-      }
-
-      const isNext = e.key === 'ArrowDown' || keyLower === 'j'
-      const isPrev = e.key === 'ArrowUp' || keyLower === 'k'
-      if (!isNext && !isPrev && e.key !== 'Home' && e.key !== 'End') return
-      // The tab strip owns its arrow/Home/End focus movement.
-      if (target instanceof Element && target.closest('[role="tablist"]')) return
-
-      e.preventDefault()
-      e.stopPropagation()
-      if (e.key === 'Home') {
-        selectByIndex(0)
-        return
-      }
-      if (e.key === 'End') {
-        selectByIndex(list.length - 1)
-        return
-      }
-      const idx = ui.selectedArticleId ? list.findIndex((a) => a.id === ui.selectedArticleId) : -1
-      if (idx < 0) {
-        selectByIndex(0)
-        return
-      }
-      const nextIdx = isNext ? idx + 1 : idx - 1
-      if (nextIdx < 0) return
-      if (nextIdx >= list.length) {
-        void useArticlesStore.getState().loadMore()
-        return
-      }
-      selectByIndex(nextIdx)
-    }
-    window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [layout])
+  // ArticleList unmounts in one-panel, so the shared article navigation
+  // keys run from here instead (see useArticleKeyboardNav). Delete stays
+  // list-only: its confirm-and-advance flow is not wired in one-panel.
+  useArticleKeyboardNav({
+    enabled: layout === 'one-panel',
+    isTrash: selectedFeedId === 'trash',
+    confirmOpen: false
+  })
 
   // Drag handlers (track active state for .active class on handle)
   const handleSidebarDrag = useCallback(
