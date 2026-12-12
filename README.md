@@ -122,6 +122,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **YouTube Channels**: Native channel, handle (@name), video URL, and playlist subscriptions with in-app or external browser playback and CDN thumbnails
 - **Reddit Integration**: Native subreddit and user feed support with RSS/API fallback, richer post image previews, and automatic filtering of removed posts
 - **OPML Import/Export**: Migrate your feeds with folder structure preserved
+- **Feed Search**: Filter the sidebar by feed title or URL; matching folders expand automatically, and a newly added feed is scrolled into view
 - **Welcome Wizard**: Guided first-run setup: pick language and theme with live preview, then add your first feeds from suggestions, a custom URL, or OPML
 - **Feed Preview**: Preview feed content before subscribing
 - **Feed Doctor**: Diagnostic scanner for connectivity and parsing issues

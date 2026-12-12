@@ -122,6 +122,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Canales de YouTube**: suscripciones nativas a canales, handles (@name), URL de vídeo y listas de reproducción, con reproducción en la app o en el navegador externo y miniaturas de CDN
 - **Integración de Reddit**: soporte nativo de subreddits y feeds de usuario con respaldo RSS/API, mejores vistas previas de imágenes y filtrado automático de publicaciones eliminadas
 - **Importación/exportación OPML**: migra tus feeds con la estructura de carpetas conservada
+- **Búsqueda de feeds**: filtra la barra lateral por título o URL del feed; las carpetas con coincidencias se expanden automáticamente y un feed recién añadido queda a la vista con desplazamiento automático
 - **Asistente de bienvenida**: configuración guiada de primera ejecución: elige idioma y tema con vista previa en vivo y añade tus primeras fuentes desde sugerencias, una URL propia u OPML
 - **Vista previa de feed**: previsualiza el contenido del feed antes de suscribirte
 - **Doctor de feeds**: escáner diagnóstico de problemas de conectividad y análisis
