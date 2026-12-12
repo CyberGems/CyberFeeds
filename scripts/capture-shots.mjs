@@ -85,46 +85,85 @@ async function capture(page, outDir, filename, meta, manifest) {
   console.log(`Captured ${filename} (${Math.round(stat.size / 1024)} KB)`)
 }
 
-const FEED_TITLES = [
-  'CyberGems News',
-  'Tech Daily',
-  'Design Weekly',
-  'Open Source Journal',
-  'Science Weekly',
-  'Photo Friday',
-  'Code Review',
-  'Game Corner',
-  'Indie Web',
-  'Hardware Lab',
-  'Security Brief',
-  'DevOps Notes'
-]
+// Seeded content is localized per capture language (SUITE-CAPTURES: sample
+// text must match the capture language, not just the chrome). Languages
+// without an entry fall back to English rather than mixing partial sets.
+const SEED_LOCALES = {
+  en: {
+    folders: ['Science & Arts', 'Design & Web', 'Technology'],
+    feeds: [
+      'CyberGems News',
+      'Science Weekly',
+      'Photo Friday',
+      'Game Corner',
+      'Design Weekly',
+      'Code Review',
+      'Indie Web',
+      'Tech Daily',
+      'Hardware Lab',
+      'Security Brief',
+      'DevOps Notes',
+      'Open Source Journal'
+    ],
+    note: 'note',
+    snippet: 'Snippet',
+    featured: 'CyberGems Studio visual diary',
+    featuredBody: '<p>Studio sample article.</p><p>Second paragraph.</p>'
+  },
+  es: {
+    folders: ['Ciencia y arte', 'Diseño y web', 'Tecnología'],
+    feeds: [
+      'Noticias CyberGems',
+      'Ciencia semanal',
+      'Foto del viernes',
+      'Rincón de juegos',
+      'Diseño semanal',
+      'Revista de código',
+      'Web independiente',
+      'Pulso tecnológico',
+      'Laboratorio de hardware',
+      'Resumen de seguridad',
+      'Notas DevOps',
+      'Revista de código abierto'
+    ],
+    note: 'nota',
+    snippet: 'Fragmento',
+    featured: 'Diario visual del estudio CyberGems',
+    featuredBody: '<p>Artículo de muestra del estudio.</p><p>Segundo párrafo.</p>'
+  }
+}
 
 /**
  * Fills the throwaway profile while the app is closed, following the
  * e2e-smoke pattern: the featured promise needs feeds with unread counts
  * and a hero image inside an article.
  */
-function seedProfile(dataDir, heroDataUrl) {
+function seedProfile(dataDir, heroDataUrl, lang, faviconDataUrls) {
+  const seed = SEED_LOCALES[lang] || SEED_LOCALES.en
   const db = new Database(path.join(dataDir, 'CyberFeeds.db'))
   const now = Date.now()
+  const insertFolder = db.prepare('INSERT INTO folders (id, name, sortOrder) VALUES (?, ?, ?)')
+  seed.folders.forEach((name, i) => {
+    insertFolder.run(`cf-folder-${i}`, name, i)
+  })
   const insertFeed = db.prepare(
-    'INSERT INTO feeds (id, title, url, link, folderId, errorCount, disabled) VALUES (?, ?, ?, ?, ?, 0, 0)'
+    'INSERT INTO feeds (id, title, url, link, folderId, icon, errorCount, disabled) VALUES (?, ?, ?, ?, ?, ?, 0, 0)'
   )
-  FEED_TITLES.forEach((title, i) => {
+  seed.feeds.forEach((title, i) => {
     insertFeed.run(
       `cf-feed-${i}`,
       title,
       `https://example.com/feed-${i}.xml`,
       'https://example.com',
-      ''
+      `cf-folder-${Math.min(seed.folders.length - 1, Math.floor(i / 4))}`,
+      faviconDataUrls?.[i] || null
     )
   })
   const insertArticle = db.prepare(
     'INSERT INTO articles (id, feedId, title, link, pubDate, content, snippet, guid, thumbnail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
   )
   let n = 0
-  FEED_TITLES.forEach((title, i) => {
+  seed.feeds.forEach((title, i) => {
     const count = i === 0 ? 3 : 2
     for (let k = 1; k <= count; k++) {
       n += 1
@@ -132,11 +171,11 @@ function seedProfile(dataDir, heroDataUrl) {
       insertArticle.run(
         `cf-article-${n}`,
         `cf-feed-${i}`,
-        featured ? 'CyberGems Studio visual diary' : `${title} note ${k}`,
+        featured ? seed.featured : `${title} ${seed.note} ${k}`,
         `https://example.com/a/${n}`,
         now - n * 60_000,
-        featured ? '<p>Studio sample article.</p><p>Second paragraph.</p>' : `<p>Body ${n}</p>`,
-        `Snippet ${n}`,
+        featured ? seed.featuredBody : `<p>Body ${n}</p>`,
+        `${seed.snippet} ${n}`,
         `cf-guid-${n}`,
         // The reader draws .reader-featured-image from the thumbnail column.
         featured ? heroDataUrl : null
@@ -223,6 +262,38 @@ async function captureLang(lang, opts, outDir, manifest) {
     // 2. Seed the library and relaunch: draw the hero image in-page, close
     // the app, write the feeds/articles, then reopen and open five reader
     // tabs with the featured article last so its tab is the active one.
+    const seed = SEED_LOCALES[lang] || SEED_LOCALES.en
+    // Distinct colorful letter favicons per feed, drawn on canvas like the
+    // hero (SUITE-CAPTURES asks for colorful vector favicons in the sidebar).
+    const faviconDataUrls = await page.evaluate((titles) => {
+      const palette = [
+        '#58a6ff',
+        '#3fb950',
+        '#d29922',
+        '#f0883e',
+        '#bc8cff',
+        '#39d353',
+        '#e3b341',
+        '#ff7b72',
+        '#79c0ff',
+        '#ffa657',
+        '#a5d6ff',
+        '#7ee787'
+      ]
+      return titles.map((title, i) => {
+        const c = document.createElement('canvas')
+        c.width = c.height = 64
+        const ctx = c.getContext('2d')
+        ctx.fillStyle = palette[i % palette.length]
+        ctx.fillRect(0, 0, 64, 64)
+        ctx.fillStyle = 'rgba(13, 17, 23, 0.9)'
+        ctx.font = 'bold 34px sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText((title.charAt(0) || '?').toUpperCase(), 32, 34)
+        return c.toDataURL('image/png')
+      })
+    }, seed.feeds)
     const heroDataUrl = await page.evaluate(() => {
       const canvas = document.createElement('canvas')
       canvas.width = 640
@@ -240,7 +311,7 @@ async function captureLang(lang, opts, outDir, manifest) {
     })
     await app.close()
     app = null
-    seedProfile(dataDir, heroDataUrl)
+    seedProfile(dataDir, heroDataUrl, lang, faviconDataUrls)
     app = await electron.launch({
       args: [path.resolve(import.meta.dirname, '..')],
       env
@@ -258,11 +329,22 @@ async function captureLang(lang, opts, outDir, manifest) {
       .waitFor({ state: 'visible', timeout: 10000 })
     const rows = page.locator('.article-item[data-article-id]')
     await rows.nth(0).waitFor({ state: 'visible', timeout: 10000 })
+
+    // 2b. Welcome lounge before any article is selected (README welcome shot).
+    await page.locator('.welcome-lounge').waitFor({ state: 'visible', timeout: 10000 })
+    await capture(
+      page,
+      outDir,
+      `welcome-${lang}-dark.png`,
+      { lang, theme: 'dark', view: 'welcome' },
+      manifest
+    )
+
     for (const index of [0, 1, 2, 3]) {
       await rows.nth(index).click()
       await page.waitForTimeout(150)
     }
-    await page.locator('.article-item', { hasText: 'visual diary' }).first().click()
+    await page.locator('.article-item', { hasText: seed.featured }).first().click()
     await page.waitForTimeout(450)
 
     // 3. Capture reader across requested themes + Settings -> Appearance on the first theme.
@@ -292,6 +374,26 @@ async function captureLang(lang, opts, outDir, manifest) {
         { lang, theme, view: 'reader' },
         manifest
       )
+
+      // Single-panel focus reader on the dark theme (README reader shot):
+      // cycle three-panel -> two-panel -> one-panel, capture, then cycle
+      // back through horizontal-split to three-panel for the next theme.
+      if (theme === 'dark') {
+        await page.keyboard.press('Control+l')
+        await page.keyboard.press('Control+l')
+        await page.waitForTimeout(450)
+        await page.locator('.article-item').first().waitFor({ state: 'hidden', timeout: 10000 })
+        await capture(
+          page,
+          outDir,
+          `reader-focus-${lang}-dark.png`,
+          { lang, theme, view: 'reader-focus' },
+          manifest
+        )
+        await page.keyboard.press('Control+l')
+        await page.keyboard.press('Control+l')
+        await page.waitForTimeout(450)
+      }
     }
   } finally {
     if (app) await app.close()
