@@ -366,7 +366,7 @@ export default function SelectionFlyout({
         position: 'fixed',
         top: coords.top,
         left: coords.left,
-        zIndex: 9999
+        zIndex: 'var(--z-floating)'
       }}
       onMouseDown={(e) => e.stopPropagation()}
       onWheel={handleWheel}

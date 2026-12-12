@@ -316,7 +316,7 @@ export default function Tooltip({
               position: 'fixed',
               left: pos ? pos.left : -9999,
               top: pos ? pos.top : -9999,
-              zIndex: 1000001,
+              zIndex: 'var(--z-tooltip)',
               pointerEvents: 'none',
               visibility: pos ? 'visible' : 'hidden',
               outline: 'none'

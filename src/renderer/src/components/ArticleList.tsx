@@ -1262,7 +1262,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                 minWidth: 220,
                 maxHeight: 280,
                 overflowY: 'auto',
-                zIndex: 1000
+                zIndex: 'var(--z-context)'
               }}
               onClick={(e) => e.stopPropagation()}
             >

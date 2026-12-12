@@ -66,6 +66,21 @@ a {
   --topbar-h: 44px;
   --radius: 6px;
   --radius-sm: 4px;
+  /* Layer scale for window-level surfaces (local stacking inside panels
+     keeps small literal values). Toasts sit above context menus, floating
+     surfaces below update/dialog layers, text menus above everything. */
+  --z-panel: 100;
+  --z-modal: 200;
+  --z-context: 1000;
+  --z-toast: 1100;
+  --z-floating: 9000;
+  --z-update: 9500;
+  --z-dialog: 10000;
+  --z-close-dialog: 20000;
+  --z-text-menu: 21000;
+  --z-tooltip: 30000;
+  /* Scrollbar thumb at >=3:1 against every surface of its face. */
+  --scrollbar-thumb: #6b7686;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
   font-size: 14px;
@@ -93,6 +108,7 @@ a {
   --orange: #953b0c;
   --red: #a72518;
   --star: #765101;
+  --scrollbar-thumb: #6e7787;
   --on-accent: #ffffff;
   --on-semantic: #ffffff;
   --tooltip-bg: #ffffff;
@@ -162,6 +178,7 @@ a {
   --orange: #d4d4d8;
   --red: #e4e4e7;
   --star: #f4f4f5;
+  --scrollbar-thumb: #74747e;
   --on-accent: #121214;
   --on-semantic: #121214;
   --tooltip-bg: #27272a;
@@ -337,7 +354,7 @@ body {
   border-left: 1px solid rgba(255, 255, 255, 0.06);
 }
 ::-webkit-scrollbar-thumb {
-  background-color: var(--bg-3);
+  background-color: var(--scrollbar-thumb);
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: padding-box;
@@ -757,7 +774,7 @@ body {
     0 10px 30px rgba(0, 0, 0, 0.5),
     0 1px 3px rgba(0, 0, 0, 0.3);
   padding: 5px;
-  z-index: 9999;
+  z-index: var(--z-floating);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2670,7 +2687,7 @@ mark.reader-search-match.reader-search-active {
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  z-index: 100;
+  z-index: var(--z-panel);
   display: flex;
   justify-content: flex-end;
   transition: background-color 0.12s ease;
@@ -4100,7 +4117,7 @@ input[type='radio'] {
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
-  z-index: 200;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4475,7 +4492,7 @@ input[type='radio'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10000;
+  z-index: var(--z-dialog);
   animation: fadeIn 0.15s ease;
 }
 
@@ -5068,7 +5085,7 @@ input[type='radio'] {
 /* ─── Context Menu ──────────────────────────────────────────────────────── */
 .ctx-menu {
   position: fixed;
-  z-index: 1000;
+  z-index: var(--z-context);
   min-width: 188px;
   max-height: calc(100vh - 16px);
   overflow-y: auto;
@@ -5122,7 +5139,7 @@ input[type='radio'] {
   color: var(--accent);
 }
 .text-context-menu {
-  z-index: 21000;
+  z-index: var(--z-text-menu);
   box-shadow: var(--shadow-md);
 }
 .text-context-menu .ctx-item {
@@ -5362,7 +5379,7 @@ input[type='radio'] {
     0 10px 30px rgba(0, 0, 0, 0.5),
     0 2px 8px rgba(0, 0, 0, 0.3);
   padding: 9px 11px;
-  z-index: 10000;
+  z-index: var(--z-dialog);
   animation: popoverIn 0.15s ease-out;
 }
 
@@ -5491,7 +5508,7 @@ input[type='radio'] {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 9999;
+  z-index: var(--z-update);
   width: 500px;
   max-width: calc(100% - 48px);
   max-height: calc(100% - 48px);
@@ -6244,7 +6261,7 @@ input[type='radio'] {
   box-shadow:
     var(--shadow-md),
     0 0 1px color-mix(in srgb, var(--text-primary) 10%, transparent);
-  z-index: 10000;
+  z-index: var(--z-floating);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -6439,7 +6456,7 @@ input[type='radio'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 20000;
+  z-index: var(--z-close-dialog);
   animation: fadeIn 0.12s ease;
 }
 
@@ -6773,7 +6790,7 @@ input[type='radio'] {
 .onboarding-overlay {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: var(--z-dialog);
   display: flex;
   flex-direction: column;
   background: var(--bg-0);
@@ -7346,7 +7363,7 @@ button.onboarding-aux:hover {
   position: fixed;
   right: 16px;
   bottom: 16px;
-  z-index: 1000;
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -7424,5 +7441,19 @@ button.onboarding-aux:hover {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Reduced motion: collapse every animation/transition to near-instant.
+   Spinner final frames still render a static arc, entrances land on their
+   end state, and the tab-title marquee stays gated to no-preference. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
