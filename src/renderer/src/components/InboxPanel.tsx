@@ -198,6 +198,7 @@ export default function InboxPanel(): JSX.Element {
                                 <>
                                   <span>·</span>
                                   <span
+                                    title={a.author}
                                     style={{
                                       maxWidth: 100,
                                       overflow: 'hidden',

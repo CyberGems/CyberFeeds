@@ -675,6 +675,27 @@ body {
   background: var(--red);
   color: var(--on-semantic);
 }
+/* While the window is inactive after a minimize/restore cycle, Chromium
+   can keep the last hover state alive until the next pointermove inside
+   the window. Suppress it so no button looks pressed on return. */
+.win-controls.is-inactive .win-btn:hover {
+  background: transparent;
+}
+.win-controls.is-inactive .win-btn.close:hover {
+  background: transparent;
+  color: var(--text-secondary);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 [data-theme='grayscale'] .win-btn.close:hover {
   color: var(--bg-1);
 }
@@ -4704,9 +4725,11 @@ input[type='radio'] {
 .notif-card:hover {
   border-color: var(--accent);
   /* At notification zoom the 1px right border can snap away (its physical
-     coverage depends on the fractional edge position); a 2px inset shadow
-     paints the hover outline inside the border box at any scale. */
-  box-shadow: inset 0 0 0 2px var(--accent);
+     coverage depends on the fractional edge position, and the scrollport
+     clips it when flush). An exterior 1px ring shadow spreads over
+     several physical pixels, so it stays fine but visible on every edge;
+     the scroll-area gutter leaves room for it. */
+  box-shadow: 0 0 0 1px var(--accent);
 }
 .notif-card:active {
   transform: scale(0.985);

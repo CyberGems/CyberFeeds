@@ -1061,6 +1061,11 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
             )
           )}
           <h2
+            onMouseEnter={(e) => {
+              const el = e.currentTarget
+              if (el.scrollWidth > el.clientWidth) el.title = title
+              else el.removeAttribute('title')
+            }}
             style={{
               marginLeft:
                 selectedFeedId === 'starred' ||
