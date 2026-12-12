@@ -1807,7 +1807,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             borderRight: '1px solid #444444',
             padding: '3px 10px',
             fontSize: '12px',
-            zIndex: 9999,
+            zIndex: 'var(--z-floating)',
             maxWidth: '80%',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
