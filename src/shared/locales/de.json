@@ -724,6 +724,7 @@
     "explanation": "Scannt alle Ihre Feeds auf Verbindungsprobleme, SSL-Fehler oder ungültige XML-Formate.",
     "scanning": "System wird gescannt...",
     "startBtn": "Diagnose starten",
+    "scanFailed": "Die Prüfung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "resultsTitle": "Ergebnisse",
     "issuesFound": "Probleme gefunden",
     "issueFound": "Problem gefunden",
