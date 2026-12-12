@@ -776,6 +776,7 @@
   "onboarding": {
     "previewBanner": "Anteprima: lingua e tema si applicano in tempo reale, ma non verrà aggiunto alcun feed.",
     "dotWelcome": "Benvenuto",
+    "stepOf": "Passaggio {current} di {total}",
     "dotFeeds": "Feed",
     "dotReady": "Pronto",
     "welcomeTitle": "Benvenuto in CyberFeeds",
@@ -946,8 +947,6 @@
     "allCaughtUpDesc": "Non ci sono articoli non letti nei tuoi feed.",
     "quickActions": "Scorciatoie da tastiera",
     "navigateArticles": "Naviga tra gli articoli",
-    "nextArticle": "Articolo successivo",
-    "previousArticle": "Articolo precedente",
     "openAndRead": "Apri e leggi",
     "markAsRead": "Segna come letto",
     "manageShortcuts": "Gestisci le scorciatoie da tastiera",

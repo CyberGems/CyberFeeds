@@ -776,6 +776,7 @@
   "onboarding": {
     "previewBanner": "Vista previa: el idioma y el tema se aplican en vivo, pero no se añadirán fuentes.",
     "dotWelcome": "Bienvenida",
+    "stepOf": "Paso {current} de {total}",
     "dotFeeds": "Fuentes",
     "dotReady": "Listo",
     "welcomeTitle": "Bienvenido a CyberFeeds",
@@ -946,8 +947,6 @@
     "allCaughtUpDesc": "No hay artículos sin leer en sus feeds.",
     "quickActions": "Atajos de teclado",
     "navigateArticles": "Navegar por artículos",
-    "nextArticle": "Artículo siguiente",
-    "previousArticle": "Artículo anterior",
     "openAndRead": "Abrir y leer",
     "markAsRead": "Marcar como leído",
     "manageShortcuts": "Administrar atajos de teclado",

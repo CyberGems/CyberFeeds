@@ -322,11 +322,16 @@ export function useArticleKeyboardNav({
       // Open / focus reading with Enter
       if (e.key === 'Enter') {
         if (e.repeat) return
-        // A focused real button, link or tab activates natively on Enter;
-        // swallowing it here (capture phase) would break every toolbar and
-        // dropdown button in the app. Article rows are plain divs, so their
-        // Enter path below is unaffected.
-        if (e.target instanceof Element && e.target.closest('button, a[href], [role="tab"]')) return
+        // A focused real button, link, tab or role=button control activates
+        // natively (or via its own handler) on Enter; swallowing it here
+        // (capture phase) would break every toolbar, dropdown, sidebar item
+        // and welcome card in the app. Article rows are role=option divs, so
+        // their Enter path below is unaffected.
+        if (
+          e.target instanceof Element &&
+          e.target.closest('button, a[href], [role="tab"], [role="button"]')
+        )
+          return
         const list = useArticlesStore.getState().articles
         if (list.length === 0) return
 

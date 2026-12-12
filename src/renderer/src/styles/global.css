@@ -2250,10 +2250,22 @@ mark.reader-search-match.reader-search-active {
   letter-spacing: -0.01em;
   cursor: pointer;
   border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .welcome-greeting-name:hover {
   color: var(--accent);
+}
+
+.welcome-greeting-name-edit {
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.welcome-greeting-name:hover .welcome-greeting-name-edit {
+  opacity: 1;
 }
 
 .welcome-greeting-name:focus-visible {
@@ -2379,12 +2391,15 @@ mark.reader-search-match.reader-search-active {
   box-shadow: var(--shadow-sm);
 }
 
-.welcome-card:hover {
+.welcome-card.is-actionable {
+  cursor: pointer;
+}
+.welcome-card.is-actionable:hover {
   border-color: var(--border);
   transform: translateY(-1.5px);
   box-shadow: var(--shadow-md);
 }
-.welcome-card:active {
+.welcome-card.is-actionable:active {
   transform: translateY(0) scale(0.99);
 }
 

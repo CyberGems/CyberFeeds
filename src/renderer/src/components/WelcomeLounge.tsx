@@ -8,6 +8,7 @@ import {
   Keyboard,
   Rss,
   ArrowRight,
+  Pencil,
   ZoomIn,
   ZoomOut
 } from 'lucide-react'
@@ -30,7 +31,7 @@ import logoPng from '../../../../resources/icon.png'
 const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
   const { t, locale, language } = useTranslation()
   const { settings, update } = useSettingsStore()
-  const { detectedUserName, openUserNameSettings, openSettingsTab } = useUIStore()
+  const { detectedUserName, openUserNameSettings, openSettingsTab, selectFeed } = useUIStore()
   const { unreadCounts, feeds } = useFeedsStore()
 
   const { timeOfDay, now } = useTimeOfDay()
@@ -77,8 +78,14 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
     [interfaceScale, update]
   )
 
+  const showGreeting = settings.showWelcomeGreeting !== false
+
   return (
-    <div className="welcome-lounge" role="region" aria-label={greeting}>
+    <div
+      className="welcome-lounge"
+      role="region"
+      aria-label={showGreeting ? greeting : t.welcome.emptyTitle}
+    >
       <div className="welcome-lounge-glow" aria-hidden="true" />
 
       <div className="welcome-lounge-content">
@@ -88,7 +95,7 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
         </div>
 
         {/* Header pill with greeting and time icon */}
-        {settings.showWelcomeGreeting !== false && (
+        {showGreeting && (
           <div className="welcome-greeting-badge">
             <span className={`welcome-time-icon ${timeOfDay}`}>
               <TimeIcon size={16} />
@@ -106,6 +113,7 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
                   aria-label={t.welcome.editName}
                 >
                   {effectiveName}
+                  <Pencil size={11} aria-hidden="true" className="welcome-greeting-name-edit" />
                 </button>
               </Tooltip>
             )}
@@ -120,7 +128,23 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
         {/* Dashboard pulse cards */}
         <div className="welcome-cards-grid">
           {/* Status / Feed pulse card */}
-          <div className="welcome-card welcome-card-pulse">
+          <div
+            className={`welcome-card welcome-card-pulse${totalUnread > 0 ? ' is-actionable' : ''}`}
+            {...(totalUnread > 0
+              ? {
+                  role: 'button',
+                  tabIndex: 0,
+                  'aria-label': `${t.sidebar.unreadArticles}: ${formattedUnreadTotal}`,
+                  onClick: () => selectFeed(null, { unreadOnly: true, readOnly: false }),
+                  onKeyDown: (e: React.KeyboardEvent) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      if (e.key === ' ') e.preventDefault()
+                      selectFeed(null, { unreadOnly: true, readOnly: false })
+                    }
+                  }
+                }
+              : {})}
+          >
             <div className="welcome-card-header">
               {totalUnread > 0 ? (
                 <div className="welcome-card-icon unread">
@@ -169,13 +193,9 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
               <div className="welcome-shortcuts-list">
                 <div className="welcome-shortcut-item">
                   <div className="welcome-key-group">
-                    <kbd className="welcome-kbd" aria-label={t.welcome.previousArticle}>
-                      ↑
-                    </kbd>
+                    <kbd className="welcome-kbd">↑</kbd>
                     <span className="welcome-kbd-sep">/</span>
-                    <kbd className="welcome-kbd" aria-label={t.welcome.nextArticle}>
-                      ↓
-                    </kbd>
+                    <kbd className="welcome-kbd">↓</kbd>
                     <span className="welcome-kbd-sep">·</span>
                     <kbd className="welcome-kbd">J</kbd>
                     <span className="welcome-kbd-sep">/</span>

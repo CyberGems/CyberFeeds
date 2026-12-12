@@ -186,7 +186,7 @@ export default function OnboardingWizard({
       className="onboarding-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label={t.onboarding.welcomeTitle}
+      aria-labelledby="onboarding-step-title"
     >
       <div className="onboarding-brand">
         <img src={logoPng} alt="" aria-hidden="true" />
@@ -196,6 +196,9 @@ export default function OnboardingWizard({
       {preview && <div className="onboarding-preview-banner">{t.onboarding.previewBanner}</div>}
 
       <div className="onboarding-body">
+        <span className="sr-only" role="status">
+          {t.onboarding.stepOf.replace('{current}', String(step)).replace('{total}', '3')}
+        </span>
         <div className="onboarding-dots" aria-hidden="true">
           {([1, 2, 3] as const).map((n) => (
             <div
@@ -219,17 +222,22 @@ export default function OnboardingWizard({
             <div className="onboarding-hero">
               <img src={logoPng} alt="" aria-hidden="true" />
             </div>
-            <h2>{t.onboarding.welcomeTitle}</h2>
+            <h2 id="onboarding-step-title">{t.onboarding.welcomeTitle}</h2>
             <p className="onboarding-sub">{t.onboarding.welcomeSub}</p>
             <div className="onboarding-fieldset">
               <div className="onboarding-legend">{t.onboarding.languageLegend}</div>
-              <div className="onboarding-langrow">
+              <div
+                className="onboarding-langrow"
+                role="radiogroup"
+                aria-label={t.onboarding.languageLegend}
+              >
                 {LANGUAGE_OPTIONS.map((option) => (
                   <button
                     key={option.value}
                     type="button"
+                    role="radio"
+                    aria-checked={settings.language === option.value}
                     className="onboarding-lang"
-                    aria-pressed={settings.language === option.value}
                     onClick={() => update({ language: option.value })}
                   >
                     <Languages size={15} aria-hidden="true" />
@@ -240,13 +248,18 @@ export default function OnboardingWizard({
             </div>
             <div className="onboarding-fieldset">
               <div className="onboarding-legend">{t.onboarding.themeLegend}</div>
-              <div className="onboarding-themegrid">
+              <div
+                className="onboarding-themegrid"
+                role="radiogroup"
+                aria-label={t.onboarding.themeLegend}
+              >
                 {THEME_IDS.map((id) => (
                   <button
                     key={id}
                     type="button"
+                    role="radio"
+                    aria-checked={settings.theme === id}
                     className="onboarding-theme"
-                    aria-pressed={settings.theme === id}
                     onClick={() => applyTheme(id)}
                   >
                     <span className={`onboarding-swatch onboarding-swatch-${id}`}>
@@ -268,13 +281,18 @@ export default function OnboardingWizard({
             </div>
             <div className="onboarding-fieldset">
               <div className="onboarding-legend">{t.onboarding.tintLegend}</div>
-              <div className="onboarding-tintgrid">
+              <div
+                className="onboarding-tintgrid"
+                role="radiogroup"
+                aria-label={t.onboarding.tintLegend}
+              >
                 {TINT_IDS.map((id) => (
                   <button
                     key={id}
                     type="button"
+                    role="radio"
+                    aria-checked={settings.tint === id}
                     className="onboarding-tint"
-                    aria-pressed={settings.tint === id}
                     onClick={() => selectTint(id)}
                   >
                     <span
@@ -299,7 +317,7 @@ export default function OnboardingWizard({
             <div className="onboarding-hero">
               <Plus size={30} aria-hidden="true" />
             </div>
-            <h2>{t.onboarding.feedsTitle}</h2>
+            <h2 id="onboarding-step-title">{t.onboarding.feedsTitle}</h2>
             <p className="onboarding-sub">{t.onboarding.feedsSub}</p>
             <div className="onboarding-fieldset">
               <div className="onboarding-urlrow">
@@ -353,7 +371,7 @@ export default function OnboardingWizard({
             <div className="onboarding-donebig">
               <CheckCircle2 size={54} aria-hidden="true" />
             </div>
-            <h2>{t.onboarding.readyTitle}</h2>
+            <h2 id="onboarding-step-title">{t.onboarding.readyTitle}</h2>
             <p className="onboarding-stat">
               {count === 0 ? (
                 t.onboarding.readyNone
@@ -417,8 +435,11 @@ export default function OnboardingWizard({
           className="onboarding-skip"
           onClick={() => void finish()}
           style={{ visibility: step === 3 ? 'hidden' : 'visible' }}
+          aria-hidden={step === 3 || undefined}
+          tabIndex={step === 3 ? -1 : 0}
         >
           {t.onboarding.skip}
+          <kbd className="modal-key">Esc</kbd>
         </button>
         <div className="onboarding-navbtns">
           {step > 1 && (
@@ -443,6 +464,7 @@ export default function OnboardingWizard({
               <ArrowRight size={15} aria-hidden="true" />
             )}
             {primaryLabel}
+            <kbd className="modal-key">Enter</kbd>
           </button>
         </div>
       </div>

@@ -776,6 +776,7 @@
   "onboarding": {
     "previewBanner": "Prévia: o idioma e o tema são aplicados na hora, mas nenhum feed será adicionado.",
     "dotWelcome": "Boas-vindas",
+    "stepOf": "Etapa {current} de {total}",
     "dotFeeds": "Feeds",
     "dotReady": "Pronto",
     "welcomeTitle": "Boas-vindas ao CyberFeeds",
@@ -946,8 +947,6 @@
     "allCaughtUpDesc": "Não há artigos não lidos nos seus feeds.",
     "quickActions": "Atalhos de teclado",
     "navigateArticles": "Navegar pelos artigos",
-    "nextArticle": "Próximo artigo",
-    "previousArticle": "Artigo anterior",
     "openAndRead": "Abrir e ler",
     "markAsRead": "Marcar como lido",
     "manageShortcuts": "Gerenciar atalhos de teclado",

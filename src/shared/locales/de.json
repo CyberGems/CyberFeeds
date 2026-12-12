@@ -764,6 +764,7 @@
   "onboarding": {
     "previewBanner": "Vorschau: Sprache und Design werden sofort angewendet, es werden jedoch keine Feeds hinzugefügt.",
     "dotWelcome": "Willkommen",
+    "stepOf": "Schritt {current} von {total}",
     "dotFeeds": "Feeds",
     "dotReady": "Fertig",
     "welcomeTitle": "Willkommen bei CyberFeeds",
@@ -928,8 +929,6 @@
     "allCaughtUpDesc": "In Ihren Feeds gibt es keine ungelesenen Artikel.",
     "quickActions": "Tastenkombinationen",
     "navigateArticles": "Artikel navigieren",
-    "nextArticle": "Nächster Artikel",
-    "previousArticle": "Vorheriger Artikel",
     "openAndRead": "Öffnen und lesen",
     "markAsRead": "Als gelesen markieren",
     "manageShortcuts": "Tastenkombinationen verwalten",
