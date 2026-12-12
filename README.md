@@ -82,15 +82,15 @@ _Free and open source (GPLv3): no ads, no tracking, no telemetry and no analytic
 <p align="center">
   <img src="./docs/screenshots/main-en.png" alt="CyberFeeds three-panel window with folders, sources, article list and open reader" />
 </p>
-<p align="center"><em>Three-panel dark view showing folders and sources on the left, articles with video cards in the center, and a full article open in the reader.</em></p>
+<p align="center"><em>Three-panel dark view showing folder groups and the feed search on the left, the article list in the center, and a full article open in the reader.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/welcome-en.png" alt="CyberFeeds three-panel window with hero-image article cards, collapsed folders and Reading Space welcome overview" />
+  <img src="./docs/screenshots/welcome-en.png" alt="CyberFeeds three-panel window with hero-image article card, folder groups and Reading Space welcome overview" />
 </p>
-<p align="center"><em>Card-driven feed list with hero article previews alongside the Reading Space overview showing pending counts and keyboard shortcuts.</em></p>
+<p align="center"><em>Article list with a hero preview alongside the Reading Space overview showing pending counts and keyboard shortcuts.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/reader-en.png" alt="CyberFeeds distraction-free single-panel Focus Reader view with toolbar, clean article typography, and full-article fetch button" />
+  <img src="./docs/screenshots/reader-en.png" alt="CyberFeeds distraction-free single-panel Focus Reader view with toolbar and clean article typography" />
 </p>
 <p align="center"><em>Distraction-free single-panel Focus Reader hiding the sidebar and article list for focused reading.</em></p>
 
