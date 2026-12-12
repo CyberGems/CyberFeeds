@@ -357,10 +357,18 @@ async function captureLang(lang, opts, outDir, manifest) {
         allVisibleMatch: visible.every((el) =>
           (el.textContent || '').toLowerCase().includes(term.toLowerCase())
         ),
-        smartHidden: !smart.some((el) => (el.textContent || '').includes('All Articles') || (el.textContent || '').includes('artículos'))
+        smartHidden: !smart.some(
+          (el) =>
+            (el.textContent || '').includes('All Articles') ||
+            (el.textContent || '').includes('artículos')
+        )
       }
     }, seed.searchTerm)
-    if (!(searchState.visibleCount >= 1 && searchState.visibleCount < seed.feeds.length && searchState.allVisibleMatch)) {
+    if (!(
+      searchState.visibleCount >= 1 &&
+      searchState.visibleCount < seed.feeds.length &&
+      searchState.allVisibleMatch
+    )) {
       throw new Error(
         `Feed search scene failed for ${lang}: ${JSON.stringify(searchState)} (term ${seed.searchTerm})`
       )
