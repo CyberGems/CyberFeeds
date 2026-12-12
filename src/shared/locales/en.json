@@ -764,6 +764,7 @@
   "onboarding": {
     "previewBanner": "Preview: language and theme apply live, but no feeds will be added.",
     "dotWelcome": "Welcome",
+    "stepOf": "Step {current} of {total}",
     "dotFeeds": "Feeds",
     "dotReady": "Ready",
     "welcomeTitle": "Welcome to CyberFeeds",
@@ -928,8 +929,6 @@
     "allCaughtUpDesc": "There are no unread articles in your feeds.",
     "quickActions": "Keyboard shortcuts",
     "navigateArticles": "Navigate articles",
-    "nextArticle": "Next article",
-    "previousArticle": "Previous article",
     "openAndRead": "Open and read",
     "markAsRead": "Mark as read",
     "manageShortcuts": "Manage keyboard shortcuts",

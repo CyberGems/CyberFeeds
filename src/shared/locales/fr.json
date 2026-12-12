@@ -776,6 +776,7 @@
   "onboarding": {
     "previewBanner": "Aperçu : la langue et le thème s'appliquent en direct, mais aucun flux ne sera ajouté.",
     "dotWelcome": "Bienvenue",
+    "stepOf": "Étape {current} sur {total}",
     "dotFeeds": "Flux",
     "dotReady": "Prêt",
     "welcomeTitle": "Bienvenue dans CyberFeeds",
@@ -946,8 +947,6 @@
     "allCaughtUpDesc": "Aucun article non lu dans vos flux.",
     "quickActions": "Raccourcis clavier",
     "navigateArticles": "Naviguer dans les articles",
-    "nextArticle": "Article suivant",
-    "previousArticle": "Article précédent",
     "openAndRead": "Ouvrir et lire",
     "markAsRead": "Marquer comme lu",
     "manageShortcuts": "Gérer les raccourcis clavier",
