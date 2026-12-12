@@ -107,6 +107,7 @@ const SEED_LOCALES = {
     ],
     note: 'note',
     snippet: 'Snippet',
+    searchTerm: 'weekly',
     featured: 'CyberGems Studio visual diary',
     featuredBody: '<p>Studio sample article.</p><p>Second paragraph.</p>'
   },
@@ -128,6 +129,7 @@ const SEED_LOCALES = {
     ],
     note: 'nota',
     snippet: 'Fragmento',
+    searchTerm: 'semanal',
     featured: 'Diario visual del estudio CyberGems',
     featuredBody: '<p>Artículo de muestra del estudio.</p><p>Segundo párrafo.</p>'
   }
@@ -339,6 +341,39 @@ async function captureLang(lang, opts, outDir, manifest) {
       { lang, theme: 'dark', view: 'welcome' },
       manifest
     )
+
+    // 2c. Sidebar feed search in action (wiki illustration): typing filters
+    // feeds by title/URL and expands matching folders. Assert both sides of
+    // the filter before saving pixels.
+    await page.locator('.sidebar-search-input').fill(seed.searchTerm)
+    await page.waitForTimeout(450)
+    const searchState = await page.evaluate((term) => {
+      const rows = Array.from(document.querySelectorAll('[data-feed-id]'))
+      const visible = rows.filter((el) => el.getBoundingClientRect().width > 0)
+      const smart = Array.from(document.querySelectorAll('.sidebar-item'))
+      return {
+        visibleCount: visible.length,
+        totalCount: rows.length,
+        allVisibleMatch: visible.every((el) =>
+          (el.textContent || '').toLowerCase().includes(term.toLowerCase())
+        ),
+        smartHidden: !smart.some((el) => (el.textContent || '').includes('All Articles') || (el.textContent || '').includes('artículos'))
+      }
+    }, seed.searchTerm)
+    if (!(searchState.visibleCount >= 1 && searchState.visibleCount < seed.feeds.length && searchState.allVisibleMatch)) {
+      throw new Error(
+        `Feed search scene failed for ${lang}: ${JSON.stringify(searchState)} (term ${seed.searchTerm})`
+      )
+    }
+    await capture(
+      page,
+      outDir,
+      `feed-search-${lang}-dark.png`,
+      { lang, theme: 'dark', view: 'feed-search' },
+      manifest
+    )
+    await page.locator('.sidebar-search-clear').click()
+    await page.waitForTimeout(300)
 
     for (const index of [0, 1, 2, 3]) {
       await rows.nth(index).click()
