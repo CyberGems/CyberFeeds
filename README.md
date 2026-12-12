@@ -69,7 +69,7 @@
 
 Keeping up with the sites you actually care about usually means a dozen open tabs and a different app for every platform. CyberFeeds pulls RSS and Atom feeds, YouTube channels and playlists, and Reddit communities into one desktop library: full articles instead of truncated summaries, instant search across thousands of posts, folders, stars and read states to keep things organized, and notifications you can tune by keyword, timing and monitor. Fetching runs in worker threads over a local SQLite database, so the window stays responsive and your library stays on your PC — no account, no cloud — while automatic backups can land in any folder or drive you choose. Built with **Electron + React + TypeScript**.
 
-_Free and open source (GPLv3): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it._
+_Free and open source (GPL-3.0-only): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it._
 
 - **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberFeeds does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.
 
