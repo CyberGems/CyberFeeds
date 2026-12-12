@@ -798,7 +798,10 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
           className="ctx-menu"
           ref={ctxMenuRef}
           role="menu"
-          style={{ left: ctxMenu.x, top: ctxMenu.y }}
+          style={{
+            left: Math.max(8, Math.min(ctxMenu.x, window.innerWidth - 228)),
+            top: Math.max(8, Math.min(ctxMenu.y, window.innerHeight - 260))
+          }}
           onClick={(e) => e.stopPropagation()}
         >
           <div

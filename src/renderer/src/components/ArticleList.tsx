@@ -1892,7 +1892,10 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
               className="ctx-menu"
               ref={ctxMenuRef}
               role="menu"
-              style={{ left: ctx.x, top: Math.min(ctx.y, window.innerHeight - 220) }}
+              style={{
+                left: Math.max(8, Math.min(ctx.x, window.innerWidth - 228)),
+                top: Math.max(8, Math.min(ctx.y, window.innerHeight - 260))
+              }}
               onClick={(e) => e.stopPropagation()}
             >
               {article && isTrash && (

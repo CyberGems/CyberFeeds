@@ -3,6 +3,7 @@ import { X, Inbox, Star, Check } from 'lucide-react'
 import { useUIStore } from '../store/ui.store'
 import { useTabsStore } from '../store/tabs.store'
 import { useArticlesStore } from '../store/articles.store'
+import { useToastsStore } from '../store/toasts.store'
 import type { Article } from '../types'
 import { useTranslation } from '../hooks/useTranslation'
 import { useModalFocus } from '../hooks/useModalFocus'
@@ -55,17 +56,32 @@ export default function InboxPanel(): JSX.Element {
   const handleStar = useCallback(
     async (id: string, starred: boolean): Promise<void> => {
       setArticles((prev) => prev.map((a) => (a.id === id ? { ...a, starred: starred ? 1 : 0 } : a)))
-      await starArticle(id, starred)
+      try {
+        await starArticle(id, starred)
+      } catch (err) {
+        // Roll the optimistic update back instead of leaving a false state.
+        setArticles((prev) =>
+          prev.map((a) => (a.id === id ? { ...a, starred: starred ? 0 : 1 } : a))
+        )
+        console.error('Failed to update starred state:', err)
+        useToastsStore.getState().show({ title: t.common.updateFailed, variant: 'error' })
+      }
     },
-    [starArticle]
+    [starArticle, t]
   )
 
   const handleMarkRead = useCallback(
     async (id: string, read: boolean): Promise<void> => {
       setArticles((prev) => prev.map((a) => (a.id === id ? { ...a, read: read ? 1 : 0 } : a)))
-      await markRead(id, read)
+      try {
+        await markRead(id, read)
+      } catch (err) {
+        setArticles((prev) => prev.map((a) => (a.id === id ? { ...a, read: read ? 0 : 1 } : a)))
+        console.error('Failed to update read state:', err)
+        useToastsStore.getState().show({ title: t.common.updateFailed, variant: 'error' })
+      }
     },
-    [markRead]
+    [markRead, t]
   )
 
   // Shared by the row click (mouse) and the title button (keyboard): Ctrl or
