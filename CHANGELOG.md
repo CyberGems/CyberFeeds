@@ -2,6 +2,34 @@
 
 All notable changes to CyberFeeds are documented here.
 
+## [1.35.0] - 2026-12-11
+
+### 🇺🇸 English
+
+- Search feeds in the sidebar by title or URL; matching folders expand automatically, and a newly added feed is scrolled into view, expanding its folder if it was collapsed.
+- Work the whole interface from the keyboard: article navigation (arrows, J/K, Enter, M) in every layout including one-panel, tab reordering with Shift+arrows, settings categories with arrows, navigable context menus, visible focus rings, and tooltips that also appear for keyboard focus.
+- Confirmation dialogs start on the safe button, trap focus, and return it to the opener; Escape closes only the topmost layer. Clearing notification history, manual cleanup and shortcut resets confirm first, and failures are reported inline instead of silently.
+- Settings fields are properly labelled, and invalid numbers, duplicate filter keywords and save failures show an inline error instead of being discarded or stored raw.
+- Notification popups scale proportionally (80% to 130%) with a configurable width and a 10-second default duration; their hover outline stays visible at any size.
+- When full-article extraction fails, the reader now says so and offers a retry instead of quietly keeping the summary; failed link copies are announced too.
+- Fix YouTube and RSS feed adding, scope article uniqueness per feed with a database migration, and stop extractor requests from hanging when a worker fails.
+- Update notices show every release highlight, and the tray pin tip anchors to the display that holds the tray and stays above the taskbar.
+- Raise muted and semantic colors to readable levels in every theme and tint, tokenize layer ordering and scrollbar contrast, and honor reduced-motion preferences globally.
+- Harden settings and backup payload validation so invalid files are rejected before they can break your library.
+
+### 🇪🇸 Español
+
+- Busca feeds en la barra lateral por título o URL; las carpetas con coincidencias se despliegan automáticamente y un feed recién añadido queda a la vista con desplazamiento automático, desplegando su carpeta si estaba colapsada.
+- Usa todo el interfaz solo con el teclado: navegación de artículos (flechas, J/K, Enter, M) en todos los diseños incluido el de un panel, reordenación de pestañas con Shift+flechas, categorías de configuración con flechas, menús contextuales navegables, anillos de foco visibles y tooltips que también aparecen con el foco de teclado.
+- Los diálogos de confirmación empiezan en el botón seguro, atrapan el foco y lo devuelven a quien los abrió; Escape cierra solo la capa superior. Limpiar el historial de notificaciones, ejecutar la limpieza manual y restablecer atajos confirman antes, y los fallos se informan en línea en lugar de callarse.
+- Los campos de configuración tienen etiquetas asociadas, y los números inválidos, las palabras clave duplicadas y los fallos al guardar muestran un error en línea en lugar de descartarse o guardarse sin más.
+- Las notificaciones emergentes se escalan proporcionalmente (80 % a 130 %) con ancho configurable y 10 segundos de duración por defecto; su delineado al pasar el cursor sigue visible a cualquier tamaño.
+- Cuando la extracción del artículo completo falla, el lector ahora lo dice y ofrece reintentar en lugar de conservar el resumen en silencio; los fallos al copiar enlaces también se anuncian.
+- Corrige el alta de feeds de YouTube y RSS, delimita la unicidad de artículos por feed con una migración de base de datos y evita que las solicitudes del extractor queden colgadas cuando un trabajador falla.
+- Los avisos de actualización muestran todas las novedades de la versión, y el consejo de la bandeja se ancla a la pantalla que contiene la bandeja y se mantiene sobre la barra de tareas.
+- Eleva los colores atenuados y semánticos a niveles legibles en todos los temas y tintes, ordena las capas y el contraste de las barras de desplazamiento con tokens y respeta las preferencias de movimiento reducido en toda la interfaz.
+- Refuerza la validación de los archivos de configuración y de copias para que los archivos inválidos se rechacen antes de poder romper tu biblioteca.
+
 ## [1.34.0] - 2026-12-06
 
 ### 🇺🇸 English
