@@ -736,6 +736,7 @@
     "explanation": "Verifique todos os seus feeds para detectar problemas de conectividade, erros de SSL ou formatos XML inválidos.",
     "scanning": "Verificando o sistema...",
     "startBtn": "Iniciar diagnóstico",
+    "scanFailed": "A verificação falhou. Tente novamente.",
     "resultsTitle": "Resultados",
     "issuesFound": "Problemas encontrados",
     "issueFound": "Problema encontrado",

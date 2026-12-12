@@ -736,6 +736,7 @@
     "explanation": "Analysez tous vos flux pour détecter les problèmes de connexion, les erreurs SSL ou les formats XML invalides.",
     "scanning": "Analyse du système...",
     "startBtn": "Lancer le diagnostic",
+    "scanFailed": "L'analyse a échoué. Veuillez réessayer.",
     "resultsTitle": "Résultats",
     "issuesFound": "Problèmes détectés",
     "issueFound": "Problème détecté",

@@ -40,20 +40,24 @@ export default function DoctorPanel(): JSX.Element {
     return localStorage.getItem('doctor_last_scan')
   })
   const [scanning, setScanning] = useState(false)
+  const [scanError, setScanError] = useState(false)
 
   const runScan = async (): Promise<void> => {
     setScanning(true)
-    const res = await window.api.scanFeeds()
-    const now = new Date().toLocaleString()
-    setResults(res)
-    setLastScan(now)
-    localStorage.setItem('doctor_results', JSON.stringify(res))
-    localStorage.setItem('doctor_last_scan', now)
-    scanningRefWorkaround(false)
-  }
-
-  const scanningRefWorkaround = (val: boolean): void => {
-    setScanning(val)
+    setScanError(false)
+    try {
+      const res = await window.api.scanFeeds()
+      const now = new Date().toLocaleString()
+      setResults(res)
+      setLastScan(now)
+      localStorage.setItem('doctor_results', JSON.stringify(res))
+      localStorage.setItem('doctor_last_scan', now)
+    } catch (err) {
+      console.error('Feed scan failed:', err)
+      setScanError(true)
+    } finally {
+      setScanning(false)
+    }
   }
 
   const handleDelete = async (id: string): Promise<void> => {
@@ -135,6 +139,11 @@ export default function DoctorPanel(): JSX.Element {
               <RefreshCw size={14} className={scanning ? 'spin-icon' : ''} />
               {scanning ? t.doctor.scanning : t.doctor.startBtn}
             </button>
+            {scanError && (
+              <p className="settings-field-error" role="alert" style={{ marginTop: 8 }}>
+                {t.doctor.scanFailed}
+              </p>
+            )}
           </div>
 
           {results.length > 0 && (

@@ -724,6 +724,7 @@
     "explanation": "Scan all your feeds to detect connectivity issues, SSL errors, or invalid XML formats.",
     "scanning": "Scanning System...",
     "startBtn": "Start Diagnostic",
+    "scanFailed": "The scan failed. Please try again.",
     "resultsTitle": "Results",
     "issuesFound": "Issues Found",
     "issueFound": "Issue Found",

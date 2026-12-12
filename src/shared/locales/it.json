@@ -736,6 +736,7 @@
     "explanation": "Analizza tutti i feed per rilevare problemi di connessione, errori SSL o formati XML non validi.",
     "scanning": "Analisi del sistema...",
     "startBtn": "Avvia diagnostica",
+    "scanFailed": "La scansione non è riuscita. Riprova.",
     "resultsTitle": "Risultati",
     "issuesFound": "Problemi trovati",
     "issueFound": "Problema trovato",
