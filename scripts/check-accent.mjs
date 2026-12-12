@@ -183,9 +183,9 @@ for (const [file, token] of [
   )
 }
 
-// The settings panel renders one swatch per tint from the same list, and the
-// row is disabled on the gray face, which drops the hue on purpose.
-const panel = read('src/renderer/src/components/SettingsPanel.tsx')
+// The appearance settings tab renders one swatch per tint from the same list,
+// and the row is disabled on the gray face, which drops the hue on purpose.
+const panel = read('src/renderer/src/components/settings/AppearanceSettingsTab.tsx')
 assert.match(panel, /TINTS\.map/, 'the settings panel does not render the tint list')
 assert.match(
   panel,
