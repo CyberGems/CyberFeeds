@@ -746,3 +746,13 @@ test('release templates keep the markers the workflow replaces', () => {
     assert.equal(rendered.includes('{{'), false, `${name} renders with a marker left behind`)
   }
 })
+
+test('replacement reasons reject every ASCII control character', () => {
+  for (const code of [...Array(32).keys(), 127]) {
+    const { state, run } = fixture([queuedPull()])
+    assert.throws(() =>
+      run({ replacement: { ...replacement, reason: `Reason${String.fromCharCode(code)}text` } })
+    )
+    assert.deepEqual(writes(state), [])
+  }
+})

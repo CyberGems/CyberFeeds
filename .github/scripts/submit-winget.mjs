@@ -182,7 +182,9 @@ function validateReplacement(replacement) {
     typeof replacement.reason !== 'string' ||
     !replacement.reason.trim() ||
     replacement.reason.length > 1000 ||
-    /[\r\n\x00-\x1f\x7f]/.test(replacement.reason) ||
+    Array.from(replacement.reason).some(
+      (character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127
+    ) ||
     replacement.reason.includes('<!--')
   ) {
     throw new Error(
