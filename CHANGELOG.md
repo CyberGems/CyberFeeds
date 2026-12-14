@@ -2,6 +2,16 @@
 
 All notable changes to CyberFeeds are documented here.
 
+## [1.35.1] - 2026-12-13
+
+### 🇺🇸 English
+
+- Maintenance release with no user-facing changes. It refreshes the release pipeline and the license wording in the documentation; your library, folders and settings stay unchanged.
+
+### 🇪🇸 Español
+
+- Versión de mantenimiento sin cambios visibles para el usuario. Renueva el proceso de publicación y la mención de la licencia en la documentación; tu biblioteca, carpetas y ajustes se mantienen igual.
+
 ## [1.35.0] - 2026-12-11
 
 ### 🇺🇸 English
