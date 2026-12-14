@@ -50,6 +50,21 @@ jobs:
           }
           Write-Host "Tag and package.json agree on $version."
 
+      # A tag created on a release-branch commit that was re-created (amended)
+      # before the merge stays outside main. `git describe` then falls back to
+      # the previous tag, and every backlog or notes tool counts an already
+      # published release again. Tag the merged commit on main.
+      - name: Verify tag is on the default branch
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          git fetch origin main --quiet
+          git merge-base --is-ancestor "${{ github.ref_name }}" origin/main
+          if ($LASTEXITCODE -ne 0) {
+            throw "Tag ${{ github.ref_name }} is not an ancestor of origin/main. Tag the merged commit on main, not a release-branch commit."
+          }
+          Write-Host "Tag ${{ github.ref_name }} is on origin/main."
+
       # A tag must never publish code that does not pass the checks.
       - name: Verify code before packaging
         run: npm run lint && npm run typecheck && npm run check:inline && npm test
