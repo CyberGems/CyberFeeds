@@ -343,9 +343,10 @@
         "violet": "Violeta",
         "blue": "Azul",
         "red": "Rojo",
-        "mint": "Menta"
+        "mint": "Menta",
+        "silver": "Plata"
       },
-      "tintHint": "Cambia el color de acento en los temas oscuro y claro. El gris conserva su paleta neutra.",
+      "tintHint": "Cambia el color de acento en todos los temas. Elige Plata para un gris monocromático.",
       "layout": "Diseño",
       "layouts": {
         "threePanel": "Tres paneles",

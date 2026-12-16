@@ -69,7 +69,6 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
               aria-label={t.settings.general.tints[tint.id]}
               className={`tint-option${local.tint === tint.id ? ' is-active' : ''}`}
               data-tint={tint.id}
-              disabled={local.theme === 'grayscale'}
               onClick={() => {
                 applyTint(document.documentElement, tint.id, local.theme)
                 update({ tint: tint.id as TintId })

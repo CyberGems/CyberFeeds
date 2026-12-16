@@ -12,13 +12,14 @@
   // this file runs before any module loads, so it cannot import.
   var tints = {
     cyan: { dark: '#22d3ee', light: '#096178' },
-    pink: { dark: '#ff6a9f', light: '#b2003f' },
+    pink: { dark: '#ff86b1', light: '#b2003f' },
     green: { dark: '#a8ff3e', light: '#376300' },
     orange: { dark: '#ffae00', light: '#785200' },
-    violet: { dark: '#c47eff', light: '#7d00e5' },
-    blue: { dark: '#679dff', light: '#004cd6' },
-    red: { dark: '#ff6e7c', light: '#b50011' },
-    mint: { dark: '#45e0c0', light: '#116553' }
+    violet: { dark: '#d096ff', light: '#7d00e5' },
+    blue: { dark: '#7db0ff', light: '#004cd6' },
+    red: { dark: '#ff8a96', light: '#b50011' },
+    mint: { dark: '#45e0c0', light: '#116553' },
+    silver: { dark: '#d4d4d8', light: '#4b5563' }
   }
   var theme = 'dark'
   var tintId = 'cyan'
@@ -38,11 +39,8 @@
   document.documentElement.setAttribute('data-theme', theme)
   document.documentElement.style.backgroundColor = bg
   document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark'
-  // The gray face drops the hue on purpose; its grey accent lives in the CSS.
-  if (theme !== 'grayscale') {
-    document.documentElement.style.setProperty(
-      '--accent',
-      theme === 'light' ? tints[tintId].light : tints[tintId].dark
-    )
-  }
+  document.documentElement.style.setProperty(
+    '--accent',
+    theme === 'light' ? tints[tintId].light : tints[tintId].dark
+  )
 })()

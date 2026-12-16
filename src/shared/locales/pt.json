@@ -343,9 +343,10 @@
         "violet": "Violeta",
         "blue": "Azul",
         "red": "Vermelho",
-        "mint": "Menta"
+        "mint": "Menta",
+        "silver": "Prata"
       },
-      "tintHint": "Muda a cor de destaque nos temas escuro e claro. O cinza mantém a sua paleta neutra.",
+      "tintHint": "Muda a cor de destaque em todos os temas. Escolha Prata para um cinza monocromático.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Três painéis",

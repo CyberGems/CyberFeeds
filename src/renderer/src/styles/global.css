@@ -44,6 +44,7 @@ a {
   --accent: #22d3ee;
   --accent-hover: #67e3f5;
   --accent-subtle: rgba(34, 211, 238, 0.12);
+  --brand-accent: #22d3ee;
   --green: #3fb950;
   --green-subtle: rgba(63, 185, 80, 0.12);
   --orange: #d29922;
@@ -105,6 +106,7 @@ a {
   --accent-hover: #075668;
   --accent-subtle: rgba(9, 97, 120, 0.12);
   --accent-glow: rgba(9, 97, 120, 0.25);
+  --brand-accent: #096178;
   --green: #0d6535;
   --green-subtle: rgba(13, 101, 53, 0.12);
   --orange: #953b0c;
@@ -124,7 +126,7 @@ a {
 }
 
 [data-theme='light'] .brand-feeds {
-  color: var(--accent);
+  color: var(--brand-accent);
 }
 
 [data-theme='light'] .btn-primary,
@@ -241,8 +243,8 @@ a {
 
 [data-theme='grayscale'] .toggle-track.on,
 [data-theme='grayscale'] .custom-switch.active {
-  background: #71717a;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
 }
 
 [data-theme='grayscale'] .toggle-track,
@@ -272,8 +274,8 @@ a {
 
 [data-theme='grayscale'] .settings-nav-btn.active {
   color: var(--text-primary) !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: var(--accent-subtle) !important;
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent) !important;
 }
 
 [data-theme='grayscale'] .settings-nav-ico {
@@ -290,9 +292,9 @@ a {
 }
 
 [data-theme='grayscale'] .settings-nav-btn.active .settings-nav-ico {
-  background: #3f3f46 !important;
-  color: #f4f4f5 !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent) !important;
   box-shadow: none !important;
 }
 
@@ -696,11 +698,11 @@ body {
   transform: scale(0.97);
 }
 .brand-feeds {
-  color: var(--accent);
+  color: var(--brand-accent);
   font-weight: 700;
 }
 .topbar-brand svg {
-  color: var(--accent);
+  color: var(--brand-accent);
 }
 .win-controls {
   display: flex;
@@ -3737,9 +3739,7 @@ mark.reader-search-match.reader-search-active {
 .tint-option.is-active {
   border-color: var(--accent);
 }
-/* The gray face drops the hue on purpose, so the swatches would lie: every
-   one of them would paint a colour the window cannot show. The row stays
-   visible, dimmed, so the control does not appear and disappear. */
+/* Disabled fallback style kept for completeness when a picker locks. */
 .tint-option:disabled {
   cursor: not-allowed;
   opacity: 0.45;
@@ -7100,7 +7100,7 @@ input[type='radio'] {
 
 .onboarding-tintgrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 

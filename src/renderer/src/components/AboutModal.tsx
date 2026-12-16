@@ -270,7 +270,7 @@ export default function AboutModal({
             id="about-modal-title"
             style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 4px' }}
           >
-            Cyber<span style={{ color: 'var(--accent)' }}>Feeds</span>
+            Cyber<span style={{ color: 'var(--brand-accent)' }}>Feeds</span>
           </h1>
           <div
             style={{

@@ -338,9 +338,10 @@
         "violet": "Violet",
         "blue": "Blue",
         "red": "Red",
-        "mint": "Mint"
+        "mint": "Mint",
+        "silver": "Silver"
       },
-      "tintHint": "Changes the accent colour in the dark and light themes. Gray keeps its neutral palette.",
+      "tintHint": "Changes the accent colour across all themes. Pick Silver for monochrome gray.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Three Panel",

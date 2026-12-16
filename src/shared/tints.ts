@@ -1,15 +1,16 @@
 /**
  * Accent tints.
  *
- * The app paints one accent per tint on every face: the dark, the already-dark
- * gray and the pale one. A single value cannot serve all three, because a
- * colour bright enough to read on #0d1117 turns into a smudge on a near-white
- * card, so each tint carries one value per face.
+ * The app paints one accent per tint on every face: dark, gray and light.
+ * A single value cannot serve both dark/gray and pale backgrounds, because a
+ * colour bright enough to read on #0d1117 or #121214 turns into a smudge on a
+ * near-white card, so each tint carries a dark face (used on dark and gray)
+ * and a light face.
  *
  * The values are not free: each one is set as text on `--bg-0..--bg-3` and used
  * as a fill behind white or near-black labels. `scripts/check-accent.mjs`
- * measures every tint on every surface in both faces and fails below 4.5:1, so
- * a new tint has to be picked with that budget already spent.
+ * measures every tint on every surface across dark, gray and light faces and
+ * fails below 4.5:1, so a new tint has to be picked with that budget already spent.
  *
  * Shared by the main renderer, the tray menu and the pin tip: no Electron or
  * Node imports allowed.
@@ -23,7 +24,8 @@ export const TINT_IDS = [
   'violet',
   'blue',
   'red',
-  'mint'
+  'mint',
+  'silver'
 ] as const
 
 export type TintId = (typeof TINT_IDS)[number]
@@ -50,8 +52,8 @@ export const TINTS: readonly Tint[] = [
   },
   {
     id: 'pink',
-    dark: '#ff6a9f',
-    darkHover: '#ff8db5',
+    dark: '#ff86b1',
+    darkHover: '#ffa3c3',
     light: '#b2003f',
     lightHover: '#9c0037'
   },
@@ -71,22 +73,22 @@ export const TINTS: readonly Tint[] = [
   },
   {
     id: 'violet',
-    dark: '#c47eff',
-    darkHover: '#d3a0ff',
+    dark: '#d096ff',
+    darkHover: '#dfb4ff',
     light: '#7d00e5',
     lightHover: '#6c00c7'
   },
   {
     id: 'blue',
-    dark: '#679dff',
-    darkHover: '#8ab5ff',
+    dark: '#7db0ff',
+    darkHover: '#9ec4ff',
     light: '#004cd6',
     lightHover: '#0041b7'
   },
   {
     id: 'red',
-    dark: '#ff6e7c',
-    darkHover: '#ff909b',
+    dark: '#ff8a96',
+    darkHover: '#ffa7b0',
     light: '#b50011',
     lightHover: '#9d000f'
   },
@@ -96,6 +98,13 @@ export const TINTS: readonly Tint[] = [
     darkHover: '#66e6cb',
     light: '#116553',
     lightHover: '#0d5445'
+  },
+  {
+    id: 'silver',
+    dark: '#d4d4d8',
+    darkHover: '#e4e4e7',
+    light: '#4b5563',
+    lightHover: '#374151'
   }
 ]
 
@@ -135,12 +144,10 @@ const rgbTriplet = (hex: string): string => {
 /**
  * The five accent variables a face needs, in the form CSS takes them.
  *
- * The gray face returns null: its whole point is to drop the hue, and each
- * window ships its own neutral palette. The caller removes the overrides
- * instead, which also clears the values a previous tinted face left inline.
+ * Gray honors the active tint just like Dark (with `silver` available for pure
+ * monochrome chrome).
  */
-export function tintVars(id: unknown, face: AppearanceFace): TintVars | null {
-  if (face === 'grayscale') return null
+export function tintVars(id: unknown, face: AppearanceFace): TintVars {
   const tint = getTint(id)
   const accent = face === 'light' ? tint.light : tint.dark
   const accentHover = face === 'light' ? tint.lightHover : tint.darkHover
@@ -186,14 +193,6 @@ export function applyTintVars(
 ): void {
   const vars = tintVars(tintId, faceOf(theme))
   const name = (suffix: string): string => (prefix ? `--${prefix}-${suffix}` : `--${suffix}`)
-  if (!vars) {
-    // Hand the face back to its own stylesheet, and drop what a previous
-    // tinted face left behind.
-    for (const suffix of ['accent', 'accent-hover', 'accent-rgb', 'accent-subtle', 'accent-glow']) {
-      target.style.removeProperty(name(suffix))
-    }
-    return
-  }
   target.style.setProperty(name('accent'), vars.accent)
   target.style.setProperty(name('accent-hover'), vars.accentHover)
   target.style.setProperty(name('accent-rgb'), vars.accentRgb)
