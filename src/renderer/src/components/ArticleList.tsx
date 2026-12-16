@@ -281,6 +281,11 @@ export function useArticleKeyboardNav({
       )
         return
 
+      // An open context menu owns its keys (arrows, Enter, Escape) while
+      // focus is inside it; the capture handler must not steal ArrowDown
+      // from the menu to move the article selection (CFE-KB-002).
+      if (e.target instanceof Element && e.target.closest('[role="menu"]')) return
+
       if (isEditableTarget(e.target)) {
         if (e.key === 'ArrowDown') {
           ;(e.target as HTMLElement).blur()
@@ -348,9 +353,12 @@ export function useArticleKeyboardNav({
         if (article && !article.read && !isTrash) {
           void useArticlesStore.getState().markRead(selected, true)
         }
-        const reader = document.querySelector<HTMLElement>(
-          '.viewer-content, .reader-pane, .article-viewer'
-        )
+        // .viewer-content carries tabIndex={-1}; the .article-viewer wrapper
+        // comes first in document order, so querying all three at once would
+        // focus the unfocusable wrapper and never move focus (CFE-KB-001).
+        const reader =
+          document.querySelector<HTMLElement>('.viewer-content') ??
+          document.querySelector<HTMLElement>('.reader-pane, .article-viewer')
         reader?.focus?.()
         return
       }

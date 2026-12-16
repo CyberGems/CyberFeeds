@@ -146,3 +146,6 @@ console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' })
 execFileSync(process.execPath, ['scripts/check-accent.mjs'], { stdio: 'inherit' })
+execFileSync(process.execPath, ['--test', 'tests/keyboard-inventory.checks.mjs'], {
+  stdio: 'inherit'
+})

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]'
 
@@ -14,11 +14,17 @@ export function useModalFocus<T extends HTMLElement>(
 ): React.RefObject<T | null> {
   const containerRef = useRef<T>(null)
 
+  // Capture the opener during the first render, before React applies any
+  // autoFocus inside the modal during commit. Capturing in the passive
+  // effect below would record the autofocused field instead, and restore
+  // would then skip focus entirely, leaving it on <body> (CFE-KB-003).
+  const [previous] = useState<HTMLElement | null>(() =>
+    document.activeElement instanceof HTMLElement ? document.activeElement : null
+  )
+
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
-
-    const previous = document.activeElement as HTMLElement | null
     const focusables = (): HTMLElement[] =>
       Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
         (element) =>
@@ -49,7 +55,9 @@ export function useModalFocus<T extends HTMLElement>(
     container.addEventListener('keydown', onKeyDown)
     return () => {
       container.removeEventListener('keydown', onKeyDown)
-      if (previous && document.contains(previous)) previous.focus()
+      if (previous && !container.contains(previous) && document.contains(previous)) {
+        previous.focus()
+      }
     }
     // The modal mounts while open, so the initial focus is only read once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
