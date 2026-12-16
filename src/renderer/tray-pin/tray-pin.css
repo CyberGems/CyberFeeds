@@ -19,11 +19,11 @@
   --pin-bg: rgba(24, 24, 27, 0.98);
   --pin-surface: #27272a;
   --pin-surface-soft: #18181b;
-  --pin-border: rgba(255, 255, 255, 0.16);
-  --pin-border-strong: rgba(255, 255, 255, 0.34);
+  --pin-border: color-mix(in srgb, var(--pin-accent) 22%, transparent);
+  --pin-border-strong: color-mix(in srgb, var(--pin-accent) 40%, transparent);
   --pin-accent: #cbd5e1;
   --pin-accent-rgb: 203, 213, 225;
-  --pin-accent-dim: rgba(203, 213, 225, 0.16);
+  --pin-accent-dim: color-mix(in srgb, var(--pin-accent) 16%, transparent);
   --pin-text: #f4f4f5;
   --pin-text-sub: #a1a1aa;
   --pin-text-on-accent: #18181b;

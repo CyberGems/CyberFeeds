@@ -73,6 +73,7 @@ const blockOf = (selector) => {
   return css.slice(start, css.indexOf('}', start))
 }
 const darkBlock = blockOf(':root')
+const grayBlock = blockOf("[data-theme='grayscale']")
 const lightBlock = blockOf("[data-theme='light']")
 
 const surfacesOf = (block, selector) => {
@@ -84,6 +85,7 @@ const surfacesOf = (block, selector) => {
   })
 }
 const darkSurfaces = surfacesOf(darkBlock, ':root')
+const graySurfaces = surfacesOf(grayBlock, "[data-theme='grayscale']")
 const lightSurfaces = surfacesOf(lightBlock, "[data-theme='light']")
 
 // The first tint is the one the CSS ships as its default, and it has to match
@@ -106,11 +108,12 @@ for (const [block, selector, face] of [
 // label. The dark face puts near-black text on an accent fill (its buttons and
 // badges do), the pale one puts white.
 for (const tint of tints) {
-  for (const [face, surfaces, label, ink] of [
-    ['dark', darkSurfaces, 'bg-0..bg-3', '#0d1117'],
-    ['light', lightSurfaces, 'bg-0..bg-3', '#ffffff']
+  for (const [face, surfaces, ink, sourceFace] of [
+    ['dark', darkSurfaces, '#0d1117', 'dark'],
+    ['grayscale', graySurfaces, '#121214', 'dark'],
+    ['light', lightSurfaces, '#ffffff', 'light']
   ]) {
-    const accent = tint[face]
+    const accent = tint[sourceFace]
     for (const { name, hex } of surfaces) {
       const ratio = contrast(accent, hex)
       assert.ok(
@@ -124,12 +127,11 @@ for (const tint of tints) {
       `${ink} text on the ${face} tint ${tint.id} (${accent}) is ${onAccent.toFixed(2)}:1`
     )
     // Hover keeps the same hue and must stay readable too.
-    const hoverRatio = contrast(tint[`${face}Hover`], surfaces[surfaces.length - 1].hex)
+    const hoverRatio = contrast(tint[`${sourceFace}Hover`], surfaces[surfaces.length - 1].hex)
     assert.ok(
       hoverRatio >= 4.5,
       `the ${face} hover of tint ${tint.id} is ${hoverRatio.toFixed(2)}:1 on the raised surface`
     )
-    void label
   }
   // Cyan is the default tint, and the whole family has to stay recognisable:
   // the hue may move for the other tints, but this one must stay cyan.
@@ -183,14 +185,19 @@ for (const [file, token] of [
   )
 }
 
+assert.ok(
+  tints.some((tint) => tint.id === 'silver'),
+  'src/shared/tints.ts should include the silver tint'
+)
+
 // The appearance settings tab renders one swatch per tint from the same list,
-// and the row is disabled on the gray face, which drops the hue on purpose.
+// and keeps the row interactive on the gray face too.
 const panel = read('src/renderer/src/components/settings/AppearanceSettingsTab.tsx')
 assert.match(panel, /TINTS\.map/, 'the settings panel does not render the tint list')
-assert.match(
+assert.doesNotMatch(
   panel,
   /disabled=\{local\.theme === 'grayscale'\}/,
-  'the tint picker stays enabled on the gray face'
+  'the tint picker should stay enabled on the gray face'
 )
 
 console.log(
@@ -204,7 +211,7 @@ console.log(
 for (const [selector, block] of [
   [':root', darkBlock],
   ["[data-theme='light']", lightBlock],
-  ["[data-theme='grayscale']", blockOf("[data-theme='grayscale']")]
+  ["[data-theme='grayscale']", grayBlock]
 ]) {
   const decl = /--text-muted:\s*(#[0-9a-fA-F]{6})/.exec(block)
   assert.ok(decl, `${selector} has no --text-muted`)
@@ -219,7 +226,7 @@ for (const [selector, block] of [
 for (const [selector, block] of [
   [':root', darkBlock],
   ["[data-theme='light']", lightBlock],
-  ["[data-theme='grayscale']", blockOf("[data-theme='grayscale']")]
+  ["[data-theme='grayscale']", grayBlock]
 ]) {
   // On the tinted faces the subtle pair is the same hue at low alpha, so a base
   // that moves without it leaves two greens on one screen. The gray face is

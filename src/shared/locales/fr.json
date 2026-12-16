@@ -343,9 +343,10 @@
         "violet": "Violet",
         "blue": "Bleu",
         "red": "Rouge",
-        "mint": "Menthe"
+        "mint": "Menthe",
+        "silver": "Argent"
       },
-      "tintHint": "Change la couleur d'accent dans les thèmes sombre et clair. Le gris conserve sa palette neutre.",
+      "tintHint": "Change la couleur d'accent dans tous les thèmes. Choisissez Argent pour un gris monochrome.",
       "layout": "Disposition",
       "layouts": {
         "threePanel": "Trois panneaux",

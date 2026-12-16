@@ -338,9 +338,10 @@
         "violet": "Violett",
         "blue": "Blau",
         "red": "Rot",
-        "mint": "Minze"
+        "mint": "Minze",
+        "silver": "Silber"
       },
-      "tintHint": "Ändert die Akzentfarbe in den Designs Dunkel und Hell. Grau behält seine neutrale Palette.",
+      "tintHint": "Ändert die Akzentfarbe in allen Designs. Wähle Silber für monochromes Grau.",
       "layout": "Layout",
       "layouts": {
         "threePanel": "Drei Bereiche",
