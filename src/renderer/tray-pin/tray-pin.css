@@ -308,11 +308,9 @@ body {
   border-radius: 5px;
   display: grid;
   place-items: center;
-  background: var(--pin-bg);
-  border: 1px solid rgba(var(--pin-accent-rgb), 0.76);
-  box-shadow:
-    0 5px 12px rgba(0, 0, 0, 0.36),
-    0 0 8px rgba(var(--pin-accent-rgb), 0.3);
+  /* No tile or accent glow behind the dragged icon: it read as a badge that
+     fought with the icon itself (same fix as the CyberSnap tip). */
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.36);
   opacity: 0;
   pointer-events: none;
   animation: pin-drag 5.2s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
