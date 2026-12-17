@@ -67,6 +67,23 @@ export interface ParsedArticle {
   thumbnail?: string
 }
 
+/** Article snapshot sent from the reader to the PDF exporter. */
+export interface ExportArticlePdfPayload {
+  title: string
+  link: string
+  feedTitle?: string
+  author?: string
+  dateText: string
+  contentHtml: string
+  language: string
+}
+
+export interface ExportArticlePdfResult {
+  ok?: boolean
+  canceled?: boolean
+  error?: string
+}
+
 export interface DetectedBrowser {
   id: string
   name: string

@@ -16,7 +16,8 @@ import {
   ChevronDown,
   Copy,
   Link2,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Download
 } from 'lucide-react'
 import { useUIStore } from '../store/ui.store'
 import { useArticlesStore } from '../store/articles.store'
@@ -32,6 +33,10 @@ import { copyArticleImage } from '../lib/copyImage'
 import { getThumbnailUrl } from '@shared/thumbnail-url'
 import { isAllowedEmbedUrl } from '../lib/embed-hosts'
 import { useContextMenuKeyboard, focusMenuTrigger } from '../hooks/useContextMenuKeyboard'
+import { useAlert } from '../hooks/useAlert'
+import AlertDialog from './AlertDialog'
+import { preparePrintableContent } from '../lib/article-print'
+import type { ExportArticlePdfResult } from '@shared/types'
 
 function formatFullDate(ts: number, lang: string): string {
   return new Date(ts).toLocaleString(lang, {
@@ -497,8 +502,10 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const { selectedArticleId } = useUIStore()
   const { articles, starArticle, pinArticle } = useArticlesStore()
   const { settings, update } = useSettingsStore()
-  const { t, locale } = useTranslation()
+  const { t, locale, language } = useTranslation()
+  const { alert, alertState, handleClose } = useAlert()
   const [article, setArticle] = useState<Article | null>(null)
+  const [exportingPdf, setExportingPdf] = useState(false)
   const [fullHtml, setFullHtml] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [showSummary, setShowSummary] = useState(false)
@@ -624,16 +631,25 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     }
   }, [settings.autoPlayYouTube, ytVideoId])
 
-  // Sync specific properties (like starred or pinnedAt) if they change in the global store
+  // Sync specific properties (like starred, pinnedAt or a late-resolved thumbnail) from the store.
   useEffect(() => {
     if (!article) return
     const found = articles.find((a) => a.id === article.id)
     if (
       found &&
-      (found.starred !== article.starred || (found.pinnedAt ?? null) !== (article.pinnedAt ?? null))
+      (found.starred !== article.starred ||
+        (found.pinnedAt ?? null) !== (article.pinnedAt ?? null) ||
+        found.thumbnail !== article.thumbnail)
     ) {
       setArticle((prev) =>
-        prev ? { ...prev, starred: found.starred, pinnedAt: found.pinnedAt ?? null } : found
+        prev
+          ? {
+              ...prev,
+              starred: found.starred,
+              pinnedAt: found.pinnedAt ?? null,
+              thumbnail: found.thumbnail
+            }
+          : found
       )
     }
   }, [articles, article])
@@ -1178,6 +1194,58 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     )
   }, [bodyHtml])
 
+  const handleExportPdf = useCallback(async (): Promise<void> => {
+    if (!article || exportingPdf) return
+    setExportingPdf(true)
+    let result: ExportArticlePdfResult | undefined
+    try {
+      result = await window.api.exportArticlePdf({
+        title: article.title,
+        link: article.link,
+        feedTitle: article.feedTitle,
+        author: article.author,
+        dateText: formatFullDate(article.pubDate, locale),
+        contentHtml: preparePrintableContent(
+          safeHtml,
+          article.link,
+          t.mainProcess.articlePdf.video,
+          settings.showArticleThumbnails && effectiveThumb
+            ? { url: effectiveThumb, alt: article.title }
+            : undefined
+        ),
+        language
+      })
+    } catch (error) {
+      result = { error: error instanceof Error ? error.message : String(error) }
+    } finally {
+      setExportingPdf(false)
+    }
+    if (result?.canceled) return
+    if (result?.ok) {
+      await alert({
+        title: t.articleViewer.pdfSuccessTitle,
+        message: t.articleViewer.pdfSuccessMsg,
+        variant: 'success'
+      })
+      return
+    }
+    await alert({
+      title: t.articleViewer.pdfFailTitle,
+      message: t.articleViewer.pdfFailMsg.replace('{error}', () => result?.error || ''),
+      variant: 'error'
+    })
+  }, [
+    article,
+    exportingPdf,
+    safeHtml,
+    effectiveThumb,
+    settings.showArticleThumbnails,
+    locale,
+    language,
+    t,
+    alert
+  ])
+
   if (!article) {
     return (
       <div className="article-viewer">
@@ -1288,6 +1356,20 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             {linkCopied ? <Check size={13} /> : <Share2 size={13} />}
             <span className="viewer-toolbar-label">
               {linkCopied ? t.articleViewer.copied : t.articleViewer.share}
+            </span>
+          </button>
+        </Tooltip>
+        <Tooltip label={t.articleViewer.exportPdfTooltip} placement="bottom">
+          <button
+            className={`btn btn-ghost has-label${exportingPdf ? ' is-exporting' : ''}`}
+            style={{ fontSize: 12 }}
+            onClick={() => void handleExportPdf()}
+            disabled={exportingPdf}
+            aria-busy={exportingPdf}
+          >
+            <Download size={13} />
+            <span className="viewer-toolbar-label">
+              {exportingPdf ? t.articleViewer.exportingPdf : t.articleViewer.exportPdf}
             </span>
           </button>
         </Tooltip>
@@ -1986,6 +2068,15 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             )}
         </div>
       )}
+
+      <AlertDialog
+        isOpen={alertState.isOpen}
+        title={alertState.title}
+        message={alertState.message}
+        confirmText={alertState.confirmText}
+        variant={alertState.variant}
+        onClose={handleClose}
+      />
     </div>
   )
 })

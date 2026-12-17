@@ -225,6 +225,13 @@
     "openInBrowserTooltip": "Ouvrir cet article dans le navigateur",
     "share": "Partager",
     "shareTooltip": "Copier le lien de l'article",
+    "exportPdf": "Exporter en PDF",
+    "exportPdfTooltip": "Enregistrer cet article dans un fichier PDF",
+    "exportingPdf": "Exportation…",
+    "pdfSuccessTitle": "PDF exporté",
+    "pdfSuccessMsg": "L'article a été enregistré dans un fichier PDF.",
+    "pdfFailTitle": "Impossible d'exporter le PDF",
+    "pdfFailMsg": "Impossible d'exporter l'article : {error}",
     "copied": "Copié",
     "linkCopied": "Lien copié",
     "copyFailed": "Impossible de copier le lien.",
@@ -897,7 +904,17 @@
       "exportBackup": "Exporter la sauvegarde globale",
       "importBackup": "Importer la sauvegarde globale",
       "selectBackupFolder": "Sélectionner le dossier de sauvegarde",
-      "selectNotificationSound": "Sélectionner le son de notification"
+      "selectNotificationSound": "Sélectionner le son de notification",
+      "exportArticlePdf": "Exporter l'article en PDF",
+      "pdfFiles": "Fichiers PDF"
+    },
+    "articlePdf": {
+      "source": "Source",
+      "published": "Publié",
+      "author": "Auteur",
+      "page": "Page",
+      "of": "sur",
+      "video": "Vidéo"
     },
     "tray": {
       "statusVisible": "Visible",
