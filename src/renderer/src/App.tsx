@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useRef, useState } from 'react'
+import React, { useEffect, useCallback, useRef, useState, useSyncExternalStore } from 'react'
 import { useFeedsStore } from './store/feeds.store'
 import { useArticlesStore } from './store/articles.store'
 import { useUIStore } from './store/ui.store'
@@ -42,6 +42,24 @@ const SKIPPED_UPDATE_KEY = 'cyberfeeds_skipped_update_version'
 const ARTICLE_LIST_MIN_WIDTH = 180
 const ARTICLE_VIEWER_MIN_WIDTH = 250
 const RESIZE_HANDLE_WIDTH = 4
+const NARROW_WINDOW_QUERY = '(max-width: 859px)'
+
+function subscribeToNarrowWindow(onChange: () => void): () => void {
+  const query = window.matchMedia(NARROW_WINDOW_QUERY)
+  const notify = (): void => onChange()
+  query.addEventListener('change', notify)
+  // Maximizing or moving across displays with different scale can change the
+  // viewport without a reliable media-query event in Electron.
+  window.addEventListener('resize', notify)
+  return () => {
+    query.removeEventListener('change', notify)
+    window.removeEventListener('resize', notify)
+  }
+}
+
+function isNarrowWindow(): boolean {
+  return window.matchMedia(NARROW_WINDOW_QUERY).matches
+}
 
 export default function App(): JSX.Element {
   const { loadAll, refreshUnreadCounts } = useFeedsStore()
@@ -677,16 +695,10 @@ export default function App(): JSX.Element {
 
   // Below this width the three-panel minimums (sidebar 260 + list 180 +
   // reader 250) squeeze the reader, so the sidebar collapses away and the
-  // layout behaves as two-panel until the window grows again.
-  const [narrowWindow, setNarrowWindow] = useState(
-    () => window.matchMedia('(max-width: 859px)').matches
-  )
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 859px)')
-    const onChange = (e: MediaQueryListEvent): void => setNarrowWindow(e.matches)
-    query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
-  }, [])
+  // layout behaves as two-panel until the window grows again. Read the value
+  // from the live media query so a change between render and subscribe cannot
+  // leave the sidebar hidden while the window is already wide.
+  const narrowWindow = useSyncExternalStore(subscribeToNarrowWindow, isNarrowWindow)
 
   // ArticleList unmounts in one-panel, so the shared article navigation
   // keys run from here instead (see useArticleKeyboardNav). Delete stays
