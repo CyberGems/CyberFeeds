@@ -670,6 +670,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
                   type="button"
                   className="topbar-menu-item"
                   role="menuitem"
+                  aria-keyshortcuts="Control+/"
                   onClick={() => {
                     setMenuOpen(false)
                     setHelpMenuOpen(false)
