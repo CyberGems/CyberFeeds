@@ -57,6 +57,11 @@ const api = {
     ipcRenderer.invoke('articles:deleteAllFiltered', query),
   unstarAllArticles: () => ipcRenderer.invoke('articles:unstarAll'),
   starArticle: (id: string, starred: boolean) => ipcRenderer.invoke('articles:star', id, starred),
+  pinArticle: (id: string, pinned: boolean, pinnedAt?: number) =>
+    ipcRenderer.invoke('articles:pin', id, pinned, pinnedAt) as Promise<{
+      ok: boolean
+      pinnedAt: number | null
+    }>,
   deleteArticle: (id: string) => ipcRenderer.invoke('articles:delete', id),
   deleteMultipleArticles: (ids: string[]) => ipcRenderer.invoke('articles:deleteMultiple', ids),
   restoreArticle: (id: string) => ipcRenderer.invoke('articles:restore', id),

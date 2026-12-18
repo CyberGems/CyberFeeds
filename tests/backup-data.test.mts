@@ -80,3 +80,24 @@ test('reports the index of the invalid entry', () => {
   assert.equal(result.ok, false)
   if (!result.ok) assert.match(result.error, /index 1/)
 })
+
+test('preserves pinnedAt for starred articles and normalizes invalid or unstarred values', () => {
+  const result = validateBackupData({
+    version: 2,
+    feeds: [feed],
+    starredArticles: [
+      { ...article, id: 'a1', guid: 'g1', starred: 1, pinnedAt: 1700000000000 },
+      { ...article, id: 'a2', guid: 'g2', starred: 1, pinnedAt: 'bad' },
+      { ...article, id: 'a3', guid: 'g3', starred: 0, pinnedAt: 1700000000000 },
+      { ...article, id: 'a4', guid: 'g4' }
+    ]
+  })
+
+  assert.equal(result.ok, true)
+  if (!result.ok) return
+  assert.equal(result.data.starredArticles[0].pinnedAt, 1700000000000)
+  assert.equal(result.data.starredArticles[1].pinnedAt, null)
+  assert.equal(result.data.starredArticles[2].starred, 0)
+  assert.equal(result.data.starredArticles[2].pinnedAt, null)
+  assert.equal(result.data.starredArticles[3].pinnedAt, null)
+})

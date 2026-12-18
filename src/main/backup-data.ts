@@ -105,6 +105,8 @@ export function validateBackupData(raw: unknown): BackupValidationResult {
     ) {
       return fail(`Invalid starred article at index ${index}`)
     }
+    const starred = entry.starred === 0 ? 0 : 1
+    const pinnedAt = starred === 1 ? optionalNumber(entry.pinnedAt) : null
     starredArticles.push({
       id: entry.id,
       feedId: entry.feedId,
@@ -116,7 +118,8 @@ export function validateBackupData(raw: unknown): BackupValidationResult {
       author: optionalText(entry.author) ?? undefined,
       thumbnail: optionalText(entry.thumbnail) ?? undefined,
       read: entry.read ? 1 : 0,
-      starred: entry.starred === 0 ? 0 : 1,
+      starred,
+      pinnedAt,
       guid: entry.guid
     })
   }
