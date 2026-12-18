@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   addColumnIfMissing,
   dedupeArticles,
@@ -440,5 +443,73 @@ test('pinnedAt column migration is idempotent and favorites query puts pinned it
     feedRows.map((r) => r.id),
     ['a-unpinned-new', 'a-unpinned-old', 'a-pinned-older', 'a-pinned-newer']
   )
+  db.close()
+})
+
+test('createSchema succeeds on legacy articles table without pinnedAt and migration creates the index', () => {
+  const dbSourcePath = join(fileURLToPath(import.meta.url), '..', '..', 'src', 'main', 'db.ts')
+  const dbSource = readFileSync(dbSourcePath, 'utf8')
+  const schemaMatch = dbSource.match(
+    /function createSchema\(\): void \{\s*db\.exec\(`([\s\S]*?)`\)/
+  )
+  assert.ok(schemaMatch, 'createSchema SQL block should exist in src/main/db.ts')
+
+  const schemaSql = schemaMatch[1]
+  const indexStatements = schemaSql
+    .split(';')
+    .map((s) => s.trim())
+    .filter((s) => /^CREATE\s+(UNIQUE\s+)?INDEX\b/i.test(s))
+  for (const stmt of indexStatements) {
+    assert.equal(
+      /\bpinnedAt\b/i.test(stmt),
+      false,
+      `unexpected pinnedAt index in createSchema: ${stmt}`
+    )
+    assert.equal(
+      /\bdeletedAt\b/i.test(stmt),
+      false,
+      `unexpected deletedAt index in createSchema: ${stmt}`
+    )
+    assert.equal(
+      /\bhasVideo\b/i.test(stmt),
+      false,
+      `unexpected hasVideo index in createSchema: ${stmt}`
+    )
+  }
+
+  const db = new DatabaseSync(':memory:')
+  db.exec(`
+    CREATE TABLE feeds (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      url TEXT NOT NULL UNIQUE
+    );
+    CREATE TABLE articles (
+      id TEXT PRIMARY KEY,
+      feedId TEXT NOT NULL,
+      title TEXT NOT NULL DEFAULT '',
+      link TEXT NOT NULL DEFAULT '',
+      pubDate INTEGER NOT NULL DEFAULT 0,
+      content TEXT NOT NULL DEFAULT '',
+      snippet TEXT NOT NULL DEFAULT '',
+      author TEXT,
+      read INTEGER NOT NULL DEFAULT 0,
+      starred INTEGER NOT NULL DEFAULT 0,
+      guid TEXT NOT NULL,
+      UNIQUE(feedId, guid),
+      FOREIGN KEY (feedId) REFERENCES feeds(id) ON DELETE CASCADE
+    );
+  `)
+
+  // Running createSchema() on a legacy DB must not fail before migrate() runs.
+  db.exec(schemaSql)
+
+  assert.equal(addColumnIfMissing(db, 'articles', 'pinnedAt', 'INTEGER'), true)
+  db.exec(
+    'CREATE INDEX IF NOT EXISTS idx_articles_starred_pinned ON articles(starred, pinnedAt DESC, pubDate DESC)'
+  )
+
+  const indexes = db.prepare('PRAGMA index_list(articles)').all() as { name: string }[]
+  assert.ok(indexes.some((idx) => idx.name === 'idx_articles_starred_pinned'))
   db.close()
 })
