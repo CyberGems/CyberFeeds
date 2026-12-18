@@ -238,6 +238,19 @@ Consulta [¿Cómo se usa CyberFeeds?](https://github.com/CyberGems/CyberFeeds/wi
 
 ## 🛠️ Stack tecnológico y arquitectura
 
+
+### Requisitos del sistema
+
+| Requisito | Mínimo |
+|---|---|
+| **Sistema operativo** | Windows 10 de 64 bits o posterior |
+| **Arquitectura** | x64 |
+| **Procesador** | Doble núcleo a 2 GHz o equivalente |
+| **Memoria** | 4 GB |
+| **Espacio en disco** | ~150 MB |
+| **Entorno de ejecución** | Ninguno (Electron incluye todas las dependencias) |
+| **Privilegios** | Usuario estándar |
+
 - **Plataforma:** Windows 10/11 x64 (única compilación publicada; los objetivos macOS/Linux existen en la configuración, pero no se compilan ni se prueban en CI)
 - **Framework:** Electron 42 + React 19 + TypeScript
 - **Build:** electron-vite 5 (Vite 6)
