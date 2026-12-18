@@ -30,7 +30,8 @@
       "changelog": "Changelog",
       "website": "Website",
       "about": "About CyberFeeds...",
-      "exit": "Exit CyberFeeds"
+      "exit": "Exit CyberFeeds",
+      "keyboardShortcuts": "Keyboard shortcuts"
     },
     "minimize": "Minimize",
     "maximize": "Maximize",
@@ -933,7 +934,8 @@
       "suite": "More from CyberGems",
       "suiteAll": "More details online...",
       "quit": "Exit CyberFeeds",
-      "headerTooltip": "About CyberFeeds"
+      "headerTooltip": "About CyberFeeds",
+      "shortcuts": "Keyboard shortcuts"
     },
     "webviewCtx": {
       "copyTitle": "Copy title",
@@ -1035,5 +1037,50 @@
     "cybertray": "Shortcut Manager",
     "cyberviewer": "Image Viewer",
     "cyberwall": "App Firewall"
+  },
+  "shortcutsSheet": {
+    "title": "Keyboard Shortcuts",
+    "subtitle": "Every shortcut available in CyberFeeds at a glance.",
+    "close": "Close",
+    "searchPlaceholder": "Search shortcuts…",
+    "searchLabel": "Search shortcuts",
+    "clearSearch": "Clear search",
+    "noResults": "No shortcuts match your search.",
+    "noShortcut": "None",
+    "groups": {
+      "general": "Window and menus",
+      "tabs": "Article tabs",
+      "list": "Article list",
+      "search": "Search",
+      "viewer": "Article viewer",
+      "global": "Configurable hotkeys"
+    },
+    "items": {
+      "openSheet": "Open keyboard shortcuts",
+      "moreMenu": "Open the More menu",
+      "settings": "Open Settings",
+      "history": "Open notification history",
+      "inbox": "Open Inbox Today",
+      "toggleLayout": "Cycle layout",
+      "about": "Open About",
+      "closeLayer": "Close the active dialog, panel, tab, or article",
+      "closeTab": "Close the active article tab",
+      "nextTab": "Switch to the next article tab",
+      "prevTab": "Switch to the previous article tab",
+      "listPrevious": "Select the previous article",
+      "listNext": "Select the next article",
+      "listFirst": "Select the first article",
+      "listLast": "Select the last article",
+      "markRead": "Mark the selected article read or unread",
+      "openReader": "Focus the article reader",
+      "deleteArticle": "Move the selected article to the trash",
+      "focusSearch": "Focus article search",
+      "runSearch": "Run the search when instant search is off",
+      "clearSearchField": "Clear the active search field",
+      "articleSearch": "Open search in the article",
+      "nextMatch": "Go to the next match",
+      "previousMatch": "Go to the previous match",
+      "closeArticleSearch": "Close in-article search"
+    }
   }
 }

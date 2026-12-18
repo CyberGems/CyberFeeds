@@ -30,7 +30,8 @@
       "changelog": "Journal des modifications",
       "website": "Site web",
       "about": "À propos de CyberFeeds...",
-      "exit": "Quitter CyberFeeds"
+      "exit": "Quitter CyberFeeds",
+      "keyboardShortcuts": "Raccourcis clavier"
     },
     "minimize": "Réduire",
     "maximize": "Agrandir",
@@ -951,7 +952,8 @@
       "suite": "Plus de CyberGems",
       "suiteAll": "Plus de détails en ligne...",
       "quit": "Quitter CyberFeeds",
-      "headerTooltip": "À propos de CyberFeeds"
+      "headerTooltip": "À propos de CyberFeeds",
+      "shortcuts": "Raccourcis clavier"
     },
     "webviewCtx": {
       "copyTitle": "Copier le titre",
@@ -1056,5 +1058,50 @@
     "cybertray": "Gestionnaire de raccourcis",
     "cyberviewer": "Visionneuse d’images",
     "cyberwall": "Pare-feu applicatif"
+  },
+  "shortcutsSheet": {
+    "title": "Raccourcis clavier",
+    "subtitle": "Tous les raccourcis disponibles dans CyberFeeds en un coup d’œil.",
+    "close": "Fermer",
+    "searchPlaceholder": "Rechercher des raccourcis…",
+    "searchLabel": "Rechercher des raccourcis",
+    "clearSearch": "Effacer la recherche",
+    "noResults": "Aucun raccourci ne correspond à votre recherche.",
+    "noShortcut": "Aucun",
+    "groups": {
+      "general": "Fenêtre et menus",
+      "tabs": "Onglets d’articles",
+      "list": "Liste d’articles",
+      "search": "Recherche",
+      "viewer": "Lecteur d’articles",
+      "global": "Raccourcis configurables"
+    },
+    "items": {
+      "openSheet": "Ouvrir les raccourcis clavier",
+      "moreMenu": "Ouvrir le menu Plus",
+      "settings": "Ouvrir les paramètres",
+      "history": "Ouvrir l’historique des notifications",
+      "inbox": "Ouvrir Aujourd’hui dans la boîte de réception",
+      "toggleLayout": "Changer de disposition",
+      "about": "Ouvrir À propos",
+      "closeLayer": "Fermer la boîte de dialogue, le panneau, l’onglet ou l’article actif",
+      "closeTab": "Fermer l’onglet d’article actif",
+      "nextTab": "Passer à l’onglet d’article suivant",
+      "prevTab": "Passer à l’onglet d’article précédent",
+      "listPrevious": "Sélectionner l’article précédent",
+      "listNext": "Sélectionner l’article suivant",
+      "listFirst": "Sélectionner le premier article",
+      "listLast": "Sélectionner le dernier article",
+      "markRead": "Marquer l’article sélectionné comme lu ou non lu",
+      "openReader": "Mettre le focus sur le lecteur d’articles",
+      "deleteArticle": "Déplacer l’article sélectionné vers la corbeille",
+      "focusSearch": "Mettre le focus sur la recherche d’articles",
+      "runSearch": "Lancer la recherche lorsque la recherche instantanée est désactivée",
+      "clearSearchField": "Effacer le champ de recherche actif",
+      "articleSearch": "Ouvrir la recherche dans l’article",
+      "nextMatch": "Aller à la correspondance suivante",
+      "previousMatch": "Aller à la correspondance précédente",
+      "closeArticleSearch": "Fermer la recherche dans l’article"
+    }
   }
 }

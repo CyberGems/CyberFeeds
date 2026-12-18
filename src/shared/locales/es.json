@@ -30,7 +30,8 @@
       "changelog": "Changelog",
       "website": "Sitio web",
       "about": "Acerca de CyberFeeds...",
-      "exit": "Salir de CyberFeeds"
+      "exit": "Salir de CyberFeeds",
+      "keyboardShortcuts": "Atajos de teclado"
     },
     "minimize": "Minimizar",
     "maximize": "Maximizar",
@@ -951,7 +952,8 @@
       "suite": "Más de CyberGems",
       "suiteAll": "Más detalles online...",
       "quit": "Salir de CyberFeeds",
-      "headerTooltip": "Acerca de CyberFeeds"
+      "headerTooltip": "Acerca de CyberFeeds",
+      "shortcuts": "Atajos de teclado"
     },
     "webviewCtx": {
       "copyTitle": "Copiar título",
@@ -1056,5 +1058,50 @@
     "cybertray": "Accesos directos",
     "cyberviewer": "Visor de imágenes",
     "cyberwall": "Firewall por aplicación"
+  },
+  "shortcutsSheet": {
+    "title": "Atajos de teclado",
+    "subtitle": "Todos los atajos disponibles en CyberFeeds de un vistazo.",
+    "close": "Cerrar",
+    "searchPlaceholder": "Buscar atajos…",
+    "searchLabel": "Buscar atajos",
+    "clearSearch": "Borrar búsqueda",
+    "noResults": "Ningún atajo coincide con la búsqueda.",
+    "noShortcut": "Ninguno",
+    "groups": {
+      "general": "Ventana y menús",
+      "tabs": "Pestañas de artículos",
+      "list": "Lista de artículos",
+      "search": "Búsqueda",
+      "viewer": "Visor de artículos",
+      "global": "Atajos configurables"
+    },
+    "items": {
+      "openSheet": "Abrir los atajos de teclado",
+      "moreMenu": "Abrir el menú Más",
+      "settings": "Abrir Configuración",
+      "history": "Abrir el historial de notificaciones",
+      "inbox": "Abrir Pendientes de hoy",
+      "toggleLayout": "Cambiar la disposición",
+      "about": "Abrir Acerca de",
+      "closeLayer": "Cerrar el diálogo, panel, pestaña o artículo activo",
+      "closeTab": "Cerrar la pestaña de artículo activa",
+      "nextTab": "Cambiar a la siguiente pestaña de artículo",
+      "prevTab": "Cambiar a la pestaña de artículo anterior",
+      "listPrevious": "Seleccionar el artículo anterior",
+      "listNext": "Seleccionar el siguiente artículo",
+      "listFirst": "Seleccionar el primer artículo",
+      "listLast": "Seleccionar el último artículo",
+      "markRead": "Marcar el artículo seleccionado como leído o no leído",
+      "openReader": "Enfocar el lector de artículos",
+      "deleteArticle": "Mover el artículo seleccionado a la papelera",
+      "focusSearch": "Enfocar la búsqueda de artículos",
+      "runSearch": "Ejecutar la búsqueda con la búsqueda instantánea desactivada",
+      "clearSearchField": "Borrar el campo de búsqueda activo",
+      "articleSearch": "Abrir la búsqueda en el artículo",
+      "nextMatch": "Ir a la coincidencia siguiente",
+      "previousMatch": "Ir a la coincidencia anterior",
+      "closeArticleSearch": "Cerrar la búsqueda en el artículo"
+    }
   }
 }

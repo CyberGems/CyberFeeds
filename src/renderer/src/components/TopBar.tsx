@@ -29,6 +29,7 @@ import {
   HelpCircle,
   Star,
   ChevronRight,
+  Keyboard,
   Tag,
   Globe,
   Info,
@@ -661,6 +662,23 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
                 >
                   <Globe size={14} />
                   <span>{t.topBar.moreMenu.website}</span>
+                </button>
+
+                <div className="topbar-menu-divider" />
+
+                <button
+                  type="button"
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setHelpMenuOpen(false)
+                    menuButtonRef.current?.focus()
+                    openPanel('shortcuts')
+                  }}
+                >
+                  <Keyboard size={14} />
+                  <span>{t.topBar.moreMenu.keyboardShortcuts}</span>
                 </button>
 
                 <div className="topbar-menu-divider" />
