@@ -26,6 +26,7 @@ import InboxPanel from './components/InboxPanel'
 import NotificationHistoryPanel from './components/NotificationHistoryPanel'
 import AboutModal from './components/AboutModal'
 import DoctorPanel from './components/DoctorPanel'
+import ShortcutsModal from './components/ShortcutsModal'
 import CloseDialog from './components/CloseDialog'
 import OnboardingWizard from './components/OnboardingWizard'
 import Tooltip from './components/Tooltip'
@@ -449,6 +450,14 @@ export default function App(): JSX.Element {
     return unsub
   }, [])
 
+  // Listen for open shortcuts sheet requests (e.g. from the tray Help menu)
+  useEffect(() => {
+    const unsub = window.api.onOpenShortcuts(() => {
+      useUIStore.setState({ activePanel: 'shortcuts' })
+    })
+    return unsub
+  }, [])
+
   // Listen for real-time notifications to update unseen badge count
   useEffect(() => {
     const unsubBatch = window.api.onNewNotificationBatch
@@ -593,6 +602,20 @@ export default function App(): JSX.Element {
             return
           }
         }
+      }
+
+      if (
+        !isEditableTarget(e.target) &&
+        (e.ctrlKey || e.metaKey) &&
+        !e.altKey &&
+        !e.shiftKey &&
+        e.key === '/'
+      ) {
+        if (activePanel) return
+        e.preventDefault()
+        e.stopPropagation()
+        useUIStore.setState({ activePanel: 'shortcuts' })
+        return
       }
 
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f') {
@@ -837,6 +860,7 @@ export default function App(): JSX.Element {
       {activePanel === 'editFolder' && <EditFolderModal />}
       {activePanel === 'about' && <AboutModal onUpdateAvailable={handleShowUpdate} />}
       {activePanel === 'doctor' && <DoctorPanel />}
+      {activePanel === 'shortcuts' && <ShortcutsModal onClose={closePanel} />}
 
       {/* Rich Notification Modal for Updates */}
       {updateNoticeStatus && updateStage !== hiddenUpdateStage && (

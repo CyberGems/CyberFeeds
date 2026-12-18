@@ -30,7 +30,8 @@
       "changelog": "Änderungsprotokoll",
       "website": "Webseite",
       "about": "Über CyberFeeds...",
-      "exit": "CyberFeeds beenden"
+      "exit": "CyberFeeds beenden",
+      "keyboardShortcuts": "Tastaturkürzel"
     },
     "minimize": "Minimieren",
     "maximize": "Maximieren",
@@ -933,7 +934,8 @@
       "suite": "Mehr von CyberGems",
       "suiteAll": "Mehr Details online...",
       "quit": "CyberFeeds beenden",
-      "headerTooltip": "Über CyberFeeds"
+      "headerTooltip": "Über CyberFeeds",
+      "shortcuts": "Tastaturkürzel"
     },
     "webviewCtx": {
       "copyTitle": "Titel kopieren",
@@ -1035,5 +1037,50 @@
     "cybertray": "Tastenkurzbefehle",
     "cyberviewer": "Bildbetrachter",
     "cyberwall": "App-Firewall"
+  },
+  "shortcutsSheet": {
+    "title": "Tastaturkürzel",
+    "subtitle": "Alle in CyberFeeds verfügbaren Tastaturkürzel auf einen Blick.",
+    "close": "Schließen",
+    "searchPlaceholder": "Tastaturkürzel suchen…",
+    "searchLabel": "Tastaturkürzel suchen",
+    "clearSearch": "Suche löschen",
+    "noResults": "Keine Tastaturkürzel entsprechen Ihrer Suche.",
+    "noShortcut": "Keines",
+    "groups": {
+      "general": "Fenster und Menüs",
+      "tabs": "Artikeltabs",
+      "list": "Artikelliste",
+      "search": "Suche",
+      "viewer": "Artikelansicht",
+      "global": "Konfigurierbare Hotkeys"
+    },
+    "items": {
+      "openSheet": "Tastaturkürzel öffnen",
+      "moreMenu": "Menü „Mehr“ öffnen",
+      "settings": "Einstellungen öffnen",
+      "history": "Benachrichtigungsverlauf öffnen",
+      "inbox": "Heute in der Inbox öffnen",
+      "toggleLayout": "Layout wechseln",
+      "about": "Über öffnen",
+      "closeLayer": "Aktiven Dialog, Panel, Tab oder Artikel schließen",
+      "closeTab": "Aktiven Artikeltab schließen",
+      "nextTab": "Zum nächsten Artikeltab wechseln",
+      "prevTab": "Zum vorherigen Artikeltab wechseln",
+      "listPrevious": "Vorherigen Artikel auswählen",
+      "listNext": "Nächsten Artikel auswählen",
+      "listFirst": "Ersten Artikel auswählen",
+      "listLast": "Letzten Artikel auswählen",
+      "markRead": "Ausgewählten Artikel als gelesen oder ungelesen markieren",
+      "openReader": "Artikellesebereich fokussieren",
+      "deleteArticle": "Ausgewählten Artikel in den Papierkorb verschieben",
+      "focusSearch": "Artikelsuche fokussieren",
+      "runSearch": "Suche ausführen, wenn die Sofortsuche ausgeschaltet ist",
+      "clearSearchField": "Aktives Suchfeld leeren",
+      "articleSearch": "Suche im Artikel öffnen",
+      "nextMatch": "Zum nächsten Treffer springen",
+      "previousMatch": "Zum vorherigen Treffer springen",
+      "closeArticleSearch": "Artikelsuche schließen"
+    }
   }
 }

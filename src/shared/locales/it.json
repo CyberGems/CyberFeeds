@@ -30,7 +30,8 @@
       "changelog": "Novità",
       "website": "Sito web",
       "about": "Informazioni su CyberFeeds...",
-      "exit": "Esci da CyberFeeds"
+      "exit": "Esci da CyberFeeds",
+      "keyboardShortcuts": "Scorciatoie da tastiera"
     },
     "minimize": "Riduci a icona",
     "maximize": "Ingrandisci",
@@ -951,7 +952,8 @@
       "suite": "Altro da CyberGems",
       "suiteAll": "Più dettagli online...",
       "quit": "Esci da CyberFeeds",
-      "headerTooltip": "Informazioni su CyberFeeds"
+      "headerTooltip": "Informazioni su CyberFeeds",
+      "shortcuts": "Scorciatoie da tastiera"
     },
     "webviewCtx": {
       "copyTitle": "Copia titolo",
@@ -1056,5 +1058,50 @@
     "cybertray": "Gestore scorciatoie",
     "cyberviewer": "Visualizzatore immagini",
     "cyberwall": "Firewall applicazioni"
+  },
+  "shortcutsSheet": {
+    "title": "Scorciatoie da tastiera",
+    "subtitle": "Tutte le scorciatoie disponibili in CyberFeeds a colpo d’occhio.",
+    "close": "Chiudi",
+    "searchPlaceholder": "Cerca scorciatoie…",
+    "searchLabel": "Cerca scorciatoie",
+    "clearSearch": "Cancella ricerca",
+    "noResults": "Nessuna scorciatoia corrisponde alla ricerca.",
+    "noShortcut": "Nessuna",
+    "groups": {
+      "general": "Finestra e menu",
+      "tabs": "Schede degli articoli",
+      "list": "Elenco articoli",
+      "search": "Ricerca",
+      "viewer": "Lettore di articoli",
+      "global": "Tasti di scelta configurabili"
+    },
+    "items": {
+      "openSheet": "Apri le scorciatoie da tastiera",
+      "moreMenu": "Apri il menu Altro",
+      "settings": "Apri Impostazioni",
+      "history": "Apri la cronologia delle notifiche",
+      "inbox": "Apri Oggi nella posta in arrivo",
+      "toggleLayout": "Cambia disposizione",
+      "about": "Apri Informazioni",
+      "closeLayer": "Chiudi la finestra di dialogo, il pannello, la scheda o l’articolo attivo",
+      "closeTab": "Chiudi la scheda dell’articolo attivo",
+      "nextTab": "Passa alla scheda dell’articolo successivo",
+      "prevTab": "Passa alla scheda dell’articolo precedente",
+      "listPrevious": "Seleziona l’articolo precedente",
+      "listNext": "Seleziona l’articolo successivo",
+      "listFirst": "Seleziona il primo articolo",
+      "listLast": "Seleziona l’ultimo articolo",
+      "markRead": "Segna l’articolo selezionato come letto o non letto",
+      "openReader": "Porta il focus sul lettore di articoli",
+      "deleteArticle": "Sposta l’articolo selezionato nel cestino",
+      "focusSearch": "Porta il focus sulla ricerca articoli",
+      "runSearch": "Esegui la ricerca quando la ricerca istantanea è disattivata",
+      "clearSearchField": "Cancella il campo di ricerca attivo",
+      "articleSearch": "Apri la ricerca nell’articolo",
+      "nextMatch": "Vai alla corrispondenza successiva",
+      "previousMatch": "Vai alla corrispondenza precedente",
+      "closeArticleSearch": "Chiudi la ricerca nell’articolo"
+    }
   }
 }

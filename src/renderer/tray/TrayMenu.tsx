@@ -11,6 +11,7 @@ import {
   Heart,
   HelpCircle,
   Info,
+  Keyboard,
   Pause,
   Pin,
   Play,
@@ -681,6 +682,19 @@ export function TrayMenu(): React.JSX.Element {
                 <span className="tray-item-label">{t.issues}</span>
               </button>
 
+              <div className="tray-sub-sep" />
+
+              <button
+                type="button"
+                role="menuitem"
+                className="tray-item tray-sub-item"
+                onClick={() => runAction('shortcuts')}
+              >
+                <span className="tray-item-icon">
+                  <Keyboard size={14} />
+                </span>
+                <span className="tray-item-label">{t.shortcuts}</span>
+              </button>
               <div className="tray-sub-sep" />
 
               <button

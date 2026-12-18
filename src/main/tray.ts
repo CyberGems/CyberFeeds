@@ -691,6 +691,18 @@ function handleTrayAction(action: string): void {
       }, 80)
       break
     }
+    case 'shortcuts': {
+      hideTrayMenu()
+      if (!_mainWindow || _mainWindow.isDestroyed()) return
+      restoreMainWindow()
+      _mainWindow.webContents.send('app:openShortcuts')
+      setTimeout(() => {
+        if (_mainWindow && !_mainWindow.isDestroyed()) {
+          _mainWindow.webContents.send('app:openShortcuts')
+        }
+      }, 80)
+      break
+    }
     case 'pinTray': {
       hideTrayMenu()
       showTrayPinTip(false, tray?.getBounds())

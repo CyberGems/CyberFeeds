@@ -11,6 +11,7 @@ export type Panel =
   | 'editFolder'
   | 'about'
   | 'doctor'
+  | 'shortcuts'
   | null
 export type QuickFilter = 'all' | 'unread' | 'today' | 'priority' | 'video'
 export type SettingsFocusField = 'userName' | 'maintenance' | null

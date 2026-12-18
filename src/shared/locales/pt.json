@@ -30,7 +30,8 @@
       "changelog": "Notas de versão",
       "website": "Site",
       "about": "Sobre o CyberFeeds...",
-      "exit": "Sair do CyberFeeds"
+      "exit": "Sair do CyberFeeds",
+      "keyboardShortcuts": "Atalhos de teclado"
     },
     "minimize": "Minimizar",
     "maximize": "Maximizar",
@@ -951,7 +952,8 @@
       "suite": "Mais do CyberGems",
       "suiteAll": "Mais detalhes online...",
       "quit": "Sair do CyberFeeds",
-      "headerTooltip": "Sobre o CyberFeeds"
+      "headerTooltip": "Sobre o CyberFeeds",
+      "shortcuts": "Atalhos de teclado"
     },
     "webviewCtx": {
       "copyTitle": "Copiar título",
@@ -1056,5 +1058,50 @@
     "cybertray": "Gerenciador de atalhos",
     "cyberviewer": "Visualizador de imagens",
     "cyberwall": "Firewall de aplicativos"
+  },
+  "shortcutsSheet": {
+    "title": "Atalhos de teclado",
+    "subtitle": "Todos os atalhos disponíveis no CyberFeeds em um relance.",
+    "close": "Fechar",
+    "searchPlaceholder": "Pesquisar atalhos…",
+    "searchLabel": "Pesquisar atalhos",
+    "clearSearch": "Limpar pesquisa",
+    "noResults": "Nenhum atalho corresponde à pesquisa.",
+    "noShortcut": "Nenhum",
+    "groups": {
+      "general": "Janela e menus",
+      "tabs": "Abas de artigos",
+      "list": "Lista de artigos",
+      "search": "Pesquisa",
+      "viewer": "Leitor de artigos",
+      "global": "Atalhos configuráveis"
+    },
+    "items": {
+      "openSheet": "Abrir os atalhos de teclado",
+      "moreMenu": "Abrir o menu Mais",
+      "settings": "Abrir Configurações",
+      "history": "Abrir o histórico de notificações",
+      "inbox": "Abrir Hoje na caixa de entrada",
+      "toggleLayout": "Alternar layout",
+      "about": "Abrir Sobre",
+      "closeLayer": "Fechar o diálogo, painel, aba ou artigo ativo",
+      "closeTab": "Fechar a aba do artigo ativo",
+      "nextTab": "Mudar para a próxima aba de artigo",
+      "prevTab": "Mudar para a aba de artigo anterior",
+      "listPrevious": "Selecionar o artigo anterior",
+      "listNext": "Selecionar o próximo artigo",
+      "listFirst": "Selecionar o primeiro artigo",
+      "listLast": "Selecionar o último artigo",
+      "markRead": "Marcar o artigo selecionado como lido ou não lido",
+      "openReader": "Focar o leitor de artigos",
+      "deleteArticle": "Mover o artigo selecionado para a lixeira",
+      "focusSearch": "Focar a pesquisa de artigos",
+      "runSearch": "Executar a pesquisa quando a pesquisa instantânea estiver desativada",
+      "clearSearchField": "Limpar o campo de pesquisa ativo",
+      "articleSearch": "Abrir a pesquisa no artigo",
+      "nextMatch": "Ir para a próxima ocorrência",
+      "previousMatch": "Ir para a ocorrência anterior",
+      "closeArticleSearch": "Fechar a pesquisa no artigo"
+    }
   }
 }

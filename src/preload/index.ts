@@ -195,6 +195,13 @@ const api = {
       ipcRenderer.removeListener('app:openAbout', handler)
     }
   },
+  onOpenShortcuts: (cb: () => void) => {
+    const handler = (): void => cb()
+    ipcRenderer.on('app:openShortcuts', handler)
+    return () => {
+      ipcRenderer.removeListener('app:openShortcuts', handler)
+    }
+  },
   onNewNotification: (cb: (item: NotificationHistoryItem) => void) => {
     const handler = (_: unknown, item: NotificationHistoryItem): void => cb(item)
     ipcRenderer.on('notifications:new', handler)

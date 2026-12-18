@@ -22,8 +22,49 @@ const topBar = read('src/renderer/src/components/TopBar.tsx')
 const settingsPanel = read('src/renderer/src/components/SettingsPanel.tsx')
 const settingsShared = read('src/renderer/src/components/settings/shared.tsx')
 const tray = read('src/main/tray.ts')
+const shortcutsModal = read('src/renderer/src/components/ShortcutsModal.tsx')
+const shortcutsSheet = read('src/renderer/src/lib/shortcuts-sheet.ts')
+const trayMenu = read('src/renderer/tray/TrayMenu.tsx')
 
 const INVENTORY = [
+  {
+    chord: 'Ctrl+/',
+    scope: 'open keyboard shortcuts sheet',
+    source: app,
+    anchors: [`e.key === '/'`, `activePanel: 'shortcuts'`]
+  },
+  {
+    chord: 'Shortcuts sheet',
+    scope: 'modal dialog with trap, Escape and backdrop close',
+    source: shortcutsModal,
+    anchors: [
+      'role="dialog"',
+      'aria-modal="true"',
+      'data-dialog-open="true"',
+      'useModalFocus<HTMLDivElement>(searchRef)',
+      'useOverlayDismiss(onClose)',
+      `event.key !== 'Escape'`,
+      "setQuery('')"
+    ]
+  },
+  {
+    chord: 'Shortcuts sheet',
+    scope: 'Help menu and tray Help menu entries',
+    source: topBar,
+    anchors: [`openPanel('shortcuts')`, 't.topBar.moreMenu.keyboardShortcuts']
+  },
+  {
+    chord: 'Shortcuts sheet',
+    scope: 'tray action reveals the main window before opening',
+    source: tray,
+    anchors: [`case 'shortcuts':`, `restoreMainWindow()`, `send('app:openShortcuts')`]
+  },
+  {
+    chord: 'Shortcuts sheet',
+    scope: 'tray menu item routes to the shortcuts action',
+    source: trayMenu,
+    anchors: [`runAction('shortcuts')`, `t.shortcuts`]
+  },
   {
     chord: 'Ctrl+F',
     scope: 'focus article search',
@@ -167,5 +208,47 @@ test('global shortcut registration wiring stays enumerated', () => {
     'function unregisterGlobalShortcuts()'
   ]) {
     assert.ok(tray.includes(anchor), `tray.ts missing global shortcut anchor "${anchor}"`)
+  }
+})
+
+test('shortcuts sheet entries have labels in every shipped catalog', async () => {
+  const registry = JSON.parse(read('src/shared/languages.json'))
+  const codes = registry.languages.map((language) => language.code)
+  const ids = [...shortcutsSheet.matchAll(/\{ id: '([^']+)', chords:/g)].map((m) => m[1])
+  const groupIds = [...shortcutsSheet.matchAll(/^ {4}id: '([^']+)',$/gm)]
+    .map((m) => m[1])
+    .filter((id) => !ids.includes(id))
+  assert.ok(ids.length > 10, 'shortcuts sheet should declare entries')
+  for (const code of codes) {
+    const catalog = JSON.parse(read(`src/shared/locales/${code}.json`))
+    const sheet = catalog.shortcutsSheet
+    assert.ok(sheet, `${code}.json missing shortcutsSheet`)
+    for (const field of [
+      'title',
+      'subtitle',
+      'close',
+      'searchPlaceholder',
+      'searchLabel',
+      'clearSearch',
+      'noResults',
+      'noShortcut'
+    ]) {
+      assert.ok(
+        typeof sheet[field] === 'string' && sheet[field].trim(),
+        `${code}.json missing shortcutsSheet.${field}`
+      )
+    }
+    for (const id of ids) {
+      assert.ok(
+        typeof sheet.items[id] === 'string' && sheet.items[id].trim(),
+        `${code}.json missing shortcutsSheet.items.${id}`
+      )
+    }
+    for (const id of groupIds) {
+      assert.ok(
+        typeof sheet.groups[id] === 'string' && sheet.groups[id].trim(),
+        `${code}.json missing shortcutsSheet.groups.${id}`
+      )
+    }
   }
 })
