@@ -406,7 +406,15 @@
       "articleTabsSessionHint": "Choisissez entre restaurer les onglets d'articles précédemment ouverts ou démarrer avec un espace de travail vierge.",
       "articleTabsSessionRestore": "Restaurer la session précédente",
       "articleTabsSessionClean": "Démarrer à zéro",
-      "defaultUserName": "Utilisateur"
+      "defaultUserName": "Utilisateur",
+      "themeHint": "Choisissez le jeu de couleurs de l’interface.",
+      "layoutHint": "Disposition des panneaux et affichage des vignettes d’articles.",
+      "suitePromoHint": "D’autres applications de la suite CyberGems.",
+      "languageHint": "Choisissez la langue de l’interface.",
+      "personalizationHint": "Votre nom et d’autres informations personnelles utilisées dans l’application.",
+      "linksOpenInHint": "Où s’ouvrent les liens des articles.",
+      "articleTabsHint": "Comportement des onglets d’articles à l’ouverture et à la fermeture.",
+      "systemHint": "Démarrer avec Windows et garder CyberFeeds dans la barre d’état."
     },
     "filters": {
       "title": "Filtres et règles",
@@ -495,7 +503,8 @@
       "ignoredFeedsEmpty": "Aucun flux pour l'instant",
       "mutedCount_one": "1 en sourdine",
       "mutedCount_other": "{count} en sourdine",
-      "mutedCount_many": "{count} en sourdine"
+      "mutedCount_many": "{count} en sourdine",
+      "soundHint": "Effets sonores pour les notifications."
     },
     "fontSizes": {
       "title": "Tailles de texte individuelles",

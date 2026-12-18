@@ -401,7 +401,15 @@
       "articleTabsSessionHint": "Choose whether to restore previously open article tabs or start with a clean workspace.",
       "articleTabsSessionRestore": "Restore previous session",
       "articleTabsSessionClean": "Start clean",
-      "defaultUserName": "User"
+      "defaultUserName": "User",
+      "themeHint": "Choose the overall color scheme of the interface.",
+      "layoutHint": "Panel arrangement and whether article thumbnails are shown.",
+      "suitePromoHint": "Other apps from the CyberGems suite.",
+      "languageHint": "Choose the language of the interface.",
+      "personalizationHint": "Your name and other personal details used across the app.",
+      "linksOpenInHint": "Where links from articles open.",
+      "articleTabsHint": "How article tabs behave when you open and close them.",
+      "systemHint": "Start with Windows and keep CyberFeeds in the tray."
     },
     "filters": {
       "title": "Filters & Rules",
@@ -489,7 +497,8 @@
       "ignoredFeedsHint": "Muted feeds still update; they just will not send notifications.",
       "ignoredFeedsEmpty": "No feeds yet",
       "mutedCount_one": "1 muted",
-      "mutedCount_other": "{count} muted"
+      "mutedCount_other": "{count} muted",
+      "soundHint": "Sound effects for notifications."
     },
     "fontSizes": {
       "title": "Individual Text Sizes",

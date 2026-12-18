@@ -523,6 +523,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
         <CardTitle icon={Volume2} accent={TAB_META.notifications.accent}>
           {t.settings.notifications.soundTitle}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.notifications.soundHint}</p>
         <label className="toggle" style={{ marginBottom: 14 }}>
           <Toggle
             checked={Boolean(local.notifications.soundEnabled)}

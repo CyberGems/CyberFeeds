@@ -36,6 +36,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={Languages} accent={TAB_META.general.accent}>
           {t.settings.general.language}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.languageHint}</p>
         <div className="form-group" style={{ marginBottom: 0 }}>
           <select
             className="form-select"
@@ -82,6 +83,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={Sparkles} accent={TAB_META.general.accent}>
           {t.settings.general.personalizationTitle}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.personalizationHint}</p>
         <div className="form-group" style={{ marginBottom: 14 }}>
           <div
             style={{
@@ -433,6 +435,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={ExternalLink} accent={TAB_META.general.accent}>
           {t.settings.general.linksOpenIn}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.linksOpenInHint}</p>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <select
             className="form-select"
@@ -513,6 +516,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={Layers} accent={TAB_META.general.accent}>
           {t.settings.general.articleTabsTitle}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.articleTabsHint}</p>
         <label className="toggle" style={{ marginBottom: 14 }}>
           <Toggle
             checked={local.openArticlesInTabs !== false}
@@ -563,6 +567,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={Power} accent={TAB_META.general.accent}>
           {t.settings.general.systemTitle}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.systemHint}</p>
         <label className="toggle">
           <Toggle
             checked={Boolean(local.autoStart)}
