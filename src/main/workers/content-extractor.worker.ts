@@ -306,6 +306,44 @@ function extractArticle(html: string, baseUrl: string): string {
   const content = best || document.body
   if (!content) return ''
 
+  // Remove page chrome that lives inside the chosen container on some sites:
+  // reading controls, author cards, comment widgets, navigation and related lists.
+  const contentNoise = [
+    '[class*="text-settings"]',
+    '[class*="reading-settings"]',
+    '[class*="author-mini-bio"]',
+    '[class*="author-bio"]',
+    '[class*="about-author"]',
+    '[class*="story-tools"]',
+    '[class*="post-navigation"]',
+    '[class*="comments-container"]',
+    '[class*="comments-wrapper"]',
+    '[class*="xf_thread"]',
+    '[id="comments"]',
+    '[class*="most-read"]',
+    '[class*="related-posts"]',
+    '[class*="related-articles"]',
+    '[class*="related-stories"]',
+    '[class*="newsletter"]',
+    '[class*="ad-wrapper"]',
+    '[class*="advert"]',
+    '[class*="social-share"]',
+    '[class*="share-tools"]',
+    '[class*="pswp-caption-content"]',
+    '[class*="screen-reader-text"]',
+    '[class*="sr-only"]',
+    '[class*="visually-hidden"]',
+    '[hidden]',
+    '[aria-hidden="true"]'
+  ]
+  contentNoise.forEach((sel) => {
+    try {
+      content.querySelectorAll(sel).forEach((el: Element) => el.remove())
+    } catch {
+      /* ignore */
+    }
+  })
+
   // Normalize image src attributes
   const origin = new URL(baseUrl).origin
   content.querySelectorAll('img').forEach((img: Element) => {

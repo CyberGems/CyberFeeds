@@ -24,6 +24,8 @@ import { sanitizeIncomingSettings } from './settings-payload'
 import { PendingRequests } from './pending-requests'
 import * as polling from './polling'
 import { importOpml, exportOpml } from './opml'
+import { renderArticlePdf } from './article-pdf'
+import { sanitizePdfFileName } from './article-pdf-document'
 import { updateNotifierSettings, updateNotifierTheme, pruneFeedFilter } from './notifications'
 import { setAutoUpdate } from './updater'
 import { rebuildTrayMenu, rebuildGlobalShortcuts, refreshTrayTooltip } from './tray'
@@ -1044,6 +1046,61 @@ export function registerIpc(): void {
     const result = db.cleanupOldArticles(effectiveDays, effectiveScope)
     rebuildTrayMenu()
     return { ok: true, ...result }
+  })
+
+  ipcMain.handle('articles:exportPdf', async (event, payload: unknown) => {
+    if (!payload || typeof payload !== 'object') return { error: 'Invalid article data' }
+    const article = payload as Record<string, unknown>
+    if (
+      typeof article.title !== 'string' ||
+      typeof article.link !== 'string' ||
+      typeof article.dateText !== 'string' ||
+      typeof article.contentHtml !== 'string' ||
+      typeof article.language !== 'string' ||
+      (article.feedTitle !== undefined && typeof article.feedTitle !== 'string') ||
+      (article.author !== undefined && typeof article.author !== 'string')
+    ) {
+      return { error: 'Invalid article data' }
+    }
+
+    const win = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
+    const t = dialogText()
+    const result = await dialog.showSaveDialog(win!, {
+      title: t.exportArticlePdf,
+      defaultPath: sanitizePdfFileName(article.title),
+      filters: [{ name: t.pdfFiles, extensions: ['pdf'] }]
+    })
+    if (result.canceled || !result.filePath) return { canceled: true }
+
+    const filePath = result.filePath.toLowerCase().endsWith('.pdf')
+      ? result.filePath
+      : `${result.filePath}.pdf`
+    const language = resolveLanguage(
+      typeof article.language === 'string' && article.language
+        ? article.language
+        : db.getSettings().language
+    )
+    const labels = getTranslations(language).mainProcess.articlePdf
+
+    try {
+      await renderArticlePdf(
+        {
+          title: article.title,
+          link: article.link,
+          feedTitle: article.feedTitle as string | undefined,
+          author: article.author as string | undefined,
+          dateText: article.dateText,
+          contentHtml: article.contentHtml,
+          language
+        },
+        labels,
+        filePath
+      )
+      return { ok: true }
+    } catch (error) {
+      console.error('[ArticlePDF] Export failed:', error)
+      return { error: error instanceof Error ? error.message : String(error) }
+    }
   })
 
   ipcMain.handle('app:exportBackup', async (event) => {

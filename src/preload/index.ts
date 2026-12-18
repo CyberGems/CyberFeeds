@@ -76,6 +76,10 @@ const api = {
       { id: string; thumbnail: string }[]
     >,
   getArticleById: (id: string) => ipcRenderer.invoke('articles:getById', id),
+  exportArticlePdf: (payload: import('../shared/types').ExportArticlePdfPayload) =>
+    ipcRenderer.invoke('articles:exportPdf', payload) as Promise<
+      import('../shared/types').ExportArticlePdfResult
+    >,
 
   // Settings
   getSettings: () => ipcRenderer.invoke('settings:get'),
