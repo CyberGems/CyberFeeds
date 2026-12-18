@@ -172,6 +172,8 @@
     "contextMenu": {
       "markAsRead": "Segna come letto",
       "markAsUnread": "Segna come non letto",
+      "pinFavorite": "Fissa in cima ai preferiti",
+      "unpinFavorite": "Rimuovi dai preferiti fissati",
       "copyLink": "Copia link",
       "copyImage": "Copia immagine",
       "openInBrowser": "Apri nel browser",
@@ -210,6 +212,8 @@
   "articleViewer": {
     "unstar": "Rimuovi dai preferiti",
     "star": "Aggiungi ai preferiti",
+    "pin": "Fissa in cima ai preferiti",
+    "unpin": "Rimuovi dai preferiti fissati",
     "decreaseFont": "Riduci la dimensione del testo",
     "increaseFont": "Aumenta la dimensione del testo",
     "quickSummary": "Genera un breve riassunto di questo articolo",

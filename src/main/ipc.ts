@@ -720,6 +720,11 @@ export function registerIpc(): void {
     return { ok: true }
   })
 
+  ipcMain.handle('articles:pin', (_, id: string, pinned: boolean, pinnedAt?: number) => {
+    const resolvedPinnedAt = db.pinArticle(id, Boolean(pinned), pinnedAt)
+    return { ok: true, pinnedAt: resolvedPinnedAt }
+  })
+
   ipcMain.handle('articles:delete', (_, id: string) => {
     db.deleteArticle(id)
     rebuildTrayMenu()

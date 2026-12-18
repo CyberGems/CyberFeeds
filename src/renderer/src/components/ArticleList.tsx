@@ -2,6 +2,8 @@ import React, { memo, useRef, useCallback, useEffect, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   Star,
+  Pin,
+  PinOff,
   Library,
   Mail,
   MailOpen,
@@ -422,7 +424,8 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
     purgeArticle,
     emptyTrash,
     removeArticleFromList,
-    markRead
+    markRead,
+    pinArticle
   } = useArticlesStore()
   const {
     selectedArticleId,
@@ -506,6 +509,15 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
   }, [selectedArticleId, unreadOnly, readOnly, removeArticleFromList])
 
   const isTrash = selectedFeedId === 'trash'
+  const isStarredView = selectedFeedId === 'starred'
+  const lastPinnedIndex = React.useMemo(() => {
+    if (!isStarredView) return -1
+    let last = -1
+    for (let i = 0; i < articles.length; i++) {
+      if (articles[i]?.pinnedAt != null) last = i
+    }
+    return last >= 0 && last < articles.length - 1 ? last : -1
+  }, [isStarredView, articles])
 
   const deleteArticleAndAdvance = useCallback(
     async (id: string) => {
@@ -1842,6 +1854,8 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                     article={article}
                     folderName={folderNameByFeedId.get(article.feedId)}
                     isTrash={isTrash}
+                    isStarredView={isStarredView}
+                    isLastPinned={virtualRow.index === lastPinnedIndex}
                     selected={selectedArticleId === article.id}
                     contextActive={ctx?.id === article.id}
                     onSelect={selectArticle}
@@ -1945,6 +1959,23 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                     : t.articleList.contextMenu.markAsRead}
                 </div>
               )}
+              {article &&
+                !isTrash &&
+                !article.deletedAt &&
+                (isStarredView || Boolean(article.starred) || article.pinnedAt != null) && (
+                  <div
+                    className="ctx-item"
+                    onClick={() => {
+                      void pinArticle(article.id, article.pinnedAt == null)
+                      setCtx(null)
+                    }}
+                  >
+                    {article.pinnedAt != null ? <PinOff size={14} /> : <Pin size={14} />}
+                    {article.pinnedAt != null
+                      ? t.articleList.contextMenu.unpinFavorite
+                      : t.articleList.contextMenu.pinFavorite}
+                  </div>
+                )}
               {article && (
                 <>
                   <div
@@ -2115,6 +2146,8 @@ interface ArticleItemProps {
   article: Article
   folderName?: string
   isTrash?: boolean
+  isStarredView?: boolean
+  isLastPinned?: boolean
   selected: boolean
   contextActive?: boolean
   onSelect: (id: string | null) => void
@@ -2129,6 +2162,8 @@ const ArticleItem = memo(
     article,
     folderName,
     isTrash,
+    isStarredView,
+    isLastPinned,
     selected,
     contextActive,
     onSelect,
@@ -2137,7 +2172,7 @@ const ArticleItem = memo(
     measureRef,
     dataIndex
   }: ArticleItemProps) {
-    const { markRead, starArticle } = useArticlesStore()
+    const { markRead, starArticle, pinArticle } = useArticlesStore()
     const { settings } = useSettingsStore()
     const { t, locale } = useTranslation()
     // Failed thumbnails swap the image for a fixed-height placeholder so the
@@ -2215,12 +2250,22 @@ const ArticleItem = memo(
       [article, isTrash, markRead, settings.openArticlesInTabs]
     )
 
+    const isPinned = article.pinnedAt != null
+
     const handleStar = useCallback(
       (e: React.MouseEvent) => {
         e.stopPropagation()
         starArticle(article.id, !article.starred)
       },
       [article.id, article.starred, starArticle]
+    )
+
+    const handlePin = useCallback(
+      (e: React.MouseEvent) => {
+        e.stopPropagation()
+        void pinArticle(article.id, !isPinned)
+      },
+      [article.id, isPinned, pinArticle]
     )
 
     const absoluteTime = new Date(article.pubDate).toLocaleString(locale, {
@@ -2249,7 +2294,7 @@ const ArticleItem = memo(
       <div
         ref={measureRef}
         data-index={dataIndex}
-        className={`article-item ${selected ? 'active' : ''} ${contextActive ? 'context-active' : ''} ${article.read ? 'read' : ''} ${article.deletedAt ? 'deleted' : ''}`}
+        className={`article-item ${isStarredView && isPinned ? 'pinned' : ''} ${isLastPinned ? 'pinned-group-end' : ''} ${selected ? 'active' : ''} ${contextActive ? 'context-active' : ''} ${article.read ? 'read' : ''} ${article.deletedAt ? 'deleted' : ''}`}
         data-article-id={article.id}
         role="option"
         aria-selected={selected}
@@ -2308,23 +2353,44 @@ const ArticleItem = memo(
             </span>
           )}
           {!isTrash && !article.deletedAt && (
-            <Tooltip
-              label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
-              placement="bottom"
-            >
-              <button
-                onClick={handleStar}
-                className="article-item-star"
-                aria-label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
-                aria-pressed={Boolean(article.starred)}
+            <div className="article-item-actions">
+              {(isStarredView || isPinned) && (
+                <Tooltip
+                  label={isPinned ? t.articleViewer.unpin : t.articleViewer.pin}
+                  placement="bottom"
+                >
+                  <button
+                    onClick={handlePin}
+                    className={`article-item-pin${isPinned ? ' is-pinned' : ''}`}
+                    aria-label={isPinned ? t.articleViewer.unpin : t.articleViewer.pin}
+                    aria-pressed={isPinned}
+                  >
+                    <Pin
+                      size={13}
+                      fill={isPinned ? 'var(--accent)' : 'none'}
+                      color={isPinned ? 'var(--accent)' : 'var(--text-muted)'}
+                    />
+                  </button>
+                </Tooltip>
+              )}
+              <Tooltip
+                label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
+                placement="bottom"
               >
-                <Star
-                  size={13}
-                  fill={article.starred ? 'var(--star)' : 'none'}
-                  color={article.starred ? 'var(--star)' : 'var(--text-muted)'}
-                />
-              </button>
-            </Tooltip>
+                <button
+                  onClick={handleStar}
+                  className="article-item-star"
+                  aria-label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
+                  aria-pressed={Boolean(article.starred)}
+                >
+                  <Star
+                    size={13}
+                    fill={article.starred ? 'var(--star)' : 'none'}
+                    color={article.starred ? 'var(--star)' : 'var(--text-muted)'}
+                  />
+                </button>
+              </Tooltip>
+            </div>
           )}
         </div>
 
@@ -2383,8 +2449,11 @@ const ArticleItem = memo(
     prev.article.thumbnail === next.article.thumbnail &&
     prev.folderName === next.folderName &&
     prev.isTrash === next.isTrash &&
+    prev.isStarredView === next.isStarredView &&
+    prev.isLastPinned === next.isLastPinned &&
     prev.article.read === next.article.read &&
     prev.article.starred === next.article.starred &&
+    prev.article.pinnedAt === next.article.pinnedAt &&
     prev.article.deletedAt === next.article.deletedAt &&
     prev.selected === next.selected &&
     prev.contextActive === next.contextActive &&

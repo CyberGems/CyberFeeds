@@ -153,3 +153,84 @@ test('a successful update keeps the new value and shows no toast', async () => {
   assert.equal(useArticlesStore.getState().articles[0].read, 1)
   assert.equal(useToastsStore.getState().toasts.length, 0)
 })
+
+test('pinArticle moves newly pinned favorite to the top in starred view and unpinning restores pubDate order', async () => {
+  resetStubs()
+  stub('pinArticle', (_id, _pinned, pinnedAt) =>
+    Promise.resolve({ ok: true, pinnedAt: (pinnedAt as number | undefined) ?? null })
+  )
+  useArticlesStore.setState({
+    articles: [
+      article('p1', { starred: 1, pinnedAt: 1000, pubDate: 100 }),
+      article('u2', { starred: 1, pinnedAt: null, pubDate: 300 }),
+      article('u1', { starred: 1, pinnedAt: null, pubDate: 200 })
+    ],
+    totalCount: 3,
+    incomingCount: 0,
+    loading: false,
+    loadingMore: false,
+    currentQuery: { starredOnly: true }
+  })
+  useToastsStore.setState({ toasts: [] })
+
+  const pinRes = await useArticlesStore.getState().pinArticle('u1', true)
+  assert.equal(pinRes.ok, true)
+  assert.equal(typeof pinRes.pinnedAt, 'number')
+  assert.deepEqual(
+    useArticlesStore.getState().articles.map((item) => item.id),
+    ['u1', 'p1', 'u2']
+  )
+
+  const unpinRes = await useArticlesStore.getState().pinArticle('u1', false)
+  assert.equal(unpinRes.ok, true)
+  assert.equal(unpinRes.pinnedAt, null)
+  assert.deepEqual(
+    useArticlesStore.getState().articles.map((item) => item.id),
+    ['p1', 'u2', 'u1']
+  )
+})
+
+test('pinArticle rolls back order, starred, pinnedAt, and shows an error toast on IPC failure', async () => {
+  resetStubs()
+  stub('pinArticle', () => Promise.reject(new Error('ipc down')))
+  useArticlesStore.setState({
+    articles: [
+      article('a', { starred: 1, pubDate: 300 }),
+      article('b', { starred: 0, pubDate: 100 })
+    ],
+    totalCount: 2,
+    incomingCount: 0,
+    loading: false,
+    loadingMore: false,
+    currentQuery: { starredOnly: true }
+  })
+  useToastsStore.setState({ toasts: [] })
+
+  const res = await useArticlesStore.getState().pinArticle('b', true)
+  assert.equal(res.ok, false)
+  assert.equal(res.pinnedAt, null)
+  assert.deepEqual(
+    useArticlesStore.getState().articles.map((item) => item.id),
+    ['a', 'b']
+  )
+  assert.equal(useArticlesStore.getState().articles[1].starred, 0)
+  assert.equal(useArticlesStore.getState().articles[1].pinnedAt, null)
+  assert.equal(useToastsStore.getState().toasts.length, 1)
+  assert.equal(useToastsStore.getState().toasts[0].variant, 'error')
+})
+
+test('starArticle(false) clears pinnedAt and rolls back both starred and pinnedAt on IPC failure', async () => {
+  resetStubs()
+  stub('starArticle', () => Promise.resolve(undefined))
+  resetStore([article('a', { starred: 1, pinnedAt: 5000 })])
+
+  await useArticlesStore.getState().starArticle('a', false)
+  assert.equal(useArticlesStore.getState().articles[0].starred, 0)
+  assert.equal(useArticlesStore.getState().articles[0].pinnedAt, null)
+
+  stub('starArticle', () => Promise.reject(new Error('ipc down')))
+  resetStore([article('a', { starred: 1, pinnedAt: 5000 })])
+  await useArticlesStore.getState().starArticle('a', false)
+  assert.equal(useArticlesStore.getState().articles[0].starred, 1)
+  assert.equal(useArticlesStore.getState().articles[0].pinnedAt, 5000)
+})

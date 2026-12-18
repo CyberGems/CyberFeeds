@@ -118,7 +118,15 @@ function migrate(): void {
         )
     ],
     ['mig_articles_has_video_v1', () => migrateArticlesHasVideo(db, buildVideoClause())],
-    ['articles UNIQUE(feedId, guid)', () => migrateArticlesUniquePerFeed(db)]
+    ['articles UNIQUE(feedId, guid)', () => migrateArticlesUniquePerFeed(db)],
+    ['articles.pinnedAt', () => addColumnIfMissing(db, 'articles', 'pinnedAt', 'INTEGER')],
+    [
+      'idx_articles_starred_pinned',
+      () =>
+        db.exec(
+          'CREATE INDEX IF NOT EXISTS idx_articles_starred_pinned ON articles(starred, pinnedAt DESC, pubDate DESC)'
+        )
+    ]
   ]
 
   for (const [name, step] of steps) {
@@ -162,6 +170,7 @@ function createSchema(): void {
       thumbnail TEXT,
       read INTEGER NOT NULL DEFAULT 0,
       starred INTEGER NOT NULL DEFAULT 0,
+      pinnedAt INTEGER,
       deletedAt INTEGER,
       guid TEXT NOT NULL,
       hasVideo INTEGER NOT NULL DEFAULT 0,
@@ -211,6 +220,7 @@ function createSchema(): void {
     CREATE INDEX IF NOT EXISTS idx_articles_date ON articles(pubDate DESC);
     CREATE INDEX IF NOT EXISTS idx_articles_unread ON articles(read, pubDate DESC);
     CREATE INDEX IF NOT EXISTS idx_articles_starred ON articles(starred, pubDate DESC);
+    CREATE INDEX IF NOT EXISTS idx_articles_starred_pinned ON articles(starred, pinnedAt DESC, pubDate DESC);
     CREATE INDEX IF NOT EXISTS idx_articles_guid ON articles(guid);
 
     INSERT OR IGNORE INTO window_state (id, width, height, maximized) VALUES (1, 1280, 800, 0);
@@ -589,10 +599,13 @@ function buildArticleFilters(query: ArticleQuery): { sql: string; params: (strin
 export function getArticles(query: ArticleQuery = {}): Article[] {
   const { limit = 100, offset = 0 } = query
   const filters = buildArticleFilters(query)
+  const orderBy = query.starredOnly
+    ? 'ORDER BY (a.pinnedAt IS NOT NULL) DESC, a.pinnedAt DESC, a.pubDate DESC, a.id DESC'
+    : 'ORDER BY a.pubDate DESC, a.id DESC'
   // The id tiebreaker keeps pagination deterministic when articles share a pubDate.
   const sql = `SELECT a.*, f.title as feedTitle, f.icon as feedIcon
     ${ARTICLE_FILTER_SOURCE}${filters.sql}
-    ORDER BY a.pubDate DESC, a.id DESC LIMIT ? OFFSET ?`
+    ${orderBy} LIMIT ? OFFSET ?`
   return db.prepare(sql).all(...filters.params, limit, offset) as Article[]
 }
 
@@ -790,14 +803,31 @@ export function deleteAllFilteredArticles(query: ArticleQuery = {}): void {
 }
 
 export function unstarAllArticles(): void {
-  db.prepare('UPDATE articles SET starred = 0 WHERE deletedAt IS NULL AND starred = 1').run()
+  db.prepare(
+    'UPDATE articles SET starred = 0, pinnedAt = NULL WHERE deletedAt IS NULL AND starred = 1'
+  ).run()
 }
 
 export function starArticle(id: string, starred: boolean): void {
-  db.prepare('UPDATE articles SET starred = ? WHERE id = ? AND deletedAt IS NULL').run(
-    starred ? 1 : 0,
-    id
-  )
+  if (starred) {
+    db.prepare('UPDATE articles SET starred = 1 WHERE id = ? AND deletedAt IS NULL').run(id)
+  } else {
+    db.prepare(
+      'UPDATE articles SET starred = 0, pinnedAt = NULL WHERE id = ? AND deletedAt IS NULL'
+    ).run(id)
+  }
+}
+
+export function pinArticle(id: string, pinned: boolean, pinnedAt?: number): number | null {
+  if (pinned) {
+    const ts = typeof pinnedAt === 'number' && Number.isFinite(pinnedAt) ? pinnedAt : Date.now()
+    const result = db
+      .prepare('UPDATE articles SET starred = 1, pinnedAt = ? WHERE id = ? AND deletedAt IS NULL')
+      .run(ts, id)
+    return result.changes > 0 ? ts : null
+  }
+  db.prepare('UPDATE articles SET pinnedAt = NULL WHERE id = ? AND deletedAt IS NULL').run(id)
+  return null
 }
 
 export function getArticleById(id: string): Article | undefined {
@@ -1267,8 +1297,8 @@ export function restoreBackupData(raw: unknown): void {
     }
 
     const stmt = db.prepare(`
-      INSERT OR IGNORE INTO articles (id, feedId, title, link, pubDate, content, snippet, author, thumbnail, read, starred, guid)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT OR IGNORE INTO articles (id, feedId, title, link, pubDate, content, snippet, author, thumbnail, read, starred, pinnedAt, guid)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     for (const a of data.starredArticles) {
       stmt.run(
@@ -1283,6 +1313,7 @@ export function restoreBackupData(raw: unknown): void {
         a.thumbnail ?? null,
         a.read,
         a.starred,
+        a.starred ? (a.pinnedAt ?? null) : null,
         a.guid
       )
     }

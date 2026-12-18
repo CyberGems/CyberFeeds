@@ -86,6 +86,7 @@ export interface Article {
   author?: string
   read: number // 0 | 1
   starred: number // 0 | 1
+  pinnedAt?: number | null
   deletedAt?: number | null
   guid: string
   thumbnail?: string

@@ -50,6 +50,7 @@ interface ArticlesState {
   markAllFilteredRead: (query?: ArticleQuery | boolean) => Promise<void>
   markMultipleRead: (ids: string[], read: boolean) => Promise<void>
   starArticle: (id: string, starred: boolean) => Promise<void>
+  pinArticle: (id: string, pinned: boolean) => Promise<{ ok: boolean; pinnedAt: number | null }>
   deleteArticle: (id: string) => Promise<void>
   deleteMultiple: (ids: string[]) => Promise<void>
   deleteAllActiveArticles: (starredOnly?: boolean) => Promise<void>
@@ -109,6 +110,22 @@ function areQueriesEqual(a: ArticleQuery, b: ArticleQuery): boolean {
     }
   }
   return true
+}
+
+function sortFavoriteArticles(articles: Article[]): Article[] {
+  return [...articles].sort((a, b) => {
+    const aPinned = a.pinnedAt != null ? 1 : 0
+    const bPinned = b.pinnedAt != null ? 1 : 0
+    if (aPinned !== bPinned) return bPinned - aPinned
+    if (aPinned && bPinned) {
+      const diff = (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0)
+      if (diff !== 0) return diff
+    }
+    if (b.pubDate !== a.pubDate) return b.pubDate - a.pubDate
+    if (b.id > a.id) return 1
+    if (b.id < a.id) return -1
+    return 0
+  })
 }
 
 export const useArticlesStore = create<ArticlesState>((set, get) => ({
@@ -215,22 +232,93 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   starArticle: async (id, starred) => {
     const article = get().articles.find((a) => a.id === id)
     if (!article || article.deletedAt) return
-    const previous = article.starred
+    const previousStarred = article.starred
+    const previousPinnedAt = article.pinnedAt ?? null
+    const nextStarred = starred ? 1 : 0
     await withRollback(
       () =>
         set((s) => ({
-          articles: s.articles.map((a) => (a.id === id ? { ...a, starred: starred ? 1 : 0 } : a))
+          articles: s.articles.map((a) =>
+            a.id === id ? { ...a, starred: nextStarred, pinnedAt: starred ? a.pinnedAt : null } : a
+          )
         })),
       () =>
         set((s) => ({
           articles: s.articles.map((a) =>
-            a.id === id && a.starred === (starred ? 1 : 0) ? { ...a, starred: previous } : a
+            a.id === id && a.starred === nextStarred
+              ? { ...a, starred: previousStarred, pinnedAt: previousPinnedAt }
+              : a
           )
         })),
       () => window.api.starArticle(id, starred),
       'starArticle'
     )
     useFeedsStore.getState().refreshUnreadCounts()
+  },
+
+  pinArticle: async (id, pinned) => {
+    const nextPinnedAt = pinned ? Date.now() : null
+    const article = get().articles.find((a) => a.id === id)
+    if (article?.deletedAt) {
+      return { ok: false, pinnedAt: article.pinnedAt ?? null }
+    }
+
+    if (article) {
+      const previousStarred = article.starred
+      const previousPinnedAt = article.pinnedAt ?? null
+      set((s) => {
+        const updated = s.articles.map((a) =>
+          a.id === id ? { ...a, starred: pinned ? 1 : a.starred, pinnedAt: nextPinnedAt } : a
+        )
+        return {
+          articles: s.currentQuery.starredOnly ? sortFavoriteArticles(updated) : updated
+        }
+      })
+      try {
+        await window.api.pinArticle(id, pinned, nextPinnedAt ?? undefined)
+        if (pinned && !previousStarred) {
+          useFeedsStore.getState().refreshUnreadCounts()
+        }
+        if (get().currentQuery.starredOnly && !pinned && get().articles.length < get().totalCount) {
+          await get().refresh()
+        }
+        return { ok: true, pinnedAt: nextPinnedAt }
+      } catch (error) {
+        set((s) => {
+          const rolledBack = s.articles.map((a) =>
+            a.id === id && a.pinnedAt === nextPinnedAt
+              ? { ...a, starred: previousStarred, pinnedAt: previousPinnedAt }
+              : a
+          )
+          return {
+            articles: s.currentQuery.starredOnly ? sortFavoriteArticles(rolledBack) : rolledBack
+          }
+        })
+        console.error('[Articles] pinArticle failed, rolled back:', error)
+        const language = resolveLanguage(useSettingsStore.getState().settings.language)
+        useToastsStore.getState().show({
+          title: getTranslations(language).common.updateFailed,
+          variant: 'error'
+        })
+        return { ok: false, pinnedAt: previousPinnedAt }
+      }
+    }
+
+    try {
+      const res = await window.api.pinArticle(id, pinned, nextPinnedAt ?? undefined)
+      if (pinned) {
+        useFeedsStore.getState().refreshUnreadCounts()
+      }
+      return { ok: true, pinnedAt: res?.pinnedAt ?? nextPinnedAt }
+    } catch (error) {
+      console.error('[Articles] pinArticle failed:', error)
+      const language = resolveLanguage(useSettingsStore.getState().settings.language)
+      useToastsStore.getState().show({
+        title: getTranslations(language).common.updateFailed,
+        variant: 'error'
+      })
+      return { ok: false, pinnedAt: null }
+    }
   },
 
   deleteArticle: async (id) => {

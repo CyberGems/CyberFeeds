@@ -172,6 +172,8 @@
     "contextMenu": {
       "markAsRead": "Marquer comme lu",
       "markAsUnread": "Marquer comme non lu",
+      "pinFavorite": "Épingler en haut des favoris",
+      "unpinFavorite": "Désépingler des favoris",
       "copyLink": "Copier le lien",
       "copyImage": "Copier l'image",
       "openInBrowser": "Ouvrir dans le navigateur",
@@ -210,6 +212,8 @@
   "articleViewer": {
     "unstar": "Retirer des favoris",
     "star": "Ajouter aux favoris",
+    "pin": "Épingler en haut des favoris",
+    "unpin": "Désépingler des favoris",
     "decreaseFont": "Réduire la taille du texte",
     "increaseFont": "Augmenter la taille du texte",
     "quickSummary": "Générer un court résumé de cet article",

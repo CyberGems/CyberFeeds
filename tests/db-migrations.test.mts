@@ -401,3 +401,44 @@ test('migrateArticlesDedupe runs once and then leaves the table alone', () => {
   assert.equal((db.prepare('SELECT COUNT(*) AS c FROM articles').get() as { c: number }).c, 2)
   db.close()
 })
+
+test('pinnedAt column migration is idempotent and favorites query puts pinned items first', () => {
+  const db = new DatabaseSync(':memory:')
+  createMigrationSchema(db)
+
+  assert.equal(addColumnIfMissing(db, 'articles', 'pinnedAt', 'INTEGER'), true)
+  assert.equal(addColumnIfMissing(db, 'articles', 'pinnedAt', 'INTEGER'), false)
+
+  const insert = db.prepare(
+    'INSERT INTO articles (id, feedId, title, link, pubDate, starred, pinnedAt, guid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+  )
+  insert.run('a-unpinned-new', 'f1', 'Unpinned New', 'https://example.com/1', 4000, 1, null, 'g1')
+  insert.run('a-pinned-older', 'f1', 'Pinned Older', 'https://example.com/2', 1000, 1, 100, 'g2')
+  insert.run('a-pinned-newer', 'f1', 'Pinned Newer', 'https://example.com/3', 500, 1, 200, 'g3')
+  insert.run('a-unpinned-old', 'f1', 'Unpinned Old', 'https://example.com/4', 2000, 1, null, 'g4')
+
+  const starredRows = db
+    .prepare(
+      `SELECT id FROM articles
+       WHERE starred = 1 AND deletedAt IS NULL
+       ORDER BY (pinnedAt IS NOT NULL) DESC, pinnedAt DESC, pubDate DESC, id DESC`
+    )
+    .all() as { id: string }[]
+  assert.deepEqual(
+    starredRows.map((r) => r.id),
+    ['a-pinned-newer', 'a-pinned-older', 'a-unpinned-new', 'a-unpinned-old']
+  )
+
+  const feedRows = db
+    .prepare(
+      `SELECT id FROM articles
+       WHERE deletedAt IS NULL
+       ORDER BY pubDate DESC, id DESC`
+    )
+    .all() as { id: string }[]
+  assert.deepEqual(
+    feedRows.map((r) => r.id),
+    ['a-unpinned-new', 'a-unpinned-old', 'a-pinned-older', 'a-pinned-newer']
+  )
+  db.close()
+})

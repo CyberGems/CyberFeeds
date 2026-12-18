@@ -1520,6 +1520,12 @@ body {
   left: 0;
   right: 0;
 }
+.article-item.pinned {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+.article-item.pinned-group-end {
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+}
 .article-item:hover {
   background: var(--bg-1);
 }
@@ -1631,6 +1637,13 @@ body {
   object-fit: contain;
   border-radius: 2px;
 }
+.article-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.article-item-pin,
 .article-item-star {
   background: none;
   border: none;
@@ -1648,9 +1661,10 @@ body {
     transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
     background-color 0.15s;
 }
+.article-item-pin:hover,
 .article-item-star:hover {
   transform: scale(1.25);
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
 }
 
 /* Compact mode */

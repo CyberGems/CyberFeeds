@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify'
 import {
   ExternalLink,
   Star,
+  Pin,
   FileText,
   Share2,
   Check,
@@ -494,7 +495,7 @@ const ArticleBody = memo(
 
 const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
   const { selectedArticleId } = useUIStore()
-  const { articles, starArticle } = useArticlesStore()
+  const { articles, starArticle, pinArticle } = useArticlesStore()
   const { settings, update } = useSettingsStore()
   const { t, locale } = useTranslation()
   const [article, setArticle] = useState<Article | null>(null)
@@ -623,14 +624,37 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
     }
   }, [settings.autoPlayYouTube, ytVideoId])
 
-  // Sync specific properties (like starred) if they change in the global store
+  // Sync specific properties (like starred or pinnedAt) if they change in the global store
   useEffect(() => {
     if (!article) return
     const found = articles.find((a) => a.id === article.id)
-    if (found && found.starred !== article.starred) {
-      setArticle((prev) => (prev ? { ...prev, starred: found.starred } : found))
+    if (
+      found &&
+      (found.starred !== article.starred || (found.pinnedAt ?? null) !== (article.pinnedAt ?? null))
+    ) {
+      setArticle((prev) =>
+        prev ? { ...prev, starred: found.starred, pinnedAt: found.pinnedAt ?? null } : found
+      )
     }
   }, [articles, article])
+
+  const handleTogglePin = useCallback(async () => {
+    if (!article || article.deletedAt) return
+    const targetId = article.id
+    const nextPinned = article.pinnedAt == null
+    const res = await pinArticle(targetId, nextPinned)
+    if (res.ok) {
+      setArticle((prev) =>
+        prev && prev.id === targetId
+          ? {
+              ...prev,
+              starred: res.pinnedAt != null ? 1 : prev.starred,
+              pinnedAt: res.pinnedAt
+            }
+          : prev
+      )
+    }
+  }, [article, pinArticle])
 
   const fetchFullContent = useCallback(() => {
     if (!article) return
@@ -1297,23 +1321,42 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
         </Tooltip>
         <div className="viewer-toolbar-sep" />
         {!article.deletedAt && (
-          <Tooltip
-            label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
-            placement="bottom"
-          >
-            <button
-              className="btn btn-ghost btn-icon"
-              onClick={() => starArticle(article.id, !article.starred)}
-              aria-label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
-              aria-pressed={Boolean(article.starred)}
+          <>
+            <Tooltip
+              label={article.pinnedAt != null ? t.articleViewer.unpin : t.articleViewer.pin}
+              placement="bottom"
             >
-              <Star
-                size={15}
-                fill={article.starred ? 'var(--star)' : 'none'}
-                color={article.starred ? 'var(--star)' : undefined}
-              />
-            </button>
-          </Tooltip>
+              <button
+                className="btn btn-ghost btn-icon"
+                onClick={() => void handleTogglePin()}
+                aria-label={article.pinnedAt != null ? t.articleViewer.unpin : t.articleViewer.pin}
+                aria-pressed={article.pinnedAt != null}
+              >
+                <Pin
+                  size={15}
+                  fill={article.pinnedAt != null ? 'var(--accent)' : 'none'}
+                  color={article.pinnedAt != null ? 'var(--accent)' : undefined}
+                />
+              </button>
+            </Tooltip>
+            <Tooltip
+              label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
+              placement="bottom"
+            >
+              <button
+                className="btn btn-ghost btn-icon"
+                onClick={() => starArticle(article.id, !article.starred)}
+                aria-label={article.starred ? t.articleViewer.unstar : t.articleViewer.star}
+                aria-pressed={Boolean(article.starred)}
+              >
+                <Star
+                  size={15}
+                  fill={article.starred ? 'var(--star)' : 'none'}
+                  color={article.starred ? 'var(--star)' : undefined}
+                />
+              </button>
+            </Tooltip>
+          </>
         )}
       </div>
 

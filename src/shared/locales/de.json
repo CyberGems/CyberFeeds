@@ -169,6 +169,8 @@
     "contextMenu": {
       "markAsRead": "Als gelesen markieren",
       "markAsUnread": "Als ungelesen markieren",
+      "pinFavorite": "Oben in Favoriten anheften",
+      "unpinFavorite": "Aus Favoriten lösen",
       "copyLink": "Link kopieren",
       "copyImage": "Bild kopieren",
       "openInBrowser": "Im Browser öffnen",
@@ -206,6 +208,8 @@
   "articleViewer": {
     "unstar": "Aus Favoriten entfernen",
     "star": "Zu Favoriten hinzufügen",
+    "pin": "Oben in Favoriten anheften",
+    "unpin": "Aus Favoriten lösen",
     "decreaseFont": "Schriftgröße verkleinern",
     "increaseFont": "Schriftgröße vergrößern",
     "quickSummary": "Eine kurze Zusammenfassung dieses Artikels erstellen",
