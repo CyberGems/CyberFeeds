@@ -25,6 +25,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
         <CardTitle icon={Palette} accent={TAB_META.appearance.accent}>
           {t.settings.general.theme}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.themeHint}</p>
         <div className="theme-picker" role="radiogroup" aria-label={t.settings.general.theme}>
           {themes.map((theme) => (
             <button
@@ -94,6 +95,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
         <CardTitle icon={LayoutDashboard} accent={TAB_META.appearance.accent}>
           {t.settings.general.layout}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.layoutHint}</p>
         <select
           className="form-select"
           aria-label={t.settings.general.layout}
@@ -308,6 +310,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
         <CardTitle icon={Sparkles} accent={TAB_META.appearance.accent}>
           {t.settings.general.suitePromoTitle}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.suitePromoHint}</p>
         <label
           className="toggle"
           style={{

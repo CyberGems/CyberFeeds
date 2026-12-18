@@ -406,7 +406,15 @@
       "articleTabsSessionHint": "Scegli se ripristinare le schede articoli aperte in precedenza o iniziare con uno spazio di lavoro pulito.",
       "articleTabsSessionRestore": "Ripristina la sessione precedente",
       "articleTabsSessionClean": "Inizia da zero",
-      "defaultUserName": "Utente"
+      "defaultUserName": "Utente",
+      "themeHint": "Scegli lo schema di colori dell’interfaccia.",
+      "layoutHint": "Disposizione dei pannelli e se mostrare le miniature degli articoli.",
+      "suitePromoHint": "Altre app della suite CyberGems.",
+      "languageHint": "Scegli la lingua dell’interfaccia.",
+      "personalizationHint": "Il tuo nome e altri dati personali usati nell’app.",
+      "linksOpenInHint": "Dove si aprono i link degli articoli.",
+      "articleTabsHint": "Come si comportano le schede degli articoli quando le apri e chiudi.",
+      "systemHint": "Avvia con Windows e mantieni CyberFeeds nella barra delle applicazioni."
     },
     "filters": {
       "title": "Filtri e regole",
@@ -495,7 +503,8 @@
       "ignoredFeedsEmpty": "Nessun feed",
       "mutedCount_one": "1 silenziato",
       "mutedCount_other": "{count} silenziati",
-      "mutedCount_many": "{count} silenziati"
+      "mutedCount_many": "{count} silenziati",
+      "soundHint": "Effetti sonori per le notifiche."
     },
     "fontSizes": {
       "title": "Dimensioni del testo",
