@@ -418,6 +418,51 @@ async function captureLang(lang, opts, outDir, manifest) {
         manifest
       )
 
+      // Keyboard shortcuts sheet across every requested theme; the dark shot
+      // is the wiki illustration. Verify the localized heading, search field
+      // and group count before saving pixels.
+      const localePath = path.resolve(
+        import.meta.dirname,
+        '..',
+        'src',
+        'shared',
+        'locales',
+        `${lang}.json`
+      )
+      const shortcutsCopy = JSON.parse(fs.readFileSync(localePath, 'utf8')).shortcutsSheet
+      await page.keyboard.press('Control+/')
+      const shortcutsModal = page.locator('.shortcuts-sheet[role="dialog"]')
+      await shortcutsModal.waitFor({ state: 'visible', timeout: 8000 })
+      const shortcutsTitle = (await shortcutsModal.locator('h2').first().textContent())?.trim()
+      if (shortcutsTitle !== shortcutsCopy.title) {
+        throw new Error(
+          `Shortcuts sheet title failed for ${lang}: expected "${shortcutsCopy.title}", got "${shortcutsTitle}"`
+        )
+      }
+      const searchPlaceholder = await shortcutsModal
+        .locator('.shortcuts-sheet-search input')
+        .getAttribute('placeholder')
+      if (searchPlaceholder !== shortcutsCopy.searchPlaceholder) {
+        throw new Error(
+          `Shortcuts search placeholder failed for ${lang}: expected "${shortcutsCopy.searchPlaceholder}", got "${searchPlaceholder}"`
+        )
+      }
+      const shortcutGroups = await shortcutsModal.locator('.shortcuts-sheet-group').count()
+      if (shortcutGroups < 5) {
+        throw new Error(
+          `Shortcuts sheet shows only ${shortcutGroups} groups for ${lang} (${theme})`
+        )
+      }
+      await capture(
+        page,
+        outDir,
+        `shortcuts-modal-${lang}-${theme}.png`,
+        { lang, theme, view: 'shortcuts-modal' },
+        manifest
+      )
+      await page.keyboard.press('Escape')
+      await shortcutsModal.waitFor({ state: 'hidden', timeout: 5000 })
+
       // Single-panel focus reader on the dark theme (README reader shot):
       // cycle three-panel -> two-panel -> one-panel, capture, then cycle
       // back through horizontal-split to three-panel for the next theme.
