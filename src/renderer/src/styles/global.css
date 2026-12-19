@@ -3005,7 +3005,6 @@ mark.reader-search-match.reader-search-active {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-primary);
 }
 .settings-nav-title-ico {
@@ -3151,7 +3150,6 @@ mark.reader-search-match.reader-search-active {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   text-align: left;
   cursor: pointer;
   font-family: inherit;
@@ -3240,7 +3238,6 @@ mark.reader-search-match.reader-search-active {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--text-muted);
   opacity: 0;
   transform: translateY(3px);
@@ -3315,7 +3312,6 @@ mark.reader-search-match.reader-search-active {
 .settings-nav-close {
   width: 100%;
   justify-content: center;
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 700;
   font-size: 12px;
@@ -3422,7 +3418,6 @@ mark.reader-search-match.reader-search-active {
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1.3;
-  text-transform: uppercase;
 }
 .settings-tab-intro-description {
   margin: 0;
@@ -3447,7 +3442,6 @@ mark.reader-search-match.reader-search-active {
   gap: 8px;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
   margin: 0 0 10px;
@@ -3520,7 +3514,6 @@ mark.reader-search-match.reader-search-active {
 .muted-feeds-group {
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-muted);
   padding: 8px 8px 2px;
