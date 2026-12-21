@@ -157,7 +157,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 ### 🖥️ Desktop Integration
 
 - **Dynamic Titlebar Ticker**: Cycles through contextual time-of-day greetings, unread counters, sync status, active feeds, and localized date with hover-pause and click navigation
-- **System Tray**: Minimize to tray, quick actions menu, real-time recent articles submenu, suite diamond shortcut, and animation during background polling
+- **System Tray**: Minimize to tray, a custom popup menu with visibility status, show/hide, refresh feeds, pause or resume feeds, settings, hotkey badges, and Help and More from CyberGems flyouts, plus an animation on the tray icon during background polling
 - **Multi-Monitor Window Memory**: Automatically remembers active display bounds and restores window to designated monitor
 - **Global Hotkeys**: Configurable shortcuts (default show/hide: `Alt+Shift+R`)
 - **Auto-Start**: Start with Windows option
