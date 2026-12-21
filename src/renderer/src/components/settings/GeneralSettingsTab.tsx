@@ -65,7 +65,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             {t.onboarding.settingsPreviewTitle}
           </CardTitle>
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--text-muted)' }}>
+            <p className="form-hint" style={{ margin: '0 0 10px' }}>
               {t.onboarding.settingsPreviewHint}
             </p>
             <button
@@ -193,7 +193,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
               label={t.settings.general.showWelcomeGreeting}
             />
             <div>
-              <span style={{ fontSize: 13, color: 'var(--text-primary)', display: 'block' }}>
+              <span className="settings-row-label" style={{ display: 'block' }}>
                 {t.settings.general.showWelcomeGreeting}
               </span>
               <span className="form-hint" style={{ marginTop: 2, display: 'block' }}>
@@ -219,7 +219,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         >
           <label
             htmlFor="settings-polling-interval"
-            style={{ fontSize: 13, color: 'var(--text-primary)' }}
+            className="settings-row-label"
           >
             {t.settings.general.pollingInterval}
           </label>
@@ -245,7 +245,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
                 update({ pollingInterval: Math.round(val) }, 300)
               }}
             />
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>min</span>
+            <span className="form-hint">min</span>
           </div>
         </div>
         {numericErrors.polling && (
@@ -294,7 +294,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
                 onChange={(next) => update({ fetchOnStartup: next })}
                 label={t.settings.general.fetchOnStartup}
               />
-              <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+              <span className="form-label">
                 {t.settings.general.fetchOnStartup}
               </span>
             </label>
@@ -339,7 +339,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
               onChange={(next) => update({ pollOnlyWhenUnfocused: next })}
               label={t.settings.general.pollOnlyWhenUnfocused}
             />
-            <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
+            <span className="form-label" style={{ lineHeight: 1.3 }}>
               {t.settings.general.pollOnlyWhenUnfocused}
             </span>
           </label>
@@ -369,7 +369,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             onChange={(next) => update({ instantSearch: next })}
             label={t.settings.general.instantSearch}
           />
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
+          <span className="form-label" style={{ lineHeight: 1.3 }}>
             {t.settings.general.instantSearch}
           </span>
         </label>
@@ -398,7 +398,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             onChange={(next) => update({ selectionToolbarEnabled: next })}
             label={t.settings.general.selectionToolbar}
           />
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
+          <span className="form-label" style={{ lineHeight: 1.3 }}>
             {t.settings.general.selectionToolbar}
           </span>
         </label>
@@ -422,7 +422,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             onChange={(next) => update({ autoPlayYouTube: next })}
             label={t.settings.general.autoPlayYouTube}
           />
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
+          <span className="form-label" style={{ lineHeight: 1.3 }}>
             {t.settings.general.autoPlayYouTube}
           </span>
         </label>
@@ -500,12 +500,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         </div>
         {local.customBrowserPath && (
           <div
-            style={{
-              fontSize: 11,
-              color: 'var(--text-muted)',
-              marginTop: 8,
-              wordBreak: 'break-all'
-            }}
+            className="form-hint" style={{ marginTop: 8, wordBreak: 'break-all' }}
           >
             {local.customBrowserPath}
           </div>
@@ -528,7 +523,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             }}
             label={t.settings.general.openArticlesInTabs}
           />
-          <span style={{ fontSize: 13, color: 'var(--text-primary)' }}>
+          <span className="settings-row-label">
             {t.settings.general.openArticlesInTabs}
           </span>
         </label>
@@ -540,7 +535,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             transition: 'opacity 0.2s ease'
           }}
         >
-          <div style={{ fontSize: 13, color: 'var(--text-primary)', marginBottom: 4 }}>
+          <div className="settings-row-label" style={{ marginBottom: 4 }}>
             {t.settings.general.articleTabsSession}
           </div>
           <div
@@ -574,7 +569,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             onChange={(next) => update({ autoStart: next })}
             label={t.settings.general.startWithWindows}
           />
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+          <span className="form-label">
             {t.settings.general.startWithWindows}
           </span>
         </label>
@@ -585,10 +580,10 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             label={t.settings.general.startMinimized}
             disabled={!local.autoStart}
           />
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+          <span className="form-label">
             {t.settings.general.startMinimized}
             {!local.autoStart && (
-              <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 6 }}>
+              <span className="form-hint" style={{ marginLeft: 6 }}>
                 {t.settings.general.requiresStartWithWindows}
               </span>
             )}
@@ -600,7 +595,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             onChange={(next) => update({ minimizeToTray: next, closeChoiceRemembered: true })}
             label={t.settings.general.minimizeToTray}
           />
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+          <span className="form-label">
             {t.settings.general.minimizeToTray}
           </span>
           {local.closeChoiceRemembered && (
@@ -626,7 +621,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             describedBy="settings-update-notifications-desc"
           />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
+            <div className="settings-row-label">
               {t.about.autoUpdates}
             </div>
             <div

@@ -13,7 +13,7 @@ export function KeyboardSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.E
       <div className="settings-card">
         {Object.entries(local.shortcuts).map(([key, shortcut]) => (
           <div key={key} className="shortcut-row">
-            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
+            <span className="settings-row-label">
               {t.settings.keyboard.actions[key as keyof typeof t.settings.keyboard.actions]}
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>

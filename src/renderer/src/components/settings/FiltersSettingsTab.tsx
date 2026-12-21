@@ -74,7 +74,7 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
 
         <div className="settings-keyword-chips-container">
           {(local.filters?.priorityKeywords ?? []).length === 0 ? (
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>
+            <span className="form-hint" style={{ fontStyle: 'italic' }}>
               {t.settings.filters.noKeywords}
             </span>
           ) : (
@@ -173,7 +173,7 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
 
         <div className="settings-keyword-chips-container">
           {(local.filters?.muteKeywords ?? []).length === 0 ? (
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>
+            <span className="form-hint" style={{ fontStyle: 'italic' }}>
               {t.settings.filters.noKeywords}
             </span>
           ) : (
