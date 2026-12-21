@@ -68,9 +68,12 @@ assert.match(tintsSource, /DEFAULT_TINT:\s*TintId\s*=\s*'cyan'/, 'the default ti
 const css = read('src/renderer/src/styles/global.css')
 /** A theme block in global.css, which closes at the first `}`. */
 const blockOf = (selector) => {
-  const start = css.indexOf(`${selector} {`)
+  const start = css.indexOf(selector)
   assert.notEqual(start, -1, `global.css has no ${selector} block`)
-  return css.slice(start, css.indexOf('}', start))
+  // The selector may be shared (`:root, [data-theme='dark']`), so the block
+  // starts at the next brace after the first match.
+  const open = css.indexOf('{', start)
+  return css.slice(open + 1, css.indexOf('}', open))
 }
 const darkBlock = blockOf(':root')
 const grayBlock = blockOf("[data-theme='grayscale']")
