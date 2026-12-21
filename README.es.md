@@ -157,7 +157,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 ### 🖥️ Integración con escritorio
 
 - **Barra superior dinámica**: rota saludos contextuales según la hora, contador de artículos sin leer, estado de sincronización, feeds activos y fecha con pausa al pasar el cursor y clic directo
-- **Bandeja del sistema**: minimizar a la bandeja, menú de acciones rápidas, submenú de artículos recientes en tiempo real, acceso directo con diamante de la suite y animación durante el sondeo
+- **Bandeja del sistema**: minimizar a la bandeja, un menú emergente propio con estado de visibilidad, mostrar u ocultar, actualizar feeds, pausar o reanudar feeds, Configuración, insignias de atajo y paneles de Ayuda y Más de CyberGems, además de una animación en el icono durante el sondeo
 - **Memoria de ventana multi-monitor**: recuerda automáticamente los límites de la pantalla activa y restaura la ventana en el monitor designado
 - **Atajos globales**: accesos configurables (mostrar/ocultar predeterminado: `Alt+Shift+R`)
 - **Inicio automático**: opción de iniciar con Windows
