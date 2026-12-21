@@ -113,9 +113,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
             onChange={(next) => update({ showArticleThumbnails: next })}
             label={t.settings.general.showThumbnails}
           />
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-            {t.settings.general.showThumbnails}
-          </span>
+          <span className="form-label">{t.settings.general.showThumbnails}</span>
         </label>
       </div>
 
@@ -328,7 +326,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
             label={t.settings.general.showSuitePromo}
           />
           <div>
-            <span style={{ fontSize: 13, color: 'var(--text-primary)', display: 'block' }}>
+            <span className="settings-row-label" style={{ display: 'block' }}>
               {t.settings.general.showSuitePromo}
             </span>
             <span className="form-hint" style={{ marginTop: 2, display: 'block' }}>
