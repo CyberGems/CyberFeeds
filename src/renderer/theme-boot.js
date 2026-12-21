@@ -12,13 +12,14 @@
   // this file runs before any module loads, so it cannot import.
   var tints = {
     cyan: { dark: '#22d3ee', light: '#096178' },
-    pink: { dark: '#ff86b1', light: '#b2003f' },
-    green: { dark: '#a8ff3e', light: '#376300' },
-    orange: { dark: '#ffae00', light: '#785200' },
-    violet: { dark: '#d096ff', light: '#7d00e5' },
     blue: { dark: '#7db0ff', light: '#004cd6' },
-    red: { dark: '#ff8a96', light: '#b50011' },
-    mint: { dark: '#45e0c0', light: '#116553' },
+    violet: { dark: '#d096ff', light: '#7d00e5' },
+    pink: { dark: '#ef8fc7', light: '#7e2559' },
+    rose: { dark: '#fdbece', light: '#4f1725' },
+    red: { dark: '#f6918e', light: '#630603' },
+    coral: { dark: '#ff9061', light: '#9b3408' },
+    amber: { dark: '#ffae00', light: '#785200' },
+    green: { dark: '#a8ff3e', light: '#376300' },
     silver: { dark: '#d4d4d8', light: '#4b5563' }
   }
   var theme = 'dark'

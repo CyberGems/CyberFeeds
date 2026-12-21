@@ -18,13 +18,14 @@
 
 export const TINT_IDS = [
   'cyan',
-  'pink',
-  'green',
-  'orange',
-  'violet',
   'blue',
+  'violet',
+  'pink',
+  'rose',
   'red',
-  'mint',
+  'coral',
+  'amber',
+  'green',
   'silver'
 ] as const
 
@@ -51,25 +52,11 @@ export const TINTS: readonly Tint[] = [
     lightHover: '#075668'
   },
   {
-    id: 'pink',
-    dark: '#ff86b1',
-    darkHover: '#ffa3c3',
-    light: '#b2003f',
-    lightHover: '#9c0037'
-  },
-  {
-    id: 'green',
-    dark: '#a8ff3e',
-    darkHover: '#b8ff61',
-    light: '#376300',
-    lightHover: '#2d5200'
-  },
-  {
-    id: 'orange',
-    dark: '#ffae00',
-    darkHover: '#ffbd2e',
-    light: '#785200',
-    lightHover: '#664500'
+    id: 'blue',
+    dark: '#7db0ff',
+    darkHover: '#9ec4ff',
+    light: '#004cd6',
+    lightHover: '#0041b7'
   },
   {
     id: 'violet',
@@ -79,25 +66,46 @@ export const TINTS: readonly Tint[] = [
     lightHover: '#6c00c7'
   },
   {
-    id: 'blue',
-    dark: '#7db0ff',
-    darkHover: '#9ec4ff',
-    light: '#004cd6',
-    lightHover: '#0041b7'
+    id: 'pink',
+    dark: '#ef8fc7',
+    darkHover: '#f3aad5',
+    light: '#7e2559',
+    lightHover: '#671e48'
+  },
+  {
+    id: 'rose',
+    dark: '#fdbece',
+    darkHover: '#fed7e1',
+    light: '#4f1725',
+    lightHover: '#37101a'
   },
   {
     id: 'red',
-    dark: '#ff8a96',
-    darkHover: '#ffa7b0',
-    light: '#b50011',
-    lightHover: '#9d000f'
+    dark: '#f6918e',
+    darkHover: '#f8adaa',
+    light: '#630603',
+    lightHover: '#460402'
   },
   {
-    id: 'mint',
-    dark: '#45e0c0',
-    darkHover: '#66e6cb',
-    light: '#116553',
-    lightHover: '#0d5445'
+    id: 'coral',
+    dark: '#ff9061',
+    darkHover: '#ffa680',
+    light: '#9b3408',
+    lightHover: '#7e2a07'
+  },
+  {
+    id: 'amber',
+    dark: '#ffae00',
+    darkHover: '#ffbd2e',
+    light: '#785200',
+    lightHover: '#664500'
+  },
+  {
+    id: 'green',
+    dark: '#a8ff3e',
+    darkHover: '#b8ff61',
+    light: '#376300',
+    lightHover: '#2d5200'
   },
   {
     id: 'silver',
@@ -117,8 +125,17 @@ export const DEFAULT_TINT: TintId = 'cyan'
  * profile can be edited by hand, so anything that is not a known id falls back
  * to the default instead of leaving the app without an accent.
  */
+// Ids that left the set when it was standardized to ten (SUITE-TINTS.md).
+// Stored profiles keep working: each one resolves to the tint that inherited
+// its hue.
+const LEGACY_TINT_IDS: Record<string, TintId> = {
+  orange: 'amber',
+  mint: 'green'
+}
+
 export function normalizeTintId(value: unknown): TintId {
-  return TINTS.some((tint) => tint.id === value) ? (value as TintId) : DEFAULT_TINT
+  const id = typeof value === 'string' ? (LEGACY_TINT_IDS[value] ?? value) : value
+  return TINTS.some((tint) => tint.id === id) ? (id as TintId) : DEFAULT_TINT
 }
 
 export function getTint(id: unknown): Tint {

@@ -21,6 +21,7 @@ import { TINT_IDS, TINTS, type TintId } from '@shared/tints'
 import { applyTint } from '../lib/apply-tint'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
+import Tooltip from './Tooltip'
 import logoPng from '../../../../resources/icon.png'
 
 interface OnboardingWizardProps {
@@ -287,25 +288,26 @@ export default function OnboardingWizard({
                 aria-label={t.onboarding.tintLegend}
               >
                 {TINT_IDS.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={settings.tint === id}
-                    className="onboarding-tint"
-                    onClick={() => selectTint(id)}
-                  >
-                    <span
-                      className="onboarding-tint-swatch"
-                      style={{
-                        background: TINTS.find((tint) => tint.id === id)?.[
-                          settings.theme === 'light' ? 'light' : 'dark'
-                        ]
-                      }}
-                      aria-hidden="true"
-                    />
-                    <b>{t.settings.general.tints[id]}</b>
-                  </button>
+                  <Tooltip key={id} label={t.settings.general.tints[id]} placement="top">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.tint === id}
+                      aria-label={t.settings.general.tints[id]}
+                      className="onboarding-tint"
+                      onClick={() => selectTint(id)}
+                    >
+                      <span
+                        className="onboarding-tint-swatch"
+                        style={{
+                          background: TINTS.find((tint) => tint.id === id)?.[
+                            settings.theme === 'light' ? 'light' : 'dark'
+                          ]
+                        }}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </Tooltip>
                 ))}
               </div>
             </div>

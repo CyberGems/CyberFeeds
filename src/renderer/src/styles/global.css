@@ -3435,6 +3435,12 @@ mark.reader-search-match.reader-search-active {
 .settings-card:last-child {
   margin-bottom: 0;
 }
+/* Inside the shared appearance card: a quiet divider between theme and tint. */
+.appearance-card-divider {
+  height: 1px;
+  margin: 16px 0;
+  background: var(--border-muted);
+}
 .settings-card > h3,
 .settings-card-title {
   display: flex;
