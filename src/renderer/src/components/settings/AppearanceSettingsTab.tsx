@@ -11,7 +11,7 @@ import {
   interfaceScaleToZoomFactor,
   normalizeInterfaceScale
 } from '@shared/interface-scale'
-import { TINTS } from '@shared/tints'
+import { TINTS, getTint } from '@shared/tints'
 import { applyTint } from '../../lib/apply-tint'
 import type { AppSettings } from '../../types'
 import type { TintId } from '@shared/tints'
@@ -28,32 +28,46 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
         </CardTitle>
         <p className="settings-card-hint">{t.settings.general.themeHint}</p>
         <div className="theme-picker" role="radiogroup" aria-label={t.settings.general.theme}>
-          {themes.map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              role="radio"
-              aria-checked={local.theme === theme.id}
-              className={`theme-option${local.theme === theme.id ? ' is-active' : ''}`}
-              onClick={() => {
-                document.documentElement.setAttribute('data-theme', theme.id)
-                // The tint has one value per face, so switching the theme
-                // repaints the accent as well.
-                applyTint(document.documentElement, local.tint, theme.id)
-                try {
-                  localStorage.setItem('cyberfeeds-theme', theme.id)
-                } catch {
-                  /* ignore */
-                }
-                update({ theme: theme.id })
-              }}
-            >
-              <span className={`theme-swatch theme-swatch--${theme.id}`} aria-hidden="true">
-                <span className="theme-swatch-accent" />
-              </span>
-              <span className="theme-option-label">{theme.label}</span>
-            </button>
-          ))}
+          {themes.map((theme) => {
+            const tintEntry = getTint(local.tint)
+            const previewAccent = theme.id === 'light' ? tintEntry.light : tintEntry.dark
+            return (
+              <button
+                key={theme.id}
+                type="button"
+                role="radio"
+                aria-checked={local.theme === theme.id}
+                className={`theme-option${local.theme === theme.id ? ' is-active' : ''}`}
+                onClick={() => {
+                  document.documentElement.setAttribute('data-theme', theme.id)
+                  // The tint has one value per face, so switching the theme
+                  // repaints the accent as well.
+                  applyTint(document.documentElement, local.tint, theme.id)
+                  try {
+                    localStorage.setItem('cyberfeeds-theme', theme.id)
+                  } catch {
+                    /* ignore */
+                  }
+                  update({ theme: theme.id })
+                }}
+              >
+                <span
+                  className="theme-preview"
+                  data-theme={theme.id}
+                  style={{ '--preview-accent': previewAccent } as React.CSSProperties}
+                  aria-hidden="true"
+                >
+                  <span className="theme-preview-rail" />
+                  <span className="theme-preview-body">
+                    <span className="theme-preview-line" />
+                    <span className="theme-preview-line theme-preview-line--dim" />
+                    <span className="theme-preview-chip" />
+                  </span>
+                </span>
+                <span className="theme-option-label">{theme.label}</span>
+              </button>
+            )
+          })}
         </div>
         <div className="appearance-card-divider" />
 
