@@ -217,10 +217,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             marginBottom: 14
           }}
         >
-          <label
-            htmlFor="settings-polling-interval"
-            className="settings-row-label"
-          >
+          <label htmlFor="settings-polling-interval" className="settings-row-label">
             {t.settings.general.pollingInterval}
           </label>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -294,9 +291,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
                 onChange={(next) => update({ fetchOnStartup: next })}
                 label={t.settings.general.fetchOnStartup}
               />
-              <span className="form-label">
-                {t.settings.general.fetchOnStartup}
-              </span>
+              <span className="form-label">{t.settings.general.fetchOnStartup}</span>
             </label>
             <select
               className="form-select"
@@ -499,9 +494,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           </Tooltip>
         </div>
         {local.customBrowserPath && (
-          <div
-            className="form-hint" style={{ marginTop: 8, wordBreak: 'break-all' }}
-          >
+          <div className="form-hint" style={{ marginTop: 8, wordBreak: 'break-all' }}>
             {local.customBrowserPath}
           </div>
         )}
@@ -523,9 +516,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             }}
             label={t.settings.general.openArticlesInTabs}
           />
-          <span className="settings-row-label">
-            {t.settings.general.openArticlesInTabs}
-          </span>
+          <span className="settings-row-label">{t.settings.general.openArticlesInTabs}</span>
         </label>
 
         <div
@@ -569,9 +560,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             onChange={(next) => update({ autoStart: next })}
             label={t.settings.general.startWithWindows}
           />
-          <span className="form-label">
-            {t.settings.general.startWithWindows}
-          </span>
+          <span className="form-label">{t.settings.general.startWithWindows}</span>
         </label>
         <label className={`toggle ${!local.autoStart ? 'disabled' : ''}`}>
           <Toggle
@@ -595,9 +584,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             onChange={(next) => update({ minimizeToTray: next, closeChoiceRemembered: true })}
             label={t.settings.general.minimizeToTray}
           />
-          <span className="form-label">
-            {t.settings.general.minimizeToTray}
-          </span>
+          <span className="form-label">{t.settings.general.minimizeToTray}</span>
           {local.closeChoiceRemembered && (
             <button
               type="button"
@@ -621,9 +608,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
             describedBy="settings-update-notifications-desc"
           />
           <div>
-            <div className="settings-row-label">
-              {t.about.autoUpdates}
-            </div>
+            <div className="settings-row-label">{t.about.autoUpdates}</div>
             <div
               id="settings-update-notifications-desc"
               style={{ fontSize: 11, color: 'var(--text-secondary)' }}

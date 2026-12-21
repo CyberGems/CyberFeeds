@@ -81,9 +81,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             }}
             label={t.settings.autoBackup.enabled}
           />
-          <span className="settings-row-label">
-            {t.settings.autoBackup.enabled}
-          </span>
+          <span className="settings-row-label">{t.settings.autoBackup.enabled}</span>
         </label>
 
         {(local.autoBackup || DEFAULT_SETTINGS.autoBackup).enabled && (
@@ -131,9 +129,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
                   )
                 }}
               />
-              <span
-                className="form-hint" style={{ marginTop: 3, display: 'block' }}
-              >
+              <span className="form-hint" style={{ marginTop: 3, display: 'block' }}>
                 {t.settings.autoBackup.maxBackupsHint}
               </span>
             </div>
@@ -420,9 +416,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
               onChange={(next) => update({ autoCleanup: next })}
               label={t.settings.maintenance.autoClean}
             />
-            <span className="form-label">
-              {t.settings.maintenance.autoClean}
-            </span>
+            <span className="form-label">{t.settings.maintenance.autoClean}</span>
           </label>
 
           <label
@@ -441,9 +435,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
               onChange={(next) => update({ cleanupShowBanner: next })}
               label={t.settings.maintenance.showBanner}
             />
-            <span className="form-label">
-              {t.settings.maintenance.showBanner}
-            </span>
+            <span className="form-label">{t.settings.maintenance.showBanner}</span>
           </label>
         </div>
 
@@ -658,9 +650,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             }}
           >
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="settings-row-label">
-                {t.settings.backupData.resetSettingsTitle}
-              </div>
+              <div className="settings-row-label">{t.settings.backupData.resetSettingsTitle}</div>
               <p className="settings-card-hint" style={{ margin: '4px 0 0' }}>
                 {t.settings.backupData.resetSettingsExplanation}
               </p>
@@ -688,9 +678,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             }}
           >
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="settings-row-label">
-                {t.settings.backupData.deleteFeedsTitle}
-              </div>
+              <div className="settings-row-label">{t.settings.backupData.deleteFeedsTitle}</div>
               <p className="settings-card-hint" style={{ margin: '4px 0 0' }}>
                 {t.settings.backupData.deleteFeedsExplanation}
               </p>

@@ -55,9 +55,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             onChange={(next) => updateNotif({ enabled: next })}
             label={t.settings.notifications.enable}
           />
-          <span className="form-label">
-            {t.settings.notifications.enable}
-          </span>
+          <span className="form-label">{t.settings.notifications.enable}</span>
         </label>
 
         <label className="toggle" style={{ marginBottom: 14 }}>
@@ -66,9 +64,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             onChange={(next) => updateNotif({ showThumbnails: next })}
             label={t.settings.notifications.showThumbnails}
           />
-          <span className="form-label">
-            {t.settings.notifications.showThumbnails}
-          </span>
+          <span className="form-label">{t.settings.notifications.showThumbnails}</span>
         </label>
 
         <div className="form-group">
@@ -102,9 +98,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             onChange={(next) => updateNotif({ disableOnFullscreen: next })}
             label={t.settings.notifications.disableOnFullscreen}
           />
-          <span className="form-label">
-            {t.settings.notifications.disableOnFullscreen}
-          </span>
+          <span className="form-label">{t.settings.notifications.disableOnFullscreen}</span>
         </label>
 
         <div style={{ marginBottom: 14 }}>
@@ -114,9 +108,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
               onChange={(next) => updateNotif({ closeOnViewInApp: next })}
               label={t.settings.notifications.closeOnViewInApp}
             />
-            <span className="form-label">
-              {t.settings.notifications.closeOnViewInApp}
-            </span>
+            <span className="form-label">{t.settings.notifications.closeOnViewInApp}</span>
           </label>
           <p className="settings-card-hint" style={{ margin: '0 0 0 46px' }}>
             {t.settings.notifications.closeOnViewInAppHint}
@@ -382,9 +374,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
               onChange={(next) => updateNotif({ alwaysPauseOnHover: next })}
               label={t.settings.notifications.alwaysPauseOnHover}
             />
-            <span className="form-label">
-              {t.settings.notifications.alwaysPauseOnHover}
-            </span>
+            <span className="form-label">{t.settings.notifications.alwaysPauseOnHover}</span>
           </label>
           <p className="settings-card-hint" style={{ margin: '0 0 0 46px' }}>
             {t.settings.notifications.alwaysPauseOnHoverHint}
@@ -530,9 +520,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             onChange={(next) => updateNotif({ soundEnabled: next })}
             label={t.settings.notifications.soundEnabled}
           />
-          <span className="form-label">
-            {t.settings.notifications.soundEnabled}
-          </span>
+          <span className="form-label">{t.settings.notifications.soundEnabled}</span>
         </label>
 
         <div
@@ -623,9 +611,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
           {t.settings.notifications.ignoredFeedsHint}
         </div>
         {feeds.length === 0 ? (
-          <div className="form-hint">
-            {t.settings.notifications.ignoredFeedsEmpty}
-          </div>
+          <div className="form-hint">{t.settings.notifications.ignoredFeedsEmpty}</div>
         ) : (
           <div className="muted-feeds-list">
             {ignoredFeedGroups.map((group) => (
