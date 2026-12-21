@@ -1,5 +1,6 @@
 import { LayoutDashboard, Monitor, Palette, Sparkles, Type } from 'lucide-react'
 import Toggle from '../Toggle'
+import Tooltip from '../Tooltip'
 import { CardTitle } from './shared'
 import { TAB_META } from './meta'
 import { useSettingsStore } from '../../store/settings.store'
@@ -54,38 +55,38 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
             </button>
           ))}
         </div>
-      </div>
+        <div className="appearance-card-divider" />
 
-      <div className="settings-card">
         <CardTitle icon={Palette} accent={TAB_META.appearance.accent}>
           {t.settings.general.tint}
         </CardTitle>
         <div className="tint-picker" role="radiogroup" aria-label={t.settings.general.tint}>
           {TINTS.map((tint) => (
-            <button
-              key={tint.id}
-              type="button"
-              role="radio"
-              aria-checked={local.tint === tint.id}
-              aria-label={t.settings.general.tints[tint.id]}
-              className={`tint-option${local.tint === tint.id ? ' is-active' : ''}`}
-              data-tint={tint.id}
-              onClick={() => {
-                applyTint(document.documentElement, tint.id, local.theme)
-                update({ tint: tint.id as TintId })
-              }}
-            >
-              <span
-                className="tint-swatch"
-                style={
-                  {
-                    '--tint-swatch-dark': tint.dark,
-                    '--tint-swatch-light': tint.light
-                  } as React.CSSProperties
-                }
-                aria-hidden="true"
-              />
-            </button>
+            <Tooltip key={tint.id} label={t.settings.general.tints[tint.id]} placement="top">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={local.tint === tint.id}
+                aria-label={t.settings.general.tints[tint.id]}
+                className={`tint-option${local.tint === tint.id ? ' is-active' : ''}`}
+                data-tint={tint.id}
+                onClick={() => {
+                  applyTint(document.documentElement, tint.id, local.theme)
+                  update({ tint: tint.id as TintId })
+                }}
+              >
+                <span
+                  className="tint-swatch"
+                  style={
+                    {
+                      '--tint-swatch-dark': tint.dark,
+                      '--tint-swatch-light': tint.light
+                    } as React.CSSProperties
+                  }
+                  aria-hidden="true"
+                />
+              </button>
+            </Tooltip>
           ))}
         </div>
         <p className="settings-card-hint tint-hint">{t.settings.general.tintHint}</p>
