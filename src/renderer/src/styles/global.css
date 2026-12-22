@@ -3272,10 +3272,10 @@ mark.reader-search-match.reader-search-active {
   box-shadow: 0 0 8px currentColor;
   flex-shrink: 0;
 }
-/* Saved: neutral label with a green LED, like the other suite apps. */
+/* Saved: neutral label with a tint-matched LED. */
 .settings-save-status.is-saved .settings-save-dot {
-  background: var(--green);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--green) 70%, transparent);
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .settings-save-status {
@@ -3283,8 +3283,8 @@ mark.reader-search-match.reader-search-active {
     transform: none;
   }
 }
-/* Suite-standard save flash: the nav-footer hairline pulses green on each
-   completed settings write (replayed per save via remount in SettingsPanel). */
+/* Suite-standard save flash: the nav-footer hairline pulses with the active tint
+   on each completed settings write (replayed per save via remount in SettingsPanel). */
 .settings-save-separator-pulse {
   position: absolute;
   top: -1px;
@@ -3295,10 +3295,10 @@ mark.reader-search-match.reader-search-active {
   background: linear-gradient(
     90deg,
     transparent,
-    color-mix(in srgb, var(--green) 85%, transparent),
+    color-mix(in srgb, var(--accent) 85%, transparent),
     transparent
   );
-  box-shadow: 0 0 8px color-mix(in srgb, var(--green) 45%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
   animation: settingsSeparatorPulse 1.4s ease-out forwards;
 }
 @keyframes settingsSeparatorPulse {
