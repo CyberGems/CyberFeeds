@@ -3,6 +3,7 @@ import { ChevronUp, X } from 'lucide-react'
 import { getTranslations } from '../../shared/translations'
 import { htmlLang, resolveLanguage } from '../../shared/languages'
 import { applyTintVars } from '../../shared/tints'
+import { BRAND_ICON_PATHS, BRAND_ICON_VIEWBOX } from '../../shared/brand-palettes'
 import type { TrayPinTipState } from '../../shared/types'
 import brandIconPng from '../../../resources/icon.png'
 
@@ -79,7 +80,18 @@ export const TrayPinTip: React.FC = () => {
     <div className="pin-root">
       <div ref={cardRef} className="pin-card" role="dialog" aria-labelledby="pin-title">
         <div className="pin-header">
-          <img className="pin-app-icon" src={brandIconPng} alt="" draggable={false} />
+          <svg
+            className="pin-app-icon"
+            viewBox={BRAND_ICON_VIEWBOX}
+            fillRule="evenodd"
+            clipRule="evenodd"
+            aria-hidden="true"
+          >
+            <path d={BRAND_ICON_PATHS.base} fill="var(--brand-base)" />
+            <path d={BRAND_ICON_PATHS.waveOuter} fill="var(--brand-icon-bright)" />
+            <path d={BRAND_ICON_PATHS.waveInner} fill="var(--brand-icon-bright)" />
+            <path d={BRAND_ICON_PATHS.dot} fill="var(--brand-icon-mid)" />
+          </svg>
           <h2 id="pin-title" className="pin-title">
             {t.title}
           </h2>

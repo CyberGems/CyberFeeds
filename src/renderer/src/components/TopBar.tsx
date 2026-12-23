@@ -8,7 +8,7 @@ import {
   useCallback,
   type ReactNode
 } from 'react'
-import logoPng from '../../../../resources/icon.png'
+import { BrandIcon, BrandWordmark } from './BrandMark'
 import {
   Inbox,
   Bell,
@@ -430,14 +430,8 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
           onClick={() => openPanel('about')}
           aria-label={t.topBar.about}
         >
-          <img
-            src={logoPng}
-            alt="CyberFeeds"
-            style={{ width: 16, height: 16, objectFit: 'contain', marginRight: 6 }}
-          />
-          <span>
-            Cyber<span className="brand-feeds">Feeds</span>
-          </span>
+          <BrandIcon size={18} className="topbar-brand-icon" />
+          <BrandWordmark />
         </button>
       </Tooltip>
       <div className="topbar-drag">

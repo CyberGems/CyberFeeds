@@ -22,7 +22,7 @@ import { applyTint } from '../lib/apply-tint'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
 import Tooltip from './Tooltip'
-import logoPng from '../../../../resources/icon.png'
+import { BrandIcon, BrandWordmark } from './BrandMark'
 
 interface OnboardingWizardProps {
   preview?: boolean
@@ -190,8 +190,8 @@ export default function OnboardingWizard({
       aria-labelledby="onboarding-step-title"
     >
       <div className="onboarding-brand">
-        <img src={logoPng} alt="" aria-hidden="true" />
-        <span>CyberFeeds</span>
+        <BrandIcon size={18} />
+        <BrandWordmark />
       </div>
 
       {preview && <div className="onboarding-preview-banner">{t.onboarding.previewBanner}</div>}
@@ -221,7 +221,7 @@ export default function OnboardingWizard({
         {step === 1 && (
           <section className="onboarding-step">
             <div className="onboarding-hero">
-              <img src={logoPng} alt="" aria-hidden="true" />
+              <BrandIcon size={64} />
             </div>
             <h2 id="onboarding-step-title">{t.onboarding.welcomeTitle}</h2>
             <p className="onboarding-sub">{t.onboarding.welcomeSub}</p>

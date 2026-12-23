@@ -40,7 +40,7 @@ import { intlLocale } from '@shared/languages'
 import { useFeedsStore } from '../store/feeds.store'
 import { normalizeSearchText } from '@shared/search-text'
 import { plural, pluralFamily } from '@shared/plural'
-import logoPng from '../../../../resources/icon.png'
+import { BrandIcon, BrandWordmark } from './BrandMark'
 
 interface AppVersionInfo {
   app: string
@@ -1271,9 +1271,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
         <Tooltip label={t.topBar.about} placement="top">
           <button type="button" className="settings-footer-brand" onClick={handleOpenAbout}>
             <span className="settings-footer-brand-line">
-              <img src={logoPng} alt="" aria-hidden="true" draggable={false} />
+              <BrandIcon size={16} className="settings-footer-brand-icon" />
               <span>
-                CyberFeeds{' '}
+                <BrandWordmark className="settings-footer-wordmark" />{' '}
                 <span className="settings-footer-version">v{appVersion || '1.20.0'}</span>
               </span>
             </span>

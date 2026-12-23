@@ -35,7 +35,7 @@ import suiteSnapPng from '../../../resources/suite/cybersnap.png'
 import suiteTrayPng from '../../../resources/suite/cybertray.png'
 import suiteViewerPng from '../../../resources/suite/cyberviewer.png'
 import suiteWallPng from '../../../resources/suite/cyberwall.png'
-import brandIconPng from '../../../resources/icon.png'
+import { BRAND_ICON_PATHS, BRAND_ICON_VIEWBOX } from '../../shared/brand-palettes'
 
 type TrayFlyoutId = 'help' | 'suite'
 
@@ -430,9 +430,21 @@ export function TrayMenu(): React.JSX.Element {
             onMouseEnter={() => scheduleFlyoutClose()}
             onClick={() => runAction('about')}
           >
-            <img className="tray-header-icon" src={brandIconPng} alt="" />
-            <span className="tray-header-name">
-              Cyber<span className="tray-header-accent">Feeds</span>
+            <svg
+              className="tray-header-icon"
+              viewBox={BRAND_ICON_VIEWBOX}
+              fillRule="evenodd"
+              clipRule="evenodd"
+              aria-hidden="true"
+            >
+              <path d={BRAND_ICON_PATHS.base} fill="var(--brand-base)" />
+              <path d={BRAND_ICON_PATHS.waveOuter} fill="var(--brand-icon-bright)" />
+              <path d={BRAND_ICON_PATHS.waveInner} fill="var(--brand-icon-bright)" />
+              <path d={BRAND_ICON_PATHS.dot} fill="var(--brand-icon-mid)" />
+            </svg>
+            <span className="tray-wordmark">
+              <span className="tray-wordmark__prefix">Cyber</span>
+              <span className="tray-wordmark__suffix">Feeds</span>
             </span>
             <span className="tray-header-version">v{snapshot.version}</span>
           </button>

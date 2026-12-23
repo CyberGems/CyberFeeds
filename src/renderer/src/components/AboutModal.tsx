@@ -20,7 +20,7 @@ import { useOverlayDismiss } from '../hooks/useOverlayDismiss'
 import { useModalFocus } from '../hooks/useModalFocus'
 import Tooltip from './Tooltip'
 
-import logoPng from '../../../../resources/icon.png'
+import { BrandIcon, BrandWordmark } from './BrandMark'
 import suiteClockPng from '../../../../resources/suite/cyberclock.png'
 import suiteLauncherPng from '../../../../resources/suite/cyberlauncher.png'
 import suiteManagerPng from '../../../../resources/suite/cybermanager.png'
@@ -215,7 +215,7 @@ export default function AboutModal({
               width: 180,
               height: 180,
               borderRadius: '50%',
-              background: '#7c3aed',
+              background: 'var(--brand-mid)',
               opacity: 0.11,
               filter: 'blur(60px)'
             }}
@@ -254,23 +254,14 @@ export default function AboutModal({
           style={{ textAlign: 'center', padding: '0 28px 16px', overflowY: 'auto' }}
         >
           <div style={{ margin: '0 auto 16px', display: 'flex', justifyContent: 'center' }}>
-            <img
-              src={logoPng}
-              alt=""
-              aria-hidden="true"
-              style={{
-                width: 72,
-                height: 72,
-                display: 'block'
-              }}
-            />
+            <BrandIcon size={72} style={{ display: 'block' }} />
           </div>
 
           <h1
             id="about-modal-title"
             style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 4px' }}
           >
-            Cyber<span style={{ color: 'var(--brand-accent)' }}>Feeds</span>
+            <BrandWordmark className="about-brand-wordmark" />
           </h1>
           <div
             style={{

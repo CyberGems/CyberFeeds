@@ -26,7 +26,7 @@ import {
   INTERFACE_SCALE_STEP,
   normalizeInterfaceScale
 } from '@shared/interface-scale'
-import logoPng from '../../../../resources/icon.png'
+import { BrandIcon } from './BrandMark'
 
 const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
   const { t, locale, language } = useTranslation()
@@ -91,7 +91,7 @@ const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
       <div className="welcome-lounge-content">
         {/* Ambient watermark logo */}
         <div className="welcome-lounge-watermark" aria-hidden="true">
-          <img src={logoPng} alt="" />
+          <BrandIcon size={220} />
         </div>
 
         {/* Header pill with greeting and time icon */}
