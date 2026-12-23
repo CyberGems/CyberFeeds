@@ -386,6 +386,8 @@ function createNotifierWindow(s: NotificationSettings): BrowserWindow {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
       backgroundThrottling: false,
       // The popup scales its content with a zoom factor. Chromium shares zoom
       // per origin and session, so without its own session the notification

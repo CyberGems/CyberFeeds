@@ -127,7 +127,8 @@ export function showTrayPinTip(automatic: boolean, anchor?: Electron.Rectangle):
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
+      webSecurity: true,
       // Its geometry is computed in DIP, so it must not inherit another
       // window's zoom from the shared origin (see the tray window).
       partition: 'aux'

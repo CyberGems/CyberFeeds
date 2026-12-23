@@ -411,6 +411,8 @@ function ensureTrayWindow(): BrowserWindow {
       preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
       backgroundThrottling: false,
       // Chromium shares the zoom level per origin and session. The tray has
       // fixed DIP geometry, so it must not inherit the main window's interface

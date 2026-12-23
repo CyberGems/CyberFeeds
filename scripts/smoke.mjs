@@ -144,6 +144,43 @@ if (problems.length) {
 }
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`)
 
+// Renderer isolation: every BrowserWindow must set sandbox: true and
+// webSecurity: true explicitly. Relying on Electron's default is not
+// compliance, and a `sandbox: false` here would let a compromised renderer
+// read Node from the preload. The check walks every main-process file, so a
+// new window created without the flags fails instead of shipping.
+if (APP === 'CyberFeeds') {
+  const mainDir = path.resolve('src/main')
+  const windows = []
+  const problems = []
+  for (const entry of fs.readdirSync(mainDir)) {
+    if (!entry.endsWith('.ts')) continue
+    const source = fs.readFileSync(path.join(mainDir, entry), 'utf8')
+    for (const match of source.matchAll(/new BrowserWindow\(\{([\s\S]*?)\}\)/g)) {
+      windows.push({ file: entry, body: match[1] })
+    }
+  }
+  if (windows.length === 0) problems.push('no BrowserWindow factories found in src/main')
+  for (const win of windows) {
+    if (!/sandbox:\s*true/.test(win.body))
+      problems.push(`${win.file}: a BrowserWindow does not set sandbox: true`)
+    if (!/webSecurity:\s*true/.test(win.body))
+      problems.push(`${win.file}: a BrowserWindow does not set webSecurity: true`)
+    if (!/contextIsolation:\s*true/.test(win.body))
+      problems.push(`${win.file}: a BrowserWindow does not set contextIsolation: true`)
+    if (!/nodeIntegration:\s*false/.test(win.body))
+      problems.push(`${win.file}: a BrowserWindow does not set nodeIntegration: false`)
+  }
+  if (problems.length) {
+    console.error('SMOKE FAIL renderer isolation (sandbox / webSecurity):')
+    for (const problem of problems) console.error(` - ${problem}`)
+    process.exit(1)
+  }
+  console.log(
+    `SMOKE PASS every BrowserWindow sets sandbox: true (${windows.length} windows scanned)`
+  )
+}
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' })
 execFileSync(process.execPath, ['scripts/check-accent.mjs'], { stdio: 'inherit' })
 execFileSync(process.execPath, ['--test', 'tests/keyboard-inventory.checks.mjs'], {
