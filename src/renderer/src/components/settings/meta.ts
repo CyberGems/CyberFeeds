@@ -20,12 +20,12 @@ export function displayName(
 export type ActiveTab =
   'general' | 'appearance' | 'filters' | 'notifications' | 'keyboard' | 'backupMaintenance'
 
-/* Settings sections keep their own hue as a restrained icon accent. */
+/* Settings icons follow the active interface tint across every theme. */
 export const TAB_META: Record<ActiveTab, { accent: string }> = {
-  general: { accent: '#58a6ff' },
-  appearance: { accent: '#a371f7' },
-  filters: { accent: '#f778ba' },
-  notifications: { accent: '#3fb950' },
-  keyboard: { accent: '#39c5cf' },
-  backupMaintenance: { accent: '#d29922' }
+  general: { accent: 'var(--accent)' },
+  appearance: { accent: 'var(--accent)' },
+  filters: { accent: 'var(--accent)' },
+  notifications: { accent: 'var(--accent)' },
+  keyboard: { accent: 'var(--accent)' },
+  backupMaintenance: { accent: 'var(--accent)' }
 }
