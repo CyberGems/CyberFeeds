@@ -35,6 +35,8 @@ import suiteSnapPng from '../../../resources/suite/cybersnap.png'
 import suiteTrayPng from '../../../resources/suite/cybertray.png'
 import suiteViewerPng from '../../../resources/suite/cyberviewer.png'
 import suiteWallPng from '../../../resources/suite/cyberwall.png'
+import cybergemsLogoSvg from '../../../resources/cybergems-logo.svg'
+import cybergemsLogoPng from '../../../resources/cybergems-logo.png'
 import { BRAND_ICON_PATHS, BRAND_ICON_VIEWBOX } from '../../shared/brand-palettes'
 
 type TrayFlyoutId = 'help' | 'suite'
@@ -762,7 +764,16 @@ export function TrayMenu(): React.JSX.Element {
                   aria-label="CyberGems"
                   onClick={() => openExternal(HELP_URLS.website)}
                 >
-                  <Gem size={15} className="tray-brand-mark" />
+                  <img
+                    className="tray-brand-mark"
+                    src={cybergemsLogoSvg}
+                    alt=""
+                    aria-hidden="true"
+                    onError={(event) => {
+                      const img = event.currentTarget
+                      if (img.src !== cybergemsLogoPng) img.src = cybergemsLogoPng
+                    }}
+                  />
                   <span className="tray-brand-name">CyberGems</span>
                 </button>
               </div>
