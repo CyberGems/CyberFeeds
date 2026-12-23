@@ -149,3 +149,69 @@ test('sanitized SVG paths exist and source guards preserve fixed OS/tray/tutoria
   assert.match(trayMain, /tray-frame-\$\{frameNumber\}\.png/)
   assert.match(trayMain, /icon\.ico/)
 })
+
+test('settings preview border and panel icons follow the active tint', () => {
+  const globalCss = fs.readFileSync(
+    path.join(REPO_ROOT, 'src/renderer/src/styles/global.css'),
+    'utf8'
+  )
+  assert.match(
+    globalCss,
+    /\.theme-option\.is-active\s+\.theme-preview\s*\{[^}]*border-color:\s*var\(--preview-accent/s
+  )
+  assert.match(
+    globalCss,
+    /\.theme-option\.is-active\s+\.theme-preview\s*\{[^}]*box-shadow:\s*0\s+0\s+0\s+1px\s+var\(--preview-accent/s
+  )
+
+  const metaSrc = fs.readFileSync(
+    path.join(REPO_ROOT, 'src/renderer/src/components/settings/meta.ts'),
+    'utf8'
+  )
+  const accents = [...metaSrc.matchAll(/accent:\s*'([^']+)'/g)].map((m) => m[1])
+  assert.equal(accents.length, 6)
+  for (const accent of accents) {
+    assert.equal(
+      accent,
+      'var(--accent)',
+      `Expected settings tab accent to use var(--accent), got ${accent}`
+    )
+  }
+})
+
+test('resources/icon.ico ships uncompressed DIB frames and PNG 256 per suite standard', () => {
+  const buf = fs.readFileSync(path.join(REPO_ROOT, 'resources/icon.ico'))
+  assert.equal(buf.readUInt16LE(0), 0)
+  assert.equal(buf.readUInt16LE(2), 1)
+  const count = buf.readUInt16LE(4)
+  assert.equal(count, 10)
+
+  const expectedDib = [16, 20, 24, 32, 40, 48, 64, 96, 128]
+  const foundDib: number[] = []
+  let foundPng256 = false
+
+  for (let i = 0; i < count; i += 1) {
+    const entry = 6 + i * 16
+    const w = buf.readUInt8(entry) || 256
+    const h = buf.readUInt8(entry + 1) || 256
+    const bpp = buf.readUInt16LE(entry + 6)
+    const offset = buf.readUInt32LE(entry + 12)
+    assert.equal(w, h)
+    assert.equal(bpp, 32)
+    const isPng =
+      buf[offset] === 0x89 &&
+      buf[offset + 1] === 0x50 &&
+      buf[offset + 2] === 0x4e &&
+      buf[offset + 3] === 0x47
+    if (w === 256) {
+      assert.equal(isPng, true, '256px frame must be PNG-compressed')
+      foundPng256 = true
+    } else {
+      assert.equal(isPng, false, `${w}px frame must be uncompressed 32-bit DIB`)
+      foundDib.push(w)
+    }
+  }
+
+  assert.deepEqual(foundDib, expectedDib)
+  assert.equal(foundPng256, true)
+})

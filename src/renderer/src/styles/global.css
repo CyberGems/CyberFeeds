@@ -282,56 +282,6 @@ a {
   background-color: #ffffff;
 }
 
-[data-theme='grayscale'] .settings-nav-btn {
-  --nav-accent: var(--accent) !important;
-  color: var(--text-secondary);
-}
-
-[data-theme='grayscale'] .settings-nav-btn:hover {
-  color: var(--text-primary);
-  background: var(--bg-2);
-}
-
-[data-theme='grayscale'] .settings-nav-btn.active {
-  color: var(--text-primary) !important;
-  background: var(--accent-subtle) !important;
-  border-color: color-mix(in srgb, var(--accent) 42%, transparent) !important;
-}
-
-[data-theme='grayscale'] .settings-nav-ico {
-  color: var(--text-secondary) !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: none !important;
-}
-
-[data-theme='grayscale'] .settings-nav-btn:hover .settings-nav-ico {
-  color: var(--text-primary) !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-  box-shadow: none !important;
-}
-
-[data-theme='grayscale'] .settings-nav-btn.active .settings-nav-ico {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: var(--accent) !important;
-  border-color: color-mix(in srgb, var(--accent) 38%, transparent) !important;
-  box-shadow: none !important;
-}
-
-[data-theme='grayscale'] .settings-card-ico {
-  --card-accent: var(--accent) !important;
-  color: var(--text-secondary) !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: none !important;
-}
-
-[data-theme='grayscale'] .settings-tab-intro-icon {
-  color: var(--text-secondary) !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
 [data-theme='grayscale'] .settings-card-title {
   color: var(--text-muted);
 }
@@ -3228,7 +3178,7 @@ mark.reader-search-match.reader-search-active {
   flex-shrink: 0;
   opacity: 0.85;
 }
-/* Settings icons retain their section hues as restrained accents. */
+/* Settings icons follow the active interface tint across every theme. */
 .settings-nav-ico {
   width: 26px;
   height: 26px;
@@ -3767,8 +3717,8 @@ mark.reader-search-match.reader-search-active {
     box-shadow 0.15s;
 }
 .theme-option.is-active .theme-preview {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--preview-accent, var(--accent));
+  box-shadow: 0 0 0 1px var(--preview-accent, var(--accent));
 }
 .theme-preview-rail {
   width: 26%;
