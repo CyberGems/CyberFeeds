@@ -16,6 +16,8 @@
  * Node imports allowed.
  */
 
+import { applyBrandVars } from './brand-palettes'
+
 export const TINT_IDS = [
   'cyan',
   'blue',
@@ -215,4 +217,5 @@ export function applyTintVars(
   target.style.setProperty(name('accent-rgb'), vars.accentRgb)
   target.style.setProperty(name('accent-subtle'), vars.accentSubtle)
   target.style.setProperty(name('accent-glow'), vars.accentGlow)
+  applyBrandVars(target, tintId, theme)
 }

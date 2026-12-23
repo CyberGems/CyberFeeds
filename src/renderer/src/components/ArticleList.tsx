@@ -32,7 +32,7 @@ import {
   CheckCircle2,
   Filter
 } from 'lucide-react'
-import logoPng from '../../../../resources/icon.png'
+import { BrandIcon } from './BrandMark'
 import { useArticlesStore } from '../store/articles.store'
 import { useUIStore } from '../store/ui.store'
 import { useTabsStore } from '../store/tabs.store'
@@ -1635,12 +1635,12 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
                   justifyContent: 'center',
                   borderRadius: 14,
                   color: 'var(--accent)',
-                  background: '#0a1420',
+                  background: 'var(--brand-base)',
                   border: '1px solid var(--accent)'
                 }}
                 aria-hidden="true"
               >
-                <img src={logoPng} alt="" width={32} height={32} style={{ objectFit: 'contain' }} />
+                <BrandIcon size={32} />
               </div>
               <div style={{ color: 'var(--text-primary)', fontSize: 17, fontWeight: 600 }}>
                 {t.articleList.emptyLibraryTitle}
