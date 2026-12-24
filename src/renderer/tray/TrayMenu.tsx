@@ -4,6 +4,7 @@ import {
   BookOpen,
   Bug,
   ChevronRight,
+  Diamond,
   Eye,
   EyeOff,
   Gem,
@@ -53,6 +54,7 @@ const INITIAL_SNAPSHOT: TrayMenuSnapshot = {
   theme: 'dark',
   tint: 'cyan',
   showSuitePromo: true,
+  suiteApps: [],
   flyoutSide: 'left',
   verticalAlign: 'bottom'
 }
@@ -67,68 +69,26 @@ const HELP_URLS = {
   suite: 'https://cybergems.org/#apps'
 }
 
-const SUITE_APPS = [
-  {
-    slug: 'cyberclock',
-    name: 'CyberClock',
-    icon: suiteClockPng,
-    site: 'https://cybergems.org/apps/cyberclock/'
-  },
-  {
-    slug: 'cyberlauncher',
-    name: 'CyberLauncher',
-    icon: suiteLauncherPng,
-    site: 'https://cybergems.org/apps/cyberlauncher/'
-  },
-  {
-    slug: 'cybermanager',
-    name: 'CyberManager',
-    icon: suiteManagerPng,
-    site: 'https://cybergems.org/apps/cybermanager/'
-  },
-  {
-    slug: 'cybernotes',
-    name: 'CyberNotes',
-    icon: suiteNotesPng,
-    site: 'https://cybergems.org/apps/cybernotes/'
-  },
-  {
-    slug: 'cyberpaste',
-    name: 'CyberPaste',
-    icon: suitePastePng,
-    site: 'https://cybergems.org/apps/cyberpaste/'
-  },
-  {
-    slug: 'cybersnap',
-    name: 'CyberSnap',
-    icon: suiteSnapPng,
-    site: 'https://cybergems.org/apps/cybersnap/'
-  },
-  {
-    slug: 'cybertray',
-    name: 'CyberTray',
-    icon: suiteTrayPng,
-    site: 'https://cybergems.org/apps/cybertray/'
-  },
-  {
-    slug: 'cyberviewer',
-    name: 'CyberViewer',
-    icon: suiteViewerPng,
-    site: 'https://cybergems.org/apps/cyberviewer/'
-  },
-  {
-    slug: 'cyberwall',
-    name: 'CyberWall',
-    icon: suiteWallPng,
-    site: 'https://cybergems.org/apps/cyberwall/'
-  }
-]
+// Bundled PNG per suite slug; the list itself (name, desc, site) comes from
+// the tray snapshot the main process builds from resources/suite/suite.json.
+const SUITE_ICONS: Record<string, string> = {
+  cyberclock: suiteClockPng,
+  cyberlauncher: suiteLauncherPng,
+  cybermanager: suiteManagerPng,
+  cybernotes: suiteNotesPng,
+  cyberpaste: suitePastePng,
+  cybersnap: suiteSnapPng,
+  cybertray: suiteTrayPng,
+  cyberviewer: suiteViewerPng,
+  cyberwall: suiteWallPng
+}
 
 export function TrayMenu(): React.JSX.Element {
   const [snapshot, setSnapshot] = useState<TrayMenuSnapshot>(INITIAL_SNAPSHOT)
   const [stageVisible, setStageVisible] = useState(false)
   const [prepareSeq, setPrepareSeq] = useState(0)
   const [activeFlyout, setActiveFlyout] = useState<TrayFlyoutId | null>(null)
+  const [failedSuiteIcons, setFailedSuiteIcons] = useState<ReadonlySet<string>>(() => new Set())
   const activeFlyoutRef = useRef<TrayFlyoutId | null>(null)
   // Event handlers and timers read the ref, so it mirrors the state after every
   // paint. Assigning it during render mutates a ref in the render phase, which
@@ -781,26 +741,42 @@ export function TrayMenu(): React.JSX.Element {
               <div className="tray-divider" />
 
               <div className="tray-group tray-suite-list">
-                {SUITE_APPS.map((app) => (
-                  <button
-                    key={app.slug}
-                    type="button"
-                    role="menuitem"
-                    className="tray-item tray-suite-item"
-                    onClick={() => openExternal(app.site)}
-                  >
-                    <span className="tray-suite-icon">
-                      <img src={app.icon} alt="" />
-                    </span>
-                    <span className="tray-suite-copy">
-                      <span className="tray-suite-name">{app.name}</span>
-                      <span className="tray-suite-short">
-                        {catalog.suiteAppShort[app.slug as keyof typeof catalog.suiteAppShort] ??
-                          app.name}
+                {snapshot.suiteApps.map((app) => {
+                  const icon = SUITE_ICONS[app.slug]
+                  const showFallback = !icon || failedSuiteIcons.has(app.slug)
+                  return (
+                    <button
+                      key={app.slug}
+                      type="button"
+                      role="menuitem"
+                      className="tray-item tray-suite-item"
+                      onClick={() => openExternal(app.site)}
+                    >
+                      <span className="tray-suite-icon">
+                        {showFallback ? (
+                          <Diamond size={16} aria-hidden="true" />
+                        ) : (
+                          <img
+                            src={icon}
+                            alt=""
+                            onError={() =>
+                              setFailedSuiteIcons((prev) => {
+                                if (prev.has(app.slug)) return prev
+                                const next = new Set(prev)
+                                next.add(app.slug)
+                                return next
+                              })
+                            }
+                          />
+                        )}
                       </span>
-                    </span>
-                  </button>
-                ))}
+                      <span className="tray-suite-copy">
+                        <span className="tray-suite-name">{app.name}</span>
+                        <span className="tray-suite-short">{app.desc || app.name}</span>
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
 
               <div className="tray-divider" />
