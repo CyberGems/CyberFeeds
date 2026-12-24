@@ -161,6 +161,26 @@ const rgbTriplet = (hex: string): string => {
 }
 
 /**
+ * Preserves the hue of `hex` while darkening RGB channels uniformly just
+ * enough to clear WCAG AA (4.5:1) contrast under white text.
+ */
+export function withReadableWhiteText(hex: string): string {
+  const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16))
+  for (let step = 100; step >= 0; step--) {
+    const rgb = channels.map((channel) => Math.round((channel * step) / 100))
+    const linear = rgb.map((channel) => {
+      const value = channel / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    })
+    const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722
+    if (1.05 / (luminance + 0.05) >= 4.5) {
+      return '#' + rgb.map((channel) => channel.toString(16).padStart(2, '0')).join('')
+    }
+  }
+  return '#000000'
+}
+
+/**
  * The five accent variables a face needs, in the form CSS takes them.
  *
  * Gray honors the active tint just like Dark (with `silver` available for pure
@@ -217,5 +237,8 @@ export function applyTintVars(
   target.style.setProperty(name('accent-rgb'), vars.accentRgb)
   target.style.setProperty(name('accent-subtle'), vars.accentSubtle)
   target.style.setProperty(name('accent-glow'), vars.accentGlow)
+  if (prefix === 'pin') {
+    target.style.setProperty('--pin-primary-fill', withReadableWhiteText(vars.accent))
+  }
   applyBrandVars(target, tintId, theme)
 }
