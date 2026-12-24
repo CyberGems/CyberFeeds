@@ -812,7 +812,8 @@ body {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  width: 224px;
+  width: max-content;
+  min-width: 224px;
   background: var(--bg-1);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -852,6 +853,7 @@ body {
   font-size: 13px;
   font-weight: 500;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background 0.12s ease,

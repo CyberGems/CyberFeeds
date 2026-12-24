@@ -8,7 +8,6 @@ import {
   Eye,
   EyeOff,
   Gem,
-  Globe,
   Heart,
   HelpCircle,
   Info,
@@ -62,7 +61,7 @@ const INITIAL_SNAPSHOT: TrayMenuSnapshot = {
 const HELP_URLS = {
   docs: 'https://github.com/CyberGems/CyberFeeds/wiki',
   faq: 'https://github.com/CyberGems/CyberFeeds/wiki/FAQ',
-  changelog: 'https://github.com/CyberGems/CyberFeeds/releases',
+  changelog: 'https://github.com/CyberGems/CyberFeeds/blob/main/CHANGELOG.md',
   website: 'https://cybergems.org',
   donate: 'https://github.com/CyberGems/CyberFeeds#%EF%B8%8F-donate',
   issues: 'https://github.com/CyberGems/CyberFeeds/issues',
@@ -187,7 +186,7 @@ export function TrayMenu(): React.JSX.Element {
     (prepared = false) => {
       const card = cardRef.current
       if (!card) return
-      const width = 568
+      const width = 656
       const height = Math.max(
         measureCardHeight(card),
         measureCardHeight(helpFlyoutRef.current),
@@ -564,7 +563,7 @@ export function TrayMenu(): React.JSX.Element {
             ref={helpFlyoutRef}
             role="menu"
             aria-hidden={activeFlyout !== 'help'}
-            className={`tray-card tray-flyout${activeFlyout === 'help' ? ' is-open' : ''}`}
+            className={`tray-card tray-flyout tray-flyout-help${activeFlyout === 'help' ? ' is-open' : ''}`}
             onMouseEnter={() => cancelFlyoutTimers()}
             onMouseLeave={() => scheduleFlyoutClose()}
           >
@@ -573,19 +572,13 @@ export function TrayMenu(): React.JSX.Element {
                 type="button"
                 role="menuitem"
                 className="tray-item tray-sub-item"
-                onClick={() =>
-                  void window.api.trayMenu
-                    .hide()
-                    .then(() => window.api.trayMenu.starRepository())
-                    .catch(console.error)
-                }
+                onClick={() => runAction('shortcuts')}
               >
                 <span className="tray-item-icon">
-                  <Star size={14} />
+                  <Keyboard size={14} />
                 </span>
-                <span className="tray-item-label">{catalog.githubStar.idle}</span>
+                <span className="tray-item-label">{t.shortcuts}</span>
               </button>
-              <div className="tray-sub-sep" />
               <button
                 type="button"
                 role="menuitem"
@@ -619,31 +612,6 @@ export function TrayMenu(): React.JSX.Element {
                 </span>
                 <span className="tray-item-label">{t.changelog}</span>
               </button>
-
-              <div className="tray-sub-sep" />
-
-              <button
-                type="button"
-                role="menuitem"
-                className="tray-item tray-sub-item"
-                onClick={() => openExternal(HELP_URLS.website)}
-              >
-                <span className="tray-item-icon">
-                  <Globe size={14} />
-                </span>
-                <span className="tray-item-label">{t.website}</span>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="tray-item tray-sub-item"
-                onClick={() => openExternal(HELP_URLS.donate)}
-              >
-                <span className="tray-item-icon tray-item-icon-heart">
-                  <Heart size={14} />
-                </span>
-                <span className="tray-item-label">{t.donate}</span>
-              </button>
               <button
                 type="button"
                 role="menuitem"
@@ -662,13 +630,41 @@ export function TrayMenu(): React.JSX.Element {
                 type="button"
                 role="menuitem"
                 className="tray-item tray-sub-item"
-                onClick={() => runAction('shortcuts')}
+                onClick={() =>
+                  void window.api.trayMenu
+                    .hide()
+                    .then(() => window.api.trayMenu.starRepository())
+                    .catch(console.error)
+                }
               >
                 <span className="tray-item-icon">
-                  <Keyboard size={14} />
+                  <Star size={14} />
                 </span>
-                <span className="tray-item-label">{t.shortcuts}</span>
+                <span className="tray-item-label">{catalog.githubStar.idle}</span>
               </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="tray-item tray-sub-item"
+                onClick={() => openExternal(HELP_URLS.website)}
+              >
+                <span className="tray-item-icon">
+                  <Gem size={14} />
+                </span>
+                <span className="tray-item-label">{t.website}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="tray-item tray-sub-item"
+                onClick={() => openExternal(HELP_URLS.donate)}
+              >
+                <span className="tray-item-icon tray-item-icon-heart">
+                  <Heart size={14} />
+                </span>
+                <span className="tray-item-label">{t.donate}</span>
+              </button>
+
               <div className="tray-sub-sep" />
 
               <button
@@ -682,6 +678,9 @@ export function TrayMenu(): React.JSX.Element {
                 </span>
                 <span className="tray-item-label">{t.pinTray}</span>
               </button>
+
+              <div className="tray-sub-sep" />
+
               <button
                 type="button"
                 role="menuitem"
