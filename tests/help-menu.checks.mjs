@@ -129,6 +129,7 @@ test('tray Help flyout follows the suite order, separators and actions', () => {
       't.faq',
       't.changelog',
       't.issues',
+      'catalog.about.copyDiagnostics',
       'sep',
       'catalog.githubStar.idle',
       't.website',
@@ -145,6 +146,7 @@ test('tray Help flyout follows the suite order, separators and actions', () => {
   )
   assert.equal(byLabel['t.website'].icon, 'Gem', 'website row must use the suite diamond glyph')
   assert.equal(byLabel['t.issues'].icon, 'Bug')
+  assert.equal(byLabel['catalog.about.copyDiagnostics'].icon, 'ClipboardCopy')
   assert.match(byLabel['t.shortcuts'].onClick, /runAction\('shortcuts'\)/)
   assert.match(byLabel['t.docs'].onClick, /HELP_URLS\.docs/)
   assert.match(byLabel['t.faq'].onClick, /HELP_URLS\.faq/)
@@ -181,6 +183,7 @@ test('in-app More Help submenu matches the tray standard, with Donate only at th
       't.topBar.moreMenu.faq',
       't.topBar.moreMenu.changelog',
       't.topBar.moreMenu.reportIssue',
+      't.about.copyDiagnostics',
       'sep',
       't.githubStar.idle',
       't.topBar.moreMenu.website',
@@ -196,6 +199,7 @@ test('in-app More Help submenu matches the tray standard, with Donate only at th
   )
   assert.equal(byLabel['t.topBar.moreMenu.website'].icon, 'Gem')
   assert.equal(byLabel['t.topBar.moreMenu.reportIssue'].icon, 'Bug')
+  assert.equal(byLabel['t.about.copyDiagnostics'].icon, 'ClipboardCopy')
   assert.equal(byLabel['t.topBar.moreMenu.keepVisibleInTray'].icon, 'Pin')
   assert.equal(byLabel['t.topBar.moreMenu.checkUpdates'].icon, 'RefreshCw')
   assert.match(byLabel['t.topBar.moreMenu.docs'].onClick, /WIKI_URL/)
@@ -284,9 +288,22 @@ test('Help labels match the standard in English and Spanish and all six catalogs
       }
     }
   }
+  const diagnostics = {
+    en: 'Copy diagnostic info',
+    es: 'Copiar info de diagnóstico',
+    de: 'Diagnoseinformationen kopieren',
+    fr: 'Copier les informations de diagnostic',
+    it: 'Copia informazioni diagnostiche',
+    pt: 'Copiar informações de diagnóstico'
+  }
   const catalogs = {}
   for (const code of LANGUAGES) {
     catalogs[code] = JSON.parse(read(`src/shared/locales/${code}.json`))
+    assert.equal(
+      catalogs[code].about.copyDiagnostics,
+      diagnostics[code],
+      `${code} about.copyDiagnostics`
+    )
     for (const section of ['topBar', 'tray']) {
       const source =
         section === 'topBar' ? catalogs[code].topBar.moreMenu : catalogs[code].mainProcess.tray

@@ -6,9 +6,11 @@ import {
   globalShortcut,
   screen,
   ipcMain,
+  clipboard,
   shell
 } from 'electron'
 import { readFileSync, existsSync } from 'fs'
+import os from 'os'
 import path from 'path'
 import { is } from '@electron-toolkit/utils'
 import { pollFeeds } from './polling'
@@ -676,6 +678,29 @@ function toggleTrayMenu(eventBounds?: Electron.Rectangle): void {
   }
 }
 
+function buildDiagnosticText(): string {
+  const settings = db.getSettings()
+  const language = settings.language || 'en'
+  const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR)
+  const platform =
+    process.platform === 'win32'
+      ? 'Windows'
+      : process.platform === 'darwin'
+        ? 'macOS'
+        : process.platform === 'linux'
+          ? 'Linux'
+          : process.platform
+  return [
+    `CyberFeeds ${app.getVersion()}${isPortable ? ' (Portable)' : ''}`,
+    `Electron: ${process.versions.electron}`,
+    `Chrome: ${process.versions.chrome}`,
+    `Node: ${process.versions.node}`,
+    `OS: ${platform} ${os.release()} (${process.arch})`,
+    `Portable: ${isPortable ? 'Yes' : 'No'}`,
+    `Locale: ${language}`
+  ].join('\n')
+}
+
 function handleTrayAction(action: string): void {
   switch (action) {
     case 'toggle': {
@@ -751,6 +776,15 @@ function handleTrayAction(action: string): void {
           _mainWindow.webContents.send('app:openShortcuts')
         }
       }, 80)
+      break
+    }
+    case 'copyDiagnostics': {
+      hideTrayMenu()
+      try {
+        clipboard.writeText(buildDiagnosticText())
+      } catch {
+        /* Clipboard access is optional. */
+      }
       break
     }
     case 'pinTray': {

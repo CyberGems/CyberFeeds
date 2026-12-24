@@ -27,6 +27,7 @@ import {
   Stethoscope,
   Book,
   Bug,
+  ClipboardCopy,
   HelpCircle,
   Star,
   ChevronRight,
@@ -662,6 +663,20 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
                 >
                   <Bug size={14} />
                   <span>{t.topBar.moreMenu.reportIssue}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setHelpMenuOpen(false)
+                    void window.api.trayMenu.action('copyDiagnostics').catch(console.error)
+                  }}
+                >
+                  <ClipboardCopy size={14} />
+                  <span>{t.about.copyDiagnostics}</span>
                 </button>
 
                 <div className="topbar-menu-divider" />

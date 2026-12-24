@@ -4,6 +4,7 @@ import {
   BookOpen,
   Bug,
   ChevronRight,
+  ClipboardCopy,
   Diamond,
   Eye,
   EyeOff,
@@ -622,6 +623,17 @@ export function TrayMenu(): React.JSX.Element {
                   <Bug size={14} />
                 </span>
                 <span className="tray-item-label">{t.issues}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="tray-item tray-sub-item"
+                onClick={() => runAction('copyDiagnostics')}
+              >
+                <span className="tray-item-icon">
+                  <ClipboardCopy size={14} />
+                </span>
+                <span className="tray-item-label">{catalog.about.copyDiagnostics}</span>
               </button>
 
               <div className="tray-sub-sep" />

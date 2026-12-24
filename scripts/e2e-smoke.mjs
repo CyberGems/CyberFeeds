@@ -110,6 +110,7 @@ const MORE_HELP_KEYS = [
   'topBar.moreMenu.faq',
   'topBar.moreMenu.changelog',
   'topBar.moreMenu.reportIssue',
+  'about.copyDiagnostics',
   'githubStar.idle',
   'topBar.moreMenu.website',
   'topBar.moreMenu.keepVisibleInTray',
@@ -122,6 +123,7 @@ const TRAY_HELP_KEYS = [
   'mainProcess.tray.faq',
   'mainProcess.tray.changelog',
   'mainProcess.tray.issues',
+  'about.copyDiagnostics',
   'githubStar.idle',
   'mainProcess.tray.website',
   'mainProcess.tray.donate',
@@ -169,7 +171,7 @@ async function checkHelpMenus(app, page) {
     await tray.waitForLoadState('domcontentloaded')
     await tray.waitForFunction(() => document.querySelectorAll('.tray-sub-item').length >= 11)
 
-    const moreExpected = expectedHelpTokens(MORE_HELP_KEYS, [4, 6, 7]).map((key) =>
+    const moreExpected = expectedHelpTokens(MORE_HELP_KEYS, [5, 7, 8]).map((key) =>
       key === 'sep' ? 'sep' : catalogValue(lang, key)
     )
     const more = await page.evaluate(async () => {
@@ -229,7 +231,7 @@ async function checkHelpMenus(app, page) {
     )
     assert.deepEqual(more.problems, [], `More Help clips or overflows for ${lang}`)
 
-    const trayExpected = expectedHelpTokens(TRAY_HELP_KEYS, [4, 7, 8]).map((key) =>
+    const trayExpected = expectedHelpTokens(TRAY_HELP_KEYS, [5, 8, 9]).map((key) =>
       key === 'sep' ? 'sep' : catalogValue(lang, key)
     )
     const trayHelp = await tray.evaluate(async () => {
