@@ -103,6 +103,209 @@ const focusInside = (page, selector) =>
     )
   }, selector)
 
+const HELP_LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'pt']
+const MORE_HELP_KEYS = [
+  'topBar.moreMenu.keyboardShortcuts',
+  'topBar.moreMenu.docs',
+  'topBar.moreMenu.faq',
+  'topBar.moreMenu.changelog',
+  'topBar.moreMenu.reportIssue',
+  'githubStar.idle',
+  'topBar.moreMenu.website',
+  'topBar.moreMenu.keepVisibleInTray',
+  'topBar.moreMenu.checkUpdates',
+  'topBar.moreMenu.about'
+]
+const TRAY_HELP_KEYS = [
+  'mainProcess.tray.shortcuts',
+  'mainProcess.tray.docs',
+  'mainProcess.tray.faq',
+  'mainProcess.tray.changelog',
+  'mainProcess.tray.issues',
+  'githubStar.idle',
+  'mainProcess.tray.website',
+  'mainProcess.tray.donate',
+  'mainProcess.tray.pinTray',
+  'mainProcess.tray.checkUpdates',
+  'mainProcess.tray.about'
+]
+
+function catalogValue(lang, dottedKey) {
+  const catalog = JSON.parse(
+    fs.readFileSync(path.join(repo, 'src', 'shared', 'locales', `${lang}.json`), 'utf8')
+  )
+  return dottedKey.split('.').reduce((node, part) => node[part], catalog)
+}
+
+/** Insert separators after the listed item indices (same slots in every language). */
+function expectedHelpTokens(keys, separators) {
+  const tokens = []
+  keys.forEach((key, index) => {
+    tokens.push(key)
+    if (separators.includes(index)) tokens.push('sep')
+  })
+  return tokens
+}
+
+/**
+ * Measure both Help menus in the real Electron windows across every shipped
+ * language. Row order, separators, labels and clipping are checked against the
+ * catalogs; the tray page is reloaded after each settings change so its React
+ * snapshot reads the new language from the main process.
+ */
+async function checkHelpMenus(app, page) {
+  const tray = app.windows().find((win) => win.url().includes('/tray/index.html'))
+  assert.ok(tray, 'the prewarmed tray window should exist')
+  await tray.waitForLoadState('domcontentloaded')
+  let settings = await page.evaluate(() => window.api.getSettings())
+
+  for (const lang of HELP_LANGUAGES) {
+    settings = { ...settings, language: lang }
+    await page.evaluate((next) => window.api.saveSettings(next), settings)
+    await page.reload()
+    await page.waitForLoadState('domcontentloaded')
+    await page.locator('.topbar-menu-wrapper').waitFor({ state: 'visible' })
+    await tray.reload()
+    await tray.waitForLoadState('domcontentloaded')
+    await tray.waitForFunction(() => document.querySelectorAll('.tray-sub-item').length >= 11)
+
+    const moreExpected = expectedHelpTokens(MORE_HELP_KEYS, [4, 6, 7]).map((key) =>
+      key === 'sep' ? 'sep' : catalogValue(lang, key)
+    )
+    const more = await page.evaluate(async () => {
+      const wrapper = document.querySelector('.topbar-menu-wrapper')
+      const moreButton = wrapper?.querySelector('button[aria-haspopup="menu"]')
+      if (!wrapper || !moreButton) return { error: 'no More menu trigger' }
+      moreButton.click()
+      await new Promise((resolve) => setTimeout(resolve, 120))
+      const menu = wrapper.querySelector('.topbar-dropdown-menu')
+      const helpButton = menu?.querySelector(':scope > button[aria-haspopup="menu"]')
+      if (!menu || !helpButton) return { error: 'More menu did not open' }
+      helpButton.click()
+      await new Promise((resolve) => setTimeout(resolve, 120))
+      const help = menu.querySelector(':scope > div[role="menu"]')
+      if (!help) return { error: 'Help submenu did not open' }
+      const tokens = [...help.children]
+        .map((child) =>
+          child.classList.contains('topbar-menu-divider')
+            ? 'sep'
+            : (child.querySelector('span')?.textContent ?? '').trim()
+        )
+        .filter(Boolean)
+      const rows = [...help.querySelectorAll('.topbar-menu-item')]
+      const menuRect = menu.getBoundingClientRect()
+      const problems = []
+      if (menu.scrollWidth > menu.clientWidth + 1) problems.push('menu scroll overflow')
+      if (menuRect.left < -0.5 || menuRect.right > window.innerWidth + 0.5) {
+        problems.push('menu outside viewport')
+      }
+      for (const row of rows) {
+        const label = row.querySelector('span')
+        if (!label || label.scrollWidth > label.clientWidth + 1) {
+          problems.push(`${label?.textContent ?? 'row'}: label clipped`)
+        }
+        if (row.scrollWidth > row.clientWidth + 1) problems.push('row clipped')
+        if (
+          label &&
+          label.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5
+        ) {
+          problems.push(`${label.textContent}: label outside row`)
+        }
+        if (row.getBoundingClientRect().right > menuRect.right + 0.5) {
+          problems.push(`${label?.textContent ?? 'row'}: row outside menu`)
+        }
+      }
+      const topLevelFirst = menu
+        .querySelector(':scope > button.topbar-menu-item')
+        ?.textContent?.trim()
+      return { tokens, problems, topLevelFirst, menuWidth: Math.round(menuRect.width) }
+    })
+    assert.ok(!more.error, `More Help ${lang}: ${more.error}`)
+    assert.deepEqual(more.tokens, moreExpected, `More Help order or labels differ for ${lang}`)
+    assert.equal(
+      more.topLevelFirst,
+      catalogValue(lang, 'topBar.moreMenu.donate'),
+      `More menu must start with Donate for ${lang}`
+    )
+    assert.deepEqual(more.problems, [], `More Help clips or overflows for ${lang}`)
+
+    const trayExpected = expectedHelpTokens(TRAY_HELP_KEYS, [4, 7, 8]).map((key) =>
+      key === 'sep' ? 'sep' : catalogValue(lang, key)
+    )
+    const trayHelp = await tray.evaluate(async () => {
+      const card = document.querySelector('.tray-flyout-help')
+      const trigger = document.querySelector('[data-flyout-trigger="help"]')
+      if (!card || !trigger) return { error: 'no tray Help flyout' }
+      trigger.click()
+      await new Promise((resolve) => setTimeout(resolve, 250))
+      const group = card.querySelector('.tray-group')
+      const tokens = [...group.children]
+        .map((child) =>
+          child.classList.contains('tray-sub-sep')
+            ? 'sep'
+            : (child.querySelector('.tray-item-label')?.textContent ?? '').trim()
+        )
+        .filter(Boolean)
+      const rows = [...card.querySelectorAll('.tray-sub-item')]
+      const cardRect = card.getBoundingClientRect()
+      const slotRect = document.querySelector('.tray-flyout-slot')?.getBoundingClientRect()
+      const stage = document.querySelector('.tray-stage')
+      const mainCard = document.querySelector('.tray-stage > .tray-card:not(.tray-flyout)')
+      const problems = []
+      if (!card.classList.contains('is-open')) problems.push('Help flyout did not open')
+      if (card.scrollWidth > card.clientWidth + 1) problems.push('card scroll overflow')
+      if (stage && stage.scrollWidth > stage.clientWidth + 1)
+        problems.push('stage overflows window')
+      if (slotRect && cardRect.width > slotRect.width + 1) {
+        problems.push(
+          `card wider than slot (${Math.round(cardRect.width)}>${Math.round(slotRect.width)})`
+        )
+      }
+      if (mainCard) {
+        const mainRect = mainCard.getBoundingClientRect()
+        const gap =
+          stage?.dataset.flyoutSide === 'right'
+            ? cardRect.left - mainRect.right
+            : mainRect.left - cardRect.right
+        if (gap < -0.5 || gap > 12) problems.push(`flyout gap to main card is ${Math.round(gap)}px`)
+      }
+      for (const row of rows) {
+        const label = row.querySelector('.tray-item-label')
+        if (!label || label.scrollWidth > label.clientWidth + 1) {
+          problems.push(`${label?.textContent ?? 'row'}: label clipped`)
+        }
+        if (row.scrollWidth > row.clientWidth + 1) {
+          problems.push(`${label?.textContent ?? 'row'}: row clipped`)
+        }
+        if (
+          label &&
+          label.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5
+        ) {
+          problems.push(`${label.textContent}: label outside row`)
+        }
+        if (row.getBoundingClientRect().right > cardRect.right + 0.5) {
+          problems.push(`${label?.textContent ?? 'row'}: row outside card`)
+        }
+      }
+      return {
+        tokens,
+        problems,
+        cardWidth: Math.round(cardRect.width),
+        slotWidth: Math.round(slotRect?.width ?? 0)
+      }
+    })
+    assert.ok(!trayHelp.error, `Tray Help ${lang}: ${trayHelp.error}`)
+    assert.deepEqual(trayHelp.tokens, trayExpected, `Tray Help order or labels differ for ${lang}`)
+    assert.deepEqual(trayHelp.problems, [], `Tray Help clips or overflows for ${lang}`)
+    console.log(
+      `[e2e] Help menus ${lang}: tray card ${trayHelp.cardWidth}px / slot ${trayHelp.slotWidth}px, More ${more.menuWidth}px`
+    )
+  }
+
+  settings = { ...settings, language: 'en' }
+  await page.evaluate((next) => window.api.saveSettings(next), settings)
+}
+
 try {
   // 1. First launch: the app creates its profile and database.
   const first = await launch()
@@ -380,8 +583,10 @@ try {
     )
     await page.locator('.sidebar-item', { hasText: 'Restored Feed' }).waitFor({ state: 'visible' })
 
+    await checkHelpMenus(app, page)
+
     console.log(
-      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, tabs, feed/folder deletion, OPML import, backup restore'
+      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, tabs, feed/folder deletion, OPML import, backup restore, Help menus across six languages'
     )
   } finally {
     await app.close()

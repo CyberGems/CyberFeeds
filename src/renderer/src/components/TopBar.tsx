@@ -26,13 +26,15 @@ import {
   Play,
   Stethoscope,
   Book,
+  Bug,
   HelpCircle,
   Star,
   ChevronRight,
   Keyboard,
   Tag,
-  Globe,
+  Gem,
   Info,
+  Pin,
   Power,
   Sun,
   Moon,
@@ -55,7 +57,8 @@ import { useTimeOfDay } from '../hooks/useTimeOfDay'
 const DONATE_URL = 'https://github.com/CyberGems/CyberFeeds#%EF%B8%8F-donate'
 const WIKI_URL = 'https://github.com/CyberGems/CyberFeeds/wiki'
 const FAQ_URL = 'https://github.com/CyberGems/CyberFeeds/wiki/FAQ'
-const CHANGELOG_URL = 'https://github.com/CyberGems/CyberFeeds/releases'
+const CHANGELOG_URL = 'https://github.com/CyberGems/CyberFeeds/blob/main/CHANGELOG.md'
+const ISSUES_URL = 'https://github.com/CyberGems/CyberFeeds/issues'
 const HOMEPAGE_URL = 'https://cybergems.org'
 
 interface TopBarProps {
@@ -601,15 +604,18 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
                   type="button"
                   className="topbar-menu-item"
                   role="menuitem"
+                  aria-keyshortcuts="Control+/"
                   onClick={() => {
                     setMenuOpen(false)
-                    void window.api.starRepository().catch(console.error)
+                    setHelpMenuOpen(false)
+                    menuButtonRef.current?.focus()
+                    openPanel('shortcuts')
                   }}
                 >
-                  <Star size={14} />
-                  <span>{t.githubStar.idle}</span>
+                  <Keyboard size={14} />
+                  <span>{t.topBar.moreMenu.keyboardShortcuts}</span>
                 </button>
-                <div className="topbar-menu-divider" />
+
                 <button
                   className="topbar-menu-item"
                   role="menuitem"
@@ -651,10 +657,37 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false)
+                    window.api.openExternal(ISSUES_URL)
+                  }}
+                >
+                  <Bug size={14} />
+                  <span>{t.topBar.moreMenu.reportIssue}</span>
+                </button>
+
+                <div className="topbar-menu-divider" />
+
+                <button
+                  type="button"
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    void window.api.starRepository().catch(console.error)
+                  }}
+                >
+                  <Star size={14} />
+                  <span>{t.githubStar.idle}</span>
+                </button>
+
+                <button
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
                     window.api.openExternal(HOMEPAGE_URL)
                   }}
                 >
-                  <Globe size={14} />
+                  <Gem size={14} />
                   <span>{t.topBar.moreMenu.website}</span>
                 </button>
 
@@ -664,19 +697,30 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
                   type="button"
                   className="topbar-menu-item"
                   role="menuitem"
-                  aria-keyshortcuts="Control+/"
                   onClick={() => {
                     setMenuOpen(false)
-                    setHelpMenuOpen(false)
-                    menuButtonRef.current?.focus()
-                    openPanel('shortcuts')
+                    void window.api.trayMenu.action('pinTray').catch(console.error)
                   }}
                 >
-                  <Keyboard size={14} />
-                  <span>{t.topBar.moreMenu.keyboardShortcuts}</span>
+                  <Pin size={14} />
+                  <span>{t.topBar.moreMenu.keepVisibleInTray}</span>
                 </button>
 
                 <div className="topbar-menu-divider" />
+
+                <button
+                  type="button"
+                  className="topbar-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setHelpMenuOpen(false)
+                    useUIStore.setState({ activePanel: 'about', aboutAutoCheck: true })
+                  }}
+                >
+                  <RefreshCw size={14} />
+                  <span>{t.topBar.moreMenu.checkUpdates}</span>
+                </button>
 
                 <button
                   className="topbar-menu-item"

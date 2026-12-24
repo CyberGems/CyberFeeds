@@ -35,7 +35,9 @@ let cachedIdleImage: Electron.NativeImage | null = null
 const cachedFrames: Electron.NativeImage[] = []
 
 const TRAY_MENU_CARD_WIDTH = 268
-const TRAY_MENU_FLYOUT_WIDTH = 268
+// The slot is wider than a regular flyout card so the Help flyout can grow to
+// its longest localized label without clipping.
+const TRAY_MENU_FLYOUT_WIDTH = 360
 const TRAY_MENU_FLYOUT_GAP = 4
 const TRAY_MENU_FLYOUT_SPAN = TRAY_MENU_FLYOUT_GAP + TRAY_MENU_FLYOUT_WIDTH
 const TRAY_MENU_SHADOW_PAD = 12
