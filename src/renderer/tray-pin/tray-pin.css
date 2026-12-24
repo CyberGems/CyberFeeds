@@ -10,7 +10,8 @@
   --pin-accent-dim: color-mix(in srgb, var(--pin-accent) 16%, transparent);
   --pin-text: #e6edf3;
   --pin-text-sub: #8b949e;
-  --pin-text-on-accent: #091019;
+  --pin-text-on-accent: #ffffff;
+  --pin-primary-fill: #0e7490;
   --pin-check-bg: #0d1117;
   --brand-base: #11161f;
   --brand-mid: #249bb3;
@@ -33,7 +34,8 @@
   --pin-accent-dim: color-mix(in srgb, var(--pin-accent) 16%, transparent);
   --pin-text: #f4f4f5;
   --pin-text-sub: #a1a1aa;
-  --pin-text-on-accent: #18181b;
+  --pin-text-on-accent: #ffffff;
+  --pin-primary-fill: #52525b;
   --pin-check-bg: #18181b;
   --brand-base: #1c1c20;
   --brand-mid: #249bb3;
@@ -57,6 +59,7 @@
   --pin-text: #1f2328;
   --pin-text-sub: #57606a;
   --pin-text-on-accent: #ffffff;
+  --pin-primary-fill: #096178;
   --pin-check-bg: #ffffff;
   --brand-base: #1a2430;
   --brand-mid: #1f8499;
@@ -603,8 +606,8 @@ body {
 }
 
 .pin-check-input:checked + .pin-check-box {
-  background: var(--pin-accent);
-  border-color: var(--pin-accent);
+  background: var(--pin-primary-fill, var(--pin-accent));
+  border-color: var(--pin-primary-fill, var(--pin-accent));
 }
 
 .pin-check-input:checked + .pin-check-box svg {
@@ -659,8 +662,8 @@ body {
 }
 
 .pin-btn-primary {
-  background: var(--pin-accent);
-  border-color: var(--pin-accent);
+  background: var(--pin-primary-fill, var(--pin-accent));
+  border-color: var(--pin-primary-fill, var(--pin-accent));
   color: var(--pin-text-on-accent);
 }
 

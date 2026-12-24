@@ -110,6 +110,30 @@ test('applyTintVars writes brand vars while isolating accent prefix', () => {
     assert.equal(written.get('--brand-base'), BRAND_PALETTES.light.amber.base)
     assert.equal(written.get('--brand-icon-bright'), BRAND_PALETTES.light.amber.tab)
     assert.ok(written.get('--brand-icon-mid'))
+    if (prefix === 'pin') {
+      assert.equal(written.get('--pin-primary-fill'), '#785200')
+    } else {
+      assert.equal(written.has('--pin-primary-fill'), false)
+    }
+  }
+})
+
+test('tray pin tip primary fill clears 4.5:1 against white for all 30 pairs', () => {
+  for (const face of FACES) {
+    for (const tint of TINT_IDS) {
+      const written = new Map<string, string>()
+      const target: TintTarget = {
+        style: {
+          setProperty: (name, value) => written.set(name, value),
+          removeProperty: (name) => written.delete(name)
+        }
+      }
+      applyTintVars(target, tint, face, 'pin')
+      const fill = written.get('--pin-primary-fill')
+      assert.ok(fill, `${face}/${tint} missing --pin-primary-fill`)
+      const ratio = contrast('#ffffff', fill)
+      assert.ok(ratio >= 4.5, `${face}/${tint} fill ${fill} is ${ratio.toFixed(2)}:1 under white`)
+    }
   }
 })
 
