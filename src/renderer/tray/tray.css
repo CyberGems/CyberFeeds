@@ -695,6 +695,10 @@ body {
   flex: 0 0 24px;
 }
 
+.tray-suite-icon svg {
+  color: var(--tray-text-md);
+}
+
 .tray-suite-icon img {
   width: 22px;
   height: 22px;

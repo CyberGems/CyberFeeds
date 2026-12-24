@@ -286,6 +286,13 @@ export interface KeyboardShortcuts {
   fetch: KeyboardShortcut
 }
 
+export interface SuiteApp {
+  slug: string
+  name: string
+  desc: string
+  site: string
+}
+
 export interface TrayMenuSnapshot {
   version: string
   windowState: 'visible' | 'minimized' | 'hidden'
@@ -298,6 +305,7 @@ export interface TrayMenuSnapshot {
   theme: string
   tint: TintId
   showSuitePromo: boolean
+  suiteApps: SuiteApp[]
   flyoutSide?: 'left' | 'right'
   verticalAlign?: 'bottom' | 'top'
 }

@@ -8,6 +8,7 @@ import {
   ipcMain,
   shell
 } from 'electron'
+import { readFileSync, existsSync } from 'fs'
 import path from 'path'
 import { is } from '@electron-toolkit/utils'
 import { pollFeeds } from './polling'
@@ -19,7 +20,7 @@ import { showTrayPinTip } from './tray-pin-tip'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
 import { normalizeTintId } from '../shared/tints'
-import type { KeyboardShortcuts, TrayMenuSnapshot } from '../shared/types'
+import type { KeyboardShortcuts, SuiteApp, TrayMenuSnapshot } from '../shared/types'
 
 let tray: Tray | null = null
 let _mainWindow: BrowserWindow | null = null
@@ -207,6 +208,50 @@ function getMainWindowState(): 'visible' | 'minimized' | 'hidden' {
   return 'visible'
 }
 
+/**
+ * Sister apps for the tray suite flyout, from the bundled suite.json manifest.
+ * Descriptions come from the localized `suiteAppShort` catalog (the same short
+ * texts the flyout already used), falling back to the app name. The host app
+ * itself is excluded. Returns [] when the manifest is missing or unreadable;
+ * the flyout then renders only its header and footer.
+ */
+function getSuiteAppsList(lang: string): SuiteApp[] {
+  const descriptions: Record<string, string> = { ...getTranslations(lang).suiteAppShort }
+  try {
+    const candidates = [
+      path.join(__dirname, '../../resources/suite/suite.json'),
+      path.join(app.getAppPath(), 'resources/suite/suite.json'),
+      path.join(app.getAppPath(), 'dist/resources/suite/suite.json'),
+      path.join(app.getAppPath(), 'out/resources/suite/suite.json')
+    ]
+    const found = candidates.find((p) => existsSync(p))
+    if (found) {
+      const data = JSON.parse(readFileSync(found, 'utf-8')) as {
+        apps?: Array<{ slug?: unknown; name?: unknown; site?: unknown }>
+      }
+      if (data && Array.isArray(data.apps)) {
+        return data.apps
+          .filter(
+            (a): a is { slug: string; name: string; site?: unknown } =>
+              typeof a?.slug === 'string' && typeof a?.name === 'string' && a.slug !== 'cyberfeeds'
+          )
+          .map((a) => ({
+            slug: a.slug,
+            name: a.name,
+            desc: descriptions[a.slug] || a.name,
+            site:
+              typeof a.site === 'string' && a.site
+                ? a.site
+                : `https://cybergems.org/apps/${a.slug}/`
+          }))
+      }
+    }
+  } catch {
+    /* fall through to empty list */
+  }
+  return []
+}
+
 function getTrayMenuSnapshot(): TrayMenuSnapshot {
   const version = app.getVersion()
   const settings = db.getSettings()
@@ -225,6 +270,7 @@ function getTrayMenuSnapshot(): TrayMenuSnapshot {
     theme: settings.theme || 'dark',
     tint: normalizeTintId(settings.tint),
     showSuitePromo: settings.showSuitePromo !== false,
+    suiteApps: getSuiteAppsList(resolveLanguage(settings.language)),
     flyoutSide: trayMenuFlyoutSide,
     verticalAlign: trayMenuVerticalAlign
   }
