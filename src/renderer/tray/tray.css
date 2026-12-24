@@ -213,21 +213,27 @@ body {
   gap: 7px;
   width: 100%;
   box-sizing: border-box;
-  padding: 12px 12px 9px;
+  padding: 12px 14px 8px;
   border: none;
+  border-radius: 12px 12px 0 0;
   background: transparent;
   color: var(--tray-text-md);
   font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.2px;
   cursor: pointer;
   outline: none;
-  transition: color 0.12s ease;
+  transition: background 0.15s ease, color 0.12s ease;
 }
 
 .tray-header:hover {
+  background: rgba(255, 255, 255, 0.03);
   color: var(--tray-text-hi);
+}
+
+:root[data-theme='light'] .tray-header:hover {
+  background: rgba(31, 41, 51, 0.04);
 }
 
 .tray-header-icon {
@@ -236,17 +242,20 @@ body {
   flex-shrink: 0;
   display: block;
   opacity: 0.85;
-  transition: opacity 0.15s ease;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .tray-header:hover .tray-header-icon {
   opacity: 1;
+  transform: scale(1.08);
 }
 
 .tray-wordmark {
   display: inline-flex;
   align-items: baseline;
-  font-size: 13.5px;
+  gap: 5px;
+  font-size: 12px;
   letter-spacing: 0.2px;
   color: var(--tray-text-hi);
 }
@@ -265,8 +274,13 @@ body {
   color: var(--tray-text-lo);
   font-weight: 500;
   font-size: 11px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.2px;
+  pointer-events: none;
   transition: color 0.15s ease;
+}
+
+.tray-header:hover .tray-header-version {
+  color: var(--tray-text-md);
 }
 
 .tray-divider {
