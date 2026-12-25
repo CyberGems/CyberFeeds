@@ -123,7 +123,7 @@ Most RSS readers are either slow web wrappers or abandoned projects. CyberFeeds 
 - **Reddit Integration**: Native subreddit and user feed support with RSS/API fallback, richer post image previews, and automatic filtering of removed posts
 - **OPML Import/Export**: Migrate your feeds with folder structure preserved
 - **Feed Search**: Filter the sidebar by feed title or URL; matching folders expand automatically, and a newly added feed is scrolled into view
-- **Welcome Wizard**: Guided first-run setup: pick language and theme with live preview, then add your first feeds from suggestions, a custom URL, or OPML
+- **Quick Setup**: Guided first-run setup: pick language and theme with live preview, then add your first feeds from suggestions, a custom URL, or OPML
 - **Feed Preview**: Preview feed content before subscribing
 - **Feed Doctor**: Diagnostic scanner for connectivity and parsing issues
 - **Background Polling**: Configurable refresh intervals with per-feed and per-folder pause/resume
@@ -193,7 +193,7 @@ Wording in German, French, Italian and Portuguese (Brazil) has not been reviewed
 1. Download the latest installer from [Releases](https://github.com/CyberGems/CyberFeeds/releases/latest)
 2. Run the `.exe` installer and follow the setup wizard
 3. Launch CyberFeeds. No other requirements needed: you do **not** need Node.js or npm
-4. On first launch with an empty library, a short welcome wizard sets you up: language, theme with live preview, and your first feeds (suggestions, your own URL, or OPML). It is skippable and runs only on a fresh profile; production builds have no menu entry to reopen it.
+4. On first launch with an empty library, a short quick setup flow sets you up: language, theme with live preview, and your first feeds (suggestions, your own URL, or OPML). It is skippable and runs only on a fresh profile; production builds have no menu entry to reopen it.
 
 ### 🛡️ Windows SmartScreen
 
@@ -230,7 +230,7 @@ CyberFeeds opens to your feed library; press `Alt+Shift+R` to show or hide it fr
 2. Repeat with a few sites, then group them into folders such as News, Tech and Hobbies.
 3. Each morning, open the **Unread** filter to see only what is new.
 
-On an empty library a welcome wizard sets the language, the theme and your first feeds. It cannot be reopened from Settings in production builds. Everything is stored in a local SQLite database, so your library stays on your PC without an account.
+On an empty library, a quick setup sets the language, the theme and your first feeds. It cannot be reopened from Settings in production builds. Everything is stored in a local SQLite database, so your library stays on your PC without an account.
 
 See [How Do You Use CyberFeeds?](https://github.com/CyberGems/CyberFeeds/wiki/How-Do-You-Use) for everyday examples and the full guides.
 

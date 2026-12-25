@@ -123,7 +123,7 @@ La mayoría de los lectores RSS son envoltorios web lentos o proyectos abandonad
 - **Integración de Reddit**: soporte nativo de subreddits y feeds de usuario con respaldo RSS/API, mejores vistas previas de imágenes y filtrado automático de publicaciones eliminadas
 - **Importación/exportación OPML**: migra tus feeds con la estructura de carpetas conservada
 - **Búsqueda de feeds**: filtra la barra lateral por título o URL del feed; las carpetas con coincidencias se expanden automáticamente y un feed recién añadido queda a la vista con desplazamiento automático
-- **Asistente de bienvenida**: configuración guiada de primera ejecución: elige idioma y tema con vista previa en vivo y añade tus primeras fuentes desde sugerencias, una URL propia u OPML
+- **Configuración rápida**: configuración guiada de primera ejecución: elige idioma y tema con vista previa en vivo y añade tus primeras fuentes desde sugerencias, una URL propia u OPML
 - **Vista previa de feed**: previsualiza el contenido del feed antes de suscribirte
 - **Doctor de feeds**: escáner diagnóstico de problemas de conectividad y análisis
 - **Sondeo en segundo plano**: intervalos de actualización configurables con pausa/reanudación por feed y por carpeta
@@ -193,7 +193,7 @@ La redacción en alemán, francés, italiano y portugués (Brasil) aún no ha si
 1. Descarga el instalador más reciente desde [Releases](https://github.com/CyberGems/CyberFeeds/releases/latest)
 2. Ejecuta el instalador `.exe` y sigue el asistente de instalación
 3. Inicia CyberFeeds. No necesitas ningún otro requisito: **no** necesitas Node.js ni npm
-4. En el primer arranque con la biblioteca vacía, un breve asistente de bienvenida te deja listo: idioma, tema con vista previa en vivo y tus primeras fuentes (sugerencias, tu propia URL u OPML). Es opcional y solo se ejecuta con un perfil nuevo; las compilaciones de producción no ofrecen un menú para volver a abrirlo.
+4. En el primer arranque con la biblioteca vacía, una breve configuración rápida te deja listo: idioma, tema con vista previa en vivo y tus primeras fuentes (sugerencias, tu propia URL u OPML). Es opcional y solo se ejecuta con un perfil nuevo; las compilaciones de producción no ofrecen un menú para volver a abrirlo.
 
 ### 🛡️ Windows SmartScreen
 
@@ -230,7 +230,7 @@ CyberFeeds se abre en tu biblioteca de feeds; pulsa `Alt+Shift+R` para mostrarlo
 2. Repite con unos cuantos sitios y ordénalos en carpetas como Noticias, Tecnología o Aficiones.
 3. Cada mañana, abre el filtro de **no leídos** para ver solo lo nuevo.
 
-Con la biblioteca vacía, un asistente de bienvenida configura el idioma, el tema y tus primeros feeds. No se puede volver a abrir desde Ajustes en las compilaciones de producción. Todo se guarda en una base SQLite local, así que tu biblioteca se queda en tu PC, sin cuenta ni nube.
+Con la biblioteca vacía, una configuración rápida establece el idioma, el tema y tus primeros feeds. No se puede volver a abrir desde Ajustes en las compilaciones de producción. Todo se guarda en una base SQLite local, así que tu biblioteca se queda en tu PC, sin cuenta ni nube.
 
 Consulta [¿Cómo se usa CyberFeeds?](https://github.com/CyberGems/CyberFeeds/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas de la wiki.
 
