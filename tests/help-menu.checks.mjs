@@ -229,6 +229,20 @@ test('in-app More Help submenu matches the tray standard, with Donate only at th
     !topLevel.some((t) => t.label === 't.githubStar.idle'),
     'Star on GitHub lives inside Help only'
   )
+  assert.ok(
+    !moreMenu.getText().includes('topbar-help-flyout'),
+    'Help flyout must portal outside the More dropdown, never inline in it'
+  )
+  assert.equal(attrText(help, 'className'), 'topbar-help-flyout')
+  assert.ok(topBarSource.includes('createPortal('), 'More Help must portal to document.body')
+  assert.ok(
+    topBarSource.includes('helpFlyoutRef.current?.contains(e.target as Node)'),
+    'outside-click handler must ignore clicks inside the portaled flyout'
+  )
+  assert.ok(
+    topBarSource.includes('if (helpFlyoutRef.current?.contains(e.target as Node)) return'),
+    'capture-phase menu navigation must leave flyout keys to the flyout'
+  )
 })
 
 test('Help labels match the standard in English and Spanish and all six catalogs have real text', () => {
@@ -405,4 +419,10 @@ test('Help rows cannot clip and the window reserves the wider slot', () => {
     /text-overflow|overflow:\s*hidden/,
     'More menu labels must not clip'
   )
+  const moreFlyoutRule = /\.topbar-help-flyout\s*\{[^}]*\}/.exec(globalCss)?.[0] ?? ''
+  assert.match(moreFlyoutRule, /position:\s*fixed\s*;/, 'More Help flyout must be fixed-position')
+  assert.match(moreFlyoutRule, /width:\s*max-content\s*;/)
+  assert.match(moreFlyoutRule, /min-width:\s*268px\s*;/)
+  assert.doesNotMatch(moreFlyoutRule, /max-width\s*:/, 'More Help flyout must not cap its width')
+  assert.match(moreFlyoutRule, /z-index:\s*calc\(var\(--z-floating\)\s*\+\s*10\)\s*;/)
 })

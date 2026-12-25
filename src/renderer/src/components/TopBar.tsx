@@ -8,6 +8,7 @@ import {
   useCallback,
   type ReactNode
 } from 'react'
+import { createPortal } from 'react-dom'
 import { BrandIcon, BrandWordmark } from './BrandMark'
 import {
   Inbox,
@@ -97,7 +98,15 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
   }, [menuOpen])
   const [menuKeyboardIndex, setMenuKeyboardIndex] = useState<number | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const menuPanelRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const helpTriggerRef = useRef<HTMLButtonElement>(null)
+  const helpFlyoutRef = useRef<HTMLDivElement>(null)
+  const helpFlyoutTimersRef = useRef<{ open: number | null; close: number | null }>({
+    open: null,
+    close: null
+  })
+  const focusHelpItemOnOpenRef = useRef(false)
   const winControlsRef = useRef<HTMLDivElement>(null)
 
   // Minimizing keeps the last hovered window button painted until the next
@@ -246,8 +255,10 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
       if (items.length === 0) return false
 
       const nextIndex = (index + items.length) % items.length
+      const target = items[nextIndex]
+      if (target && target !== helpTriggerRef.current) setHelpMenuOpen(false)
       setMenuKeyboardIndex(nextIndex)
-      items[nextIndex]?.focus()
+      target?.focus()
       return true
     },
     [getMenuItems]
@@ -290,6 +301,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
   useEffect(() => {
     if (!menuOpen) return
     const handleClickOutside = (e: MouseEvent): void => {
+      if (helpFlyoutRef.current?.contains(e.target as Node)) return
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false)
       }
@@ -309,10 +321,152 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
     }
   }, [menuOpen])
 
+  // More -> Help opens as a side flyout portaled to body so the dropdown's
+  // height never changes and no titlebar stacking context traps the panel.
+  const clearHelpFlyoutTimers = useCallback((): void => {
+    if (helpFlyoutTimersRef.current.open !== null)
+      window.clearTimeout(helpFlyoutTimersRef.current.open)
+    if (helpFlyoutTimersRef.current.close !== null)
+      window.clearTimeout(helpFlyoutTimersRef.current.close)
+    helpFlyoutTimersRef.current = { open: null, close: null }
+  }, [])
+
+  useEffect(() => () => clearHelpFlyoutTimers(), [clearHelpFlyoutTimers])
+
+  const positionHelpFlyout = useCallback((): void => {
+    const flyout = helpFlyoutRef.current
+    const menuEl = menuPanelRef.current
+    const trigger = helpTriggerRef.current
+    if (!flyout || !menuEl || !trigger) return
+    const margin = 8
+    const gap = 6
+    const menuRect = menuEl.getBoundingClientRect()
+    const triggerRect = trigger.getBoundingClientRect()
+    flyout.style.removeProperty('max-height')
+    const width = flyout.offsetWidth
+    const naturalHeight = flyout.offsetHeight
+    const bottomLimit = window.innerHeight - margin
+    const spaceLeft = menuRect.left - gap - margin
+    const spaceRight = window.innerWidth - menuRect.right - gap - margin
+    let left: number
+    if (spaceLeft >= width) left = menuRect.left - gap - width
+    else if (spaceRight >= width) left = menuRect.right + gap
+    else
+      left = spaceLeft >= spaceRight ? margin : Math.max(margin, window.innerWidth - margin - width)
+    const maxTop = Math.max(margin, bottomLimit - naturalHeight)
+    const top = Math.min(Math.max(margin, triggerRect.top - 4), maxTop)
+    flyout.style.left = `${left}px`
+    flyout.style.top = `${top}px`
+    flyout.style.maxHeight = `${Math.max(margin, bottomLimit - top)}px`
+    flyout.style.overflowY = 'auto'
+    flyout.dataset.side = left + width <= menuRect.left + 1 ? 'left' : 'right'
+  }, [])
+
+  useLayoutEffect(() => {
+    if (helpMenuOpen) positionHelpFlyout()
+  })
+
+  useEffect(() => {
+    if (!helpMenuOpen) return
+    const raf = window.requestAnimationFrame(() => positionHelpFlyout())
+    const settleTimer = window.setTimeout(() => positionHelpFlyout(), 160)
+    window.addEventListener('resize', positionHelpFlyout)
+    return () => {
+      window.cancelAnimationFrame(raf)
+      window.clearTimeout(settleTimer)
+      window.removeEventListener('resize', positionHelpFlyout)
+    }
+  }, [helpMenuOpen, positionHelpFlyout])
+
+  const openHelpFlyout = useCallback(
+    (focusFirst: boolean): void => {
+      clearHelpFlyoutTimers()
+      focusHelpItemOnOpenRef.current = focusFirst
+      setHelpMenuOpen(true)
+    },
+    [clearHelpFlyoutTimers]
+  )
+
+  const closeHelpFlyout = useCallback(
+    (refocus: boolean): void => {
+      clearHelpFlyoutTimers()
+      setHelpMenuOpen(false)
+      if (refocus) helpTriggerRef.current?.focus()
+    },
+    [clearHelpFlyoutTimers]
+  )
+
+  const scheduleHelpFlyoutOpen = useCallback((): void => {
+    clearHelpFlyoutTimers()
+    if (helpMenuOpen) return
+    helpFlyoutTimersRef.current.open = window.setTimeout(() => {
+      helpFlyoutTimersRef.current.open = null
+      focusHelpItemOnOpenRef.current = false
+      setHelpMenuOpen(true)
+    }, 120)
+  }, [clearHelpFlyoutTimers, helpMenuOpen])
+
+  const scheduleHelpFlyoutClose = useCallback((): void => {
+    clearHelpFlyoutTimers()
+    helpFlyoutTimersRef.current.close = window.setTimeout(() => {
+      helpFlyoutTimersRef.current.close = null
+      setHelpMenuOpen(false)
+    }, 220)
+  }, [clearHelpFlyoutTimers])
+
+  const setHelpFlyoutNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      helpFlyoutRef.current = node
+      if (!node) return
+      positionHelpFlyout()
+      if (focusHelpItemOnOpenRef.current) {
+        focusHelpItemOnOpenRef.current = false
+        node.querySelector<HTMLButtonElement>('.topbar-menu-item')?.focus()
+      }
+    },
+    [positionHelpFlyout]
+  )
+
+  const focusHelpFlyoutItem = (direction: number | 'first' | 'last'): void => {
+    const flyout = helpFlyoutRef.current
+    if (!flyout) return
+    const items = Array.from(flyout.querySelectorAll<HTMLButtonElement>('.topbar-menu-item'))
+    if (!items.length) return
+    if (direction === 'first') {
+      items[0].focus()
+      return
+    }
+    if (direction === 'last') {
+      items[items.length - 1].focus()
+      return
+    }
+    const index = items.indexOf(document.activeElement as HTMLButtonElement)
+    const next = index < 0 ? 0 : (index + direction + items.length) % items.length
+    items[next].focus()
+  }
+
+  const handleHelpFlyoutKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault()
+      e.stopPropagation()
+      focusHelpFlyoutItem(
+        e.key === 'Home' ? 'first' : e.key === 'End' ? 'last' : e.key === 'ArrowDown' ? 1 : -1
+      )
+      return
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      closeHelpFlyout(true)
+    }
+  }
+
   useEffect(() => {
     if (!menuOpen) return
 
     const handleMenuKeyboardNavigation = (e: KeyboardEvent): void => {
+      if (helpFlyoutRef.current?.contains(e.target as Node)) return
+
       if (moveMenuFocus(e.key)) {
         e.preventDefault()
         e.stopPropagation()
@@ -335,6 +489,11 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
   const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
     if (e.key === 'Escape') {
       e.preventDefault()
+      e.stopPropagation()
+      if (helpMenuOpen) {
+        closeHelpFlyout(true)
+        return
+      }
       setMenuOpen(false)
       menuButtonRef.current?.focus()
       return
@@ -528,7 +687,12 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
         </Tooltip>
 
         {menuOpen && (
-          <div className="topbar-dropdown-menu" role="menu" onKeyDown={handleMenuKeyDown}>
+          <div
+            ref={menuPanelRef}
+            className="topbar-dropdown-menu"
+            role="menu"
+            onKeyDown={handleMenuKeyDown}
+          >
             <button
               className="topbar-menu-item donate"
               role="menuitem"
@@ -579,177 +743,23 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
             <div className="topbar-menu-divider" />
 
             <button
+              ref={helpTriggerRef}
               type="button"
               className="topbar-menu-item"
               role="menuitem"
               aria-haspopup="menu"
               aria-expanded={helpMenuOpen}
-              onClick={() => setHelpMenuOpen(!helpMenuOpen)}
+              onClick={() => {
+                if (helpMenuOpen) closeHelpFlyout(false)
+                else openHelpFlyout(false)
+              }}
+              onMouseEnter={scheduleHelpFlyoutOpen}
+              onMouseLeave={scheduleHelpFlyoutClose}
             >
               <HelpCircle size={14} />
               <span>{t.topBar.help}</span>
               <ChevronRight size={14} />
             </button>
-            {helpMenuOpen && (
-              <div
-                role="menu"
-                aria-label={t.topBar.help}
-                onKeyDown={(event) => {
-                  if (event.key === 'ArrowLeft') {
-                    setHelpMenuOpen(false)
-                    ;(event.currentTarget.previousElementSibling as HTMLButtonElement)?.focus()
-                  }
-                }}
-              >
-                <button
-                  type="button"
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  aria-keyshortcuts="Control+/"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    setHelpMenuOpen(false)
-                    menuButtonRef.current?.focus()
-                    openPanel('shortcuts')
-                  }}
-                >
-                  <Keyboard size={14} />
-                  <span>{t.topBar.moreMenu.keyboardShortcuts}</span>
-                </button>
-
-                <button
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    window.api.openExternal(WIKI_URL)
-                  }}
-                >
-                  <Book size={14} />
-                  <span>{t.topBar.moreMenu.docs}</span>
-                </button>
-
-                <button
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    window.api.openExternal(FAQ_URL)
-                  }}
-                >
-                  <HelpCircle size={14} />
-                  <span>{t.topBar.moreMenu.faq}</span>
-                </button>
-
-                <button
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    window.api.openExternal(CHANGELOG_URL)
-                  }}
-                >
-                  <Tag size={14} />
-                  <span>{t.topBar.moreMenu.changelog}</span>
-                </button>
-
-                <button
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    window.api.openExternal(ISSUES_URL)
-                  }}
-                >
-                  <Bug size={14} />
-                  <span>{t.topBar.moreMenu.reportIssue}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    setHelpMenuOpen(false)
-                    void window.api.trayMenu.action('copyDiagnostics').catch(console.error)
-                  }}
-                >
-                  <ClipboardCopy size={14} />
-                  <span>{t.about.copyDiagnostics}</span>
-                </button>
-
-                <div className="topbar-menu-divider" />
-
-                <button
-                  type="button"
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    void window.api.starRepository().catch(console.error)
-                  }}
-                >
-                  <Star size={14} />
-                  <span>{t.githubStar.idle}</span>
-                </button>
-
-                <button
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    window.api.openExternal(HOMEPAGE_URL)
-                  }}
-                >
-                  <Gem size={14} />
-                  <span>{t.topBar.moreMenu.website}</span>
-                </button>
-
-                <div className="topbar-menu-divider" />
-
-                <button
-                  type="button"
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    void window.api.trayMenu.action('pinTray').catch(console.error)
-                  }}
-                >
-                  <Pin size={14} />
-                  <span>{t.topBar.moreMenu.keepVisibleInTray}</span>
-                </button>
-
-                <div className="topbar-menu-divider" />
-
-                <button
-                  type="button"
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    setHelpMenuOpen(false)
-                    useUIStore.setState({ activePanel: 'about', aboutAutoCheck: true })
-                  }}
-                >
-                  <RefreshCw size={14} />
-                  <span>{t.topBar.moreMenu.checkUpdates}</span>
-                </button>
-
-                <button
-                  className="topbar-menu-item"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    openPanel('about')
-                  }}
-                >
-                  <Info size={14} />
-                  <span>{t.topBar.moreMenu.about}</span>
-                </button>
-              </div>
-            )}
 
             <div className="topbar-menu-divider" />
 
@@ -766,6 +776,169 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
             </button>
           </div>
         )}
+        {helpMenuOpen &&
+          menuOpen &&
+          createPortal(
+            <div
+              ref={setHelpFlyoutNode}
+              role="menu"
+              aria-label={t.topBar.help}
+              className="topbar-help-flyout"
+              data-side="left"
+              onMouseEnter={clearHelpFlyoutTimers}
+              onMouseLeave={scheduleHelpFlyoutClose}
+              onKeyDown={handleHelpFlyoutKeyDown}
+            >
+              <button
+                type="button"
+                className="topbar-menu-item"
+                role="menuitem"
+                aria-keyshortcuts="Control+/"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setHelpMenuOpen(false)
+                  menuButtonRef.current?.focus()
+                  openPanel('shortcuts')
+                }}
+              >
+                <Keyboard size={14} />
+                <span>{t.topBar.moreMenu.keyboardShortcuts}</span>
+              </button>
+
+              <button
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  window.api.openExternal(WIKI_URL)
+                }}
+              >
+                <Book size={14} />
+                <span>{t.topBar.moreMenu.docs}</span>
+              </button>
+
+              <button
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  window.api.openExternal(FAQ_URL)
+                }}
+              >
+                <HelpCircle size={14} />
+                <span>{t.topBar.moreMenu.faq}</span>
+              </button>
+
+              <button
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  window.api.openExternal(CHANGELOG_URL)
+                }}
+              >
+                <Tag size={14} />
+                <span>{t.topBar.moreMenu.changelog}</span>
+              </button>
+
+              <button
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  window.api.openExternal(ISSUES_URL)
+                }}
+              >
+                <Bug size={14} />
+                <span>{t.topBar.moreMenu.reportIssue}</span>
+              </button>
+
+              <button
+                type="button"
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setHelpMenuOpen(false)
+                  void window.api.trayMenu.action('copyDiagnostics').catch(console.error)
+                }}
+              >
+                <ClipboardCopy size={14} />
+                <span>{t.about.copyDiagnostics}</span>
+              </button>
+
+              <div className="topbar-menu-divider" />
+
+              <button
+                type="button"
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  void window.api.starRepository().catch(console.error)
+                }}
+              >
+                <Star size={14} />
+                <span>{t.githubStar.idle}</span>
+              </button>
+
+              <button
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  window.api.openExternal(HOMEPAGE_URL)
+                }}
+              >
+                <Gem size={14} />
+                <span>{t.topBar.moreMenu.website}</span>
+              </button>
+
+              <div className="topbar-menu-divider" />
+
+              <button
+                type="button"
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  void window.api.trayMenu.action('pinTray').catch(console.error)
+                }}
+              >
+                <Pin size={14} />
+                <span>{t.topBar.moreMenu.keepVisibleInTray}</span>
+              </button>
+
+              <div className="topbar-menu-divider" />
+
+              <button
+                type="button"
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setHelpMenuOpen(false)
+                  useUIStore.setState({ activePanel: 'about', aboutAutoCheck: true })
+                }}
+              >
+                <RefreshCw size={14} />
+                <span>{t.topBar.moreMenu.checkUpdates}</span>
+              </button>
+
+              <button
+                className="topbar-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  openPanel('about')
+                }}
+              >
+                <Info size={14} />
+                <span>{t.topBar.moreMenu.about}</span>
+              </button>
+            </div>,
+            document.body
+          )}
       </div>
 
       {updateVersion && onShowUpdate && (

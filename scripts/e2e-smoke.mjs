@@ -183,10 +183,13 @@ async function checkHelpMenus(app, page) {
       const menu = wrapper.querySelector('.topbar-dropdown-menu')
       const helpButton = menu?.querySelector(':scope > button[aria-haspopup="menu"]')
       if (!menu || !helpButton) return { error: 'More menu did not open' }
+      const menuHeightBefore = menu.getBoundingClientRect().height
       helpButton.click()
-      await new Promise((resolve) => setTimeout(resolve, 120))
-      const help = menu.querySelector(':scope > div[role="menu"]')
-      if (!help) return { error: 'Help submenu did not open' }
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      const help = document.querySelector('.topbar-help-flyout')
+      if (!help || help.parentElement !== document.body) {
+        return { error: 'Help flyout did not open portaled to document.body' }
+      }
       const tokens = [...help.children]
         .map((child) =>
           child.classList.contains('topbar-menu-divider')
@@ -196,11 +199,34 @@ async function checkHelpMenus(app, page) {
         .filter(Boolean)
       const rows = [...help.querySelectorAll('.topbar-menu-item')]
       const menuRect = menu.getBoundingClientRect()
+      const flyoutRect = help.getBoundingClientRect()
       const problems = []
+      if (Math.abs(menuRect.height - menuHeightBefore) > 1) {
+        problems.push('opening Help changed the More menu height')
+      }
+      if (help.scrollWidth > help.clientWidth + 1) problems.push('flyout scroll overflow')
       if (menu.scrollWidth > menu.clientWidth + 1) problems.push('menu scroll overflow')
       if (menuRect.left < -0.5 || menuRect.right > window.innerWidth + 0.5) {
         problems.push('menu outside viewport')
       }
+      if (
+        flyoutRect.left < -0.5 ||
+        flyoutRect.right > window.innerWidth + 0.5 ||
+        flyoutRect.top < -0.5 ||
+        flyoutRect.bottom > window.innerHeight + 0.5
+      ) {
+        problems.push(
+          `flyout outside viewport (${Math.round(flyoutRect.left)},${Math.round(flyoutRect.top)}-${Math.round(flyoutRect.right)},${Math.round(flyoutRect.bottom)} of ${window.innerWidth}x${window.innerHeight})`
+        )
+      }
+      const overlapsMore =
+        flyoutRect.left < menuRect.right - 1 && flyoutRect.right > menuRect.left + 1
+      if (overlapsMore) problems.push('flyout overlaps the More menu')
+      const gap =
+        flyoutRect.right <= menuRect.left
+          ? menuRect.left - flyoutRect.right
+          : flyoutRect.left - menuRect.right
+      if (gap < 2 || gap > 16) problems.push(`flyout gap to More menu is ${Math.round(gap)}px`)
       for (const row of rows) {
         const label = row.querySelector('span')
         if (!label || label.scrollWidth > label.clientWidth + 1) {
@@ -213,14 +239,24 @@ async function checkHelpMenus(app, page) {
         ) {
           problems.push(`${label.textContent}: label outside row`)
         }
-        if (row.getBoundingClientRect().right > menuRect.right + 0.5) {
-          problems.push(`${label?.textContent ?? 'row'}: row outside menu`)
+        if (row.getBoundingClientRect().right > flyoutRect.right + 0.5) {
+          problems.push(`${label?.textContent ?? 'row'}: row outside flyout`)
+        }
+        if (row.getBoundingClientRect().bottom > window.innerHeight + 0.5) {
+          problems.push(`${label?.textContent ?? 'row'}: row below viewport`)
         }
       }
       const topLevelFirst = menu
         .querySelector(':scope > button.topbar-menu-item')
         ?.textContent?.trim()
-      return { tokens, problems, topLevelFirst, menuWidth: Math.round(menuRect.width) }
+      return {
+        tokens,
+        problems,
+        topLevelFirst,
+        menuWidth: Math.round(menuRect.width),
+        flyoutWidth: Math.round(flyoutRect.width),
+        gap: Math.round(gap)
+      }
     })
     assert.ok(!more.error, `More Help ${lang}: ${more.error}`)
     assert.deepEqual(more.tokens, moreExpected, `More Help order or labels differ for ${lang}`)
