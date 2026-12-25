@@ -183,6 +183,25 @@ if (APP === 'CyberFeeds') {
   console.log(
     `SMOKE PASS every BrowserWindow sets sandbox: true (${windows.length} windows scanned)`
   )
+
+  const topBarSource = fs.readFileSync(
+    path.resolve('src/renderer/src/components/TopBar.tsx'),
+    'utf8'
+  )
+  const flyoutMarkers = [
+    'createPortal(',
+    'topbar-help-flyout',
+    'ref={menuPanelRef}',
+    'ref={helpTriggerRef}',
+    'const positionHelpFlyout = useCallback(',
+    'helpFlyoutRef.current?.contains(e.target as Node)'
+  ]
+  const missingFlyout = flyoutMarkers.filter((m) => !topBarSource.includes(m))
+  if (missingFlyout.length) {
+    console.error(`SMOKE FAIL CyberFeeds More Help flyout wiring: ${missingFlyout.join(', ')}`)
+    process.exit(1)
+  }
+  console.log('SMOKE PASS CyberFeeds More Help flyout wiring')
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' })

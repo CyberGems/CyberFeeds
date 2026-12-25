@@ -829,6 +829,31 @@ body {
   -webkit-app-region: no-drag;
 }
 
+/* Side flyout portaled to body: same surface and tokens as the More menu, sized
+   to its longest localized label and positioned beside the More panel. */
+.topbar-help-flyout {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: max-content;
+  min-width: 268px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+  padding: 5px;
+  z-index: calc(var(--z-floating) + 10);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  animation: menuFadeIn 0.12s ease-out;
+  -webkit-app-region: no-drag;
+  user-select: none;
+}
+
 @keyframes menuFadeIn {
   from {
     opacity: 0;
