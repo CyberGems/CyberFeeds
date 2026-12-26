@@ -104,6 +104,7 @@ const focusInside = (page, selector) =>
   }, selector)
 
 const HELP_LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'pt']
+const HELP_THEMES = ['dark', 'grayscale', 'light']
 const MORE_HELP_KEYS = [
   'topBar.moreMenu.keyboardShortcuts',
   'topBar.moreMenu.docs',
@@ -151,196 +152,275 @@ function expectedHelpTokens(keys, separators) {
 
 /**
  * Measure both Help menus in the real Electron windows across every shipped
- * language. Row order, separators, labels and clipping are checked against the
- * catalogs; the tray page is reloaded after each settings change so its React
- * snapshot reads the new language from the main process.
+ * language and theme. Row order, separators, labels, clipping and theme
+ * surfaces are checked; the tray page is reloaded after each settings change
+ * so its React snapshot reads the new language and theme from the main process.
  */
 async function checkHelpMenus(app, page) {
   const tray = app.windows().find((win) => win.url().includes('/tray/index.html'))
   assert.ok(tray, 'the prewarmed tray window should exist')
   await tray.waitForLoadState('domcontentloaded')
   let settings = await page.evaluate(() => window.api.getSettings())
+  const originalTheme = settings.theme || 'dark'
 
   for (const lang of HELP_LANGUAGES) {
-    settings = { ...settings, language: lang }
-    await page.evaluate((next) => window.api.saveSettings(next), settings)
-    await page.reload()
-    await page.waitForLoadState('domcontentloaded')
-    await page.locator('.topbar-menu-wrapper').waitFor({ state: 'visible' })
-    await tray.reload()
-    await tray.waitForLoadState('domcontentloaded')
-    await tray.waitForFunction(() => document.querySelectorAll('.tray-sub-item').length >= 11)
+    const moreSurfaces = new Set()
+    const traySurfaces = new Set()
+    for (const theme of HELP_THEMES) {
+      const combo = `${lang}/${theme}`
+      settings = { ...settings, language: lang, theme }
+      await page.evaluate((next) => window.api.saveSettings(next), settings)
+      await page.reload()
+      await page.waitForLoadState('domcontentloaded')
+      await page.locator('.topbar-menu-wrapper').waitFor({ state: 'visible' })
+      await page.waitForFunction(
+        ({ theme, moreLabel }) =>
+          document.documentElement.dataset.theme === theme &&
+          document
+            .querySelector('.topbar-menu-wrapper button[aria-haspopup="menu"]')
+            ?.getAttribute('aria-label') === moreLabel,
+        { theme, moreLabel: catalogValue(lang, 'topBar.more') }
+      )
+      await tray.reload()
+      await tray.waitForLoadState('domcontentloaded')
+      await tray.waitForFunction(
+        ({ theme, firstHelpLabel }) =>
+          document.documentElement.dataset.theme === theme &&
+          document.querySelector('.tray-flyout-help .tray-item-label')?.textContent?.trim() ===
+            firstHelpLabel,
+        { theme, firstHelpLabel: catalogValue(lang, TRAY_HELP_KEYS[0]) }
+      )
 
-    const moreExpected = expectedHelpTokens(MORE_HELP_KEYS, [5, 7, 8]).map((key) =>
-      key === 'sep' ? 'sep' : catalogValue(lang, key)
-    )
-    const more = await page.evaluate(async () => {
-      const wrapper = document.querySelector('.topbar-menu-wrapper')
-      const moreButton = wrapper?.querySelector('button[aria-haspopup="menu"]')
-      if (!wrapper || !moreButton) return { error: 'no More menu trigger' }
-      moreButton.click()
-      await new Promise((resolve) => setTimeout(resolve, 120))
-      const menu = wrapper.querySelector('.topbar-dropdown-menu')
-      const helpButton = menu?.querySelector(':scope > button[aria-haspopup="menu"]')
-      if (!menu || !helpButton) return { error: 'More menu did not open' }
-      const menuHeightBefore = menu.getBoundingClientRect().height
-      helpButton.click()
-      await new Promise((resolve) => setTimeout(resolve, 200))
-      const help = document.querySelector('.topbar-help-flyout')
-      if (!help || help.parentElement !== document.body) {
-        return { error: 'Help flyout did not open portaled to document.body' }
-      }
-      const tokens = [...help.children]
-        .map((child) =>
-          child.classList.contains('topbar-menu-divider')
-            ? 'sep'
-            : (child.querySelector('span')?.textContent ?? '').trim()
-        )
-        .filter(Boolean)
-      const rows = [...help.querySelectorAll('.topbar-menu-item')]
-      const menuRect = menu.getBoundingClientRect()
-      const flyoutRect = help.getBoundingClientRect()
-      const problems = []
-      if (Math.abs(menuRect.height - menuHeightBefore) > 1) {
-        problems.push('opening Help changed the More menu height')
-      }
-      if (help.scrollWidth > help.clientWidth + 1) problems.push('flyout scroll overflow')
-      if (menu.scrollWidth > menu.clientWidth + 1) problems.push('menu scroll overflow')
-      if (menuRect.left < -0.5 || menuRect.right > window.innerWidth + 0.5) {
-        problems.push('menu outside viewport')
-      }
-      if (
-        flyoutRect.left < -0.5 ||
-        flyoutRect.right > window.innerWidth + 0.5 ||
-        flyoutRect.top < -0.5 ||
-        flyoutRect.bottom > window.innerHeight + 0.5
-      ) {
-        problems.push(
-          `flyout outside viewport (${Math.round(flyoutRect.left)},${Math.round(flyoutRect.top)}-${Math.round(flyoutRect.right)},${Math.round(flyoutRect.bottom)} of ${window.innerWidth}x${window.innerHeight})`
-        )
-      }
-      const overlapsMore =
-        flyoutRect.left < menuRect.right - 1 && flyoutRect.right > menuRect.left + 1
-      if (overlapsMore) problems.push('flyout overlaps the More menu')
-      const gap =
-        flyoutRect.right <= menuRect.left
-          ? menuRect.left - flyoutRect.right
-          : flyoutRect.left - menuRect.right
-      if (gap < 2 || gap > 16) problems.push(`flyout gap to More menu is ${Math.round(gap)}px`)
-      for (const row of rows) {
-        const label = row.querySelector('span')
-        if (!label || label.scrollWidth > label.clientWidth + 1) {
-          problems.push(`${label?.textContent ?? 'row'}: label clipped`)
+      const moreExpected = expectedHelpTokens(MORE_HELP_KEYS, [5, 7, 8]).map((key) =>
+        key === 'sep' ? 'sep' : catalogValue(lang, key)
+      )
+      const more = await page.evaluate(async () => {
+        const wrapper = document.querySelector('.topbar-menu-wrapper')
+        const moreButton = wrapper?.querySelector('button[aria-haspopup="menu"]')
+        if (!wrapper || !moreButton) return { error: 'no More menu trigger' }
+        moreButton.click()
+        await new Promise((resolve) => setTimeout(resolve, 120))
+        const menu = wrapper.querySelector('.topbar-dropdown-menu')
+        const helpButton = menu?.querySelector(':scope > button[aria-haspopup="menu"]')
+        if (!menu || !helpButton) return { error: 'More menu did not open' }
+        const menuHeightBefore = menu.getBoundingClientRect().height
+        helpButton.click()
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        const help = document.querySelector('.topbar-help-flyout')
+        if (!help || help.parentElement !== document.body) {
+          return { error: 'Help flyout did not open portaled to document.body' }
         }
-        if (row.scrollWidth > row.clientWidth + 1) problems.push('row clipped')
+        const tokens = [...help.children]
+          .map((child) =>
+            child.classList.contains('topbar-menu-divider')
+              ? 'sep'
+              : (child.querySelector('span')?.textContent ?? '').trim()
+          )
+          .filter(Boolean)
+        const rows = [...help.querySelectorAll('.topbar-menu-item')]
+        const menuRect = menu.getBoundingClientRect()
+        const flyoutRect = help.getBoundingClientRect()
+        const problems = []
+        if (Math.abs(menuRect.height - menuHeightBefore) > 1) {
+          problems.push('opening Help changed the More menu height')
+        }
+        if (help.scrollWidth > help.clientWidth + 1) problems.push('flyout scroll overflow')
+        if (menu.scrollWidth > menu.clientWidth + 1) problems.push('menu scroll overflow')
+        if (menuRect.left < -0.5 || menuRect.right > window.innerWidth + 0.5) {
+          problems.push('menu outside viewport')
+        }
         if (
-          label &&
-          label.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5
+          flyoutRect.left < -0.5 ||
+          flyoutRect.right > window.innerWidth + 0.5 ||
+          flyoutRect.top < -0.5 ||
+          flyoutRect.bottom > window.innerHeight + 0.5
         ) {
-          problems.push(`${label.textContent}: label outside row`)
+          problems.push(
+            `flyout outside viewport (${Math.round(flyoutRect.left)},${Math.round(flyoutRect.top)}-${Math.round(flyoutRect.right)},${Math.round(flyoutRect.bottom)} of ${window.innerWidth}x${window.innerHeight})`
+          )
         }
-        if (row.getBoundingClientRect().right > flyoutRect.right + 0.5) {
-          problems.push(`${label?.textContent ?? 'row'}: row outside flyout`)
-        }
-        if (row.getBoundingClientRect().bottom > window.innerHeight + 0.5) {
-          problems.push(`${label?.textContent ?? 'row'}: row below viewport`)
-        }
-      }
-      const topLevelFirst = menu
-        .querySelector(':scope > button.topbar-menu-item')
-        ?.textContent?.trim()
-      return {
-        tokens,
-        problems,
-        topLevelFirst,
-        menuWidth: Math.round(menuRect.width),
-        flyoutWidth: Math.round(flyoutRect.width),
-        gap: Math.round(gap)
-      }
-    })
-    assert.ok(!more.error, `More Help ${lang}: ${more.error}`)
-    assert.deepEqual(more.tokens, moreExpected, `More Help order or labels differ for ${lang}`)
-    assert.equal(
-      more.topLevelFirst,
-      catalogValue(lang, 'topBar.moreMenu.donate'),
-      `More menu must start with Donate for ${lang}`
-    )
-    assert.deepEqual(more.problems, [], `More Help clips or overflows for ${lang}`)
-
-    const trayExpected = expectedHelpTokens(TRAY_HELP_KEYS, [5, 8, 9]).map((key) =>
-      key === 'sep' ? 'sep' : catalogValue(lang, key)
-    )
-    const trayHelp = await tray.evaluate(async () => {
-      const card = document.querySelector('.tray-flyout-help')
-      const trigger = document.querySelector('[data-flyout-trigger="help"]')
-      if (!card || !trigger) return { error: 'no tray Help flyout' }
-      trigger.click()
-      await new Promise((resolve) => setTimeout(resolve, 250))
-      const group = card.querySelector('.tray-group')
-      const tokens = [...group.children]
-        .map((child) =>
-          child.classList.contains('tray-sub-sep')
-            ? 'sep'
-            : (child.querySelector('.tray-item-label')?.textContent ?? '').trim()
-        )
-        .filter(Boolean)
-      const rows = [...card.querySelectorAll('.tray-sub-item')]
-      const cardRect = card.getBoundingClientRect()
-      const slotRect = document.querySelector('.tray-flyout-slot')?.getBoundingClientRect()
-      const stage = document.querySelector('.tray-stage')
-      const mainCard = document.querySelector('.tray-stage > .tray-card:not(.tray-flyout)')
-      const problems = []
-      if (!card.classList.contains('is-open')) problems.push('Help flyout did not open')
-      if (card.scrollWidth > card.clientWidth + 1) problems.push('card scroll overflow')
-      if (stage && stage.scrollWidth > stage.clientWidth + 1)
-        problems.push('stage overflows window')
-      if (slotRect && cardRect.width > slotRect.width + 1) {
-        problems.push(
-          `card wider than slot (${Math.round(cardRect.width)}>${Math.round(slotRect.width)})`
-        )
-      }
-      if (mainCard) {
-        const mainRect = mainCard.getBoundingClientRect()
+        const overlapsMore =
+          flyoutRect.left < menuRect.right - 1 && flyoutRect.right > menuRect.left + 1
+        if (overlapsMore) problems.push('flyout overlaps the More menu')
         const gap =
-          stage?.dataset.flyoutSide === 'right'
-            ? cardRect.left - mainRect.right
-            : mainRect.left - cardRect.right
-        if (gap < -0.5 || gap > 12) problems.push(`flyout gap to main card is ${Math.round(gap)}px`)
-      }
-      for (const row of rows) {
-        const label = row.querySelector('.tray-item-label')
-        if (!label || label.scrollWidth > label.clientWidth + 1) {
-          problems.push(`${label?.textContent ?? 'row'}: label clipped`)
+          flyoutRect.right <= menuRect.left
+            ? menuRect.left - flyoutRect.right
+            : flyoutRect.left - menuRect.right
+        if (gap < 2 || gap > 16) problems.push(`flyout gap to More menu is ${Math.round(gap)}px`)
+        for (const row of rows) {
+          const label = row.querySelector('span')
+          if (!label || label.scrollWidth > label.clientWidth + 1) {
+            problems.push(`${label?.textContent ?? 'row'}: label clipped`)
+          }
+          if (row.scrollWidth > row.clientWidth + 1) problems.push('row clipped')
+          if (
+            label &&
+            label.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5
+          ) {
+            problems.push(`${label.textContent}: label outside row`)
+          }
+          if (row.getBoundingClientRect().right > flyoutRect.right + 0.5) {
+            problems.push(`${label?.textContent ?? 'row'}: row outside flyout`)
+          }
+          if (row.getBoundingClientRect().bottom > window.innerHeight + 0.5) {
+            problems.push(`${label?.textContent ?? 'row'}: row below viewport`)
+          }
         }
-        if (row.scrollWidth > row.clientWidth + 1) {
-          problems.push(`${label?.textContent ?? 'row'}: row clipped`)
+        const root = document.documentElement
+        const probe = document.createElement('div')
+        probe.style.backgroundColor = 'var(--bg-1)'
+        document.body.appendChild(probe)
+        const themedSurface = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        const topLevelFirst = menu
+          .querySelector(':scope > button.topbar-menu-item')
+          ?.textContent?.trim()
+        return {
+          theme: root.dataset.theme,
+          helpBackground: getComputedStyle(help).backgroundColor,
+          menuBackground: getComputedStyle(menu).backgroundColor,
+          themedSurface,
+          tokens,
+          problems,
+          topLevelFirst,
+          menuWidth: Math.round(menuRect.width),
+          flyoutWidth: Math.round(flyoutRect.width),
+          gap: Math.round(gap)
         }
-        if (
-          label &&
-          label.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5
-        ) {
-          problems.push(`${label.textContent}: label outside row`)
+      })
+      assert.ok(!more.error, `More Help ${combo}: ${more.error}`)
+      assert.deepEqual(more.tokens, moreExpected, `More Help order or labels differ for ${combo}`)
+      assert.equal(more.theme, theme, `More Help ${combo} reports theme ${more.theme}`)
+      assert.equal(
+        more.helpBackground,
+        more.menuBackground,
+        `More Help ${combo} does not share the More menu surface`
+      )
+      assert.equal(
+        more.helpBackground,
+        more.themedSurface,
+        `More Help ${combo} does not use the active --bg-1 surface`
+      )
+      moreSurfaces.add(more.helpBackground)
+      assert.equal(
+        more.topLevelFirst,
+        catalogValue(lang, 'topBar.moreMenu.donate'),
+        `More menu must start with Donate for ${combo}`
+      )
+      assert.deepEqual(more.problems, [], `More Help clips or overflows for ${combo}`)
+
+      const trayExpected = expectedHelpTokens(TRAY_HELP_KEYS, [5, 8, 9]).map((key) =>
+        key === 'sep' ? 'sep' : catalogValue(lang, key)
+      )
+      const trayHelp = await tray.evaluate(async () => {
+        const card = document.querySelector('.tray-flyout-help')
+        const trigger = document.querySelector('[data-flyout-trigger="help"]')
+        if (!card || !trigger) return { error: 'no tray Help flyout' }
+        trigger.click()
+        await new Promise((resolve) => setTimeout(resolve, 250))
+        const group = card.querySelector('.tray-group')
+        const tokens = [...group.children]
+          .map((child) =>
+            child.classList.contains('tray-sub-sep')
+              ? 'sep'
+              : (child.querySelector('.tray-item-label')?.textContent ?? '').trim()
+          )
+          .filter(Boolean)
+        const rows = [...card.querySelectorAll('.tray-sub-item')]
+        const cardRect = card.getBoundingClientRect()
+        const slotRect = document.querySelector('.tray-flyout-slot')?.getBoundingClientRect()
+        const stage = document.querySelector('.tray-stage')
+        const mainCard = document.querySelector('.tray-stage > .tray-card:not(.tray-flyout)')
+        const problems = []
+        if (!card.classList.contains('is-open')) problems.push('Help flyout did not open')
+        if (card.scrollWidth > card.clientWidth + 1) problems.push('card scroll overflow')
+        if (stage && stage.scrollWidth > stage.clientWidth + 1)
+          problems.push('stage overflows window')
+        if (slotRect && cardRect.width > slotRect.width + 1) {
+          problems.push(
+            `card wider than slot (${Math.round(cardRect.width)}>${Math.round(slotRect.width)})`
+          )
         }
-        if (row.getBoundingClientRect().right > cardRect.right + 0.5) {
-          problems.push(`${label?.textContent ?? 'row'}: row outside card`)
+        if (mainCard) {
+          const mainRect = mainCard.getBoundingClientRect()
+          const gap =
+            stage?.dataset.flyoutSide === 'right'
+              ? cardRect.left - mainRect.right
+              : mainRect.left - cardRect.right
+          if (gap < -0.5 || gap > 12)
+            problems.push(`flyout gap to main card is ${Math.round(gap)}px`)
         }
-      }
-      return {
-        tokens,
-        problems,
-        cardWidth: Math.round(cardRect.width),
-        slotWidth: Math.round(slotRect?.width ?? 0)
-      }
-    })
-    assert.ok(!trayHelp.error, `Tray Help ${lang}: ${trayHelp.error}`)
-    assert.deepEqual(trayHelp.tokens, trayExpected, `Tray Help order or labels differ for ${lang}`)
-    assert.deepEqual(trayHelp.problems, [], `Tray Help clips or overflows for ${lang}`)
-    console.log(
-      `[e2e] Help menus ${lang}: tray card ${trayHelp.cardWidth}px / slot ${trayHelp.slotWidth}px, More ${more.menuWidth}px`
+        for (const row of rows) {
+          const label = row.querySelector('.tray-item-label')
+          if (!label || label.scrollWidth > label.clientWidth + 1) {
+            problems.push(`${label?.textContent ?? 'row'}: label clipped`)
+          }
+          if (row.scrollWidth > row.clientWidth + 1) {
+            problems.push(`${label?.textContent ?? 'row'}: row clipped`)
+          }
+          if (
+            label &&
+            label.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5
+          ) {
+            problems.push(`${label.textContent}: label outside row`)
+          }
+          if (row.getBoundingClientRect().right > cardRect.right + 0.5) {
+            problems.push(`${label?.textContent ?? 'row'}: row outside card`)
+          }
+        }
+        const root = document.documentElement
+        const probe = document.createElement('div')
+        probe.style.backgroundColor = 'var(--tray-bg)'
+        document.body.appendChild(probe)
+        const themedSurface = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return {
+          theme: root.dataset.theme,
+          cardBackground: getComputedStyle(card).backgroundColor,
+          mainCardBackground: mainCard ? getComputedStyle(mainCard).backgroundColor : null,
+          themedSurface,
+          tokens,
+          problems,
+          cardWidth: Math.round(cardRect.width),
+          slotWidth: Math.round(slotRect?.width ?? 0)
+        }
+      })
+      assert.ok(!trayHelp.error, `Tray Help ${combo}: ${trayHelp.error}`)
+      assert.deepEqual(
+        trayHelp.tokens,
+        trayExpected,
+        `Tray Help order or labels differ for ${combo}`
+      )
+      assert.equal(trayHelp.theme, theme, `Tray Help ${combo} reports theme ${trayHelp.theme}`)
+      assert.equal(
+        trayHelp.cardBackground,
+        trayHelp.themedSurface,
+        `Tray Help ${combo} does not use the active --tray-bg surface`
+      )
+      assert.equal(
+        trayHelp.cardBackground,
+        trayHelp.mainCardBackground,
+        `Tray Help ${combo} does not share the main tray card surface`
+      )
+      traySurfaces.add(trayHelp.cardBackground)
+      assert.deepEqual(trayHelp.problems, [], `Tray Help clips or overflows for ${combo}`)
+      console.log(
+        `[e2e] Help menus ${combo}: tray card ${trayHelp.cardWidth}px / slot ${trayHelp.slotWidth}px, More ${more.menuWidth}px`
+      )
+    }
+    assert.equal(
+      moreSurfaces.size,
+      HELP_THEMES.length,
+      `More Help ${lang} did not change surface across themes`
+    )
+    assert.equal(
+      traySurfaces.size,
+      HELP_THEMES.length,
+      `Tray Help ${lang} did not change surface across themes`
     )
   }
 
-  settings = { ...settings, language: 'en' }
+  settings = { ...settings, language: 'en', theme: originalTheme }
   await page.evaluate((next) => window.api.saveSettings(next), settings)
 }
 
@@ -624,7 +704,7 @@ try {
     await checkHelpMenus(app, page)
 
     console.log(
-      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, tabs, feed/folder deletion, OPML import, backup restore, Help menus across six languages'
+      'E2E PASS: launch, seeding, Settings focus trap/restore, context menu keyboard, tabs, feed/folder deletion, OPML import, backup restore, Help menus across six languages and three themes'
     )
   } finally {
     await app.close()
