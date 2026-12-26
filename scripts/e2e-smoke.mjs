@@ -347,7 +347,8 @@ async function checkHelpMenus(app, page) {
             stage?.dataset.flyoutSide === 'right'
               ? cardRect.left - mainRect.right
               : mainRect.left - cardRect.right
-          if (gap < -0.5 || gap > 12) problems.push(`flyout gap to main card is ${Math.round(gap)}px`)
+          if (gap < -0.5 || gap > 12)
+            problems.push(`flyout gap to main card is ${Math.round(gap)}px`)
         }
         for (const row of rows) {
           const label = row.querySelector('.tray-item-label')
@@ -385,7 +386,11 @@ async function checkHelpMenus(app, page) {
         }
       })
       assert.ok(!trayHelp.error, `Tray Help ${combo}: ${trayHelp.error}`)
-      assert.deepEqual(trayHelp.tokens, trayExpected, `Tray Help order or labels differ for ${combo}`)
+      assert.deepEqual(
+        trayHelp.tokens,
+        trayExpected,
+        `Tray Help order or labels differ for ${combo}`
+      )
       assert.equal(trayHelp.theme, theme, `Tray Help ${combo} reports theme ${trayHelp.theme}`)
       assert.equal(
         trayHelp.cardBackground,
