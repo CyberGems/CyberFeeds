@@ -18,7 +18,12 @@ Maintenance release with no user-facing changes. It refreshes the release pipeli
 
 ### ✨ Key Features & Highlights
 
+**Maintenance**
+
 - 🔧 **Maintenance only**: this release has no visible changes in the app; it refreshes the distribution pipeline and the documentation.
+
+**Documentation**
+
 - 📄 **License wording**: the README now names the license with its SPDX identifier, matching the repository license.
 
 <details>
@@ -34,7 +39,12 @@ Versión de mantenimiento sin cambios visibles para el usuario. Renueva el proce
 
 ### ✨ Novedades destacadas
 
+**Mantenimiento**
+
 - 🔧 **Solo mantenimiento**: esta versión no tiene cambios visibles en la aplicación; renueva el proceso de distribución y la documentación.
+
+**Documentación**
+
 - 📄 **Mención de la licencia**: el README ahora nombra la licencia con su identificador SPDX, en línea con la licencia del repositorio.
 
 ### ℹ️ Antes de instalar
