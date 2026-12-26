@@ -302,6 +302,7 @@
     "saving": "Salvando…",
     "saveError": "Não foi possível salvar as configurações",
     "invalidNumber": "Insira um número válido.",
+    "unknownError": "Erro desconhecido",
     "tabs": {
       "general": "Geral",
       "appearance": "Aparência",

@@ -297,6 +297,7 @@
     "saving": "Saving…",
     "saveError": "Could not save settings",
     "invalidNumber": "Enter a valid number.",
+    "unknownError": "Unknown error",
     "tabs": {
       "general": "General",
       "appearance": "Appearance",

@@ -1,7 +1,8 @@
-import { X } from 'lucide-react'
+import { Keyboard, X } from 'lucide-react'
 import Toggle from '../Toggle'
 import Tooltip from '../Tooltip'
-import { HotkeyRecorder } from './shared'
+import { CardTitle, HotkeyRecorder } from './shared'
+import { TAB_META } from './meta'
 import type { KeyboardShortcuts } from '../../types'
 import type { SettingsTabContext } from './types'
 
@@ -11,12 +12,15 @@ export function KeyboardSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.E
   return (
     <>
       <div className="settings-card">
+        <CardTitle icon={Keyboard} accent={TAB_META.keyboard.accent}>
+          {t.settings.keyboard.title}
+        </CardTitle>
         {Object.entries(local.shortcuts).map(([key, shortcut]) => (
           <div key={key} className="shortcut-row">
             <span className="settings-row-label">
               {t.settings.keyboard.actions[key as keyof typeof t.settings.keyboard.actions]}
             </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <div className="shortcut-controls">
               <HotkeyRecorder
                 actionKey={key}
                 label={t.settings.keyboard.actions[key as keyof typeof t.settings.keyboard.actions]}
@@ -38,22 +42,7 @@ export function KeyboardSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.E
                 <Tooltip label={t.settings.keyboard.clear} placement="bottom">
                   <button
                     type="button"
-                    className="btn btn-ghost"
-                    style={{
-                      fontSize: 12,
-                      width: 26,
-                      height: 26,
-                      padding: 0,
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--border)',
-                      background: 'var(--bg-2)',
-                      cursor: 'pointer',
-                      color: 'var(--orange)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0
-                    }}
+                    className="btn btn-ghost btn-shortcut-clear"
                     onClick={() => {
                       const cur = localRef.current.shortcuts
                       const newShortcuts = { ...cur }
@@ -64,6 +53,7 @@ export function KeyboardSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.E
                       }
                       updateShortcuts(newShortcuts)
                     }}
+                    aria-label={t.settings.keyboard.clear}
                   >
                     <X size={12} />
                   </button>
@@ -71,15 +61,7 @@ export function KeyboardSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.E
               ) : null}
             </div>
             {key === 'showHide' ? (
-              <span
-                style={{
-                  fontSize: 11,
-                  color: 'var(--text-secondary)',
-                  display: 'inline-block',
-                  width: 42,
-                  textAlign: 'left'
-                }}
-              >
+              <span className="shortcut-scope-text shortcut-scope-fixed">
                 {t.settings.keyboard.scopeGlobal}
               </span>
             ) : (
@@ -94,8 +76,7 @@ export function KeyboardSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.E
                 placement="bottom"
               >
                 <div
-                  className={`toggle${shortcut.accelerator.trim() ? '' : ' disabled'}`}
-                  style={{ margin: 0 }}
+                  className={`toggle shortcut-scope-toggle${shortcut.accelerator.trim() ? '' : ' disabled'}`}
                 >
                   <Toggle
                     checked={shortcut.global}
@@ -115,15 +96,7 @@ export function KeyboardSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.E
                       updateShortcuts(newShortcuts)
                     }}
                   />
-                  <span
-                    style={{
-                      fontSize: 11,
-                      color: 'var(--text-secondary)',
-                      display: 'inline-block',
-                      minWidth: 42,
-                      textAlign: 'left'
-                    }}
-                  >
+                  <span className="shortcut-scope-text">
                     {shortcut.global
                       ? t.settings.keyboard.scopeGlobal
                       : t.settings.keyboard.scopeApp}
@@ -136,8 +109,7 @@ export function KeyboardSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.E
 
         <button
           type="button"
-          className="btn btn-secondary"
-          style={{ fontSize: 11, marginTop: 12 }}
+          className="btn btn-secondary btn-font-11 shortcut-reset-btn"
           onClick={async () => {
             const confirmed = await confirm({
               title: t.settings.keyboard.resetToDefaults,

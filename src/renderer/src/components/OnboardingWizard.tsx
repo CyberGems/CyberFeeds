@@ -19,6 +19,7 @@ import { plural, pluralFamily } from '@shared/plural'
 import { LANGUAGE_OPTIONS } from '@shared/languages'
 import { TINT_IDS, TINTS, type TintId } from '@shared/tints'
 import { applyTint } from '../lib/apply-tint'
+import { moveRadioGroupFocus, radioTabIndex } from '../lib/keyboard-nav'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
 import Tooltip from './Tooltip'
@@ -231,13 +232,19 @@ export default function OnboardingWizard({
                 className="onboarding-langrow"
                 role="radiogroup"
                 aria-label={t.onboarding.languageLegend}
+                onKeyDown={(e) => moveRadioGroupFocus(e)}
               >
-                {LANGUAGE_OPTIONS.map((option) => (
+                {LANGUAGE_OPTIONS.map((option, index) => (
                   <button
                     key={option.value}
                     type="button"
                     role="radio"
                     aria-checked={settings.language === option.value}
+                    tabIndex={radioTabIndex(
+                      settings.language === option.value,
+                      !LANGUAGE_OPTIONS.some((item) => item.value === settings.language) &&
+                        index === 0
+                    )}
                     className="onboarding-lang"
                     onClick={() => update({ language: option.value })}
                   >
@@ -253,13 +260,18 @@ export default function OnboardingWizard({
                 className="onboarding-themegrid"
                 role="radiogroup"
                 aria-label={t.onboarding.themeLegend}
+                onKeyDown={(e) => moveRadioGroupFocus(e)}
               >
-                {THEME_IDS.map((id) => (
+                {THEME_IDS.map((id, index) => (
                   <button
                     key={id}
                     type="button"
                     role="radio"
                     aria-checked={settings.theme === id}
+                    tabIndex={radioTabIndex(
+                      settings.theme === id,
+                      !THEME_IDS.includes(settings.theme) && index === 0
+                    )}
                     className="onboarding-theme"
                     onClick={() => applyTheme(id)}
                   >
@@ -286,13 +298,18 @@ export default function OnboardingWizard({
                 className="onboarding-tintgrid"
                 role="radiogroup"
                 aria-label={t.onboarding.tintLegend}
+                onKeyDown={(e) => moveRadioGroupFocus(e)}
               >
-                {TINT_IDS.map((id) => (
+                {TINT_IDS.map((id, index) => (
                   <Tooltip key={id} label={t.settings.general.tints[id]} placement="top">
                     <button
                       type="button"
                       role="radio"
                       aria-checked={settings.tint === id}
+                      tabIndex={radioTabIndex(
+                        settings.tint === id,
+                        !TINT_IDS.includes(settings.tint) && index === 0
+                      )}
                       aria-label={t.settings.general.tints[id]}
                       className="onboarding-tint"
                       onClick={() => selectTint(id)}

@@ -36,7 +36,7 @@ import {
 } from '../types'
 import { createPendingSave } from '../lib/pending-save'
 import { useTranslation } from '../hooks/useTranslation'
-import { intlLocale } from '@shared/languages'
+import { version as packageVersion } from '../../../../package.json'
 import { useFeedsStore } from '../store/feeds.store'
 import { normalizeSearchText } from '@shared/search-text'
 import { plural, pluralFamily } from '@shared/plural'
@@ -102,12 +102,6 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const [newMuteInput, setNewMuteInput] = useState('')
   const [priorityKeywordError, setPriorityKeywordError] = useState(false)
   const [muteKeywordError, setMuteKeywordError] = useState(false)
-  // Per-field invalid-number flags, surfaced inline instead of silently
-  // discarding what the user typed.
-  const [numericErrors, setNumericErrors] = useState<Record<string, boolean>>({})
-  const setNumericError = (key: string, invalid: boolean): void => {
-    setNumericErrors((prev) => (prev[key] === invalid ? prev : { ...prev, [key]: invalid }))
-  }
   const [autoBackupsList, setAutoBackupsList] = useState<AutoBackupFileInfo[]>([])
   const [loadingAutoBackups, setLoadingAutoBackups] = useState(false)
   const [isCleaning, setIsCleaning] = useState(false)
@@ -118,7 +112,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   const [cleanupError, setCleanupError] = useState<string | null>(null)
   const [runningAutoBackup, setRunningAutoBackup] = useState(false)
   const [actionFile, setActionFile] = useState<string | null>(null)
-  const [appVersion, setAppVersion] = useState('')
+  const [appVersion, setAppVersion] = useState(packageVersion)
   const [detectedBrowsers, setDetectedBrowsers] = useState<
     import('../../../shared/types').DetectedBrowser[]
   >([])
@@ -249,7 +243,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       // search match its own text and hide everything else.
       const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
         acceptNode: (node: Node): number =>
-          node.parentElement?.closest('[data-settings-empty]')
+          node.parentElement?.closest('[data-settings-empty], [data-settings-intro]')
             ? NodeFilter.FILTER_REJECT
             : NodeFilter.FILTER_ACCEPT
       })
@@ -270,7 +264,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
         node = walker.nextNode()
       }
       // Filter mode: hide every direct child (settings card) without a match so
-      // only the relevant cards remain visible while searching.
+      // only the relevant cards remain visible while searching. The sticky tab
+      // intro is also hidden during a query so it does not cover filtered cards
+      // or collect matches on its own heading copy.
       const visibleChildren = new Set<Element>()
       for (const range of ranges) {
         let el = range.startContainer.parentElement as HTMLElement | null
@@ -282,7 +278,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
       for (const child of Array.from(container.children) as HTMLElement[]) {
         child.toggleAttribute(
           'data-search-hidden',
-          !visibleChildren.has(child) && !child.hasAttribute('data-settings-empty')
+          child.hasAttribute('data-settings-intro')
+            ? true
+            : !visibleChildren.has(child) && !child.hasAttribute('data-settings-empty')
         )
       }
       searchRangesRef.current = ranges
@@ -345,14 +343,17 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   }, [])
 
   // The window-level Escape handler in App.tsx offers the Escape to the search
-  // first: consume it while there is a query so Esc clears before it closes.
+  // first via a cancelable `cf-settings-search-escape` event dispatched on
+  // window. While there is a query the search consumes the key: it clears the
+  // query, keeps focus in the bar and marks the event with preventDefault()
+  // (detail.consumed mirrors it) so the panel stays open.
   useEffect(() => {
     const onEscape = (e: Event): void => {
-      if (searchQuery) {
-        e.preventDefault()
-        setSearchQuery('')
-        searchInputRef.current?.focus()
-      }
+      if (!searchQuery) return
+      e.preventDefault()
+      ;(e as CustomEvent<{ consumed?: boolean }>).detail.consumed = true
+      setSearchQuery('')
+      searchInputRef.current?.focus()
     }
     window.addEventListener('cf-settings-search-escape', onEscape)
     return () => window.removeEventListener('cf-settings-search-escape', onEscape)
@@ -524,8 +525,8 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   useEffect(() => {
     window.api
       .getVersions()
-      .then((versions) => setAppVersion((versions as AppVersionInfo).app))
-      .catch(() => setAppVersion(''))
+      .then((versions) => setAppVersion((versions as AppVersionInfo).app || packageVersion))
+      .catch(() => setAppVersion(packageVersion))
   }, [])
 
   useEffect(() => {
@@ -767,7 +768,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
           title: t.settings.autoBackup.dialogs.runFailTitle,
           message: t.settings.autoBackup.dialogs.runFailMsg.replace(
             '{error}',
-            result.error || 'Unknown error'
+            result.error || t.settings.unknownError
           ),
           variant: 'error'
         })
@@ -825,7 +826,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
         title: t.settings.autoBackup.dialogs.restoreFailTitle,
         message: t.settings.autoBackup.dialogs.restoreFailMsg.replace(
           '{error}',
-          result.error || 'Unknown error'
+          result.error || t.settings.unknownError
         ),
         variant: 'error'
       })
@@ -853,29 +854,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
         title: t.settings.autoBackup.dialogs.deleteFailTitle,
         message: t.settings.autoBackup.dialogs.deleteFailMsg.replace(
           '{error}',
-          result.error || 'Unknown error'
+          result.error || t.settings.unknownError
         ),
         variant: 'error'
       })
     }
-  }
-
-  const formatFileSize = (bytes: number): string => {
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-  }
-
-  const formatBackupTime = (timestamp: number | null | undefined): string => {
-    if (!timestamp) return t.settings.autoBackup.status.never
-    const d = new Date(timestamp)
-    return d.toLocaleString(intlLocale(local.language), {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
   }
 
   const handleImportOpml = async (): Promise<void> => {
@@ -998,21 +981,6 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     }
   }
 
-  const positionCells: Array<{
-    id: AppSettings['notifications']['position'] | null
-    dot: 'tl' | 'tc' | 'tr' | 'bl' | 'bc' | 'br' | 'center' | null
-  }> = [
-    { id: 'top-left', dot: 'tl' },
-    { id: 'top-center', dot: 'tc' },
-    { id: 'top-right', dot: 'tr' },
-    { id: null, dot: null },
-    { id: null, dot: 'center' },
-    { id: null, dot: null },
-    { id: 'bottom-left', dot: 'bl' },
-    { id: 'bottom-center', dot: 'bc' },
-    { id: 'bottom-right', dot: 'br' }
-  ]
-
   const navItems: Array<{ id: ActiveTab; label: string; Icon: typeof Bell }> = [
     { id: 'general', label: t.settings.tabs.general, Icon: Sliders },
     { id: 'appearance', label: t.settings.tabs.appearance, Icon: Palette },
@@ -1030,20 +998,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     contentRef.current?.scrollTo({ top: 0 })
   }
 
-  const themes: Array<{ id: AppSettings['theme']; label: string }> = [
-    { id: 'dark', label: t.settings.general.themes.dark },
-    { id: 'grayscale', label: t.settings.general.themes.grayscale },
-    { id: 'light', label: t.settings.general.themes.light }
-  ]
-
   const settingsTabContext: SettingsTabContext = {
     local,
-    settings,
     t,
     language,
     feeds,
-    folders,
-    loadAll,
     openPanel,
     update,
     updateNotif,
@@ -1051,11 +1010,9 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     updateShortcuts,
     localRef,
     confirm,
-    alert,
     userNameInputRef,
     handleUserNameKeyDown,
     detectedBrowsers,
-    themes,
     peekTimer,
     startPeeking,
     newPriorityInput,
@@ -1071,8 +1028,6 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     handleAddMuteKeyword,
     handleRemoveMuteKeyword,
     handleMuteActionChange,
-    numericErrors,
-    setNumericError,
     displays,
     testing,
     setTesting,
@@ -1082,7 +1037,6 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     toggleIgnoredFeed,
     ignoredFeedGroups,
     mutedCount,
-    positionCells,
     maintenanceCardRef,
     importing,
     opmlImporting,
@@ -1107,10 +1061,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     handleImportOpml,
     handleExportOpml,
     handleResetSettings,
-    handleDeleteAllFeeds,
-    formatFileSize,
-    formatBackupTime,
-    appVersion
+    handleDeleteAllFeeds
   }
 
   const statusVisible = saveStatus !== 'idle'
@@ -1274,7 +1225,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               <BrandIcon size={16} className="settings-footer-brand-icon" />
               <span>
                 <BrandWordmark className="settings-footer-wordmark" />{' '}
-                <span className="settings-footer-version">v{appVersion || '1.20.0'}</span>
+                <span className="settings-footer-version">v{appVersion}</span>
               </span>
             </span>
             <span className="settings-footer-copyright">© 2026 CyberGems</span>

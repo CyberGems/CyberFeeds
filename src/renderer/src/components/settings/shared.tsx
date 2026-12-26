@@ -1,6 +1,8 @@
-import { useState, useId, type KeyboardEvent } from 'react'
+import { useState, useId, type KeyboardEvent, type ReactNode } from 'react'
 import { Bell } from 'lucide-react'
+import Toggle from '../Toggle'
 import Tooltip from '../Tooltip'
+import { parseNumericInput } from '../../lib/numeric-input'
 import type { KeyboardShortcuts } from '@shared/types'
 import { normalizeKey, isValidAccelerator, BUILTIN_SHORTCUTS } from '@shared/shortcuts'
 import type { useTranslation } from '../../hooks/useTranslation'
@@ -46,7 +48,11 @@ export function SettingsTabIntro({
   accent: string
 }): JSX.Element {
   return (
-    <header className="settings-tab-intro" style={{ ['--intro-accent' as string]: accent }}>
+    <header
+      className="settings-tab-intro"
+      data-settings-intro="true"
+      style={{ ['--intro-accent' as string]: accent }}
+    >
       <span className="settings-tab-intro-icon" aria-hidden="true">
         <Icon size={17} strokeWidth={2.1} />
       </span>
@@ -175,7 +181,7 @@ export function HotkeyRecorder({
   else inputClass += ' is-empty'
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <div className="hotkey-field-wrap">
       <Tooltip
         label={value ? formatDisplay(value) : t.settings.keyboard.emptyHint}
         placement="bottom"
@@ -202,50 +208,214 @@ export function HotkeyRecorder({
         />
       </Tooltip>
       {hasFormatIssue && (
-        <span
-          id={errorId}
-          role="alert"
-          style={{
-            fontSize: 11.5,
-            color: 'var(--orange)',
-            marginTop: 4,
-            textAlign: 'left',
-            display: 'block'
-          }}
-        >
+        <span id={errorId} role="alert" className="hotkey-field-error">
           {t.settings.keyboard.validation.invalidFormat}
         </span>
       )}
       {!hasFormatIssue && conflictType === 'configurable' && (
-        <span
-          id={errorId}
-          role="alert"
-          style={{
-            fontSize: 11.5,
-            color: 'var(--orange)',
-            marginTop: 4,
-            textAlign: 'left',
-            display: 'block'
-          }}
-        >
+        <span id={errorId} role="alert" className="hotkey-field-error">
           {t.settings.keyboard.validation.conflict}
         </span>
       )}
       {!hasFormatIssue && conflictType === 'builtin' && (
-        <span
-          id={errorId}
-          role="alert"
-          style={{
-            fontSize: 11.5,
-            color: 'var(--orange)',
-            marginTop: 4,
-            textAlign: 'left',
-            display: 'block'
-          }}
-        >
+        <span id={errorId} role="alert" className="hotkey-field-error">
           {t.settings.keyboard.validation.builtinConflict}
         </span>
       )}
+    </div>
+  )
+}
+
+interface ToggleRowProps {
+  id?: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+  label: string
+  labelClassName?: string
+  labelSuffix?: ReactNode
+  hint?: ReactNode
+  trailing?: ReactNode
+  disabled?: boolean
+  describedBy?: string
+  className?: string
+}
+
+/**
+ * Shared settings switch row: a plain `<div>` wrapper (never a `<label>` around
+ * nested buttons) with a real `<label htmlFor>` on the switch so clicking the
+ * label text still toggles it. The hint lives in the text column next to the
+ * track, so it always aligns with the label without magic pixel margins and is
+ * announced through `aria-describedby`.
+ */
+export function ToggleRow({
+  id,
+  checked,
+  onChange,
+  label,
+  labelClassName = 'form-label',
+  labelSuffix,
+  hint,
+  trailing,
+  disabled = false,
+  describedBy,
+  className
+}: ToggleRowProps): JSX.Element {
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const switchId = id ?? `settings-toggle-${autoId}`
+  const hintId = `${switchId}-hint`
+  const describedByIds =
+    [describedBy, hint ? hintId : undefined].filter(Boolean).join(' ') || undefined
+
+  return (
+    <div
+      className={`toggle toggle-row${disabled ? ' disabled' : ''}${className ? ` ${className}` : ''}`}
+    >
+      <Toggle
+        id={switchId}
+        checked={checked}
+        onChange={onChange}
+        label={label}
+        disabled={disabled}
+        describedBy={describedByIds}
+      />
+      <div className="toggle-row-body">
+        <label className={`${labelClassName} toggle-row-label`} htmlFor={switchId}>
+          {label}
+          {labelSuffix}
+        </label>
+        {hint && (
+          <p id={hintId} className="toggle-row-hint">
+            {hint}
+          </p>
+        )}
+      </div>
+      {trailing && <div className="toggle-row-trailing">{trailing}</div>}
+    </div>
+  )
+}
+
+interface NumberFieldProps {
+  id: string
+  label: string
+  value: number
+  onCommit: (value: number) => void
+  errorMessage: string
+  min?: number
+  max?: number
+  step?: number
+  integer?: boolean
+  unit?: string
+  hint?: string
+  layout?: 'stack' | 'row'
+  compact?: boolean
+  className?: string
+}
+
+/**
+ * Numeric setting input with a local draft while focused. Invalid drafts (empty
+ * or out of range) stay visible with `aria-invalid` and an inline alert instead
+ * of silently clamping or reverting mid-keystroke; they are only written to
+ * settings when valid. Leaving the field restores the last committed value.
+ */
+export function NumberField({
+  id,
+  label,
+  value,
+  onCommit,
+  errorMessage,
+  min,
+  max,
+  step,
+  integer = false,
+  unit,
+  hint,
+  layout = 'stack',
+  compact = false,
+  className
+}: NumberFieldProps): JSX.Element {
+  const [draft, setDraft] = useState(() => String(value))
+  const [focused, setFocused] = useState(false)
+  const [invalid, setInvalid] = useState(false)
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const errorId = `${id || autoId}-error`
+
+  const input = (
+    <input
+      id={id}
+      className={`form-input${compact ? ' settings-number-compact' : ''}`}
+      type="number"
+      min={min}
+      max={max}
+      step={step}
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? errorId : undefined}
+      value={focused ? draft : String(value)}
+      onFocus={() => {
+        setDraft(String(value))
+        setInvalid(false)
+        setFocused(true)
+      }}
+      onBlur={() => {
+        setInvalid(false)
+        setFocused(false)
+      }}
+      onChange={(e) => {
+        const raw = e.target.value
+        setDraft(raw)
+        const parsed = parseNumericInput(raw, { min, max, integer })
+        if (parsed === null) {
+          setInvalid(true)
+          return
+        }
+        setInvalid(false)
+        onCommit(parsed)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          e.currentTarget.blur()
+        }
+      }}
+    />
+  )
+  const error = invalid && (
+    <p id={errorId} className="settings-field-error" role="alert">
+      {errorMessage}
+    </p>
+  )
+
+  if (layout === 'row') {
+    return (
+      <div className={`settings-number-block${className ? ` ${className}` : ''}`}>
+        <div className="settings-row-between">
+          <label htmlFor={id} className="settings-row-label">
+            {label}
+          </label>
+          <div className="settings-number-inline">
+            {input}
+            {unit && <span className="form-hint">{unit}</span>}
+          </div>
+        </div>
+        {error}
+      </div>
+    )
+  }
+
+  return (
+    <div className={`form-group${className ? ` ${className}` : ''}`}>
+      <label htmlFor={id} className="form-label">
+        {label}
+      </label>
+      {unit ? (
+        <div className="settings-number-inline">
+          {input}
+          <span className="form-hint">{unit}</span>
+        </div>
+      ) : (
+        input
+      )}
+      {error}
+      {hint && <p className="settings-card-hint settings-hint-below">{hint}</p>}
     </div>
   )
 }

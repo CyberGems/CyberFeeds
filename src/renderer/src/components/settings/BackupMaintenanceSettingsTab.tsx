@@ -15,16 +15,22 @@ import {
   Wrench,
   X
 } from 'lucide-react'
-import Toggle from '../Toggle'
-import { CardTitle } from './shared'
+import { CardTitle, NumberField, ToggleRow } from './shared'
 import { TAB_META } from './meta'
 import { useUIStore } from '../../store/ui.store'
 import { DEFAULT_SETTINGS } from '../../types'
+import { intlLocale } from '@shared/languages'
 import { plural, pluralFamily } from '@shared/plural'
 import type { AutoBackupFrequency, CleanupScope } from '../../types'
 import type { SettingsTabContext } from './types'
 import { useFeedsStore } from '../../store/feeds.store'
 import { useArticlesStore } from '../../store/articles.store'
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
 
 export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.Element {
   const {
@@ -34,8 +40,6 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
     cleanupStatus,
     confirm,
     feeds,
-    formatBackupTime,
-    formatFileSize,
     handleDeleteAllFeeds,
     handleDeleteAutoBackup,
     handleExportBackup,
@@ -64,6 +68,19 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
     setIsCleaning
   } = ctx
 
+  const formatBackupTime = (timestamp: number | null | undefined): string => {
+    if (!timestamp) return t.settings.autoBackup.status.never
+    return new Date(timestamp).toLocaleString(intlLocale(local.language), {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  }
+
+  const autoBackup = local.autoBackup || DEFAULT_SETTINGS.autoBackup
+
   return (
     <>
       <div className="settings-card">
@@ -72,32 +89,29 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
         </CardTitle>
         <p className="settings-card-hint">{t.settings.autoBackup.explanation}</p>
 
-        <label className="toggle" style={{ marginBottom: 14 }}>
-          <Toggle
-            checked={Boolean((local.autoBackup || DEFAULT_SETTINGS.autoBackup).enabled)}
-            onChange={(next) => {
-              const cur = local.autoBackup || DEFAULT_SETTINGS.autoBackup
-              update({ autoBackup: { ...cur, enabled: next } })
-            }}
-            label={t.settings.autoBackup.enabled}
-          />
-          <span className="settings-row-label">{t.settings.autoBackup.enabled}</span>
-        </label>
+        <ToggleRow
+          className="settings-mb-14"
+          checked={Boolean(autoBackup.enabled)}
+          onChange={(next) => {
+            update({ autoBackup: { ...autoBackup, enabled: next } })
+          }}
+          label={t.settings.autoBackup.enabled}
+          labelClassName="settings-row-label"
+        />
 
-        {(local.autoBackup || DEFAULT_SETTINGS.autoBackup).enabled && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="form-group" style={{ marginBottom: 0 }}>
+        {autoBackup.enabled && (
+          <div className="settings-stack-12">
+            <div className="form-group settings-mb-0">
               <label className="form-label" htmlFor="settings-backup-frequency">
                 {t.settings.autoBackup.frequency}
               </label>
               <select
                 id="settings-backup-frequency"
                 className="form-select"
-                value={(local.autoBackup || DEFAULT_SETTINGS.autoBackup).frequency}
+                value={autoBackup.frequency}
                 onChange={(e) => {
-                  const cur = local.autoBackup || DEFAULT_SETTINGS.autoBackup
                   update({
-                    autoBackup: { ...cur, frequency: e.target.value as AutoBackupFrequency }
+                    autoBackup: { ...autoBackup, frequency: e.target.value as AutoBackupFrequency }
                   })
                 }}
               >
@@ -108,51 +122,38 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
               </select>
             </div>
 
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">{t.settings.autoBackup.maxBackups}</label>
-              <input
-                className="form-input"
-                type="number"
-                min={1}
-                max={50}
-                value={(local.autoBackup || DEFAULT_SETTINGS.autoBackup).maxBackups}
-                onChange={(e) => {
-                  const cur = local.autoBackup || DEFAULT_SETTINGS.autoBackup
-                  update(
-                    {
-                      autoBackup: {
-                        ...cur,
-                        maxBackups: Math.max(1, Number(e.target.value) || 3)
-                      }
-                    },
-                    300
-                  )
-                }}
-              />
-              <span className="form-hint" style={{ marginTop: 3, display: 'block' }}>
-                {t.settings.autoBackup.maxBackupsHint}
-              </span>
-            </div>
+            <NumberField
+              id="settings-max-backups"
+              className="settings-mb-0"
+              min={1}
+              max={50}
+              integer
+              label={t.settings.autoBackup.maxBackups}
+              value={autoBackup.maxBackups}
+              errorMessage={t.settings.invalidNumber}
+              hint={t.settings.autoBackup.maxBackupsHint}
+              onCommit={(value) =>
+                update({ autoBackup: { ...autoBackup, maxBackups: value } }, 300)
+              }
+            />
 
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">{t.settings.autoBackup.backupLocation}</label>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
+            <div className="form-group settings-mb-0">
+              <label className="form-label" htmlFor="settings-backup-location">
+                {t.settings.autoBackup.backupLocation}
+              </label>
+              <div className="settings-location-row">
                 <input
-                  className="form-input"
+                  id="settings-backup-location"
+                  className="form-input settings-location-input"
                   type="text"
                   readOnly
-                  value={
-                    (local.autoBackup || DEFAULT_SETTINGS.autoBackup).customPath ||
-                    t.settings.autoBackup.defaultLocation
-                  }
-                  style={{ flex: 1, opacity: 0.85, cursor: 'default' }}
+                  value={autoBackup.customPath || t.settings.autoBackup.defaultLocation}
                 />
               </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div className="settings-btn-wrap">
                 <button
                   type="button"
-                  className="btn btn-secondary"
-                  style={{ fontSize: 12 }}
+                  className="btn btn-secondary btn-font-12"
                   onClick={handlePickBackupFolder}
                 >
                   <FolderOpen size={13} />
@@ -160,18 +161,16 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
                 </button>
                 <button
                   type="button"
-                  className="btn btn-secondary"
-                  style={{ fontSize: 12 }}
+                  className="btn btn-secondary btn-font-12"
                   onClick={handleOpenBackupFolder}
                 >
                   <HardDrive size={13} />
                   {t.settings.autoBackup.openFolder}
                 </button>
-                {!!(local.autoBackup || DEFAULT_SETTINGS.autoBackup).customPath && (
+                {!!autoBackup.customPath && (
                   <button
                     type="button"
-                    className="btn btn-secondary"
-                    style={{ fontSize: 12 }}
+                    className="btn btn-secondary btn-font-12"
                     onClick={handleResetBackupFolder}
                   >
                     <RotateCcw size={13} />
@@ -181,25 +180,12 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
               </div>
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                background: 'var(--bg-1)',
-                border: '1px solid var(--border-muted)',
-                borderRadius: 'var(--radius)',
-                padding: '10px 12px',
-                marginTop: 4
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            <div className="settings-backup-status">
+              <div className="settings-backup-status-copy">
+                <span className="settings-backup-status-time">
                   {t.settings.autoBackup.status.lastBackup.replace(
                     '{time}',
-                    formatBackupTime(
-                      (local.autoBackup || DEFAULT_SETTINGS.autoBackup).lastBackupTime
-                    )
+                    formatBackupTime(autoBackup.lastBackupTime)
                   )}
                 </span>
                 {autoBackupsList.length > 0 && (
@@ -217,13 +203,12 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
               </div>
               <button
                 type="button"
-                className="btn btn-secondary"
-                style={{ fontSize: 12 }}
+                className="btn btn-secondary btn-font-12"
                 onClick={handleRunAutoBackup}
                 disabled={runningAutoBackup}
               >
                 {runningAutoBackup ? (
-                  <div className="spinner" style={{ width: 13, height: 13 }} />
+                  <div className="spinner settings-spinner-13" />
                 ) : (
                   <Save size={13} />
                 )}
@@ -234,21 +219,18 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             </div>
 
             {/* Available Automatic Backups List */}
-            <div style={{ marginTop: 8 }}>
-              <label
-                className="form-label"
-                style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}
-              >
+            <div className="settings-mt-8">
+              <div className="form-label settings-backups-label">
                 <History size={13} />
                 {t.settings.autoBackup.recentBackups}
-              </label>
+              </div>
 
               {loadingAutoBackups ? (
-                <div style={{ padding: '12px 0', textAlign: 'center' }}>
-                  <div className="spinner" style={{ width: 16, height: 16, margin: '0 auto' }} />
+                <div className="settings-center-pad">
+                  <div className="spinner settings-spinner-16" />
                 </div>
               ) : autoBackupsList.length === 0 ? (
-                <p className="settings-card-hint" style={{ margin: 0, fontStyle: 'italic' }}>
+                <p className="settings-card-hint settings-mb-0 settings-hint-italic">
                   {t.settings.autoBackup.status.noBackups}
                 </p>
               ) : (
@@ -269,13 +251,12 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
                       <div className="auto-backup-actions">
                         <button
                           type="button"
-                          className="btn btn-secondary"
-                          style={{ fontSize: 11, padding: '4px 8px', height: 26 }}
+                          className="btn btn-secondary settings-btn-item"
                           onClick={() => handleRestoreAutoBackup(item)}
                           disabled={actionFile === item.filePath}
                         >
                           {actionFile === item.filePath ? (
-                            <div className="spinner" style={{ width: 11, height: 11 }} />
+                            <div className="spinner settings-spinner-11" />
                           ) : (
                             <Download size={12} />
                           )}
@@ -283,15 +264,10 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
                         </button>
                         <button
                           type="button"
-                          className="btn btn-secondary"
-                          style={{
-                            fontSize: 11,
-                            padding: '4px 6px',
-                            height: 26,
-                            color: 'var(--red)'
-                          }}
+                          className="btn btn-secondary settings-btn-item-danger"
                           onClick={() => handleDeleteAutoBackup(item)}
                           disabled={actionFile === item.filePath}
+                          aria-label={t.settings.autoBackup.deleteBtn}
                           title={t.settings.autoBackup.deleteBtn}
                         >
                           <Trash2 size={12} />
@@ -311,7 +287,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
           {t.settings.backupData.backupsSection}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.backup.explanation}</p>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="settings-btn-row">
           <button type="button" className="btn btn-secondary" onClick={handleExportBackup}>
             <Upload size={14} />
             {t.settings.backup.exportBtn}
@@ -322,11 +298,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             onClick={handleImportBackup}
             disabled={importing}
           >
-            {importing ? (
-              <div className="spinner" style={{ width: 13, height: 13 }} />
-            ) : (
-              <Download size={14} />
-            )}
+            {importing ? <div className="spinner settings-spinner-13" /> : <Download size={14} />}
             {t.settings.backup.importBtn}
           </button>
         </div>
@@ -337,7 +309,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
           {t.settings.backupData.feedListsSection}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.backupData.opmlExplanation}</p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="settings-btn-wrap">
           <button
             type="button"
             className="btn btn-secondary"
@@ -345,7 +317,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             disabled={opmlImporting}
           >
             {opmlImporting ? (
-              <div className="spinner" style={{ width: 13, height: 13 }} />
+              <div className="spinner settings-spinner-13" />
             ) : (
               <Download size={14} />
             )}
@@ -365,7 +337,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
         <p className="settings-card-hint">{t.settings.maintenance.explanation}</p>
         <p className="settings-card-hint">{t.settings.maintenance.trashRetention}</p>
 
-        <div className="form-group" style={{ marginTop: 14 }}>
+        <div className="form-group settings-mt-14">
           <label className="form-label" htmlFor="settings-cleanup-scope">
             {t.settings.maintenance.scopeLabel}
           </label>
@@ -381,62 +353,27 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
           </select>
         </div>
 
-        <div className="form-group">
-          <label className="form-label">{t.settings.maintenance.deleteOlder}</label>
-          <input
-            className="form-input"
-            type="number"
-            min={1}
-            value={local.cleanupReadDays}
-            onChange={(e) => update({ cleanupReadDays: Math.max(1, Number(e.target.value)) }, 300)}
+        <NumberField
+          id="settings-cleanup-days"
+          min={1}
+          integer
+          label={t.settings.maintenance.deleteOlder}
+          value={local.cleanupReadDays}
+          errorMessage={t.settings.invalidNumber}
+          onCommit={(value) => update({ cleanupReadDays: value }, 300)}
+        />
+
+        <div className="settings-stack-12 settings-cleanup-toggles">
+          <ToggleRow
+            checked={Boolean(local.autoCleanup)}
+            onChange={(next) => update({ autoCleanup: next })}
+            label={t.settings.maintenance.autoClean}
           />
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-            margin: '14px 0 16px 0'
-          }}
-        >
-          <label
-            className="toggle"
-            style={{
-              margin: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              cursor: 'pointer',
-              userSelect: 'none'
-            }}
-          >
-            <Toggle
-              checked={Boolean(local.autoCleanup)}
-              onChange={(next) => update({ autoCleanup: next })}
-              label={t.settings.maintenance.autoClean}
-            />
-            <span className="form-label">{t.settings.maintenance.autoClean}</span>
-          </label>
-
-          <label
-            className="toggle"
-            style={{
-              margin: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              cursor: 'pointer',
-              userSelect: 'none'
-            }}
-          >
-            <Toggle
-              checked={local.cleanupShowBanner !== false}
-              onChange={(next) => update({ cleanupShowBanner: next })}
-              label={t.settings.maintenance.showBanner}
-            />
-            <span className="form-label">{t.settings.maintenance.showBanner}</span>
-          </label>
+          <ToggleRow
+            checked={local.cleanupShowBanner !== false}
+            onChange={(next) => update({ cleanupShowBanner: next })}
+            label={t.settings.maintenance.showBanner}
+          />
         </div>
 
         {local.autoCleanup &&
@@ -452,12 +389,11 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             </div>
           )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+        <div className="settings-btn-row settings-mt-4">
           <button
             type="button"
-            className="btn btn-danger"
+            className="btn btn-danger btn-font-12 settings-btn-inline"
             disabled={isCleaning}
-            style={{ fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6 }}
             onClick={async () => {
               const confirmed = await confirm({
                 title: t.settings.maintenance.runCleanBtn,
@@ -505,36 +441,13 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
         </div>
 
         {cleanupError && (
-          <div
-            role="alert"
-            style={{
-              marginTop: 14,
-              padding: '10px 14px',
-              borderRadius: 'var(--radius)',
-              background: 'color-mix(in srgb, var(--red) 12%, transparent)',
-              border: '1px solid color-mix(in srgb, var(--red) 35%, transparent)',
-              color: 'var(--text-primary)',
-              fontSize: 13,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10
-            }}
-          >
+          <div role="alert" className="settings-cleanup-banner settings-cleanup-banner--error">
             <span>{cleanupError}</span>
             <button
               type="button"
               onClick={() => setCleanupError(null)}
               aria-label={t.common.close}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                padding: 4,
-                display: 'inline-flex',
-                alignItems: 'center'
-              }}
+              className="settings-banner-close"
             >
               <X size={14} />
             </button>
@@ -542,23 +455,9 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
         )}
 
         {cleanupStatus && (
-          <div
-            style={{
-              marginTop: 14,
-              padding: '10px 14px',
-              borderRadius: 'var(--radius)',
-              background: 'rgba(63, 185, 80, 0.12)',
-              border: '1px solid rgba(63, 185, 80, 0.3)',
-              color: 'var(--text-primary)',
-              fontSize: 13,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <CheckCircle size={16} style={{ color: 'var(--green)', flexShrink: 0 }} />
+          <div className="settings-cleanup-banner settings-cleanup-banner--success">
+            <div className="settings-banner-copy">
+              <CheckCircle size={16} className="settings-banner-icon" aria-hidden="true" />
               <span>
                 {cleanupStatus.deletedArticles > 0 && cleanupStatus.purgedTrash > 0
                   ? plural(
@@ -580,16 +479,8 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             <button
               type="button"
               onClick={() => setCleanupStatus(null)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                padding: 4,
-                display: 'inline-flex',
-                alignItems: 'center'
-              }}
-              title={t.common.close}
+              aria-label={t.common.close}
+              className="settings-banner-close"
             >
               <X size={14} />
             </button>
@@ -604,14 +495,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
         <p className="settings-card-hint">{t.settings.backupData.storageExplanation}</p>
         <button
           type="button"
-          className="btn btn-secondary"
-          style={{
-            fontSize: 12,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 14
-          }}
+          className="btn btn-secondary settings-btn-block-12 settings-mb-14"
           onClick={() => window.api.openDataFolder()}
         >
           <FolderOpen size={14} />
@@ -626,8 +510,7 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
         <p className="settings-card-hint">{t.doctor.explanation}</p>
         <button
           type="button"
-          className="btn btn-secondary"
-          style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}
+          className="btn btn-secondary settings-btn-block-12"
           onClick={() => openPanel('doctor')}
         >
           <Stethoscope size={14} />
@@ -639,26 +522,17 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
         <CardTitle icon={Trash2} accent={TAB_META.backupMaintenance.accent} danger>
           {t.settings.backupData.dangerSection}
         </CardTitle>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 14,
-              flexWrap: 'wrap'
-            }}
-          >
-            <div style={{ minWidth: 0, flex: 1 }}>
+        <div className="settings-stack-14">
+          <div className="settings-danger-row">
+            <div className="settings-danger-copy">
               <div className="settings-row-label">{t.settings.backupData.resetSettingsTitle}</div>
-              <p className="settings-card-hint" style={{ margin: '4px 0 0' }}>
+              <p className="settings-card-hint settings-hint-below">
                 {t.settings.backupData.resetSettingsExplanation}
               </p>
             </div>
             <button
               type="button"
-              className="btn btn-danger"
-              style={{ fontSize: 12 }}
+              className="btn btn-danger btn-font-12"
               onClick={handleResetSettings}
             >
               <RotateCcw size={14} />
@@ -666,27 +540,16 @@ export function BackupMaintenanceSettingsTab({ ctx }: { ctx: SettingsTabContext 
             </button>
           </div>
 
-          <div
-            style={{
-              borderTop: '1px solid var(--border-muted)',
-              paddingTop: 14,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 14,
-              flexWrap: 'wrap'
-            }}
-          >
-            <div style={{ minWidth: 0, flex: 1 }}>
+          <div className="settings-danger-row settings-divider-top">
+            <div className="settings-danger-copy">
               <div className="settings-row-label">{t.settings.backupData.deleteFeedsTitle}</div>
-              <p className="settings-card-hint" style={{ margin: '4px 0 0' }}>
+              <p className="settings-card-hint settings-hint-below">
                 {t.settings.backupData.deleteFeedsExplanation}
               </p>
             </div>
             <button
               type="button"
-              className="btn btn-danger"
-              style={{ fontSize: 12 }}
+              className="btn btn-danger btn-font-12"
               onClick={handleDeleteAllFeeds}
               disabled={feeds.length === 0}
             >

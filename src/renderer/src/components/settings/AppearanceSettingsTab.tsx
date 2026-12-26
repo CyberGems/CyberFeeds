@@ -1,9 +1,10 @@
 import { LayoutDashboard, Monitor, Palette, Sparkles, Type } from 'lucide-react'
-import Toggle from '../Toggle'
 import Tooltip from '../Tooltip'
-import { CardTitle } from './shared'
+import { CardTitle, ToggleRow } from './shared'
 import { TAB_META } from './meta'
 import { useSettingsStore } from '../../store/settings.store'
+import { moveRadioGroupFocus, radioTabIndex } from '../../lib/keyboard-nav'
+import { sliderPeekHandlers } from '../../lib/slider-peek'
 import {
   INTERFACE_SCALE_MAX,
   INTERFACE_SCALE_MIN,
@@ -18,7 +19,15 @@ import type { TintId } from '@shared/tints'
 import type { SettingsTabContext } from './types'
 
 export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.Element {
-  const { local, peekTimer, startPeeking, t, themes, update } = ctx
+  const { local, peekTimer, startPeeking, t, update } = ctx
+  const peekHandlers = sliderPeekHandlers(peekTimer, startPeeking)
+  const themes: Array<{ id: AppSettings['theme']; label: string }> = [
+    { id: 'dark', label: t.settings.general.themes.dark },
+    { id: 'grayscale', label: t.settings.general.themes.grayscale },
+    { id: 'light', label: t.settings.general.themes.light }
+  ]
+  const hasCheckedTheme = themes.some((theme) => theme.id === local.theme)
+  const hasCheckedTint = TINTS.some((tint) => tint.id === local.tint)
 
   return (
     <>
@@ -27,8 +36,13 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
           {t.settings.general.theme}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.general.themeHint}</p>
-        <div className="theme-picker" role="radiogroup" aria-label={t.settings.general.theme}>
-          {themes.map((theme) => {
+        <div
+          className="theme-picker"
+          role="radiogroup"
+          aria-label={t.settings.general.theme}
+          onKeyDown={(e) => moveRadioGroupFocus(e)}
+        >
+          {themes.map((theme, index) => {
             const tintEntry = getTint(local.tint)
             const previewAccent = theme.id === 'light' ? tintEntry.light : tintEntry.dark
             return (
@@ -37,6 +51,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
                 type="button"
                 role="radio"
                 aria-checked={local.theme === theme.id}
+                tabIndex={radioTabIndex(local.theme === theme.id, !hasCheckedTheme && index === 0)}
                 className={`theme-option${local.theme === theme.id ? ' is-active' : ''}`}
                 onClick={() => {
                   document.documentElement.setAttribute('data-theme', theme.id)
@@ -74,13 +89,19 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
         <CardTitle icon={Palette} accent={TAB_META.appearance.accent}>
           {t.settings.general.tint}
         </CardTitle>
-        <div className="tint-picker" role="radiogroup" aria-label={t.settings.general.tint}>
-          {TINTS.map((tint) => (
+        <div
+          className="tint-picker"
+          role="radiogroup"
+          aria-label={t.settings.general.tint}
+          onKeyDown={(e) => moveRadioGroupFocus(e)}
+        >
+          {TINTS.map((tint, index) => (
             <Tooltip key={tint.id} label={t.settings.general.tints[tint.id]} placement="top">
               <button
                 type="button"
                 role="radio"
                 aria-checked={local.tint === tint.id}
+                tabIndex={radioTabIndex(local.tint === tint.id, !hasCheckedTint && index === 0)}
                 aria-label={t.settings.general.tints[tint.id]}
                 className={`tint-option${local.tint === tint.id ? ' is-active' : ''}`}
                 data-tint={tint.id}
@@ -122,21 +143,19 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
           <option value="one-panel">{t.settings.general.layouts.onePanel}</option>
           <option value="horizontal-split">{t.settings.general.layouts.horizontalSplit}</option>
         </select>
-        <label className="toggle" style={{ marginTop: 12, marginBottom: 0 }}>
-          <Toggle
-            checked={Boolean(local.showArticleThumbnails)}
-            onChange={(next) => update({ showArticleThumbnails: next })}
-            label={t.settings.general.showThumbnails}
-          />
-          <span className="form-label">{t.settings.general.showThumbnails}</span>
-        </label>
+        <ToggleRow
+          className="settings-mt-12"
+          checked={Boolean(local.showArticleThumbnails)}
+          onChange={(next) => update({ showArticleThumbnails: next })}
+          label={t.settings.general.showThumbnails}
+        />
       </div>
 
       <div className="settings-card">
         <CardTitle icon={Monitor} accent={TAB_META.appearance.accent}>
           {t.settings.fontSizes.interfaceScaleTitle}
         </CardTitle>
-        <div className="form-group" style={{ marginBottom: 8 }}>
+        <div className="form-group settings-mb-8">
           <label className="form-label" htmlFor="settings-interface-scale">
             {t.settings.fontSizes.interfaceScale.replace(
               '{size}',
@@ -145,47 +164,21 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
           </label>
           <input
             id="settings-interface-scale"
+            className="settings-range"
             type="range"
             min={INTERFACE_SCALE_MIN}
             max={INTERFACE_SCALE_MAX}
             step={INTERFACE_SCALE_STEP}
             value={normalizeInterfaceScale(local.interfaceScale)}
-            onPointerDown={(e) => startPeeking(e.currentTarget)}
-            onMouseDown={(e) => startPeeking(e.currentTarget)}
-            onTouchStart={(e) => startPeeking(e.currentTarget)}
-            onInput={(e) => startPeeking(e.currentTarget)}
-            onKeyDown={(e) => {
-              if (
-                [
-                  'ArrowLeft',
-                  'ArrowRight',
-                  'ArrowUp',
-                  'ArrowDown',
-                  'PageUp',
-                  'PageDown',
-                  'Home',
-                  'End'
-                ].includes(e.key)
-              ) {
-                startPeeking(e.currentTarget)
-              }
-            }}
-            onBlur={(e) => {
-              const overlay = e.currentTarget.closest('.panel-overlay')
-              if (overlay) {
-                if (peekTimer.current) clearTimeout(peekTimer.current)
-                overlay.classList.remove('is-peeking')
-              }
-            }}
+            {...peekHandlers}
             onChange={(e) => {
               const scale = normalizeInterfaceScale(e.target.value)
               window.api.setZoomFactor(interfaceScaleToZoomFactor(scale))
               update({ interfaceScale: scale }, 400)
             }}
-            style={{ width: '100%' }}
           />
         </div>
-        <p className="settings-card-hint" style={{ marginBottom: 0 }}>
+        <p className="settings-card-hint settings-mb-0">
           {t.settings.fontSizes.interfaceScaleHint}
         </p>
       </div>
@@ -201,111 +194,62 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
           </label>
           <input
             id="settings-sidebar-font-size"
+            className="settings-range"
             type="range"
             min={10}
             max={16}
             step={1}
             value={local.sidebarFontSize ?? 13}
-            onPointerDown={(e) => startPeeking(e.currentTarget)}
-            onMouseDown={(e) => startPeeking(e.currentTarget)}
-            onTouchStart={(e) => startPeeking(e.currentTarget)}
-            onInput={(e) => startPeeking(e.currentTarget)}
-            onKeyDown={(e) => {
-              if (
-                [
-                  'ArrowLeft',
-                  'ArrowRight',
-                  'ArrowUp',
-                  'ArrowDown',
-                  'PageUp',
-                  'PageDown',
-                  'Home',
-                  'End'
-                ].includes(e.key)
-              ) {
-                startPeeking(e.currentTarget)
-              }
-            }}
-            onBlur={(e) => {
-              const overlay = e.currentTarget.closest('.panel-overlay')
-              if (overlay) {
-                if (peekTimer.current) clearTimeout(peekTimer.current)
-                overlay.classList.remove('is-peeking')
-              }
-            }}
+            {...peekHandlers}
             onChange={(e) => {
               const v = Number(e.target.value)
               document.documentElement.style.setProperty('--sidebar-font-size', `${v}px`)
               update({ sidebarFontSize: v }, 400)
             }}
-            style={{ width: '100%' }}
           />
         </div>
-        <div className="form-group" style={{ marginBottom: 0 }}>
+        <div className="form-group settings-mb-0">
           <label className="form-label" htmlFor="settings-list-font-size">
             {t.settings.fontSizes.articleList.replace('{size}', String(local.listFontSize ?? 13))}
           </label>
           <input
             id="settings-list-font-size"
+            className="settings-range"
             type="range"
             min={10}
             max={16}
             step={1}
             value={local.listFontSize ?? 13}
-            onPointerDown={(e) => startPeeking(e.currentTarget)}
-            onMouseDown={(e) => startPeeking(e.currentTarget)}
-            onTouchStart={(e) => startPeeking(e.currentTarget)}
-            onInput={(e) => startPeeking(e.currentTarget)}
-            onKeyDown={(e) => {
-              if (
-                [
-                  'ArrowLeft',
-                  'ArrowRight',
-                  'ArrowUp',
-                  'ArrowDown',
-                  'PageUp',
-                  'PageDown',
-                  'Home',
-                  'End'
-                ].includes(e.key)
-              ) {
-                startPeeking(e.currentTarget)
-              }
-            }}
-            onBlur={(e) => {
-              const overlay = e.currentTarget.closest('.panel-overlay')
-              if (overlay) {
-                if (peekTimer.current) clearTimeout(peekTimer.current)
-                overlay.classList.remove('is-peeking')
-              }
-            }}
+            {...peekHandlers}
             onChange={(e) => {
               const v = Number(e.target.value)
               document.documentElement.style.setProperty('--list-font-size', `${v}px`)
               update({ listFontSize: v }, 400)
             }}
-            style={{ width: '100%' }}
           />
         </div>
-        <div className="form-group" style={{ marginTop: 14, marginBottom: 0 }}>
+        <div className="form-group settings-mt-14 settings-mb-0">
           <label className="form-label" htmlFor="settings-reader-font-size">
             {t.settings.fontSizes.reader.replace('{size}', String(local.readingFontSize ?? 16))}
           </label>
           <input
             id="settings-reader-font-size"
+            className="settings-range"
             type="range"
             min={12}
             max={24}
             step={1}
             value={local.readingFontSize ?? 16}
+            {...peekHandlers}
             onChange={(e) => {
               const size = Number(e.target.value)
+              // ArticleViewer reads readingFontSize from the settings store, so
+              // live preview updates the store now and persists debounced.
               useSettingsStore.setState((state) => ({
                 settings: { ...state.settings, readingFontSize: size }
               }))
               update({ readingFontSize: size }, 400)
             }}
-            style={{ width: '100%' }}
           />
           <p
             className="reader-font-preview"
@@ -324,31 +268,13 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
           {t.settings.general.suitePromoTitle}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.general.suitePromoHint}</p>
-        <label
-          className="toggle"
-          style={{
-            margin: 0,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 10,
-            cursor: 'pointer',
-            userSelect: 'none'
-          }}
-        >
-          <Toggle
-            checked={local.showSuitePromo !== false}
-            onChange={(next) => update({ showSuitePromo: next })}
-            label={t.settings.general.showSuitePromo}
-          />
-          <div>
-            <span className="settings-row-label" style={{ display: 'block' }}>
-              {t.settings.general.showSuitePromo}
-            </span>
-            <span className="form-hint" style={{ marginTop: 2, display: 'block' }}>
-              {t.settings.general.showSuitePromoHint}
-            </span>
-          </div>
-        </label>
+        <ToggleRow
+          checked={local.showSuitePromo !== false}
+          onChange={(next) => update({ showSuitePromo: next })}
+          label={t.settings.general.showSuitePromo}
+          labelClassName="settings-row-label"
+          hint={t.settings.general.showSuitePromoHint}
+        />
       </div>
     </>
   )

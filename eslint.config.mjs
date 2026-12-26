@@ -47,7 +47,12 @@ export default defineConfig(
   // test files are in the same position: node:test calls them, tsc never sees
   // them, and a return annotation on a temp-tree helper adds nothing.
   {
-    files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs', 'tests/**/*.mjs'],
+    files: [
+      'scripts/**/*.mjs',
+      '.github/scripts/**/*.mjs',
+      'tests/**/*.mjs',
+      'test-results/**/*.mjs'
+    ],
     rules: {
       '@typescript-eslint/explicit-function-return-type': 'off'
     }

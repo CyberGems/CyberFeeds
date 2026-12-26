@@ -29,18 +29,12 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={Star} accent={TAB_META.filters.accent}>
           {t.settings.filters.priorityTitle}
         </CardTitle>
-        <p className="settings-card-hint" style={{ margin: '0 0 14px' }}>
-          {t.settings.filters.priorityDesc}
-        </p>
+        <p className="settings-card-hint">{t.settings.filters.priorityDesc}</p>
 
-        <form
-          onSubmit={handleAddPriorityKeyword}
-          style={{ display: 'flex', gap: 8, marginBottom: 14 }}
-        >
+        <form onSubmit={handleAddPriorityKeyword} className="settings-form-row">
           <input
             type="text"
-            className="form-input"
-            style={{ flex: 1 }}
+            className="form-input settings-flex-1"
             placeholder={t.settings.filters.priorityPlaceholder}
             value={newPriorityInput}
             aria-label={t.settings.filters.priorityPlaceholder}
@@ -53,9 +47,8 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           />
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn btn-primary btn-padded-x"
             disabled={!newPriorityInput.trim()}
-            style={{ padding: '0 14px' }}
           >
             <Plus size={14} />
             <span>{t.settings.filters.addKeyword}</span>
@@ -64,9 +57,8 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         {priorityKeywordError && (
           <p
             id="settings-priority-keyword-error"
-            className="settings-field-error"
+            className="settings-field-error settings-field-error-block"
             role="alert"
-            style={{ margin: '-6px 0 12px' }}
           >
             {t.settings.filters.duplicateKeyword}
           </p>
@@ -74,9 +66,7 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
 
         <div className="settings-keyword-chips-container">
           {(local.filters?.priorityKeywords ?? []).length === 0 ? (
-            <span className="form-hint" style={{ fontStyle: 'italic' }}>
-              {t.settings.filters.noKeywords}
-            </span>
+            <span className="form-hint settings-hint-italic">{t.settings.filters.noKeywords}</span>
           ) : (
             (local.filters?.priorityKeywords ?? []).map((kw) => (
               <span key={kw} className="settings-keyword-chip priority">
@@ -101,32 +91,15 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={Ban} accent={TAB_META.filters.accent}>
           {t.settings.filters.muteTitle}
         </CardTitle>
-        <p className="settings-card-hint" style={{ margin: '0 0 14px' }}>
-          {t.settings.filters.muteDesc}
-        </p>
+        <p className="settings-card-hint">{t.settings.filters.muteDesc}</p>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-            marginBottom: 14,
-            paddingBottom: 14,
-            borderBottom: '1px solid var(--border-muted)'
-          }}
-        >
-          <label
-            className="form-label"
-            htmlFor="settings-mute-action"
-            style={{ margin: 0, fontSize: 13 }}
-          >
+        <div className="settings-select-row">
+          <label className="form-label" htmlFor="settings-mute-action">
             {t.settings.filters.muteAction}
           </label>
           <select
             id="settings-mute-action"
-            className="form-select"
-            style={{ width: 'auto', minWidth: 200 }}
+            className="form-select settings-select-mute"
             value={local.filters?.muteAction ?? 'hide'}
             onChange={(e) => handleMuteActionChange(e.target.value as 'hide' | 'autoRead')}
           >
@@ -135,11 +108,10 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           </select>
         </div>
 
-        <form onSubmit={handleAddMuteKeyword} style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+        <form onSubmit={handleAddMuteKeyword} className="settings-form-row">
           <input
             type="text"
-            className="form-input"
-            style={{ flex: 1 }}
+            className="form-input settings-flex-1"
             placeholder={t.settings.filters.mutePlaceholder}
             value={newMuteInput}
             aria-label={t.settings.filters.mutePlaceholder}
@@ -152,9 +124,8 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           />
           <button
             type="submit"
-            className="btn btn-secondary"
+            className="btn btn-secondary btn-padded-x"
             disabled={!newMuteInput.trim()}
-            style={{ padding: '0 14px' }}
           >
             <Plus size={14} />
             <span>{t.settings.filters.addKeyword}</span>
@@ -163,9 +134,8 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         {muteKeywordError && (
           <p
             id="settings-mute-keyword-error"
-            className="settings-field-error"
+            className="settings-field-error settings-field-error-block"
             role="alert"
-            style={{ margin: '-6px 0 12px' }}
           >
             {t.settings.filters.duplicateKeyword}
           </p>
@@ -173,9 +143,7 @@ export function FiltersSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
 
         <div className="settings-keyword-chips-container">
           {(local.filters?.muteKeywords ?? []).length === 0 ? (
-            <span className="form-hint" style={{ fontStyle: 'italic' }}>
-              {t.settings.filters.noKeywords}
-            </span>
+            <span className="form-hint settings-hint-italic">{t.settings.filters.noKeywords}</span>
           ) : (
             (local.filters?.muteKeywords ?? []).map((kw) => (
               <span key={kw} className="settings-keyword-chip mute">

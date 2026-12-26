@@ -157,6 +157,22 @@ const INVENTORY = [
     scope: 'settings hotkey recorder refuses system-reserved chords',
     source: settingsShared,
     anchors: ['isSystemReserved']
+  },
+  {
+    chord: 'Arrows/Home/End',
+    scope: 'radio group roving focus (settings and onboarding)',
+    source: keyboardNav,
+    anchors: [
+      'export function moveRadioGroupFocus',
+      'export function radioTabIndex',
+      'target.focus()'
+    ]
+  },
+  {
+    chord: 'Arrows/Home/End',
+    scope: 'spatial radio grid (notification position monitor)',
+    source: keyboardNav,
+    anchors: ['export function moveGridRadioFocus', 'export function nextGridCellKey']
   }
 ]
 

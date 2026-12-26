@@ -691,9 +691,14 @@ export default function App(): JSX.Element {
         if (activePanel) {
           if (activePanel === 'settings') {
             // Offer the Escape to the settings search first: while it has a
-            // query it consumes the key to clear itself before closing.
-            const consumed = !window.dispatchEvent(new CustomEvent('cf-settings-search-escape'))
-            if (consumed) return
+            // query it consumes the key (sets detail.consumed and calls
+            // preventDefault) to clear itself before the panel closes.
+            const offered = new CustomEvent('cf-settings-search-escape', {
+              cancelable: true,
+              detail: { consumed: false }
+            })
+            window.dispatchEvent(offered)
+            if (offered.detail.consumed) return
             handleCloseSettings()
           } else {
             closePanel()
