@@ -4,7 +4,6 @@ import type {
   AutoBackupFileInfo,
   DetectedBrowser,
   Feed,
-  Folder,
   KeyboardShortcuts
 } from '@shared/types'
 import type { TranslationCatalog } from '@shared/translations'
@@ -19,27 +18,17 @@ export interface SettingsConfirmOptions {
   variant?: 'danger' | 'warning' | 'info'
 }
 
-export interface SettingsAlertOptions {
-  title: string
-  message: string
-  confirmText?: string
-  variant?: 'success' | 'info' | 'warning' | 'error'
-}
-
 /**
  * Everything a settings tab needs from the panel shell: the draft settings
  * being edited, the save/coalescing helpers, and the per-tab UI state that
  * must survive the panel's lifetime. Tabs are pure renderers over this
- * contract; all state and persistence stay in SettingsPanel.
+ * contract; all shared state and persistence stay in SettingsPanel.
  */
 export interface SettingsTabContext {
   local: AppSettings
-  settings: AppSettings
   t: TranslationCatalog
   language: string
   feeds: Feed[]
-  folders: Folder[]
-  loadAll: () => Promise<void>
   openPanel: (panel: Panel, id?: string) => void
   update: (partial: Partial<AppSettings>, debounceMs?: number) => void
   updateNotif: (partial: Partial<AppSettings['notifications']>, debounceMs?: number) => void
@@ -47,7 +36,6 @@ export interface SettingsTabContext {
   updateShortcuts: (shortcuts: KeyboardShortcuts) => void
   localRef: RefObject<AppSettings>
   confirm: (options: SettingsConfirmOptions) => Promise<boolean>
-  alert: (options: SettingsAlertOptions) => Promise<void>
 
   // General
   userNameInputRef: RefObject<HTMLInputElement | null>
@@ -55,7 +43,6 @@ export interface SettingsTabContext {
   detectedBrowsers: DetectedBrowser[]
 
   // Appearance
-  themes: Array<{ id: AppSettings['theme']; label: string }>
   peekTimer: RefObject<ReturnType<typeof setTimeout> | null>
   startPeeking: (target: HTMLElement) => void
 
@@ -74,10 +61,6 @@ export interface SettingsTabContext {
   handleRemoveMuteKeyword: (keyword: string) => void
   handleMuteActionChange: (action: 'hide' | 'autoRead') => void
 
-  // Numeric field validation shared by General and Notifications
-  numericErrors: Record<string, boolean>
-  setNumericError: (key: string, invalid: boolean) => void
-
   // Notifications
   displays: DisplayInfo[]
   testing: boolean
@@ -88,10 +71,6 @@ export interface SettingsTabContext {
   toggleIgnoredFeed: (feedId: string) => void
   ignoredFeedGroups: Array<{ id: string; name: string; feeds: Feed[] }>
   mutedCount: number
-  positionCells: Array<{
-    id: AppSettings['notifications']['position'] | null
-    dot: 'tl' | 'tc' | 'tr' | 'bl' | 'bc' | 'br' | 'center' | null
-  }>
 
   // Backup & Maintenance
   maintenanceCardRef: RefObject<HTMLDivElement | null>
@@ -121,7 +100,4 @@ export interface SettingsTabContext {
   handleExportOpml: () => Promise<void>
   handleResetSettings: () => Promise<void>
   handleDeleteAllFeeds: () => Promise<void>
-  formatFileSize: (bytes: number) => string
-  formatBackupTime: (timestamp: number | null | undefined) => string
-  appVersion: string
 }

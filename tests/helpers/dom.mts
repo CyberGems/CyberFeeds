@@ -21,6 +21,17 @@ Object.assign(globalThis, {
 })
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
+// linkedom lacks `oninput` on document, which makes React fall back to its
+// legacy IE `attachEvent('onpropertychange')` input polyfill. Browsers support
+// the standard input event, so advertise it before react-dom is imported.
+if (!('oninput' in document)) {
+  Object.defineProperty(document, 'oninput', {
+    value: null,
+    writable: true,
+    configurable: true
+  })
+}
+
 // linkedom does not track the active element, and the focus trap depends on it.
 let activeElement: Element | null = null
 Object.defineProperty(document, 'activeElement', {

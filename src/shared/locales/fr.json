@@ -302,6 +302,7 @@
     "saving": "Enregistrement…",
     "saveError": "Impossible d'enregistrer les paramètres",
     "invalidNumber": "Saisissez un nombre valide.",
+    "unknownError": "Erreur inconnue",
     "tabs": {
       "general": "Général",
       "appearance": "Apparence",

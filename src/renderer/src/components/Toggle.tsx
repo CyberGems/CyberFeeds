@@ -1,4 +1,5 @@
 interface ToggleProps {
+  id?: string
   checked: boolean
   onChange: (checked: boolean) => void
   /** Accessible name, normally the same text shown next to the switch. */
@@ -13,6 +14,7 @@ interface ToggleProps {
  * existing look in every theme, so this replaces the clickable divs one to one.
  */
 export default function Toggle({
+  id,
   checked,
   onChange,
   label,
@@ -21,6 +23,7 @@ export default function Toggle({
 }: ToggleProps): React.JSX.Element {
   return (
     <button
+      id={id}
       type="button"
       role="switch"
       aria-checked={checked}

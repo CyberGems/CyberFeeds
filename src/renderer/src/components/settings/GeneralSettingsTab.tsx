@@ -10,25 +10,15 @@ import {
   X,
   Zap
 } from 'lucide-react'
-import Toggle from '../Toggle'
 import Tooltip from '../Tooltip'
-import { CardTitle } from './shared'
+import { CardTitle, NumberField, ToggleRow } from './shared'
 import { TAB_META } from './meta'
 import { useTabsStore } from '../../store/tabs.store'
 import { DEFAULT_LANGUAGE, isSupportedLanguage, LANGUAGE_OPTIONS } from '@shared/languages'
 import type { SettingsTabContext } from './types'
 
 export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.Element {
-  const {
-    detectedBrowsers,
-    handleUserNameKeyDown,
-    local,
-    numericErrors,
-    setNumericError,
-    t,
-    update,
-    userNameInputRef
-  } = ctx
+  const { detectedBrowsers, handleUserNameKeyDown, local, t, update, userNameInputRef } = ctx
 
   return (
     <>
@@ -37,7 +27,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           {t.settings.general.language}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.general.languageHint}</p>
-        <div className="form-group" style={{ marginBottom: 0 }}>
+        <div className="form-group settings-mb-0">
           <select
             className="form-select"
             aria-label={t.settings.general.language}
@@ -64,10 +54,8 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           <CardTitle icon={Zap} accent={TAB_META.general.accent}>
             {t.onboarding.settingsPreviewTitle}
           </CardTitle>
-          <div className="form-group" style={{ marginBottom: 0 }}>
-            <p className="form-hint" style={{ margin: '0 0 10px' }}>
-              {t.onboarding.settingsPreviewHint}
-            </p>
+          <div className="form-group settings-mb-0">
+            <p className="form-hint settings-preview-hint">{t.onboarding.settingsPreviewHint}</p>
             <button
               type="button"
               className="btn btn-ghost"
@@ -84,30 +72,17 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           {t.settings.general.personalizationTitle}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.general.personalizationHint}</p>
-        <div className="form-group" style={{ marginBottom: 14 }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 6
-            }}
-          >
-            <label className="form-label" style={{ margin: 0 }} htmlFor="settings-username">
+        <div className="form-group settings-mb-14">
+          <div className="settings-label-row">
+            <label className="form-label" htmlFor="settings-username">
               {t.settings.general.userName}
             </label>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div className="settings-btn-group">
               {Boolean(local.userName && local.userName.trim()) && (
                 <button
                   type="button"
-                  className="btn btn-ghost btn-xs"
+                  className="btn btn-ghost btn-xs btn-xs-muted"
                   onClick={() => update({ userName: '' })}
-                  style={{
-                    fontSize: 11,
-                    padding: '2px 7px',
-                    height: 'auto',
-                    color: 'var(--text-muted)'
-                  }}
                   title={t.settings.general.leaveNameEmpty}
                 >
                   {t.settings.general.leaveNameEmpty}
@@ -116,14 +91,8 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
               {local.userName !== t.settings.general.defaultUserName && (
                 <button
                   type="button"
-                  className="btn btn-ghost btn-xs"
+                  className="btn btn-ghost btn-xs btn-xs-muted"
                   onClick={() => update({ userName: t.settings.general.defaultUserName })}
-                  style={{
-                    fontSize: 11,
-                    padding: '2px 7px',
-                    height: 'auto',
-                    color: 'var(--text-muted)'
-                  }}
                   title={t.settings.general.useDefaultUserName}
                 >
                   {t.settings.general.useDefaultUserName}
@@ -131,7 +100,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
               )}
             </div>
           </div>
-          <div style={{ position: 'relative' }}>
+          <div className={`settings-input-wrap${local.userName ? ' has-clear' : ''}`}>
             <input
               ref={userNameInputRef}
               id="settings-username"
@@ -142,27 +111,12 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
               value={local.userName ?? ''}
               onChange={(e) => update({ userName: e.target.value }, 300)}
               onKeyDown={handleUserNameKeyDown}
-              style={{ paddingRight: local.userName ? 30 : 10 }}
             />
             {Boolean(local.userName) && (
               <button
                 type="button"
                 onClick={() => update({ userName: '' })}
-                style={{
-                  position: 'absolute',
-                  right: 8,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--text-muted)',
-                  cursor: 'pointer',
-                  padding: 2,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  opacity: 0.7
-                }}
+                className="settings-input-clear"
                 title={t.settings.general.clearName}
                 aria-label={t.settings.general.clearName}
               >
@@ -170,37 +124,17 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
               </button>
             )}
           </div>
-          <div className="form-hint" style={{ marginTop: 4 }}>
-            {t.settings.general.userNameHint}
-          </div>
+          <div className="form-hint settings-mt-4">{t.settings.general.userNameHint}</div>
         </div>
 
-        <div style={{ borderTop: '1px solid var(--border-muted)', paddingTop: 12 }}>
-          <label
-            className="toggle"
-            style={{
-              margin: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              cursor: 'pointer',
-              userSelect: 'none'
-            }}
-          >
-            <Toggle
-              checked={local.showWelcomeGreeting !== false}
-              onChange={(next) => update({ showWelcomeGreeting: next })}
-              label={t.settings.general.showWelcomeGreeting}
-            />
-            <div>
-              <span className="settings-row-label" style={{ display: 'block' }}>
-                {t.settings.general.showWelcomeGreeting}
-              </span>
-              <span className="form-hint" style={{ marginTop: 2, display: 'block' }}>
-                {t.settings.general.showWelcomeGreetingHint}
-              </span>
-            </div>
-          </label>
+        <div className="settings-divider-top">
+          <ToggleRow
+            checked={local.showWelcomeGreeting !== false}
+            onChange={(next) => update({ showWelcomeGreeting: next })}
+            label={t.settings.general.showWelcomeGreeting}
+            labelClassName="settings-row-label"
+            hint={t.settings.general.showWelcomeGreetingHint}
+          />
         </div>
       </div>
 
@@ -208,139 +142,50 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={RefreshCw} accent={TAB_META.general.accent}>
           {t.settings.general.pollingTitle}
         </CardTitle>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-            marginBottom: 14
-          }}
-        >
-          <label htmlFor="settings-polling-interval" className="settings-row-label">
-            {t.settings.general.pollingInterval}
-          </label>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <input
-              id="settings-polling-interval"
-              className="form-input"
-              style={{ width: 64, textAlign: 'center', padding: '4px 6px' }}
-              type="number"
-              min={1}
-              max={1440}
-              aria-invalid={numericErrors.polling || undefined}
-              aria-describedby={numericErrors.polling ? 'settings-polling-error' : undefined}
-              value={local.pollingInterval}
-              onChange={(e) => {
-                const raw = e.target.value
-                const val = Number(raw)
-                if (raw.trim() === '' || !Number.isFinite(val) || val < 1 || val > 1440) {
-                  setNumericError('polling', true)
-                  return
-                }
-                setNumericError('polling', false)
-                update({ pollingInterval: Math.round(val) }, 300)
-              }}
-            />
-            <span className="form-hint">min</span>
-          </div>
-        </div>
-        {numericErrors.polling && (
-          <p
-            id="settings-polling-error"
-            className="settings-field-error"
-            role="alert"
-            style={{ margin: '-8px 0 12px' }}
-          >
-            {t.settings.invalidNumber}
-          </p>
-        )}
+        <NumberField
+          id="settings-polling-interval"
+          layout="row"
+          compact
+          unit="min"
+          min={1}
+          max={1440}
+          integer
+          label={t.settings.general.pollingInterval}
+          value={local.pollingInterval}
+          errorMessage={t.settings.invalidNumber}
+          onCommit={(value) => update({ pollingInterval: value }, 300)}
+        />
 
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-            borderTop: '1px solid var(--border-muted)',
-            paddingTop: 12
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              flexWrap: 'wrap'
-            }}
-          >
-            <label
-              className="toggle"
-              style={{
-                margin: 0,
-                flex: 1,
-                minWidth: 200,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 10,
-                cursor: 'pointer'
-              }}
-            >
-              <Toggle
-                checked={local.fetchOnStartup !== false}
-                onChange={(next) => update({ fetchOnStartup: next })}
-                label={t.settings.general.fetchOnStartup}
-              />
-              <span className="form-label">{t.settings.general.fetchOnStartup}</span>
-            </label>
-            <select
-              className="form-select"
-              aria-label={t.settings.general.fetchOnStartup}
-              disabled={local.fetchOnStartup === false}
-              value={local.fetchOnStartupDelay ?? 15}
-              onChange={(e) => update({ fetchOnStartupDelay: Number(e.target.value) })}
-              style={{
-                width: 'auto',
-                minWidth: 140,
-                padding: '4px 8px',
-                fontSize: 12,
-                opacity: local.fetchOnStartup === false ? 0.45 : 1
-              }}
-            >
-              <option value={0}>{t.settings.general.fetchOnStartupDelays.s0}</option>
-              <option value={5}>{t.settings.general.fetchOnStartupDelays.s5}</option>
-              <option value={10}>{t.settings.general.fetchOnStartupDelays.s10}</option>
-              <option value={15}>{t.settings.general.fetchOnStartupDelays.s15}</option>
-              <option value={30}>{t.settings.general.fetchOnStartupDelays.s30}</option>
-              <option value={60}>{t.settings.general.fetchOnStartupDelays.m1}</option>
-              <option value={120}>{t.settings.general.fetchOnStartupDelays.m2}</option>
-              <option value={300}>{t.settings.general.fetchOnStartupDelays.m5}</option>
-            </select>
-          </div>
-
-          <label
-            className="toggle"
-            style={{
-              margin: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              cursor: 'pointer',
-              userSelect: 'none'
-            }}
-          >
-            <Toggle
-              checked={Boolean(local.pollOnlyWhenUnfocused)}
-              onChange={(next) => update({ pollOnlyWhenUnfocused: next })}
-              label={t.settings.general.pollOnlyWhenUnfocused}
-            />
-            <span className="form-label" style={{ lineHeight: 1.3 }}>
-              {t.settings.general.pollOnlyWhenUnfocused}
-            </span>
-          </label>
-          <p className="settings-card-hint" style={{ margin: '6px 0 0 46px' }}>
-            {t.settings.general.pollOnlyWhenUnfocusedHint}
-          </p>
+        <div className="settings-divider-top settings-stack-12">
+          <ToggleRow
+            checked={local.fetchOnStartup !== false}
+            onChange={(next) => update({ fetchOnStartup: next })}
+            label={t.settings.general.fetchOnStartup}
+            trailing={
+              <select
+                className="form-select settings-select-inline"
+                aria-label={t.settings.general.fetchOnStartup}
+                disabled={local.fetchOnStartup === false}
+                value={local.fetchOnStartupDelay ?? 15}
+                onChange={(e) => update({ fetchOnStartupDelay: Number(e.target.value) })}
+              >
+                <option value={0}>{t.settings.general.fetchOnStartupDelays.s0}</option>
+                <option value={5}>{t.settings.general.fetchOnStartupDelays.s5}</option>
+                <option value={10}>{t.settings.general.fetchOnStartupDelays.s10}</option>
+                <option value={15}>{t.settings.general.fetchOnStartupDelays.s15}</option>
+                <option value={30}>{t.settings.general.fetchOnStartupDelays.s30}</option>
+                <option value={60}>{t.settings.general.fetchOnStartupDelays.m1}</option>
+                <option value={120}>{t.settings.general.fetchOnStartupDelays.m2}</option>
+                <option value={300}>{t.settings.general.fetchOnStartupDelays.m5}</option>
+              </select>
+            }
+          />
+          <ToggleRow
+            checked={Boolean(local.pollOnlyWhenUnfocused)}
+            onChange={(next) => update({ pollOnlyWhenUnfocused: next })}
+            label={t.settings.general.pollOnlyWhenUnfocused}
+            hint={t.settings.general.pollOnlyWhenUnfocusedHint}
+          />
         </div>
       </div>
 
@@ -348,82 +193,32 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
         <CardTitle icon={Search} accent={TAB_META.general.accent}>
           {t.settings.general.searchTitle}
         </CardTitle>
-        <label
-          className="toggle"
-          style={{
-            margin: 0,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 10,
-            cursor: 'pointer',
-            userSelect: 'none'
-          }}
-        >
-          <Toggle
-            checked={local.instantSearch !== false}
-            onChange={(next) => update({ instantSearch: next })}
-            label={t.settings.general.instantSearch}
-          />
-          <span className="form-label" style={{ lineHeight: 1.3 }}>
-            {t.settings.general.instantSearch}
-          </span>
-        </label>
-        <p className="settings-card-hint" style={{ margin: '6px 0 0 46px' }}>
-          {t.settings.general.instantSearchHint}
-        </p>
+        <ToggleRow
+          checked={local.instantSearch !== false}
+          onChange={(next) => update({ instantSearch: next })}
+          label={t.settings.general.instantSearch}
+          hint={t.settings.general.instantSearchHint}
+        />
       </div>
 
       <div className="settings-card">
         <CardTitle icon={BookOpen} accent={TAB_META.general.accent}>
           {t.settings.general.readingTitle}
         </CardTitle>
-        <label
-          className="toggle"
-          style={{
-            margin: 0,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 10,
-            cursor: 'pointer',
-            userSelect: 'none'
-          }}
-        >
-          <Toggle
+        <div className="settings-stack-14">
+          <ToggleRow
             checked={local.selectionToolbarEnabled !== false}
             onChange={(next) => update({ selectionToolbarEnabled: next })}
             label={t.settings.general.selectionToolbar}
+            hint={t.settings.general.selectionToolbarHint}
           />
-          <span className="form-label" style={{ lineHeight: 1.3 }}>
-            {t.settings.general.selectionToolbar}
-          </span>
-        </label>
-        <p className="settings-card-hint" style={{ margin: '6px 0 0 46px' }}>
-          {t.settings.general.selectionToolbarHint}
-        </p>
-
-        <label
-          className="toggle"
-          style={{
-            margin: '14px 0 0',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 10,
-            cursor: 'pointer',
-            userSelect: 'none'
-          }}
-        >
-          <Toggle
+          <ToggleRow
             checked={Boolean(local.autoPlayYouTube)}
             onChange={(next) => update({ autoPlayYouTube: next })}
             label={t.settings.general.autoPlayYouTube}
+            hint={t.settings.general.autoPlayYouTubeHint}
           />
-          <span className="form-label" style={{ lineHeight: 1.3 }}>
-            {t.settings.general.autoPlayYouTube}
-          </span>
-        </label>
-        <p className="settings-card-hint" style={{ margin: '6px 0 0 46px' }}>
-          {t.settings.general.autoPlayYouTubeHint}
-        </p>
+        </div>
       </div>
 
       <div className="settings-card">
@@ -431,9 +226,9 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           {t.settings.general.linksOpenIn}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.general.linksOpenInHint}</p>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div className="settings-btn-row">
           <select
-            className="form-select"
+            className="form-select settings-flex-1"
             aria-label={t.settings.general.linksOpenIn}
             value={
               !local.customBrowserPath
@@ -457,7 +252,6 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
               }
               update({ customBrowserPath: val })
             }}
-            style={{ flex: 1 }}
           >
             <option value="default">{t.settings.general.openOptions.default}</option>
             {detectedBrowsers.length > 0 && (
@@ -474,19 +268,10 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           <Tooltip label={t.settings.general.pickTooltip} placement="bottom">
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost btn-browser-pick"
               onClick={async () => {
                 const path = await window.api.pickBrowser()
                 if (path) update({ customBrowserPath: path })
-              }}
-              style={{
-                fontSize: 12,
-                padding: '4px 10px',
-                color: 'var(--accent)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-sm)',
-                background: 'var(--bg-2)',
-                cursor: 'pointer'
               }}
             >
               {t.settings.general.pickBtn}
@@ -494,9 +279,7 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           </Tooltip>
         </div>
         {local.customBrowserPath && (
-          <div className="form-hint" style={{ marginTop: 8, wordBreak: 'break-all' }}>
-            {local.customBrowserPath}
-          </div>
+          <div className="form-hint settings-path-hint">{local.customBrowserPath}</div>
         )}
       </div>
 
@@ -505,43 +288,34 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           {t.settings.general.articleTabsTitle}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.general.articleTabsHint}</p>
-        <label className="toggle" style={{ marginBottom: 14 }}>
-          <Toggle
-            checked={local.openArticlesInTabs !== false}
-            onChange={(next) => {
-              update({ openArticlesInTabs: next })
-              if (!next) {
-                useTabsStore.getState().closeAllTabs()
-              }
-            }}
-            label={t.settings.general.openArticlesInTabs}
-          />
-          <span className="settings-row-label">{t.settings.general.openArticlesInTabs}</span>
-        </label>
+        <ToggleRow
+          className="settings-mb-14"
+          checked={local.openArticlesInTabs !== false}
+          onChange={(next) => {
+            update({ openArticlesInTabs: next })
+            if (!next) {
+              useTabsStore.getState().closeAllTabs()
+            }
+          }}
+          label={t.settings.general.openArticlesInTabs}
+          labelClassName="settings-row-label"
+        />
 
         <div
-          style={{
-            opacity: local.openArticlesInTabs !== false ? 1 : 0.45,
-            pointerEvents: local.openArticlesInTabs !== false ? 'auto' : 'none',
-            transition: 'opacity 0.2s ease'
-          }}
+          className={`settings-subgroup${local.openArticlesInTabs === false ? ' is-disabled' : ''}`}
         >
-          <div className="settings-row-label" style={{ marginBottom: 4 }}>
+          <div className="settings-row-label settings-mb-4">
             {t.settings.general.articleTabsSession}
           </div>
-          <div
-            className="form-hint"
-            style={{ marginTop: 0, marginBottom: 10, fontSize: 12, lineHeight: 1.45 }}
-          >
+          <div className="form-hint settings-subgroup-hint">
             {t.settings.general.articleTabsSessionHint}
           </div>
           <select
-            className="form-select"
+            className="form-select settings-select-block"
             aria-label={t.settings.general.articleTabsSession}
             disabled={local.openArticlesInTabs === false}
             value={local.articleTabsSession || 'restore'}
             onChange={(e) => update({ articleTabsSession: e.target.value as 'restore' | 'clean' })}
-            style={{ width: '100%', fontSize: 12 }}
           >
             <option value="restore">{t.settings.general.articleTabsSessionRestore}</option>
             <option value="clean">{t.settings.general.articleTabsSessionClean}</option>
@@ -554,68 +328,48 @@ export function GeneralSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.El
           {t.settings.general.systemTitle}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.general.systemHint}</p>
-        <label className="toggle">
-          <Toggle
+        <div className="settings-stack-12">
+          <ToggleRow
             checked={Boolean(local.autoStart)}
             onChange={(next) => update({ autoStart: next })}
             label={t.settings.general.startWithWindows}
           />
-          <span className="form-label">{t.settings.general.startWithWindows}</span>
-        </label>
-        <label className={`toggle ${!local.autoStart ? 'disabled' : ''}`}>
-          <Toggle
+          <ToggleRow
             checked={Boolean(local.startMinimized && local.autoStart)}
             onChange={(next) => update({ startMinimized: next })}
             label={t.settings.general.startMinimized}
             disabled={!local.autoStart}
+            labelSuffix={
+              !local.autoStart ? (
+                <span className="form-hint settings-label-suffix">
+                  {t.settings.general.requiresStartWithWindows}
+                </span>
+              ) : undefined
+            }
           />
-          <span className="form-label">
-            {t.settings.general.startMinimized}
-            {!local.autoStart && (
-              <span className="form-hint" style={{ marginLeft: 6 }}>
-                {t.settings.general.requiresStartWithWindows}
-              </span>
-            )}
-          </span>
-        </label>
-        <label className="toggle" style={{ marginBottom: 0 }}>
-          <Toggle
+          <ToggleRow
             checked={Boolean(local.minimizeToTray)}
             onChange={(next) => update({ minimizeToTray: next, closeChoiceRemembered: true })}
             label={t.settings.general.minimizeToTray}
+            trailing={
+              local.closeChoiceRemembered ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm settings-trailing-btn"
+                  onClick={() => update({ closeChoiceRemembered: false })}
+                >
+                  {t.settings.general.resetCloseChoice}
+                </button>
+              ) : undefined
+            }
           />
-          <span className="form-label">{t.settings.general.minimizeToTray}</span>
-          {local.closeChoiceRemembered && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              style={{ marginLeft: 'auto', fontSize: 11, padding: '3px 8px' }}
-              onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                update({ closeChoiceRemembered: false })
-              }}
-            >
-              {t.settings.general.resetCloseChoice}
-            </button>
-          )}
-        </label>
-        <div className="toggle" style={{ marginTop: 12, marginBottom: 0 }}>
-          <Toggle
+          <ToggleRow
             checked={Boolean(local.autoUpdate)}
             onChange={(next) => update({ autoUpdate: next })}
             label={t.about.autoUpdates}
-            describedBy="settings-update-notifications-desc"
+            labelClassName="settings-row-label"
+            hint={t.about.autoUpdatesHint}
           />
-          <div>
-            <div className="settings-row-label">{t.about.autoUpdates}</div>
-            <div
-              id="settings-update-notifications-desc"
-              style={{ fontSize: 11, color: 'var(--text-secondary)' }}
-            >
-              {t.about.autoUpdatesHint}
-            </div>
-          </div>
         </div>
       </div>
     </>

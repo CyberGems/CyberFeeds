@@ -1,9 +1,9 @@
 import { Bell, BellOff, Clock, Monitor, RotateCcw, Volume2, Zap } from 'lucide-react'
-import Toggle from '../Toggle'
 import Tooltip from '../Tooltip'
 import { FeedFavicon } from '../ArticleList'
-import { CardTitle } from './shared'
+import { CardTitle, NumberField, ToggleRow } from './shared'
 import { TAB_META, displayName } from './meta'
+import { moveGridRadioFocus, radioTabIndex } from '../../lib/keyboard-nav'
 import { plural, pluralFamily } from '@shared/plural'
 import {
   DEFAULT_NOTIFICATION_DURATION_MS,
@@ -21,6 +21,22 @@ import {
 import type { AppSettings } from '../../types'
 import type { SettingsTabContext } from './types'
 
+const POSITION_CELLS: Array<{
+  id: AppSettings['notifications']['position'] | null
+  dot: 'tl' | 'tc' | 'tr' | 'bl' | 'bc' | 'br' | 'center' | null
+}> = [
+  { id: 'top-left', dot: 'tl' },
+  { id: 'top-center', dot: 'tc' },
+  { id: 'top-right', dot: 'tr' },
+  { id: null, dot: null },
+  { id: null, dot: 'center' },
+  { id: null, dot: null },
+  { id: 'bottom-left', dot: 'bl' },
+  { id: 'bottom-center', dot: 'bc' },
+  { id: 'bottom-right', dot: 'br' }
+]
+const POSITION_GRID_KEYS = POSITION_CELLS.map((cell) => cell.id)
+
 export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.Element {
   const {
     displays,
@@ -31,16 +47,18 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
     local,
     mutedCount,
     notifSizeDirtyRef,
-    numericErrors,
-    positionCells,
     previewNow,
-    setNumericError,
     t,
     testing,
     toggleIgnoredFeed,
     updateNotif,
     setTesting
   } = ctx
+
+  const sizeCustomized =
+    normalizeNotificationScale(local.notifications.popupScale) !== DEFAULT_NOTIFICATION_SCALE ||
+    normalizeNotificationWidth(local.notifications.popupWidth) !== DEFAULT_NOTIFICATION_WIDTH
+  const hasCheckedPosition = POSITION_CELLS.some((cell) => cell.id === local.notifications.position)
 
   return (
     <>
@@ -49,23 +67,19 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
         <CardTitle icon={Bell} accent={TAB_META.notifications.accent}>
           {t.settings.notifications.title}
         </CardTitle>
-        <label className="toggle" style={{ marginBottom: 14 }}>
-          <Toggle
-            checked={Boolean(local.notifications.enabled)}
-            onChange={(next) => updateNotif({ enabled: next })}
-            label={t.settings.notifications.enable}
-          />
-          <span className="form-label">{t.settings.notifications.enable}</span>
-        </label>
+        <ToggleRow
+          className="settings-mb-14"
+          checked={Boolean(local.notifications.enabled)}
+          onChange={(next) => updateNotif({ enabled: next })}
+          label={t.settings.notifications.enable}
+        />
 
-        <label className="toggle" style={{ marginBottom: 14 }}>
-          <Toggle
-            checked={Boolean(local.notifications.showThumbnails)}
-            onChange={(next) => updateNotif({ showThumbnails: next })}
-            label={t.settings.notifications.showThumbnails}
-          />
-          <span className="form-label">{t.settings.notifications.showThumbnails}</span>
-        </label>
+        <ToggleRow
+          className="settings-mb-14"
+          checked={Boolean(local.notifications.showThumbnails)}
+          onChange={(next) => updateNotif({ showThumbnails: next })}
+          label={t.settings.notifications.showThumbnails}
+        />
 
         <div className="form-group">
           <label className="form-label" htmlFor="settings-notification-display-mode">
@@ -85,39 +99,37 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             <option value="detailed">{t.settings.notifications.displayModes.detailed}</option>
             <option value="compact">{t.settings.notifications.displayModes.compact}</option>
           </select>
-          <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
+          <p className="settings-card-hint settings-hint-below">
             {t.settings.notifications.displayModeHints?.[
               local.notifications.displayMode || 'automatic'
             ] || t.settings.notifications.displayModeHint}
           </p>
         </div>
 
-        <label className="toggle" style={{ marginBottom: 14 }}>
-          <Toggle
-            checked={Boolean(local.notifications.disableOnFullscreen)}
-            onChange={(next) => updateNotif({ disableOnFullscreen: next })}
-            label={t.settings.notifications.disableOnFullscreen}
-          />
-          <span className="form-label">{t.settings.notifications.disableOnFullscreen}</span>
-        </label>
+        <ToggleRow
+          className="settings-mb-14"
+          checked={Boolean(local.notifications.disableOnFullscreen)}
+          onChange={(next) => updateNotif({ disableOnFullscreen: next })}
+          label={t.settings.notifications.disableOnFullscreen}
+        />
 
-        <div style={{ marginBottom: 14 }}>
-          <label className="toggle" style={{ marginBottom: 6 }}>
-            <Toggle
-              checked={Boolean(local.notifications.closeOnViewInApp)}
-              onChange={(next) => updateNotif({ closeOnViewInApp: next })}
-              label={t.settings.notifications.closeOnViewInApp}
-            />
-            <span className="form-label">{t.settings.notifications.closeOnViewInApp}</span>
-          </label>
-          <p className="settings-card-hint" style={{ margin: '0 0 0 46px' }}>
-            {t.settings.notifications.closeOnViewInAppHint}
-          </p>
-        </div>
+        <ToggleRow
+          className="settings-mb-14"
+          checked={Boolean(local.notifications.closeOnViewInApp)}
+          onChange={(next) => updateNotif({ closeOnViewInApp: next })}
+          label={t.settings.notifications.closeOnViewInApp}
+          hint={t.settings.notifications.closeOnViewInAppHint}
+        />
 
-        <div className="form-group" style={{ marginBottom: 0 }}>
-          <label className="form-label">{t.settings.notifications.openBehavior}</label>
-          <div className="open-behavior-picker">
+        <div className="form-group settings-mb-0">
+          <div className="form-label" id="settings-open-behavior-label">
+            {t.settings.notifications.openBehavior}
+          </div>
+          <div
+            className="open-behavior-picker"
+            role="group"
+            aria-labelledby="settings-open-behavior-label"
+          >
             <button
               type="button"
               className={`open-behavior-option${(local.notifications.openBehavior || 'app') === 'app' ? ' is-active' : ''}`}
@@ -135,7 +147,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
               {t.settings.notifications.openInBrowser}
             </button>
           </div>
-          <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
+          <p className="settings-card-hint settings-hint-below">
             {t.settings.notifications.openBehaviorHint}
           </p>
         </div>
@@ -172,15 +184,18 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
           </select>
         </div>
 
-        <div className="form-group" style={{ marginBottom: 0 }}>
-          <label className="form-label">{t.settings.notifications.position}</label>
+        <div className="form-group settings-mb-0">
+          <div className="form-label" id="settings-notification-position-label">
+            {t.settings.notifications.position}
+          </div>
           <div className="notif-placement-row">
             <div
               className="position-monitor"
-              role="group"
-              aria-label={t.settings.notifications.position}
+              role="radiogroup"
+              aria-labelledby="settings-notification-position-label"
+              onKeyDown={(e) => moveGridRadioFocus(e, POSITION_GRID_KEYS, 3)}
             >
-              {positionCells.map((cell, idx) => {
+              {POSITION_CELLS.map((cell, idx) => {
                 if (!cell.id) {
                   return (
                     <div key={idx} className="position-cell is-spacer">
@@ -197,15 +212,18 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
                   >
                     <button
                       type="button"
+                      role="radio"
+                      data-grid-key={cell.id}
+                      tabIndex={radioTabIndex(isActive, !hasCheckedPosition && idx === 0)}
                       className={`position-cell${isActive ? ' is-active' : ''}`}
                       onClick={() => {
                         updateNotif({ position: cell.id! })
                         previewNow(false)
                       }}
                       aria-label={t.settings.notifications.positions[cell.id]}
-                      aria-pressed={isActive}
+                      aria-checked={isActive}
                     >
-                      <span className={`position-dot ${cell.dot}`} />
+                      <span className={`position-dot ${cell.dot}`} aria-hidden="true" />
                     </button>
                   </Tooltip>
                 )
@@ -230,13 +248,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
           </div>
         </div>
 
-        <div
-          style={{
-            borderTop: '1px solid var(--border-muted)',
-            paddingTop: 14,
-            marginTop: 14
-          }}
-        >
+        <div className="settings-divider-block">
           <div className="form-group">
             <label className="form-label" htmlFor="settings-notification-popup-scale">
               {t.settings.notifications.popupScale.replace(
@@ -246,6 +258,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             </label>
             <input
               id="settings-notification-popup-scale"
+              className="settings-range"
               type="range"
               min={NOTIFICATION_SCALE_MIN}
               max={NOTIFICATION_SCALE_MAX}
@@ -257,25 +270,13 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
               }}
               onPointerUp={flushNotifSizePreview}
               onKeyUp={flushNotifSizePreview}
-              style={{ width: '100%' }}
             />
-            <p className="settings-card-hint" style={{ margin: '6px 0 0' }}>
+            <p className="settings-card-hint settings-hint-below">
               {t.settings.notifications.popupScaleHint}
             </p>
           </div>
 
-          <div
-            className="form-group"
-            style={{
-              marginBottom:
-                normalizeNotificationScale(local.notifications.popupScale) !==
-                  DEFAULT_NOTIFICATION_SCALE ||
-                normalizeNotificationWidth(local.notifications.popupWidth) !==
-                  DEFAULT_NOTIFICATION_WIDTH
-                  ? 10
-                  : 0
-            }}
-          >
+          <div className={`form-group ${sizeCustomized ? 'settings-mb-10' : 'settings-mb-0'}`}>
             <label className="form-label" htmlFor="settings-notification-popup-width">
               {t.settings.notifications.popupWidth.replace(
                 '{width}',
@@ -284,6 +285,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             </label>
             <input
               id="settings-notification-popup-width"
+              className="settings-range"
               type="range"
               min={NOTIFICATION_WIDTH_MIN}
               max={NOTIFICATION_WIDTH_MAX}
@@ -295,21 +297,16 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
               }}
               onPointerUp={flushNotifSizePreview}
               onKeyUp={flushNotifSizePreview}
-              style={{ width: '100%' }}
             />
-            <p className="settings-card-hint" style={{ margin: '6px 0 0' }}>
+            <p className="settings-card-hint settings-hint-below">
               {t.settings.notifications.popupWidthHint}
             </p>
           </div>
 
-          {(normalizeNotificationScale(local.notifications.popupScale) !==
-            DEFAULT_NOTIFICATION_SCALE ||
-            normalizeNotificationWidth(local.notifications.popupWidth) !==
-              DEFAULT_NOTIFICATION_WIDTH) && (
+          {sizeCustomized && (
             <button
               type="button"
-              className="btn btn-ghost"
-              style={{ fontSize: 12, padding: '4px 10px' }}
+              className="btn btn-ghost btn-compact"
               onClick={() => {
                 notifSizeDirtyRef.current = false
                 updateNotif({
@@ -331,138 +328,59 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
         <CardTitle icon={Clock} accent={TAB_META.notifications.accent}>
           {t.settings.notifications.timingTitle}
         </CardTitle>
-        <div className="form-group">
-          <label className="form-label" htmlFor="settings-notification-duration">
-            {t.settings.notifications.duration}
-          </label>
-          <input
-            id="settings-notification-duration"
-            className="form-input"
-            type="number"
-            min={1}
-            max={60}
-            step={0.5}
-            aria-invalid={numericErrors.duration || undefined}
-            aria-describedby={numericErrors.duration ? 'settings-duration-error' : undefined}
-            value={
-              local.notifications.duration
-                ? local.notifications.duration / 1000
-                : DEFAULT_NOTIFICATION_DURATION_MS / 1000
-            }
-            onChange={(e) => {
-              const raw = e.target.value
-              const val = Number(raw)
-              if (raw.trim() === '' || !Number.isFinite(val) || val <= 0 || val > 60) {
-                setNumericError('duration', true)
-                return
-              }
-              setNumericError('duration', false)
-              updateNotif({ duration: Math.round(val * 1000) }, 300)
-            }}
-          />
-          {numericErrors.duration && (
-            <p id="settings-duration-error" className="settings-field-error" role="alert">
-              {t.settings.invalidNumber}
-            </p>
-          )}
-        </div>
+        <NumberField
+          id="settings-notification-duration"
+          min={0.5}
+          max={60}
+          step={0.5}
+          label={t.settings.notifications.duration}
+          value={
+            local.notifications.duration
+              ? local.notifications.duration / 1000
+              : DEFAULT_NOTIFICATION_DURATION_MS / 1000
+          }
+          errorMessage={t.settings.invalidNumber}
+          onCommit={(seconds) => updateNotif({ duration: Math.round(seconds * 1000) }, 300)}
+        />
 
-        <div style={{ marginBottom: 14 }}>
-          <label className="toggle" style={{ marginBottom: 6 }}>
-            <Toggle
-              checked={Boolean(local.notifications.alwaysPauseOnHover)}
-              onChange={(next) => updateNotif({ alwaysPauseOnHover: next })}
-              label={t.settings.notifications.alwaysPauseOnHover}
-            />
-            <span className="form-label">{t.settings.notifications.alwaysPauseOnHover}</span>
-          </label>
-          <p className="settings-card-hint" style={{ margin: '0 0 0 46px' }}>
-            {t.settings.notifications.alwaysPauseOnHoverHint}
-          </p>
-        </div>
+        <ToggleRow
+          className="settings-mb-14"
+          checked={Boolean(local.notifications.alwaysPauseOnHover)}
+          onChange={(next) => updateNotif({ alwaysPauseOnHover: next })}
+          label={t.settings.notifications.alwaysPauseOnHover}
+          hint={t.settings.notifications.alwaysPauseOnHoverHint}
+        />
 
-        <div
-          className="form-group"
-          style={{ borderTop: '1px solid var(--border-muted)', paddingTop: 14 }}
-        >
-          <label className="form-label" htmlFor="settings-notification-max-stack">
-            {t.settings.notifications.maxStack}
-          </label>
-          <input
-            id="settings-notification-max-stack"
-            className="form-input"
-            type="number"
-            min={1}
-            max={10}
-            step={1}
-            aria-invalid={numericErrors.maxStack || undefined}
-            aria-describedby={numericErrors.maxStack ? 'settings-max-stack-error' : undefined}
-            value={local.notifications.maxStack}
-            onChange={(e) => {
-              const raw = e.target.value
-              const val = Number(raw)
-              if (
-                raw.trim() === '' ||
-                !Number.isFinite(val) ||
-                !Number.isInteger(val) ||
-                val < 1 ||
-                val > 10
-              ) {
-                setNumericError('maxStack', true)
-                return
-              }
-              setNumericError('maxStack', false)
-              updateNotif({ maxStack: val }, 300)
-            }}
-          />
-          {numericErrors.maxStack && (
-            <p id="settings-max-stack-error" className="settings-field-error" role="alert">
-              {t.settings.invalidNumber}
-            </p>
-          )}
-          <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
-            {t.settings.notifications.maxStackHint}
-          </p>
-        </div>
+        <NumberField
+          id="settings-notification-max-stack"
+          min={1}
+          max={10}
+          step={1}
+          integer
+          label={t.settings.notifications.maxStack}
+          value={local.notifications.maxStack}
+          errorMessage={t.settings.invalidNumber}
+          hint={t.settings.notifications.maxStackHint}
+          onCommit={(value) => updateNotif({ maxStack: value }, 300)}
+          className="settings-divider-group"
+        />
 
-        <div className="form-group">
-          <label className="form-label" htmlFor="settings-notification-max-height">
-            {t.settings.notifications.maxHeight}
-          </label>
-          <input
-            id="settings-notification-max-height"
-            className="form-input"
-            type="number"
-            min={35}
-            max={90}
-            step={5}
-            aria-invalid={numericErrors.maxHeight || undefined}
-            aria-describedby={numericErrors.maxHeight ? 'settings-max-height-error' : undefined}
-            value={
-              local.notifications.maxHeight >= 35 && local.notifications.maxHeight <= 90
-                ? local.notifications.maxHeight
-                : 65
-            }
-            onChange={(e) => {
-              const raw = e.target.value
-              const value = Number(raw)
-              if (raw.trim() === '' || !Number.isFinite(value) || value < 35 || value > 90) {
-                setNumericError('maxHeight', true)
-                return
-              }
-              setNumericError('maxHeight', false)
-              updateNotif({ maxHeight: value }, 300)
-            }}
-          />
-          {numericErrors.maxHeight && (
-            <p id="settings-max-height-error" className="settings-field-error" role="alert">
-              {t.settings.invalidNumber}
-            </p>
-          )}
-          <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
-            {t.settings.notifications.maxHeightHint}
-          </p>
-        </div>
+        <NumberField
+          id="settings-notification-max-height"
+          min={35}
+          max={90}
+          step={5}
+          integer
+          label={t.settings.notifications.maxHeight}
+          value={
+            local.notifications.maxHeight >= 35 && local.notifications.maxHeight <= 90
+              ? local.notifications.maxHeight
+              : 65
+          }
+          errorMessage={t.settings.invalidNumber}
+          hint={t.settings.notifications.maxHeightHint}
+          onCommit={(value) => updateNotif({ maxHeight: value }, 300)}
+        />
 
         <div className="form-group">
           <label className="form-label" htmlFor="settings-notification-history-limit">
@@ -482,12 +400,12 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             <option value={5000}>5000</option>
             <option value={0}>{t.settings.notifications.unlimited}</option>
           </select>
-          <p className="settings-card-hint" style={{ margin: '8px 0 0' }}>
+          <p className="settings-card-hint settings-hint-below">
             {t.settings.notifications.historyLimitHint}
           </p>
         </div>
 
-        <div className="form-group" style={{ marginBottom: 0 }}>
+        <div className="form-group settings-mb-0">
           <label className="form-label" htmlFor="settings-notification-snooze-duration">
             {t.settings.notifications.snoozeDuration}
           </label>
@@ -514,32 +432,26 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
           {t.settings.notifications.soundTitle}
         </CardTitle>
         <p className="settings-card-hint">{t.settings.notifications.soundHint}</p>
-        <label className="toggle" style={{ marginBottom: 14 }}>
-          <Toggle
-            checked={Boolean(local.notifications.soundEnabled)}
-            onChange={(next) => updateNotif({ soundEnabled: next })}
-            label={t.settings.notifications.soundEnabled}
-          />
-          <span className="form-label">{t.settings.notifications.soundEnabled}</span>
-        </label>
+        <ToggleRow
+          className="settings-mb-14"
+          checked={Boolean(local.notifications.soundEnabled)}
+          onChange={(next) => updateNotif({ soundEnabled: next })}
+          label={t.settings.notifications.soundEnabled}
+        />
 
         <div
-          className="form-group"
-          style={{
-            marginBottom: 0,
-            opacity: local.notifications.soundEnabled ? 1 : 0.5,
-            pointerEvents: local.notifications.soundEnabled ? 'auto' : 'none'
-          }}
+          className={`form-group settings-mb-0 settings-subgroup${
+            !local.notifications.soundEnabled ? ' is-disabled' : ''
+          }`}
         >
           <label className="form-label" htmlFor="settings-alert-sound-browse">
             {t.settings.notifications.alertSound}
           </label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="settings-btn-row">
             <button
               type="button"
               id="settings-alert-sound-browse"
-              className="btn btn-secondary"
-              style={{ fontSize: 12 }}
+              className="btn btn-secondary btn-font-12"
               disabled={!local.notifications.soundEnabled}
               onClick={async () => {
                 const filePath = await window.api.pickSoundFile()
@@ -548,16 +460,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
             >
               {t.settings.notifications.browseBtn}
             </button>
-            <span
-              style={{
-                fontSize: 12,
-                color: 'var(--text-secondary)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                flex: 1
-              }}
-            >
+            <span className="settings-sound-file">
               {local.notifications.soundFile
                 ? local.notifications.soundFile.split(/[\\/]/).pop()
                 : t.settings.notifications.systemDefaultSound}
@@ -566,8 +469,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
               <Tooltip label={t.settings.notifications.resetToDefault} placement="bottom">
                 <button
                   type="button"
-                  className="btn btn-ghost"
-                  style={{ fontSize: 11, padding: '2px 6px' }}
+                  className="btn btn-ghost btn-icon-xs"
                   disabled={!local.notifications.soundEnabled}
                   onClick={() => updateNotif({ soundFile: null })}
                 >
@@ -586,20 +488,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
           accent={TAB_META.notifications.accent}
           badge={
             mutedCount > 0 ? (
-              <span
-                className="cyber-badge"
-                style={{
-                  marginLeft: 'auto',
-                  fontSize: 10,
-                  padding: '2px 6px',
-                  color: 'var(--amber, #d29922)',
-                  borderColor: 'var(--amber, #d29922)',
-                  background: 'rgba(210, 153, 34, 0.12)',
-                  textTransform: 'none',
-                  letterSpacing: 'normal',
-                  fontWeight: 600
-                }}
-              >
+              <span className="cyber-badge settings-badge-muted">
                 {plural(pluralFamily(t.settings.notifications, 'mutedCount'), mutedCount, language)}
               </span>
             ) : undefined
@@ -607,9 +496,7 @@ export function NotificationsSettingsTab({ ctx }: { ctx: SettingsTabContext }): 
         >
           {t.settings.notifications.ignoredFeeds}
         </CardTitle>
-        <div className="form-hint" style={{ marginBottom: 8 }}>
-          {t.settings.notifications.ignoredFeedsHint}
-        </div>
+        <div className="form-hint settings-mb-8">{t.settings.notifications.ignoredFeedsHint}</div>
         {feeds.length === 0 ? (
           <div className="form-hint">{t.settings.notifications.ignoredFeedsEmpty}</div>
         ) : (

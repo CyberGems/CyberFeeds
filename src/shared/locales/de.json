@@ -297,6 +297,7 @@
     "saving": "Wird gespeichert…",
     "saveError": "Einstellungen konnten nicht gespeichert werden",
     "invalidNumber": "Bitte eine gültige Zahl eingeben.",
+    "unknownError": "Unbekannter Fehler",
     "tabs": {
       "general": "Allgemein",
       "appearance": "Darstellung",

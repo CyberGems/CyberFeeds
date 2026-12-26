@@ -302,6 +302,7 @@
     "saving": "Guardando…",
     "saveError": "No se pudo guardar",
     "invalidNumber": "Introduce un número válido.",
+    "unknownError": "Error desconocido",
     "tabs": {
       "general": "General",
       "appearance": "Apariencia",
