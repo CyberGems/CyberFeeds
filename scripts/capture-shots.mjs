@@ -214,6 +214,62 @@ async function assertReaderScene(page) {
   if (!result?.ok) throw new Error(`Capture assertion failed: ${result?.why || 'reader scene'}.`)
 }
 
+/**
+ * Refuses to publish the Settings -> Appearance capture unless the dialog is
+ * open on the Appearance tab, in the requested language, with the three theme
+ * previews and the accent swatches rendered (SUITE-CAPTURES "Verify before
+ * saving").
+ */
+async function assertSettingsAppearanceScene(page, lang, theme) {
+  const localePath = path.resolve(
+    import.meta.dirname,
+    '..',
+    'src',
+    'shared',
+    'locales',
+    `${lang}.json`
+  )
+  const copy = JSON.parse(fs.readFileSync(localePath, 'utf8')).settings
+  const state = await page.evaluate(() => {
+    const panel = document.querySelector('.settings-panel[role="dialog"]')
+    if (!panel) return { ok: false, why: 'the Settings dialog is not open' }
+    return {
+      ok: true,
+      title: panel.querySelector('#settings-title')?.textContent?.trim() || '',
+      activeTab:
+        panel.querySelector('.settings-nav-btn.active .settings-nav-label')?.textContent?.trim() ||
+        '',
+      themeCount: panel.querySelectorAll('.theme-picker .theme-option[role="radio"]').length,
+      activeTheme:
+        panel
+          .querySelector('.theme-picker .theme-option[aria-checked="true"] .theme-option-label')
+          ?.textContent?.trim() || '',
+      tintCount: panel.querySelectorAll('.tint-picker .tint-option[role="radio"]').length
+    }
+  })
+  if (!state.ok) throw new Error(`Capture assertion failed: ${state.why}.`)
+  if (state.title !== copy.title) {
+    throw new Error(
+      `Settings title failed for ${lang}: expected "${copy.title}", got "${state.title}"`
+    )
+  }
+  const expectedTab = copy.tabs.appearance
+  if (state.activeTab !== expectedTab) {
+    throw new Error(
+      `Settings tab failed for ${lang}: expected "${expectedTab}", got "${state.activeTab}"`
+    )
+  }
+  const expectedTheme = copy.general.themes[theme]
+  if (state.themeCount !== 3 || state.activeTheme !== expectedTheme) {
+    throw new Error(
+      `Theme picker failed for ${lang} (${theme}): ${state.themeCount} options, active "${state.activeTheme}", expected "${expectedTheme}"`
+    )
+  }
+  if (state.tintCount < 10) {
+    throw new Error(`Theme accent swatches missing for ${lang}: ${state.tintCount} rendered`)
+  }
+}
+
 async function openSettingsAppearance(page) {
   await page.keyboard.press('Control+,')
   await page.locator('.settings-nav-btn').nth(1).waitFor({ state: 'visible' })
@@ -398,6 +454,7 @@ async function captureLang(lang, opts, outDir, manifest) {
       await page.waitForTimeout(250)
 
       if (theme === opts.themes[0]) {
+        await assertSettingsAppearanceScene(page, lang, theme)
         await capture(
           page,
           outDir,
