@@ -325,11 +325,12 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
 
   return (
     <div className="sidebar" onContextMenu={(e) => e.preventDefault()}>
-      <div className="sidebar-search">
+      <div className="sidebar-search search-field">
         <Search size={13} aria-hidden="true" className="sidebar-search-icon" />
         <input
           type="search"
           className="sidebar-search-input"
+          data-focus-ring="none"
           value={feedQuery}
           onChange={(e) => setFeedQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -349,6 +350,7 @@ const Sidebar = memo(function Sidebar(): JSX.Element {
             <X size={12} />
           </button>
         )}
+        <span className="search-underline" aria-hidden="true" />
       </div>
       <div className="sidebar-scroll" onKeyDown={(e) => moveListFocus(e, '[data-sidebar-item]')}>
         {!searching && (

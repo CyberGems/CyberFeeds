@@ -1444,12 +1444,13 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
 
       {searchOpen && (
         <div className="viewer-search-bar" role="search">
-          <div className="viewer-search-input-wrap">
+          <div className="viewer-search-input-wrap search-field">
             <Search size={14} className="viewer-search-icon" />
             <input
               ref={searchInputRef}
               type="text"
               className="viewer-search-input"
+              data-focus-ring="none"
               placeholder={t.articleViewer.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
@@ -1465,6 +1466,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
                 <X size={12} />
               </button>
             )}
+            <span className="search-underline" aria-hidden="true" />
           </div>
 
           <span className="viewer-search-count">
