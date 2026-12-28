@@ -29,6 +29,7 @@ import {
 } from './db-migrations'
 import { normalizeFeedUpdate } from './feed-update'
 import { validateBackupData } from './backup-data'
+import { ARTICLE_COUNTS_SQL } from './article-counts'
 
 let db: Database.Database
 
@@ -120,6 +121,13 @@ function migrate(): void {
     ['mig_articles_has_video_v1', () => migrateArticlesHasVideo(db, buildVideoClause())],
     ['articles UNIQUE(feedId, guid)', () => migrateArticlesUniquePerFeed(db)],
     ['articles.pinnedAt', () => addColumnIfMissing(db, 'articles', 'pinnedAt', 'INTEGER')],
+    [
+      'idx_articles_timeline',
+      () =>
+        db.exec(
+          'CREATE INDEX IF NOT EXISTS idx_articles_timeline ON articles(deletedAt, pubDate DESC, id DESC)'
+        )
+    ],
     [
       'idx_articles_starred_pinned',
       () =>
@@ -608,9 +616,21 @@ export function getArticles(query: ArticleQuery = {}): Article[] {
   return db.prepare(sql).all(...filters.params, limit, offset) as Article[]
 }
 
+// Build on the first count, after startup cleanup. A new connection (including
+// a reopened profile) gets its own snapshot and triggers.
+let countsConnection: Database.Database | undefined
+function ensureCounts(): void {
+  if (countsConnection === db) return
+  db.transaction(() => db.exec(ARTICLE_COUNTS_SQL))()
+  countsConnection = db
+}
+
 export function getArticleCount(query: Omit<ArticleQuery, 'limit' | 'offset'> = {}): number {
   const filters = buildArticleFilters(query)
-  const sql = `SELECT COUNT(*) as c ${ARTICLE_FILTER_SOURCE}${filters.sql}`
+  const needsText = query.search || query.priorityKeywords?.length || query.muteKeywords?.length
+  if (!needsText) ensureCounts()
+  const source = needsText ? ARTICLE_FILTER_SOURCE : 'FROM article_counts a WHERE 1=1'
+  const sql = `SELECT COUNT(*) as c ${source}${filters.sql}`
   return (db.prepare(sql).get(...filters.params) as { c: number }).c
 }
 
@@ -622,6 +642,7 @@ export interface FeedArticleCounts {
 }
 
 export function getUnreadCountByFeed(): FeedArticleCounts {
+  ensureCounts()
   const rows = db
     .prepare(
       `
@@ -629,7 +650,7 @@ export function getUnreadCountByFeed(): FeedArticleCounts {
            COUNT(*) as total,
            SUM(CASE WHEN starred = 1 THEN 1 ELSE 0 END) as starred,
            SUM(CASE WHEN read = 0 THEN 1 ELSE 0 END) as unread
-    FROM visible_articles
+    FROM article_counts
     WHERE deletedAt IS NULL
     GROUP BY feedId
   `
@@ -765,8 +786,9 @@ export function emptyTrash(): void {
 }
 
 export function getTrashCount(): number {
+  ensureCounts()
   return (
-    db.prepare('SELECT COUNT(*) as c FROM visible_articles WHERE deletedAt IS NOT NULL').get() as {
+    db.prepare('SELECT COUNT(*) as c FROM article_counts WHERE deletedAt IS NOT NULL').get() as {
       c: number
     }
   ).c

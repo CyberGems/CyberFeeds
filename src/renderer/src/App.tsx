@@ -217,12 +217,14 @@ export default function App(): JSX.Element {
   } = useRowResize('articleList', 320, 160, 600)
 
   // Bootstrap
+  const started = useRef(false)
   useEffect(() => {
+    if (started.current) return
+    started.current = true
     Promise.all([loadSettings(), loadAll()]).then(() => {
       setBootReady(true)
+      void useTabsStore.getState().restoreSession()
     })
-    void useTabsStore.getState().restoreSession()
-    load({ limit: 60, offset: 0 })
 
     // Load unseen notifications count
     const lastChecked = Number(localStorage.getItem('lastCheckedNotificationsTime') || 0)
@@ -242,7 +244,7 @@ export default function App(): JSX.Element {
         }
       })
       .catch(() => {})
-  }, [load, loadAll, loadSettings])
+  }, [loadAll, loadSettings])
 
   useEffect(() => {
     let active = true
@@ -314,6 +316,7 @@ export default function App(): JSX.Element {
 
   // React to feed/filter changes
   useEffect(() => {
+    if (!bootReady) return
     const query: ArticleQuery = { limit: 60, offset: 0 }
     if (selectedFeedId === 'trash') {
       query.trashOnly = true
@@ -350,60 +353,32 @@ export default function App(): JSX.Element {
 
     if (search) query.search = search
     load(query)
-  }, [selectedFeedId, unreadOnly, readOnly, search, quickFilter, filters, load])
+  }, [bootReady, selectedFeedId, unreadOnly, readOnly, search, quickFilter, filters, load])
 
-  // Listen for new articles from main process
+  // Each completed poll delivers one set of changed feeds.
   useEffect(() => {
-    let checkTimer: ReturnType<typeof setTimeout> | null = null
-    // Trailing debounce: a fetch cycle pushes once per feed as it completes,
-    // so a leading check would fire between pushes and fragment the pending
-    // count into several consecutive pills. Resetting the timer on every
-    // push consolidates the whole wave into one check with the full count.
-    const scheduleArticleCheck = (): void => {
-      if (checkTimer) clearTimeout(checkTimer)
-      checkTimer = setTimeout(async () => {
-        checkTimer = null
-        void refreshUnreadCounts()
-
-        const { articles, totalCount, currentQuery } = useArticlesStore.getState()
-        if (Object.keys(currentQuery).length === 0) return
-
-        // If list is empty (e.g. initial view), load directly
-        if (articles.length === 0) {
-          void refresh()
-          return
-        }
-
-        // List is active: check if new articles arrived for the current query
-        try {
-          const newTotal = await window.api.getArticleCount(currentQuery)
-          if (useArticlesStore.getState().currentQuery !== currentQuery) return
-          if (newTotal > totalCount) {
-            useArticlesStore.getState().setIncomingCount(newTotal - totalCount)
-          }
-        } catch (err) {
-          console.error('[App] Failed to check for incoming articles:', err)
-        }
-      }, 1200)
-    }
-
-    const unsub = window.api.onArticlesUpdated(async (data) => {
-      const isPending = data.feedId === useUIStore.getState().pendingFeedId
-      const isEmpty = useArticlesStore.getState().articles.length === 0
-      if (isPending || isEmpty) {
+    return window.api.onArticlesUpdated(async ({ feedIds }) => {
+      const pending = useUIStore.getState().pendingFeedId
+      const isPending = pending != null && feedIds.includes(pending)
+      const { articles, totalCount, currentQuery } = useArticlesStore.getState()
+      void refreshUnreadCounts()
+      if (isPending || articles.length === 0) {
         await refresh()
-        await refreshUnreadCounts()
-        if (isPending) {
+        if (isPending && useUIStore.getState().pendingFeedId === pending) {
           useUIStore.getState().setPendingFeedId(null)
         }
-      } else {
-        scheduleArticleCheck()
+        return
+      }
+      try {
+        const newTotal = await window.api.getArticleCount(currentQuery)
+        if (useArticlesStore.getState().currentQuery !== currentQuery) return
+        if (newTotal > totalCount) {
+          useArticlesStore.getState().setIncomingCount(newTotal - totalCount)
+        }
+      } catch (err) {
+        console.error('[App] Failed to check for incoming articles:', err)
       }
     })
-    return () => {
-      unsub()
-      if (checkTimer) clearTimeout(checkTimer)
-    }
   }, [refresh, refreshUnreadCounts])
 
   // Listen for open article requests (e.g. from notifier click or tray menu)

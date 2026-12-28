@@ -22,6 +22,7 @@ const POLL_WATCHDOG_MS = 5 * 60 * 1000 // 5 minutes
  * cycle's watchdog or flip its `isPolling` back to false.
  */
 interface PollCycle {
+  updatedFeeds: Set<string>
   worker: Worker
   onComplete?: () => void
   watchdog: ReturnType<typeof setTimeout> | null
@@ -49,6 +50,7 @@ function finishCycle(cycle: PollCycle, terminate = false): void {
     }
     rebuildTrayMenu()
   }
+  if (cycle.updatedFeeds.size) onArticlesUpdated?.([...cycle.updatedFeeds])
   cycle.onComplete?.()
   if (ownsState) runPendingPoll()
 }
@@ -61,6 +63,12 @@ export interface PollOptions {
   concurrency?: number
   /** Skip database-wide auto-cleanup after targeted single/folder/import polls. */
   skipAutoCleanup?: boolean
+}
+
+let onArticlesUpdated: ((feedIds: string[]) => void) | undefined
+
+export function setOnArticlesUpdated(callback: (feedIds: string[]) => void): void {
+  onArticlesUpdated = callback
 }
 
 let onNewArticlesCallback:
@@ -220,7 +228,13 @@ export async function pollFeeds(
     return
   }
 
-  const cycle: PollCycle = { worker, onComplete, watchdog: null, finished: false }
+  const cycle: PollCycle = {
+    worker,
+    onComplete,
+    watchdog: null,
+    finished: false,
+    updatedFeeds: new Set()
+  }
   activeCycle = cycle
   setTrayActivity('polling', true)
   setPollingBatchHold(true)
@@ -241,6 +255,7 @@ export async function pollFeeds(
       lastFetched: number
       done?: boolean
     }) => {
+      if (cycle.finished) return
       if (result.done) {
         console.log('[Polling] Cycle complete.')
         // Auto cleanup only on full poll cycles unless explicitly skipped
@@ -302,6 +317,7 @@ export async function pollFeeds(
           articles.map((a) => ({ ...a, read: 0, starred: 0, deletedAt: null }))
         )
         console.log(`[Polling] Feed ${feedId}: ${articles.length} found, ${inserted.length} new.`)
+        if (inserted.length > 0) cycle.updatedFeeds.add(feedId)
         if (inserted.length > 0 && onNewArticlesCallback) {
           const feed = db.getFeedById(feedId)
 

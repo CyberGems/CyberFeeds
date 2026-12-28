@@ -166,8 +166,8 @@ const api = {
       ipcRenderer.removeListener('cleanup:completed', handler)
     }
   },
-  onArticlesUpdated: (cb: (data: { feedId: string; count: number }) => void) => {
-    const handler = (_: unknown, data: { feedId: string; count: number }): void => cb(data)
+  onArticlesUpdated: (cb: (data: { feedIds: string[] }) => void) => {
+    const handler = (_: unknown, data: { feedIds: string[] }): void => cb(data)
     ipcRenderer.on('articles:updated', handler)
     return () => {
       ipcRenderer.removeListener('articles:updated', handler)
