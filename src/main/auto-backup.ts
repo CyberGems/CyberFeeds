@@ -3,6 +3,7 @@ import path from 'path'
 import fs from 'fs'
 import * as db from './db'
 import { resolveBackupFilePath } from './backup-path'
+import { writeFileAtomicSync } from './atomic-write'
 import type { AutoBackupFileInfo, AutoBackupFrequency } from '../shared/types'
 
 let checkIntervalTimer: ReturnType<typeof setInterval> | null = null
@@ -107,12 +108,10 @@ export async function performAutoBackup(
     const pad = (n: number): string => String(n).padStart(2, '0')
     const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`
     const filename = `cyberfeeds_backup_${dateStr}.json`
-    const tmpPath = path.join(targetDir, `${filename}.tmp`)
     const finalPath = path.join(targetDir, filename)
 
     const data = db.getBackupData()
-    fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf-8')
-    fs.renameSync(tmpPath, finalPath)
+    writeFileAtomicSync(finalPath, JSON.stringify(data, null, 2), 'utf-8')
 
     // Update last backup timestamp
     const updatedSettings = {

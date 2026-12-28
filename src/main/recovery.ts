@@ -57,15 +57,28 @@ export function wasLastExitClean(): boolean {
   }
 }
 
+function clearCleanExitMarker(): void {
+  try {
+    fs.rmSync(userDataFile(CLEAN_EXIT_MARKER), { force: true })
+  } catch {
+    /* best effort */
+  }
+}
+
 // Runs at the top of app.whenReady, before any window exists: deleting the
 // cache folders while Chromium is not using them is what makes this safe.
 export function startupRecovery(): void {
+  // The marker describes the previous run only. Consume it here so a crash
+  // during this session is treated as unclean on the next start instead of
+  // being masked by a marker written days ago.
+  const previousExitWasClean = wasLastExitClean()
+  clearCleanExitMarker()
   if (process.argv.includes('--recover-gpu')) {
     console.log('[Recovery] Recovery relaunch requested, clearing GPU caches')
     clearGpuCaches()
     return
   }
-  if (!wasLastExitClean()) {
+  if (!previousExitWasClean) {
     // No marker means the previous run never reached before-quit: hard crash,
     // force kill or power loss. First run lands here too, where clearing is a
     // harmless no-op because the caches do not exist yet.

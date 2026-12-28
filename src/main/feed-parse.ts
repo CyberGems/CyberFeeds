@@ -7,7 +7,6 @@ import { redditFeedThumbnail, redditListingThumbnail } from './reddit-thumbnails
 import { discoverFeedUrlFromHtml, isHtmlDocument } from '../shared/feed-discovery'
 import {
   FEED_USER_AGENT,
-  fetchWithRetry,
   formatHttpFeedError,
   parseRedditFeedUrl,
   hasRedditRemovalMarker,
@@ -18,13 +17,14 @@ import {
 } from '../shared/reddit'
 import {
   isYouTubeUrl,
-  resolveYouTubeFeedUrl,
   getYouTubeCanonicalGuid,
   extractYouTubeVideoId,
   extractYouTubeDescription,
   extractYouTubeViews,
   buildYouTubeArticleContent
 } from '../shared/youtube'
+import { fetchWithRetry } from './safe-fetch'
+import { resolveYouTubeFeedUrl } from './youtube-resolve'
 
 const rssParser = new RssParser({
   timeout: 5500,
@@ -187,7 +187,9 @@ export async function robustParse(url: string): Promise<any> {
   }
 
   try {
-    const feed = await rssParser.parseURL(targetUrl)
+    const resp = await fetchWithRetry(targetUrl, { headers })
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+    const feed = await rssParser.parseString(await resp.text())
     if (feed?.items) {
       feed.items = feed.items.map((item: any) => {
         const ytGuid = getYouTubeCanonicalGuid(item)

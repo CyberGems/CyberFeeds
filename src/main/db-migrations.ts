@@ -178,6 +178,15 @@ export function migrateArticlesUniquePerFeed(db: SqliteLike): boolean {
     return false
   }
 
+  // Older profiles may not have pinnedAt yet (the caller adds it before this
+  // migration), so copy it only when the source table already has the column.
+  const existingColumns = new Set(
+    (db.prepare('PRAGMA table_info(articles)').all() as { name: string }[]).map(
+      (column) => column.name
+    )
+  )
+  const pinnedAtSelect = existingColumns.has('pinnedAt') ? 'COALESCE(pinnedAt, NULL)' : 'NULL'
+
   const fkRow = db.prepare('PRAGMA foreign_keys').get() as { foreign_keys?: number } | undefined
   const fkWasOn = fkRow?.foreign_keys === 1
 
@@ -204,6 +213,7 @@ export function migrateArticlesUniquePerFeed(db: SqliteLike): boolean {
           thumbnail TEXT,
           read INTEGER NOT NULL DEFAULT 0,
           starred INTEGER NOT NULL DEFAULT 0,
+          pinnedAt INTEGER,
           deletedAt INTEGER,
           guid TEXT NOT NULL,
           hasVideo INTEGER NOT NULL DEFAULT 0,
@@ -213,11 +223,11 @@ export function migrateArticlesUniquePerFeed(db: SqliteLike): boolean {
 
         INSERT INTO articles_new (
           id, feedId, title, link, pubDate, content, snippet, author,
-          thumbnail, read, starred, deletedAt, guid, hasVideo
+          thumbnail, read, starred, pinnedAt, deletedAt, guid, hasVideo
         )
         SELECT
           id, feedId, title, link, pubDate, content, snippet, author,
-          thumbnail, read, starred, deletedAt, guid, COALESCE(hasVideo, 0)
+          thumbnail, read, starred, ${pinnedAtSelect}, deletedAt, guid, COALESCE(hasVideo, 0)
         FROM articles;
 
         DROP TABLE articles;

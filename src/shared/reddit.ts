@@ -3,8 +3,7 @@
 import { DEFAULT_LANGUAGE, normalizeLanguage } from './languages'
 import { getTranslations } from './translations'
 
-export const FEED_USER_AGENT =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+export { FEED_USER_AGENT } from './user-agent'
 
 export type RedditTarget = {
   kind: 'subreddit' | 'user'
@@ -138,66 +137,6 @@ export function normalizeFeedUrl(raw: string): string {
   const target = parseRedditFeedUrl(trimmed)
   if (target) return redditCanonicalRssUrl(target)
   return trimmed.startsWith('http') ? trimmed : `https://${trimmed}`
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-/**
- * Fetch with timeout + retries on 429/503 (honors Retry-After when present).
- */
-export async function fetchWithRetry(
-  url: string,
-  init: RequestInit = {},
-  opts: { retries?: number; timeoutMs?: number } = {}
-): Promise<Response> {
-  const retries = opts.retries ?? 2
-  const timeoutMs = opts.timeoutMs ?? 5500
-  let lastError: unknown
-
-  for (let attempt = 0; attempt < retries; attempt++) {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-      const headers = new Headers(init.headers || {})
-      if (!headers.has('User-Agent')) headers.set('User-Agent', FEED_USER_AGENT)
-      if (!headers.has('Accept')) {
-        headers.set(
-          'Accept',
-          'application/atom+xml, application/rss+xml, application/xml, text/xml, */*'
-        )
-      }
-
-      const resp = await fetch(url, {
-        ...init,
-        signal: controller.signal,
-        headers
-      })
-
-      if ((resp.status === 429 || resp.status === 503) && attempt < retries - 1) {
-        const retryAfter = Number(resp.headers.get('retry-after'))
-        const waitMs =
-          Number.isFinite(retryAfter) && retryAfter > 0
-            ? Math.min(retryAfter * 1000, 3000)
-            : 1000 + Math.floor(Math.random() * 300)
-        await sleep(waitMs)
-        continue
-      }
-
-      return resp
-    } catch (err) {
-      lastError = err
-      if (attempt < retries - 1) {
-        await sleep(800)
-        continue
-      }
-    } finally {
-      clearTimeout(timer)
-    }
-  }
-
-  throw lastError instanceof Error ? lastError : new Error(`Failed to fetch ${url}`)
 }
 
 export function formatHttpFeedError(

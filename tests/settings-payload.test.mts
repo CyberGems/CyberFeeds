@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import path from 'node:path'
 import { test } from 'node:test'
-import { sanitizeIncomingSettings } from '../src/main/settings-payload.ts'
+import { sanitizeIncomingSettings, sanitizeRestoredSettings } from '../src/main/settings-payload.ts'
 import { DEFAULT_SETTINGS, type AppSettings } from '../src/shared/types.ts'
 
 function sanitized(payload: Record<string, unknown>): AppSettings {
@@ -98,6 +99,34 @@ test('shortcuts are rebuilt entry by entry', () => {
 test('shortcuts null does not throw', () => {
   const settings = sanitized({ shortcuts: null })
   assert.deepEqual(settings.shortcuts, DEFAULT_SETTINGS.shortcuts)
+})
+
+test('restoring a backup sanitizes executable paths and keeps current fields', () => {
+  const safeBrowserPath = path.resolve('firefox.exe')
+  const current: AppSettings = {
+    ...DEFAULT_SETTINGS,
+    customBrowserPath: safeBrowserPath,
+    pollingInterval: 30
+  }
+  const restored = sanitizeRestoredSettings(current, {
+    customBrowserPath: 'evil/payload.exe',
+    notifications: {
+      ...DEFAULT_SETTINGS.notifications,
+      soundFile: 'evil/sound.wav'
+    },
+    autoBackup: { ...DEFAULT_SETTINGS.autoBackup, customPath: 'relative/path' },
+    pollingInterval: 60
+  })
+  assert.equal(restored.customBrowserPath, '')
+  assert.equal(restored.notifications.soundFile, DEFAULT_SETTINGS.notifications.soundFile)
+  assert.equal(restored.autoBackup.customPath, DEFAULT_SETTINGS.autoBackup.customPath)
+  assert.equal(restored.pollingInterval, 60)
+
+  // A safe absolute path is still allowed by the same policy as settings:save.
+  const safe = sanitizeRestoredSettings(current, {
+    customBrowserPath: path.resolve('browser.exe')
+  })
+  assert.equal(safe.customBrowserPath, path.resolve('browser.exe'))
 })
 
 test('paths, scale, tint and interval are normalized', () => {

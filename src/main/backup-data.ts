@@ -40,6 +40,15 @@ function optionalNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
 
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
 function fail(error: string): BackupValidationResult {
   return { ok: false, error }
 }
@@ -72,6 +81,8 @@ export function validateBackupData(raw: unknown): BackupValidationResult {
     })
   }
 
+  const folderIds = new Set(folders.map((folder) => folder.id))
+
   const feeds: Feed[] = []
   for (const [index, entry] of raw.feeds.entries()) {
     if (
@@ -82,12 +93,20 @@ export function validateBackupData(raw: unknown): BackupValidationResult {
     ) {
       return fail(`Invalid feed at index ${index}`)
     }
+    if (!isHttpUrl(entry.url)) return fail(`Invalid feed URL at index ${index}`)
+    if (entry.link != null && (typeof entry.link !== 'string' || !isHttpUrl(entry.link))) {
+      return fail(`Invalid feed link at index ${index}`)
+    }
+    const folderId = text(entry.folderId)
+    if (folderId !== '' && !folderIds.has(folderId)) {
+      return fail(`Feed at index ${index} references a missing folder`)
+    }
     feeds.push({
       id: entry.id,
       title: entry.title,
       url: entry.url,
       link: optionalText(entry.link) ?? undefined,
-      folderId: text(entry.folderId),
+      folderId,
       icon: optionalText(entry.icon) ?? undefined,
       lastFetched: optionalNumber(entry.lastFetched) ?? undefined,
       errorCount: numberOr(entry.errorCount, 0),
@@ -95,6 +114,7 @@ export function validateBackupData(raw: unknown): BackupValidationResult {
     })
   }
 
+  const feedIds = new Set(feeds.map((feed) => feed.id))
   const starredArticles: Article[] = []
   for (const [index, entry] of (raw.starredArticles ?? []).entries()) {
     if (
@@ -104,6 +124,12 @@ export function validateBackupData(raw: unknown): BackupValidationResult {
       typeof entry.guid !== 'string'
     ) {
       return fail(`Invalid starred article at index ${index}`)
+    }
+    if (!feedIds.has(entry.feedId)) {
+      return fail(`Starred article at index ${index} references a missing feed`)
+    }
+    if (typeof entry.link === 'string' && entry.link !== '' && !isHttpUrl(entry.link)) {
+      return fail(`Invalid starred article link at index ${index}`)
     }
     const starred = entry.starred === 0 ? 0 : 1
     const pinnedAt = starred === 1 ? optionalNumber(entry.pinnedAt) : null

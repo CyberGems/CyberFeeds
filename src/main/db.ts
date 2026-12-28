@@ -29,6 +29,7 @@ import {
 } from './db-migrations'
 import { normalizeFeedUpdate } from './feed-update'
 import { validateBackupData } from './backup-data'
+import { sanitizeRestoredSettings } from './settings-payload'
 import { ARTICLE_COUNTS_SQL } from './article-counts'
 
 let db: Database.Database
@@ -119,8 +120,8 @@ function migrate(): void {
         )
     ],
     ['mig_articles_has_video_v1', () => migrateArticlesHasVideo(db, buildVideoClause())],
-    ['articles UNIQUE(feedId, guid)', () => migrateArticlesUniquePerFeed(db)],
     ['articles.pinnedAt', () => addColumnIfMissing(db, 'articles', 'pinnedAt', 'INTEGER')],
+    ['articles UNIQUE(feedId, guid)', () => migrateArticlesUniquePerFeed(db)],
     [
       'idx_articles_timeline',
       () =>
@@ -290,9 +291,11 @@ export function deleteFolder(id: string): void {
 }
 
 export function reorderFolders(ids: string[]): void {
+  if (!Array.isArray(ids)) return
+  const safeIds = ids.filter((id): id is string => typeof id === 'string')
   const stmt = db.prepare('UPDATE folders SET sortOrder = ? WHERE id = ?')
   db.transaction(() => {
-    ids.forEach((id, i) => stmt.run(i, id))
+    safeIds.forEach((id, i) => stmt.run(i, id))
   })()
 }
 
@@ -541,7 +544,7 @@ function buildArticleFilters(query: ArticleQuery): { sql: string; params: (strin
   const params: (string | number)[] = []
 
   sql += trashOnly ? ' AND a.deletedAt IS NOT NULL' : ' AND a.deletedAt IS NULL'
-  if (feedId) {
+  if (typeof feedId === 'string' && feedId) {
     sql += ' AND a.feedId = ?'
     params.push(feedId)
   }
@@ -554,7 +557,7 @@ function buildArticleFilters(query: ArticleQuery): { sql: string; params: (strin
   if (starredOnly) {
     sql += ' AND a.starred = 1'
   }
-  if (search) {
+  if (typeof search === 'string' && search) {
     const searchClause = buildSearchClause(search)
     sql += searchClause.sql
     params.push(...searchClause.params)
@@ -577,26 +580,32 @@ function buildArticleFilters(query: ArticleQuery): { sql: string; params: (strin
     sql += ' AND a.hasVideo = 1'
   }
 
-  if (priorityKeywords && priorityKeywords.length > 0) {
-    const validPriority = priorityKeywords.map((k) => k.trim()).filter(Boolean)
-    if (validPriority.length > 0) {
-      const orClauses = validPriority.map(() => KEYWORD_MATCH).join(' OR ')
-      sql += ` AND (${orClauses})`
-      for (const kw of validPriority) {
-        const term = normalizeSearchText(kw)
-        params.push(term, term)
-      }
+  const priorityList = Array.isArray(priorityKeywords)
+    ? priorityKeywords
+        .filter((k): k is string => typeof k === 'string')
+        .map((k) => k.trim())
+        .filter(Boolean)
+    : []
+  if (priorityList.length > 0) {
+    const orClauses = priorityList.map(() => KEYWORD_MATCH).join(' OR ')
+    sql += ` AND (${orClauses})`
+    for (const kw of priorityList) {
+      const term = normalizeSearchText(kw)
+      params.push(term, term)
     }
   }
 
-  if (muteKeywords && muteKeywords.length > 0) {
-    const validMute = muteKeywords.map((k) => k.trim()).filter(Boolean)
-    if (validMute.length > 0) {
-      for (const kw of validMute) {
-        sql += ` AND NOT ${KEYWORD_MATCH}`
-        const term = normalizeSearchText(kw)
-        params.push(term, term)
-      }
+  const muteList = Array.isArray(muteKeywords)
+    ? muteKeywords
+        .filter((k): k is string => typeof k === 'string')
+        .map((k) => k.trim())
+        .filter(Boolean)
+    : []
+  if (muteList.length > 0) {
+    for (const kw of muteList) {
+      sql += ` AND NOT ${KEYWORD_MATCH}`
+      const term = normalizeSearchText(kw)
+      params.push(term, term)
     }
   }
 
@@ -604,7 +613,12 @@ function buildArticleFilters(query: ArticleQuery): { sql: string; params: (strin
 }
 
 export function getArticles(query: ArticleQuery = {}): Article[] {
-  const { limit = 100, offset = 0 } = query
+  const rawLimit =
+    typeof query.limit === 'number' && Number.isFinite(query.limit) ? query.limit : 100
+  const rawOffset =
+    typeof query.offset === 'number' && Number.isFinite(query.offset) ? query.offset : 0
+  const limit = Math.min(20000, Math.max(0, Math.floor(rawLimit)))
+  const offset = Math.max(0, Math.floor(rawOffset))
   const filters = buildArticleFilters(query)
   const orderBy = query.starredOnly
     ? 'ORDER BY (a.pinnedAt IS NOT NULL) DESC, a.pinnedAt DESC, a.pubDate DESC, a.id DESC'
@@ -746,11 +760,13 @@ export function deleteArticle(id: string): void {
 }
 
 export function deleteArticles(ids: string[]): void {
-  if (ids.length === 0) return
-  const placeholders = ids.map(() => '?').join(', ')
+  if (!Array.isArray(ids)) return
+  const safeIds = ids.filter((id): id is string => typeof id === 'string')
+  if (safeIds.length === 0) return
+  const placeholders = safeIds.map(() => '?').join(', ')
   db.prepare(
     `UPDATE articles SET deletedAt = ? WHERE id IN (${placeholders}) AND deletedAt IS NULL`
-  ).run(Date.now(), ...ids)
+  ).run(Date.now(), ...safeIds)
 }
 
 export function restoreArticle(id: string): void {
@@ -758,11 +774,13 @@ export function restoreArticle(id: string): void {
 }
 
 export function restoreArticles(ids: string[]): void {
-  if (ids.length === 0) return
-  const placeholders = ids.map(() => '?').join(', ')
+  if (!Array.isArray(ids)) return
+  const safeIds = ids.filter((id): id is string => typeof id === 'string')
+  if (safeIds.length === 0) return
+  const placeholders = safeIds.map(() => '?').join(', ')
   db.prepare(
     `UPDATE articles SET deletedAt = NULL WHERE id IN (${placeholders}) AND deletedAt IS NOT NULL`
-  ).run(...ids)
+  ).run(...safeIds)
 }
 
 export function restoreAllTrash(): void {
@@ -774,10 +792,12 @@ export function purgeArticle(id: string): void {
 }
 
 export function purgeArticles(ids: string[]): void {
-  if (ids.length === 0) return
-  const placeholders = ids.map(() => '?').join(', ')
+  if (!Array.isArray(ids)) return
+  const safeIds = ids.filter((id): id is string => typeof id === 'string')
+  if (safeIds.length === 0) return
+  const placeholders = safeIds.map(() => '?').join(', ')
   db.prepare(`DELETE FROM articles WHERE id IN (${placeholders}) AND deletedAt IS NOT NULL`).run(
-    ...ids
+    ...safeIds
   )
 }
 
@@ -932,8 +952,16 @@ export function getTodayArticles(): Article[] {
 // ─── Notification History ──────────────────────────────────────────────────
 
 export function getNotificationHistory(limit?: number): NotificationHistoryItem[] {
-  const effectiveLimit =
-    typeof limit === 'number' ? limit : (getSettings().notifications?.historyLimit ?? 1000)
+  const configuredLimit = getSettings().notifications?.historyLimit ?? 1000
+  const fallbackLimit =
+    typeof configuredLimit === 'number' && Number.isFinite(configuredLimit) && configuredLimit >= 0
+      ? Math.floor(configuredLimit)
+      : 1000
+  const requested =
+    typeof limit === 'number' && Number.isFinite(limit) ? Math.floor(limit) : undefined
+  // A negative limit must not become SQLite's "no limit"; fall back to the
+  // configured history size instead.
+  const effectiveLimit = requested !== undefined && requested >= 0 ? requested : fallbackLimit
   if (effectiveLimit === 0) {
     return db
       .prepare(
@@ -1340,9 +1368,10 @@ export function restoreBackupData(raw: unknown): void {
     }
 
     // Restore settings on top of the current ones so a partial backup keeps
-    // every key it does not carry.
+    // every key it does not carry, and run them through the same sanitizer as
+    // settings:save so a crafted backup cannot set executable paths.
     if (data.settings) {
-      saveSettings({ ...getSettings(), ...(data.settings as Partial<AppSettings>) })
+      saveSettings(sanitizeRestoredSettings(getSettings(), data.settings))
     }
   })()
 }

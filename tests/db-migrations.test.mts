@@ -228,6 +228,30 @@ test('migrateArticlesUniquePerFeed preserves rows, rebuilds indexes, and scopes 
   db.close()
 })
 
+test('migrateArticlesUniquePerFeed preserves pinnedAt when the source table has it', () => {
+  const db = new DatabaseSync(':memory:')
+  createLegacySchema(db)
+  db.exec('ALTER TABLE articles ADD COLUMN pinnedAt INTEGER')
+  db.prepare('INSERT INTO feeds (id, title, url) VALUES (?, ?, ?)').run(
+    'f1',
+    'Feed',
+    'https://example.com/rss'
+  )
+  db.prepare(
+    `INSERT INTO articles (id, feedId, guid, title, starred, pinnedAt)
+     VALUES (?, ?, ?, ?, 1, ?)`
+  ).run('a1', 'f1', 'g1', 'Pinned', 1700000000000)
+
+  assert.equal(migrateArticlesUniquePerFeed(db), true)
+  const row = db.prepare('SELECT starred, pinnedAt FROM articles WHERE id = ?').get('a1') as {
+    starred: number
+    pinnedAt: number | null
+  }
+  assert.equal(row.starred, 1)
+  assert.equal(row.pinnedAt, 1700000000000)
+  db.close()
+})
+
 test('migrateArticlesUniquePerFeed skips fresh schemas already using UNIQUE(feedId, guid)', () => {
   const db = new DatabaseSync(':memory:')
   db.exec(`

@@ -98,3 +98,14 @@ export function sanitizeIncomingSettings(settings: unknown): AppSettings | null 
   merged.tint = normalizeTintId(merged.tint)
   return merged
 }
+
+/**
+ * Sanitizes settings restored from a backup before they are written.
+ *
+ * A backup file is untrusted input: it must not be able to set executable
+ * paths or other dangerous fields that `settings:save` already rejects.
+ */
+export function sanitizeRestoredSettings(current: AppSettings, incoming: unknown): AppSettings {
+  if (!isRecord(incoming)) return current
+  return sanitizeIncomingSettings({ ...current, ...incoming }) ?? current
+}
