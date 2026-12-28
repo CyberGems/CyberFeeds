@@ -10,6 +10,7 @@ import { restoreMainWindow, getMainWindow } from './index'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
 import { normalizeTintId } from '../shared/tints'
+import { safeFetch } from './safe-fetch'
 import {
   computeNotifierWindowSize,
   maxNotifierBounds,
@@ -1083,7 +1084,7 @@ async function preloadImageDataUrl(src: string, timeoutMs = 4000): Promise<strin
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(src, { signal: controller.signal })
+    const res = await safeFetch(src, { signal: controller.signal }, { maxBytes: 8 * 1024 * 1024 })
     if (!res.ok) return null
     const type = res.headers.get('content-type') || 'image/jpeg'
     if (!type.startsWith('image/')) return null

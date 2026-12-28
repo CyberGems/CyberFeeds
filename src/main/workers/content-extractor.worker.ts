@@ -7,6 +7,7 @@ import { parseHTML } from 'linkedom'
 import https from 'https'
 import http from 'http'
 import { isPublicThumbnailPage, lookupThumbnailHost } from '../thumbnail-source'
+import { isPublicHttpUrl } from '../safe-fetch'
 import { isRedditSourceUrl } from '../../shared/reddit'
 import { redditImageUrl } from '../reddit-thumbnails'
 
@@ -33,13 +34,20 @@ function fetchUrl(
   redirects = 0
 ): Promise<{ html: string; url: string }> {
   return new Promise((resolve, reject) => {
-    if (thumbnailOnly && !isPublicThumbnailPage(new URL(url))) {
-      reject(new Error('Unsupported thumbnail page URL'))
+    let parsed: URL
+    try {
+      parsed = new URL(url)
+    } catch {
+      reject(new Error('Invalid article URL'))
       return
     }
-    const client = url.startsWith('https') ? https : http
+    if (!isPublicHttpUrl(parsed) || (thumbnailOnly && !isPublicThumbnailPage(parsed))) {
+      reject(new Error('Unsupported article URL'))
+      return
+    }
+    const client = parsed.protocol === 'https:' ? https : http
     const req = client.get(
-      url,
+      parsed,
       {
         headers: {
           'User-Agent':
@@ -49,9 +57,9 @@ function fetchUrl(
           'Accept-Encoding': 'identity'
         },
         timeout: TIMEOUT_MS,
-        ...(thumbnailOnly
-          ? { signal: AbortSignal.timeout(4500), agent: false, lookup: lookupThumbnailHost }
-          : {})
+        agent: false,
+        lookup: lookupThumbnailHost,
+        ...(thumbnailOnly ? { signal: AbortSignal.timeout(4500) } : {})
       },
       (res) => {
         if (
@@ -60,11 +68,16 @@ function fetchUrl(
           res.statusCode < 400 &&
           res.headers.location
         ) {
-          const next = URL.parse(res.headers.location, url)
+          let next: URL | null = null
+          try {
+            next = new URL(res.headers.location, url)
+          } catch {
+            next = null
+          }
           res.destroy()
           if (
             !next ||
-            !['https:', 'http:'].includes(next.protocol) ||
+            !isPublicHttpUrl(next) ||
             redirects >= 3 ||
             (thumbnailOnly && !isPublicThumbnailPage(next))
           ) {

@@ -8,8 +8,6 @@ import {
   BrowserWindow,
   clipboard,
   nativeImage,
-  net,
-  Session,
   WebContents
 } from 'electron'
 import crypto from 'crypto'
@@ -47,6 +45,9 @@ import {
   resolveLanguage
 } from '../shared/languages'
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/types'
+import { normalizeShortcuts } from '../shared/shortcuts'
+import { sanitizeArticleQuery, sanitizeStringArray } from './ipc-validation'
+import { writeFileAtomicSync } from './atomic-write'
 
 /** Fields read from a parser item when building an article row. */
 interface ParsedItem {
@@ -138,7 +139,6 @@ import { textEditCommands, type TextEditCommand } from '../shared/text-edit'
 import { isRedditSourceUrl, normalizeFeedUrl } from '../shared/reddit'
 import {
   isYouTubeUrl,
-  resolveYouTubeFeedUrl,
   getYouTubeCanonicalGuid,
   extractYouTubeVideoId,
   getYouTubeThumbnailUrl,
@@ -147,6 +147,8 @@ import {
   buildYouTubeArticleContent
 } from '../shared/youtube'
 import { robustParse } from './feed-parse'
+import { resolveYouTubeFeedUrl } from './youtube-resolve'
+import { isPublicHttpUrl, safeFetch } from './safe-fetch'
 import { isPublicThumbnailPage } from './thumbnail-source'
 import { redditMarkupThumbnail } from './reddit-thumbnails'
 import type { Feed, Folder } from './types'
@@ -657,18 +659,18 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('folders:reorder', (_, ids: string[]) => {
-    db.reorderFolders(ids)
+    db.reorderFolders(sanitizeStringArray(ids))
     return { ok: true }
   })
 
   // ─── Articles ─────────────────────────────────────────────────────────────
 
   ipcMain.handle('articles:get', (_, query) => {
-    return measureRead('list', () => db.getArticles(query))
+    return measureRead('list', () => db.getArticles(sanitizeArticleQuery(query)))
   })
 
   ipcMain.handle('articles:getCount', (_, query) => {
-    return measureRead('count', () => db.getArticleCount(query))
+    return measureRead('count', () => db.getArticleCount(sanitizeArticleQuery(query)))
   })
 
   ipcMain.handle('articles:getTrashCount', () => {
@@ -696,7 +698,7 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('articles:markAllFilteredRead', (_, query?: db.ArticleQuery | boolean) => {
-    db.markAllFilteredRead(query)
+    db.markAllFilteredRead(typeof query === 'boolean' ? query : sanitizeArticleQuery(query))
     rebuildTrayMenu()
     return { ok: true }
   })
@@ -708,7 +710,7 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('articles:deleteAllFiltered', (_, query?: db.ArticleQuery) => {
-    db.deleteAllFilteredArticles(query || {})
+    db.deleteAllFilteredArticles(sanitizeArticleQuery(query))
     rebuildTrayMenu()
     return { ok: true }
   })
@@ -735,7 +737,7 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('articles:deleteMultiple', (_, ids: string[]) => {
-    db.deleteArticles(ids)
+    db.deleteArticles(sanitizeStringArray(ids))
     rebuildTrayMenu()
     return { ok: true }
   })
@@ -747,7 +749,7 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('articles:restoreMultiple', (_, ids: string[]) => {
-    db.restoreArticles(ids)
+    db.restoreArticles(sanitizeStringArray(ids))
     rebuildTrayMenu()
     return { ok: true }
   })
@@ -765,7 +767,7 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('articles:purgeMultiple', (_, ids: string[]) => {
-    db.purgeArticles(ids)
+    db.purgeArticles(sanitizeStringArray(ids))
     rebuildTrayMenu()
     return { ok: true }
   })
@@ -785,7 +787,9 @@ export function registerIpc(): void {
 
   ipcMain.handle('articles:resolveThumbnails', async (_, ids: string[]) => {
     if (!db.getSettings().showArticleThumbnails) return []
-    const results = await Promise.all(ids.slice(0, 4).map(resolveArticleThumbnail))
+    const results = await Promise.all(
+      sanitizeStringArray(ids).slice(0, 4).map(resolveArticleThumbnail)
+    )
     return results.filter((result) => result !== undefined)
   })
 
@@ -1113,7 +1117,7 @@ export function registerIpc(): void {
     })
     if (result.canceled || !result.filePath) return { canceled: true }
     const data = db.getBackupData()
-    fs.writeFileSync(result.filePath, JSON.stringify(data, null, 2))
+    writeFileAtomicSync(result.filePath, JSON.stringify(data, null, 2))
     return { ok: true }
   })
 
@@ -1184,22 +1188,29 @@ export function registerIpc(): void {
 
   // ─── Clipboard: copy image to clipboard ─────────────────────────────────
 
-  // Network fallback: Chromium session fetch (same HTTP cache as <img> tags).
-  async function fetchImageToClipboard(
-    imageUrl: string,
-    ses?: Session
-  ): Promise<{ ok: boolean; error?: string }> {
+  // Guarded network fallback: resolves DNS once, rejects private targets and
+  // checks every redirect hop before decoding the image.
+  async function fetchImageToClipboard(imageUrl: string): Promise<{ ok: boolean; error?: string }> {
+    let parsed: URL
+    try {
+      parsed = new URL(imageUrl)
+    } catch {
+      return { ok: false, error: 'blocked-url' }
+    }
+    if (!isPublicHttpUrl(parsed)) {
+      return { ok: false, error: 'blocked-url' }
+    }
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 8000)
     try {
-      const init = {
-        signal: controller.signal,
-        cache: 'force-cache' as RequestCache,
-        redirect: 'follow' as RequestRedirect
-      }
-      const res = ses
-        ? await ses.fetch(imageUrl, init)
-        : await net.fetch(imageUrl, init as Parameters<typeof net.fetch>[1])
+      const res = await safeFetch(
+        imageUrl,
+        {
+          signal: controller.signal,
+          headers: { Accept: 'image/*' }
+        },
+        { maxBytes: 25 * 1024 * 1024 }
+      )
       if (!res.ok) return { ok: false, error: `http-${res.status}` }
       const buf = Buffer.from(await res.arrayBuffer())
       const image = nativeImage.createFromBuffer(buf)
@@ -1253,14 +1264,14 @@ export function registerIpc(): void {
     } catch (err) {
       console.error('[CopyImage] DOM lookup failed:', err)
     }
-    return fetchImageToClipboard(imageUrl, wc.session)
+    return fetchImageToClipboard(imageUrl)
   }
 
-  ipcMain.handle('clipboard:copyImage', async (event, imageUrl?: string | null) => {
+  ipcMain.handle('clipboard:copyImage', async (_, imageUrl?: string | null) => {
     if (!imageUrl || typeof imageUrl !== 'string') {
       return { ok: false, error: 'no-image' }
     }
-    return fetchImageToClipboard(imageUrl, event.sender.session)
+    return fetchImageToClipboard(imageUrl)
   })
 
   ipcMain.handle('clipboard:copyImageAt', (event, x: number, y: number) => {
@@ -1404,7 +1415,7 @@ export function registerIpc(): void {
       return { ok: false, error: 'Invalid payload' }
     }
     const settings = db.getSettings()
-    db.saveSettings({ ...settings, shortcuts })
+    db.saveSettings({ ...settings, shortcuts: normalizeShortcuts(shortcuts) })
     rebuildTrayMenu()
     rebuildGlobalShortcuts()
     return { ok: true }
@@ -1440,7 +1451,7 @@ export function registerIpc(): void {
 
   ipcMain.handle('text:translate', async (_, text: string, targetLang = DEFAULT_LANGUAGE) => {
     if (!text || typeof text !== 'string') return null
-    const trimmed = text.trim()
+    const trimmed = text.trim().slice(0, 500)
     if (!trimmed) return null
 
     // Translation is a service round trip, not UI text: the target is the bare
@@ -1455,7 +1466,8 @@ export function registerIpc(): void {
         headers: {
           'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-        }
+        },
+        signal: AbortSignal.timeout(8000)
       })
       if (resp.ok) {
         const data = await resp.json()
@@ -1473,7 +1485,8 @@ export function registerIpc(): void {
             const altResp = await fetch(altUrl, {
               headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-              }
+              },
+              signal: AbortSignal.timeout(8000)
             })
             if (altResp.ok) {
               const altData = await altResp.json()
@@ -1510,7 +1523,7 @@ export function registerIpc(): void {
     try {
       const fallbackSource = alternateLanguage(tl)
       const myMemoryUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${fallbackSource}|${encodeURIComponent(tl)}`
-      const resp = await fetch(myMemoryUrl)
+      const resp = await fetch(myMemoryUrl, { signal: AbortSignal.timeout(8000) })
       if (resp.ok) {
         const data = await resp.json()
         const status = Number(data?.responseStatus)

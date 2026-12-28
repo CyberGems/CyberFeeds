@@ -16,7 +16,6 @@ import {
 } from '../../shared/feed-discovery'
 import {
   FEED_USER_AGENT,
-  fetchWithRetry,
   parseRedditFeedUrl,
   hasRedditRemovalMarker,
   isRemovedRedditListingItem,
@@ -25,7 +24,6 @@ import {
 } from '../../shared/reddit'
 import {
   isYouTubeUrl,
-  resolveYouTubeFeedUrl,
   getYouTubeCanonicalGuid,
   extractYouTubeVideoId,
   getYouTubeThumbnailUrl,
@@ -33,6 +31,8 @@ import {
   extractYouTubeViews,
   buildYouTubeArticleContent
 } from '../../shared/youtube'
+import { fetchWithRetry } from '../safe-fetch'
+import { resolveYouTubeFeedUrl } from '../youtube-resolve'
 
 const USER_AGENT = FEED_USER_AGENT
 
@@ -389,7 +389,9 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
       feed = { items }
     } else {
       try {
-        feed = await parser.parseURL(targetUrl)
+        const resp = await fetchWithTimeout(targetUrl)
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+        feed = await parser.parseString(await resp.text())
       } catch (err) {
         console.error(
           `[Worker] Standard RSS parsing failed for ${targetUrl}, trying robust fallback...`,

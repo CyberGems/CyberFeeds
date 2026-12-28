@@ -12,6 +12,7 @@ let startupPollTimer: ReturnType<typeof setTimeout> | null = null
 let isPolling = false
 let pendingPoll = false
 let pendingPollOptions: PollOptions | null = null
+let pendingPollCompleters: Array<() => void> = []
 
 const POLL_WATCHDOG_MS = 5 * 60 * 1000 // 5 minutes
 
@@ -117,10 +118,16 @@ function runPendingPoll(): void {
 
   console.log('[Polling] Starting pending poll...')
   const options = pendingPollOptions ?? undefined
+  const completers = pendingPollCompleters
   pendingPoll = false
   pendingPollOptions = null
+  pendingPollCompleters = []
   setPollingBatchHold(true)
-  void pollFeeds(undefined, undefined, options)
+  void pollFeeds(
+    undefined,
+    completers.length > 0 ? () => completers.forEach((done) => done()) : undefined,
+    options
+  )
 }
 
 export async function pollFeeds(
@@ -130,6 +137,7 @@ export async function pollFeeds(
 ): Promise<void> {
   if (isPolling) {
     pendingPoll = true
+    if (onComplete) pendingPollCompleters.push(onComplete)
     pendingPollOptions = {
       ...pendingPollOptions,
       ...options,
@@ -440,6 +448,13 @@ export function stopPolling(): void {
 
 /** Cancel a feed fetch already in progress when polling is paused. */
 export function cancelActivePoll(): void {
+  // Drop any queued follow-up poll too: otherwise terminating the worker would
+  // immediately start the queued cycle after the user paused polling.
+  pendingPoll = false
+  pendingPollOptions = null
+  const completers = pendingPollCompleters
+  pendingPollCompleters = []
+  for (const done of completers) done()
   if (!activeCycle) return
   console.log('[Polling] Cancelling active fetch because polling was paused.')
   void activeCycle.worker.terminate()

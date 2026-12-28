@@ -75,6 +75,64 @@ test('rejects folders and articles without their identity fields', () => {
   )
 })
 
+test('rejects feeds whose URL or link is not http(s)', () => {
+  assert.equal(
+    validateBackupData({ version: 2, feeds: [{ id: 'f', title: 't', url: 'file:///etc/passwd' }] })
+      .ok,
+    false
+  )
+  assert.equal(
+    validateBackupData({
+      version: 2,
+      feeds: [{ id: 'f', title: 't', url: 'javascript:alert(1)' }]
+    }).ok,
+    false
+  )
+  assert.equal(
+    validateBackupData({
+      version: 2,
+      feeds: [{ ...feed, link: 'file:///C:/Windows/win.ini' }]
+    }).ok,
+    false
+  )
+})
+
+test('rejects feeds and starred articles that reference missing folders or feeds', () => {
+  assert.equal(
+    validateBackupData({
+      version: 2,
+      feeds: [{ ...feed, folderId: 'missing-folder' }]
+    }).ok,
+    false
+  )
+  assert.equal(
+    validateBackupData({
+      version: 2,
+      feeds: [feed],
+      starredArticles: [{ ...article, feedId: 'missing-feed', link: 'https://example.com/1' }]
+    }).ok,
+    false
+  )
+  assert.equal(
+    validateBackupData({
+      version: 2,
+      feeds: [feed],
+      starredArticles: [{ ...article, link: 'javascript:alert(1)' }]
+    }).ok,
+    false
+  )
+})
+
+test('accepts a consistent backup with folders and feed links', () => {
+  const result = validateBackupData({
+    version: 2,
+    folders: [{ id: 'd1', name: 'Folder' }],
+    feeds: [{ ...feed, folderId: 'd1', link: 'https://example.com/' }],
+    starredArticles: [{ ...article, link: 'https://example.com/post' }]
+  })
+  assert.equal(result.ok, true)
+})
+
 test('reports the index of the invalid entry', () => {
   const result = validateBackupData({ version: 2, feeds: [feed, { id: 'broken' }] })
   assert.equal(result.ok, false)
