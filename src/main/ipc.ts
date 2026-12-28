@@ -18,6 +18,7 @@ import fs from 'fs'
 import os from 'os'
 import { Worker } from 'worker_threads'
 import { app } from 'electron'
+import { measureRead } from './startup-metrics'
 import { execFile } from 'child_process'
 import * as db from './db'
 import { sanitizeIncomingSettings } from './settings-payload'
@@ -663,11 +664,11 @@ export function registerIpc(): void {
   // ─── Articles ─────────────────────────────────────────────────────────────
 
   ipcMain.handle('articles:get', (_, query) => {
-    return db.getArticles(query)
+    return measureRead('list', () => db.getArticles(query))
   })
 
   ipcMain.handle('articles:getCount', (_, query) => {
-    return db.getArticleCount(query)
+    return measureRead('count', () => db.getArticleCount(query))
   })
 
   ipcMain.handle('articles:getTrashCount', () => {
@@ -675,7 +676,7 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('articles:getUnreadCounts', () => {
-    return db.getUnreadCountByFeed()
+    return measureRead('group', () => db.getUnreadCountByFeed())
   })
 
   ipcMain.handle('articles:getToday', () => {

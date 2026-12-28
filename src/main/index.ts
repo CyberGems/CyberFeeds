@@ -1,4 +1,5 @@
 import { createGitHubStarAction } from './github-star'
+import { startStartupMetrics } from './startup-metrics'
 import { app, BrowserWindow, screen, ipcMain, session, dialog, shell } from 'electron'
 
 import path from 'path'
@@ -15,7 +16,7 @@ import {
   cleanupOldArticles
 } from './db'
 import { isQuitting, markQuitting } from './quitting'
-import { startPolling, setOnNewArticles, setOnAutoCleanup } from './polling'
+import { startPolling, setOnNewArticles, setOnAutoCleanup, setOnArticlesUpdated } from './polling'
 import { registerIpc, setAutoStart, openInConfiguredBrowser } from './ipc'
 import { initUpdater } from './updater'
 import { initNotifier, registerNotifierIpc, showNotificationsBatch } from './notifications'
@@ -579,6 +580,8 @@ app
   .then(() => {
     if (!gotTheLock) return
 
+    startStartupMetrics()
+
     // Clear regenerable GPU caches after an unclean shutdown or a recovery
     // relaunch, before any window exists (deleting them while Chromium runs
     // them is unsafe). Corrupted caches are the cause of the black-window
@@ -644,12 +647,13 @@ app
         }))
         showNotificationsBatch(items)
       }
-      if (inserted.length > 0) {
-        rebuildTrayMenu()
-      }
-      // Tell renderer to refresh article count
+    })
+
+    // Refresh the renderer once per cycle. Notifications still stream into
+    // their own queue as each feed arrives. finishCycle also rebuilds the tray.
+    setOnArticlesUpdated((feedIds) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('articles:updated', { feedId, count: inserted.length })
+        mainWindow.webContents.send('articles:updated', { feedIds })
       }
     })
 

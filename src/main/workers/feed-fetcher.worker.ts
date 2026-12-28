@@ -532,14 +532,16 @@ async function run(): Promise<void> {
   const msg: WorkerMessage = workerData
   const { feeds, concurrency = 5 } = msg
 
-  // Process in batches for controlled concurrency
-  for (let i = 0; i < feeds.length; i += concurrency) {
-    const batch = feeds.slice(i, i + concurrency)
-    const results = await Promise.all(batch.map((f) => fetchFeed(f.id, f.url)))
-    for (const result of results) {
-      parentPort!.postMessage(result)
+  // Refill each slot independently, without retaining completed feed bodies
+  // while the slowest request in a batch retries.
+  let next = 0
+  async function consume(): Promise<void> {
+    while (next < feeds.length) {
+      const feed = feeds[next++]
+      parentPort!.postMessage(await fetchFeed(feed.id, feed.url))
     }
   }
+  await Promise.all(Array.from({ length: Math.min(concurrency, feeds.length) }, consume))
 
   parentPort!.postMessage({ done: true })
 }

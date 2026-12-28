@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { ARTICLE_COUNTS_SQL } from '../src/main/article-counts.ts'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
@@ -43,6 +44,45 @@ function createLegacySchema(db: DatabaseSync): void {
     ALTER TABLE articles ADD COLUMN hasVideo INTEGER NOT NULL DEFAULT 0;
   `)
 }
+
+test('compact counts track visible articles through edits, rollback and cascades', () => {
+  const db = new DatabaseSync(':memory:')
+  createLegacySchema(db)
+  db.exec(`
+    INSERT INTO feeds(id,title,url) VALUES ('f','Feed','reddit'), ('g','Other','other');
+    INSERT INTO articles(id,feedId,guid,title) VALUES ('a','f','1','ok'),('b','f','2','removed');
+    CREATE TEMP VIEW visible_articles AS SELECT a.* FROM articles a JOIN feeds f ON f.id=a.feedId
+      WHERE a.title != 'removed' OR f.url != 'reddit';
+  `)
+  db.exec(ARTICLE_COUNTS_SQL)
+  function check(): void {
+    assert.deepEqual(
+      db.prepare('SELECT * FROM article_counts ORDER BY id').all(),
+      db
+        .prepare(
+          'SELECT id,feedId,read,starred,deletedAt,pubDate,hasVideo FROM visible_articles ORDER BY id'
+        )
+        .all()
+    )
+  }
+  check()
+  for (const sql of [
+    "INSERT INTO articles(id,feedId,guid,title) VALUES ('c','f','3','removed'),('d','g','4','ok')",
+    'UPDATE articles SET read=1, starred=1, deletedAt=10, hasVideo=1, pubDate=42',
+    'BEGIN; DELETE FROM articles',
+    'ROLLBACK',
+    'UPDATE articles SET deletedAt=NULL',
+    "UPDATE articles SET title='removed' WHERE id='a'",
+    "UPDATE articles SET feedId='g' WHERE id='b'",
+    "UPDATE feeds SET url='changed' WHERE id='f'",
+    "DELETE FROM feeds WHERE id='f'",
+    'DELETE FROM articles'
+  ]) {
+    db.exec(sql)
+    check()
+  }
+  db.close()
+})
 
 test('migrateArticlesUniquePerFeed preserves rows, rebuilds indexes, and scopes guid per feed', () => {
   const db = new DatabaseSync(':memory:')
