@@ -1095,12 +1095,13 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
               {t.settings.title}
             </span>
           </div>
-          <div className="settings-nav-search">
+          <div className="settings-nav-search search-field">
             <Search size={12} aria-hidden="true" />
             <input
               ref={searchInputRef}
               type="text"
               data-settings-search="true"
+              data-focus-ring="none"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
@@ -1123,6 +1124,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
                 <X size={11} />
               </button>
             )}
+            <span className="search-underline" aria-hidden="true" />
           </div>
           {searchOtherTabsList.length > 0 && (
             <div className="settings-nav-search-tabs" ref={tabChipsRef}>

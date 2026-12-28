@@ -475,34 +475,38 @@ export default function NotificationHistoryPanel(): JSX.Element {
         </button>
       </div>
       <div className="notification-history-search">
-        <Search size={14} aria-hidden="true" />
-        <input
-          ref={searchRef}
-          className="search-input"
-          role="searchbox"
-          data-notification-search
-          value={search}
-          onChange={(event) => updateSearch(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && search) updateSearch('')
-          }}
-          aria-label={t.notificationHistory.search}
-          placeholder={t.notificationHistory.search}
-          aria-controls="notification-history-results"
-        />
-        {search && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon"
-            aria-label={t.articleViewer.clearSearch}
-            onClick={() => {
-              updateSearch('')
-              searchRef.current?.focus()
+        <div className="search-field notification-search-field">
+          <Search size={14} aria-hidden="true" />
+          <input
+            ref={searchRef}
+            role="searchbox"
+            data-notification-search
+            data-focus-ring="none"
+            value={search}
+            onChange={(event) => updateSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && search) updateSearch('')
             }}
-          >
-            <X size={13} />
-          </button>
-        )}
+            aria-label={t.notificationHistory.search}
+            placeholder={t.notificationHistory.search}
+            aria-controls="notification-history-results"
+          />
+          {search && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon"
+              aria-label={t.articleViewer.clearSearch}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                updateSearch('')
+                searchRef.current?.focus()
+              }}
+            >
+              <X size={13} />
+            </button>
+          )}
+          <span className="search-underline" aria-hidden="true" />
+        </div>
         <span className="notification-history-result-count" role="status">
           {query &&
             plural(

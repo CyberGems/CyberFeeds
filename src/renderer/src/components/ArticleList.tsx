@@ -1146,7 +1146,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
         <div
           ref={searchAreaRef}
           data-article-search-area
-          style={{ position: 'relative', flex: 1 }}
+          className="search-field article-search-field"
           onBlur={(e) => {
             if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setHistoryOpen(false)
           }}
@@ -1178,28 +1178,12 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
           >
             <button
               type="button"
+              className="article-search-icon"
               aria-label={
                 settings.instantSearch
                   ? t.articleList.searchTooltipInstant
                   : t.articleList.searchTooltipEnter
               }
-              style={{
-                position: 'absolute',
-                left: 4,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--text-muted)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 28,
-                height: 28,
-                padding: 0,
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                zIndex: 2
-              }}
               onClick={() => submitSearch(searchInput)}
             >
               <Search size={13} />
@@ -1207,18 +1191,14 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
           </Tooltip>
           <input
             ref={searchInputRef}
-            className="search-input"
+            className={`article-search-input${searchInput ? ' has-value' : ''}`}
             data-article-search="true"
+            data-focus-ring="none"
             aria-label={
               settings.instantSearch === false
                 ? t.articleList.searchPlaceholderEnter
                 : t.articleList.searchPlaceholder
             }
-            style={{
-              paddingLeft: 28,
-              paddingRight: searchInput ? 30 : 10,
-              width: '100%'
-            }}
             placeholder={
               settings.instantSearch === false
                 ? t.articleList.searchPlaceholderEnter
@@ -1232,18 +1212,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
             onChange={handleSearch}
             onKeyDown={handleSearchKeyDown}
           />
-          <div
-            style={{
-              position: 'absolute',
-              right: 5,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 2,
-              zIndex: 3
-            }}
-          >
+          <div className="article-search-actions">
             {searchInput ? (
               <button
                 type="button"
@@ -1269,6 +1238,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
               </button>
             ) : null}
           </div>
+          <span className="search-underline" aria-hidden="true" />
 
           {historyOpen && (
             <div

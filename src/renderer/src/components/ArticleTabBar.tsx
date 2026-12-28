@@ -689,35 +689,33 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
 
           {tabs.length > 4 && (
             <div className="article-tabs-dropdown-filter">
-              <Search size={12} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-              <input
-                type="text"
-                autoFocus
-                placeholder={t.articleTabs.filterTabsPlaceholder}
-                value={filterQuery}
-                onChange={(e) => setFilterQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    setShowTabList(false)
-                  }
-                }}
-              />
-              {filterQuery && (
-                <button
-                  type="button"
-                  onClick={() => setFilterQuery('')}
-                  aria-label={t.common.close}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-muted)',
-                    cursor: 'pointer',
-                    display: 'flex'
+              <div className="search-field tabs-filter-field">
+                <Search size={12} aria-hidden="true" />
+                <input
+                  type="text"
+                  autoFocus
+                  data-focus-ring="none"
+                  placeholder={t.articleTabs.filterTabsPlaceholder}
+                  value={filterQuery}
+                  onChange={(e) => setFilterQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      setShowTabList(false)
+                    }
                   }}
-                >
-                  <X size={11} />
-                </button>
-              )}
+                />
+                {filterQuery && (
+                  <button
+                    type="button"
+                    className="tabs-filter-clear"
+                    onClick={() => setFilterQuery('')}
+                    aria-label={t.common.close}
+                  >
+                    <X size={11} />
+                  </button>
+                )}
+                <span className="search-underline" aria-hidden="true" />
+              </div>
             </div>
           )}
 
