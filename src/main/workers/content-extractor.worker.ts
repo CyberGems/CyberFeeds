@@ -15,6 +15,7 @@ interface ExtractRequest {
   reqId: string
   url: string
   thumbnailOnly?: boolean
+  language?: string
 }
 
 interface ExtractResult {
@@ -446,7 +447,8 @@ parentPort!.on('message', async (req: ExtractRequest) => {
           videoId,
           title,
           description,
-          author
+          author,
+          lang: req.language
         })
         parentPort!.postMessage({ reqId: req.reqId, html: extracted } as ExtractResult)
         return

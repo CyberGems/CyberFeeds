@@ -78,14 +78,7 @@ function withShortcut(label: string, shortcut?: string): ReactNode {
 }
 
 const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps): JSX.Element {
-  const {
-    openPanel,
-    setLayout,
-    layout,
-    unseenNotificationsCount,
-    detectedUserName,
-    setTopbarMenuOpen
-  } = useUIStore()
+  const { openPanel, setLayout, layout, unseenNotificationsCount, setTopbarMenuOpen } = useUIStore()
   const { settings, update, togglePolling } = useSettingsStore()
   const { t, locale, language } = useTranslation()
   const isFetching = useUIStore((s) => s.isFetching)
@@ -135,10 +128,7 @@ const TopBar = memo(function TopBar({ updateVersion, onShowUpdate }: TopBarProps
   )
 
   const { timeOfDay, now } = useTimeOfDay()
-  const effectiveName = useMemo(
-    () => getEffectiveUserName(settings.userName, detectedUserName),
-    [settings.userName, detectedUserName]
-  )
+  const effectiveName = useMemo(() => getEffectiveUserName(settings.userName), [settings.userName])
   const greeting = useMemo(
     () => getGreetingText(timeOfDay, effectiveName, t.welcome),
     [timeOfDay, effectiveName, t.welcome]

@@ -32,7 +32,7 @@ export function selectPlural(family: PluralFamily, count: number, language?: str
  */
 export function formatCount(form: string, count: number, display?: string): string {
   const value = display ?? String(count)
-  return form.replace('{count}', value).replace('{n}', value)
+  return form.replaceAll('{count}', value).replaceAll('{n}', value)
 }
 
 /**

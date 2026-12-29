@@ -1,30 +1,70 @@
 import { DEFAULT_LANGUAGE, intlLocale } from './languages'
 import { getTranslations } from './translations'
 
+function parseHttpUrl(raw: string): URL | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`
+  try {
+    const url = new URL(candidate)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null
+  } catch {
+    return null
+  }
+}
+
+function normalizedHost(hostname: string): string {
+  const host = hostname.replace(/\.$/, '').toLowerCase()
+  return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
+}
+
+function isYouTubeHost(hostname: string): boolean {
+  const host = normalizedHost(hostname)
+  return host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be'
+}
+
 export function isYouTubeUrl(url: string): boolean {
   if (!url || typeof url !== 'string') return false
   const trimmed = url.trim()
+  if (!trimmed) return false
   if (trimmed.startsWith('@')) return true
-  return /(?:youtube\.com|youtu\.be)/i.test(trimmed)
+  const parsed = parseHttpUrl(trimmed)
+  return Boolean(parsed && isYouTubeHost(parsed.hostname))
 }
 
 /** Extract 11-character YouTube video ID from any link, guid, or embed url */
 export function extractYouTubeVideoId(input: string): string | null {
   if (!input || typeof input !== 'string') return null
   const str = input.trim()
+  if (!str) return null
 
   // yt:video:VIDEO_ID
-  const ytPrefix = str.match(/yt:video:([a-zA-Z0-9_-]{11})/i)
+  const ytPrefix = str.match(/yt:video:([a-zA-Z0-9_-]{11})(?![a-zA-Z0-9_-])/i)
   if (ytPrefix) return ytPrefix[1]
-
-  // https://www.youtube.com/watch?v=VIDEO_ID or /shorts/VIDEO_ID or /embed/VIDEO_ID
-  const urlMatch = str.match(
-    /(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i
-  )
-  if (urlMatch) return urlMatch[1]
 
   // Pure 11-char ID
   if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str
+
+  const parsed = parseHttpUrl(str)
+  if (!parsed) return null
+  const host = normalizedHost(parsed.hostname)
+  if (!isYouTubeHost(host)) return null
+
+  if (host === 'youtu.be') {
+    const segment = parsed.pathname.split('/').filter(Boolean)[0]
+    return segment && /^[a-zA-Z0-9_-]{11}$/.test(segment) ? segment : null
+  }
+
+  if (parsed.pathname === '/watch' || parsed.pathname === '/watch/') {
+    const videoId = parsed.searchParams.get('v')
+    return videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId) ? videoId : null
+  }
+
+  const segments = parsed.pathname.split('/').filter(Boolean)
+  if (segments[0] && ['embed', 'shorts', 'live', 'v'].includes(segments[0].toLowerCase())) {
+    const videoId = segments[1]
+    return videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId) ? videoId : null
+  }
 
   return null
 }
@@ -143,23 +183,25 @@ export function extractYouTubeViews(item: unknown): number | null {
   return null
 }
 
-/** Format views count into readable string (e.g. 1.2M views / 1.2M vistas) */
+/** Format views count into readable string (e.g. 1.2M views / 1,2M vistas) */
 export function formatYouTubeViews(
   views: number | null | undefined,
   lang: string = DEFAULT_LANGUAGE
 ): string | null {
   if (views === null || views === undefined || isNaN(views)) return null
   const num = Math.max(0, views)
+  const locale = intlLocale(lang)
+  const fraction = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
 
   let formattedNum = ''
   if (num >= 1_000_000_000) {
-    formattedNum = `${(num / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`
+    formattedNum = `${fraction.format(num / 1_000_000_000)}B`
   } else if (num >= 1_000_000) {
-    formattedNum = `${(num / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
+    formattedNum = `${fraction.format(num / 1_000_000)}M`
   } else if (num >= 1_000) {
-    formattedNum = `${(num / 1_000).toFixed(1).replace(/\.0$/, '')}K`
+    formattedNum = `${fraction.format(num / 1_000)}K`
   } else {
-    formattedNum = num.toLocaleString(intlLocale(lang))
+    formattedNum = num.toLocaleString(locale)
   }
 
   const label = getTranslations(lang).articleViewer.views
