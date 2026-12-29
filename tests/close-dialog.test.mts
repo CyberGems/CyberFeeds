@@ -4,15 +4,14 @@ import './helpers/dom.mts'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 
+const closeChoices: Array<{ action: string; remember: boolean }> = []
 const windowApi = {
-  respondCloseChoice: async (_action: 'tray' | 'quit', _remember: boolean): Promise<void> => {},
+  respondCloseChoice: async (action: 'tray' | 'quit', remember: boolean): Promise<void> => {
+    closeChoices.push({ action, remember })
+  },
   saveSettings: async (): Promise<void> => {}
 }
 ;(globalThis as unknown as { window: { api: typeof windowApi } }).window.api = windowApi
-const closeChoices: Array<{ action: string; remember: boolean }> = []
-windowApi.respondCloseChoice = async (action, remember) => {
-  closeChoices.push({ action, remember })
-}
 
 const { default: CloseDialog } = await import('../src/renderer/src/components/CloseDialog.tsx')
 
