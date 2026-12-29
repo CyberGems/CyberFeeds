@@ -56,7 +56,7 @@ let trayMenuVerticalAlign: 'bottom' | 'top' = 'bottom'
 
 function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
   const resourcesDir = path.join(__dirname, '../../resources')
-  const devSuffix = app.isPackaged ? '' : '-dev'
+  const dev = !app.isPackaged
   const scale = screen.getPrimaryDisplay().scaleFactor
   const px = Math.max(16, Math.round(16 * scale))
 
@@ -71,8 +71,9 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
     if (cachedFrames[frameNumber]) {
       return cachedFrames[frameNumber]
     }
+    const frameFile = `tray-frame-${frameNumber}.png`
     const hiRes = nativeImage.createFromPath(
-      path.join(resourcesDir, `tray-frame-${frameNumber}${devSuffix}.png`)
+      path.join(resourcesDir, dev ? frameFile.replace('.png', '-dev.png') : frameFile)
     )
     if (!hiRes.isEmpty()) {
       const resized = hiRes.resize({ width: px, height: px, quality: 'best' })
@@ -80,7 +81,7 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
       return resized
     }
     const trayPng = nativeImage.createFromPath(
-      path.join(resourcesDir, `tray-frame-${frameNumber}${devSuffix}-32.png`)
+      path.join(resourcesDir, dev ? frameFile.replace('.png', '-dev-32.png') : `tray-frame-${frameNumber}-32.png`)
     )
     if (!trayPng.isEmpty()) {
       const resized =
@@ -94,13 +95,13 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
 
   if (cachedIdleImage) return cachedIdleImage
 
-  const hiRes = nativeImage.createFromPath(path.join(resourcesDir, `icon${devSuffix}.png`))
+  const hiRes = nativeImage.createFromPath(path.join(resourcesDir, dev ? 'icon-dev.png' : 'icon.png'))
   if (!hiRes.isEmpty()) {
     cachedIdleImage = hiRes.resize({ width: px, height: px, quality: 'best' })
     return cachedIdleImage
   }
 
-  const trayPng = nativeImage.createFromPath(path.join(resourcesDir, `tray${devSuffix}.png`))
+  const trayPng = nativeImage.createFromPath(path.join(resourcesDir, dev ? 'tray-dev.png' : 'tray.png'))
   if (!trayPng.isEmpty()) {
     const { width } = trayPng.getSize()
     cachedIdleImage =
@@ -108,7 +109,7 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
     return cachedIdleImage
   }
 
-  cachedIdleImage = nativeImage.createFromPath(path.join(resourcesDir, `icon${devSuffix}.ico`))
+  cachedIdleImage = nativeImage.createFromPath(path.join(resourcesDir, dev ? 'icon-dev.ico' : 'icon.ico'))
   return cachedIdleImage
 }
 
