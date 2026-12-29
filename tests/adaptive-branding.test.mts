@@ -12,7 +12,9 @@ import {
 import { applyTintVars, type TintTarget } from '../src/shared/tints.ts'
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..')
-const FACES = ['dark', 'grayscale', 'light'] as const
+const FACES = JSON.parse(
+  fs.readFileSync(path.resolve(REPO_ROOT, 'src', 'shared', 'themes.json'), 'utf8')
+).themes as Array<'dark' | 'grayscale' | 'light'>
 const TINT_IDS = [
   'cyan',
   'blue',

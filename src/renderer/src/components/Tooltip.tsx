@@ -55,6 +55,43 @@ function installModalityListeners(): void {
 }
 const NESTED_TRIGGER = '[data-has-tooltip="true"], button, a, [role="button"]'
 
+interface TooltipWatchdogEntry {
+  anchor: HTMLElement
+  dismiss: () => void
+}
+const tooltipWatchdogs = new Set<TooltipWatchdogEntry>()
+let tooltipWatchdogTimer: ReturnType<typeof setInterval> | null = null
+
+function checkTooltipWatchdog(): void {
+  for (const entry of [...tooltipWatchdogs]) {
+    const { anchor, dismiss } = entry
+    if (!anchor.isConnected) {
+      dismiss()
+      continue
+    }
+    const rect = anchor.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) continue
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+    if (!hit || !(hit === anchor || anchor.contains(hit))) dismiss()
+  }
+}
+
+/** One shared poll for every visible tooltip instead of one interval per instance. */
+function registerTooltipWatchdog(anchor: HTMLElement, dismiss: () => void): () => void {
+  const entry: TooltipWatchdogEntry = { anchor, dismiss }
+  tooltipWatchdogs.add(entry)
+  if (!tooltipWatchdogTimer) {
+    tooltipWatchdogTimer = setInterval(checkTooltipWatchdog, 200)
+  }
+  return () => {
+    tooltipWatchdogs.delete(entry)
+    if (tooltipWatchdogs.size === 0 && tooltipWatchdogTimer) {
+      clearInterval(tooltipWatchdogTimer)
+      tooltipWatchdogTimer = null
+    }
+  }
+}
+
 function clamp(value: number, min: number, max: number): number {
   // The tooltip is wider than the available space: keep the margin instead.
   return Math.max(min, Math.min(value, max))
@@ -176,19 +213,10 @@ export default function Tooltip({
     window.addEventListener('wheel', hide, true)
 
     // A modal that opens over the anchor (or a dialog that covers it) leaves
-    // no mouseleave to fire, so poll the hit test and dismiss when another
-    // element now sits on top of the anchor. Escape and an outside
-    // pointerdown dismiss it too.
-    const watchdog = setInterval(() => {
-      if (!anchor.isConnected) {
-        setAnchor(null)
-        return
-      }
-      const rect = anchor.getBoundingClientRect()
-      if (rect.width === 0 || rect.height === 0) return
-      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
-      if (!hit || !(hit === anchor || anchor.contains(hit))) setAnchor(null)
-    }, 200)
+    // no mouseleave to fire, so a shared hit-test poll dismisses when another
+    // element now sits on top of the anchor. Escape and an outside pointerdown
+    // dismiss it too.
+    const unregisterWatchdog = registerTooltipWatchdog(anchor, () => setAnchor(null))
     const onPointerDown = (e: PointerEvent): void => {
       if (e.target instanceof Node && !anchor.contains(e.target)) setAnchor(null)
     }
@@ -202,7 +230,7 @@ export default function Tooltip({
       window.removeEventListener('wheel', hide, true)
       window.removeEventListener('pointerdown', onPointerDown, true)
       window.removeEventListener('keydown', onKeyDown, true)
-      clearInterval(watchdog)
+      unregisterWatchdog()
     }
   }, [anchor, scheduleShow])
 

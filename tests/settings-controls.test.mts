@@ -79,7 +79,7 @@ test('radioTabIndex keeps a single Tab stop', () => {
 test('radio group arrow keys move focus, activate and leave Tab alone', async (t) => {
   function RadioGroup(): React.JSX.Element {
     const [value, setValue] = useState('dark')
-    const items = ['dark', 'grayscale', 'light']
+    const items: string[] = JSON.parse(readSource('src/shared/themes.json')).themes
     return React.createElement(
       'div',
       {
@@ -404,7 +404,9 @@ test('sliderPeekHandlers activates peeking on pointer and range keys and cleans 
 
 test('settings panel keeps localized error fallbacks, real package version and sticky intro search rules', () => {
   const panel = readSource('src/renderer/src/components/SettingsPanel.tsx')
-  const localeCodes = ['en', 'es', 'de', 'fr', 'it', 'pt']
+  const localeCodes: string[] = JSON.parse(readSource('src/shared/languages.json')).languages.map(
+    (language: { code: string }) => language.code
+  )
 
   assert.ok(!panel.includes('Unknown error'), 'no hardcoded English Unknown error fallback')
   assert.ok(!panel.includes('1.20.0'), 'obsolete 1.20.0 version fallback removed')

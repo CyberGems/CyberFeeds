@@ -18,6 +18,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
 import { LANGUAGE_OPTIONS } from '@shared/languages'
 import { TINT_IDS, TINTS, type TintId } from '@shared/tints'
+import { THEME_IDS, type ThemeId } from '@shared/themes'
 import { applyTint } from '../lib/apply-tint'
 import { moveRadioGroupFocus, radioTabIndex } from '../lib/keyboard-nav'
 import { FEED_EXAMPLES } from '../lib/feedExamples'
@@ -36,8 +37,6 @@ interface AddTally {
   existed: number
   failed: number
 }
-
-const THEME_IDS = ['dark', 'grayscale', 'light'] as const
 
 // First-run setup, shown only when the app has never been used (no feeds and
 // onboardingDone is false). A full-window takeover in three steps: welcome
@@ -60,7 +59,7 @@ export default function OnboardingWizard({
 
   const selectedCount = FEED_EXAMPLES.filter((e) => selected[e.id]).length
 
-  const applyTheme = (theme: (typeof THEME_IDS)[number]): void => {
+  const applyTheme = (theme: ThemeId): void => {
     document.documentElement.setAttribute('data-theme', theme)
     try {
       localStorage.setItem('cyberfeeds-theme', theme)
@@ -167,7 +166,7 @@ export default function OnboardingWizard({
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const themeLabels: Record<(typeof THEME_IDS)[number], string> = {
+  const themeLabels: Record<ThemeId, string> = {
     dark: t.settings.general.themes.dark,
     grayscale: t.settings.general.themes.grayscale,
     light: t.settings.general.themes.light

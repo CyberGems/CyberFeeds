@@ -4,22 +4,23 @@ import path from 'node:path'
 import Database from 'better-sqlite3'
 import { _electron as electron } from '@playwright/test'
 
-const SUPPORTED_LANGS = ['en', 'es', 'de', 'fr', 'it', 'pt']
-const LANG_LABELS = {
-  en: 'English',
-  es: 'Español',
-  de: 'Deutsch',
-  fr: 'Français',
-  it: 'Italiano',
-  pt: 'Português (Brasil)'
-}
-const THEMES = ['dark', 'grayscale', 'light']
+const languageRegistry = JSON.parse(
+  fs.readFileSync(new URL('../src/shared/languages.json', import.meta.url), 'utf8')
+)
+const themeRegistry = JSON.parse(
+  fs.readFileSync(new URL('../src/shared/themes.json', import.meta.url), 'utf8')
+)
+const SUPPORTED_LANGS = languageRegistry.languages.map((language) => language.code)
+const LANG_LABELS = Object.fromEntries(
+  languageRegistry.languages.map((language) => [language.code, language.nativeName])
+)
+const THEMES = themeRegistry.themes
 
 function parseArgs(argv) {
   const opts = {
     out: 'test-results/shots',
     langs: ['en', 'es'],
-    themes: ['dark', 'grayscale', 'light']
+    themes: [...THEMES]
   }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]

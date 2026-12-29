@@ -7,14 +7,20 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 
 import {
   typographyProblems,
   inlineLanguageMapProblems,
+  catalogMapKeys,
   hasFailures,
   recordFailure,
   resetFailures
 } from '../scripts/check-i18n.mjs'
+
+const LOCALES = JSON.parse(
+  fs.readFileSync(new URL('../src/shared/languages.json', import.meta.url), 'utf8')
+).languages.map((language) => language.code)
 
 /** `entries` becomes the flat Map the guard builds before calling the rules. */
 const flat = (entries) => new Map(entries)
@@ -118,14 +124,13 @@ test('typography ignores non-string values instead of throwing', () => {
 // `undefined`. No key is involved, which is why no other check sees it. The rule
 // counts languages rather than matching a shape: a correct six-language table
 // still writes `en, es` on one line.
-const LOCALES = ['en', 'es', 'de', 'fr', 'it', 'pt']
 const table = (body) => `const TABLE = {
 ${body}
 };
 `
 const entry = (name, value) => `  ${name}: { ${value} },`
 const tableProblems = (code) => inlineLanguageMapProblems(code, LOCALES)
-const SIX = "en: 'Clock', es: 'Reloj', de: 'Uhr', fr: 'Horloge', it: 'Orologio', pt: 'Relógio'"
+const SIX = LOCALES.map((code) => `${code}: '${code}'`).join(', ')
 
 test('a two-language entry is reported with the codes it lacks', () => {
   const found = tableProblems(table(entry('cyberfeeds', "es: 'Feeds', en: 'Feeds'")))
@@ -194,4 +199,28 @@ test('any recorded category fails the guard, even when no caller checks it', () 
   assert.equal(hasFailures(true), true)
   resetFailures()
   assert.equal(hasFailures(true), false)
+})
+
+test('a flat const language map is detected regardless of its name casing', () => {
+  const flatShort = `const SHORT = { en: 'Hi', es: 'Hola' };`
+  const found = tableProblems(flatShort)
+  assert.equal(found.length, 1)
+  assert.equal(found[0].flat, true)
+  assert.deepEqual(found[0].missing, ['de', 'fr', 'it', 'pt'])
+
+  const lowerNested = `const labels = {
+  app: { en: 'Feeds', es: 'Feeds' },
+};`
+  const nested = tableProblems(lowerNested)
+  assert.equal(nested.length, 1)
+  assert.deepEqual(nested[0].missing, ['de', 'fr', 'it', 'pt'])
+
+  assert.deepEqual(tableProblems(`const SHORT = { ${SIX} };`), [])
+})
+
+test('catalogMapKeys reads shorthand and named entries from the CATALOGS map', () => {
+  const keys = catalogMapKeys(
+    `const CATALOGS: Record<string, unknown> = { de, en, es: spanish, fr: french }`
+  )
+  assert.deepEqual(keys, ['de', 'en', 'es', 'fr'])
 })

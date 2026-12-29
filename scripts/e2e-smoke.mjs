@@ -103,8 +103,14 @@ const focusInside = (page, selector) =>
     )
   }, selector)
 
-const HELP_LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'pt']
-const HELP_THEMES = ['dark', 'grayscale', 'light']
+const languageRegistry = JSON.parse(
+  fs.readFileSync(path.join(repo, 'src', 'shared', 'languages.json'), 'utf8')
+)
+const themeRegistry = JSON.parse(
+  fs.readFileSync(path.join(repo, 'src', 'shared', 'themes.json'), 'utf8')
+)
+const HELP_LANGUAGES = languageRegistry.languages.map((language) => language.code)
+const HELP_THEMES = themeRegistry.themes
 const MORE_HELP_KEYS = [
   'topBar.moreMenu.keyboardShortcuts',
   'topBar.moreMenu.docs',
