@@ -65,6 +65,7 @@ export default defineConfig(
   {
     files: [
       'src/main/feed-parse.ts',
+      'src/main/feed-parse-shared.ts',
       'src/main/workers/feed-fetcher.worker.ts',
       'src/main/workers/content-extractor.worker.ts',
       'src/shared/youtube.ts'

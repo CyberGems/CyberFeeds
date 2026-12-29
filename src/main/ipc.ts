@@ -313,7 +313,12 @@ function extractContent(url: string, thumbnailOnly = false): Promise<ExtractedCo
     const reqId = uuid()
     pendingExtractions.request(reqId, resolve, 15000, () => ({ error: 'Timeout' }))
     try {
-      getExtractorWorker().postMessage({ reqId, url, thumbnailOnly })
+      getExtractorWorker().postMessage({
+        reqId,
+        url,
+        thumbnailOnly,
+        language: resolveLanguage(db.getSettings().language)
+      })
     } catch (err) {
       pendingExtractions.settle(reqId, {
         error: err instanceof Error ? err.message : String(err)
@@ -451,7 +456,8 @@ export function registerIpc(): void {
                 title: String(item.title || '(No title)').trim(),
                 description: ytDesc,
                 views,
-                author: authorName
+                author: authorName,
+                lang: resolveLanguage(db.getSettings().language)
               })
             }
             if (ytDesc) snippet = ytDesc

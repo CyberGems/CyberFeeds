@@ -31,14 +31,11 @@ import { BrandIcon } from './BrandMark'
 const WelcomeLounge = memo(function WelcomeLounge(): JSX.Element {
   const { t, locale, language } = useTranslation()
   const { settings, update } = useSettingsStore()
-  const { detectedUserName, openUserNameSettings, openSettingsTab, selectFeed } = useUIStore()
+  const { openUserNameSettings, openSettingsTab, selectFeed } = useUIStore()
   const { unreadCounts, feeds } = useFeedsStore()
 
   const { timeOfDay, now } = useTimeOfDay()
-  const effectiveName = useMemo(
-    () => getEffectiveUserName(settings.userName, detectedUserName),
-    [settings.userName, detectedUserName]
-  )
+  const effectiveName = useMemo(() => getEffectiveUserName(settings.userName), [settings.userName])
 
   const greeting = useMemo(
     () => getGreetingText(timeOfDay, effectiveName, t.welcome),

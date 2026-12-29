@@ -490,6 +490,9 @@ function buildVideoClause(prefix: string = ''): { sql: string; params: string[] 
   }
 }
 
+// Priority and mute keywords intentionally inspect only the title and snippet,
+// the same fields the renderer highlights and notification keyword filters see.
+// Matching the full article HTML would be expensive and noisy.
 const KEYWORD_MATCH = '(instr(search_text(a.title), ?) > 0 OR instr(search_text(a.snippet), ?) > 0)'
 const SEARCH_MATCH = `(${['a.title', 'a.snippet', 'a.content', 'a.author', 'f.title']
   .map((column) => `instr(search_text(${column}), ?) > 0`)

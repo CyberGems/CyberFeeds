@@ -22,7 +22,7 @@ export function formatDisplayName(raw?: string): string {
  * Get the effective user name from settings.
  * If empty or unset, returns an empty string so greetings display cleanly without forcing an OS username.
  */
-export function getEffectiveUserName(settingsName?: string, _detectedName?: string): string {
+export function getEffectiveUserName(settingsName?: string): string {
   if (settingsName && settingsName.trim()) {
     return settingsName.trim()
   }

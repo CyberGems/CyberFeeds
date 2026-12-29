@@ -6,6 +6,7 @@ import * as db from './db'
 import type { Feed, Article } from './types'
 import { setTrayActivity, rebuildTrayMenu } from './tray'
 import { setPollingBatchHold } from './notifications'
+import { resolveLanguage } from '../shared/languages'
 
 let pollingTimer: ReturnType<typeof setInterval> | null = null
 let startupPollTimer: ReturnType<typeof setTimeout> | null = null
@@ -220,6 +221,7 @@ export async function pollFeeds(
     worker = new Worker(workerPath, {
       workerData: {
         feeds: feedsToFetch.map((f) => ({ id: f.id, url: f.url })),
+        language: resolveLanguage(db.getSettings().language),
         concurrency: (() => {
           const requestedConcurrency = Number(pollOptions.concurrency ?? 5)
           return Number.isFinite(requestedConcurrency)

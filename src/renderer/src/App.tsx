@@ -234,16 +234,6 @@ export default function App(): JSX.Element {
       const unseen = history.filter((h) => getReceivedAt(h) > lastChecked).length
       useUIStore.setState({ unseenNotificationsCount: unseen })
     })
-
-    // Detect system username for welcoming greetings
-    window.api
-      .getUserInfo?.()
-      .then((info) => {
-        if (info?.username) {
-          useUIStore.getState().setDetectedUserName(info.username)
-        }
-      })
-      .catch(() => {})
   }, [loadAll, loadSettings])
 
   useEffect(() => {

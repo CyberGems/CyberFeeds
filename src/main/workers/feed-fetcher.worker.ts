@@ -5,20 +5,15 @@
 import { parentPort, workerData } from 'worker_threads'
 import RssParser from 'rss-parser'
 import crypto from 'crypto'
-import { XMLParser } from 'fast-xml-parser'
-import { redditFeedThumbnail, redditListingThumbnail } from '../reddit-thumbnails'
 import type { ParsedArticle } from '../../shared/types'
 import {
   assertValidYouTubeFeedResponse,
   discoverFeedUrlFromHtml,
-  hasValidFeedRoot,
   isHtmlDocument
 } from '../../shared/feed-discovery'
 import {
   FEED_USER_AGENT,
   parseRedditFeedUrl,
-  hasRedditRemovalMarker,
-  isRemovedRedditListingItem,
   redditJsonApiUrl,
   redditRssFallbackUrls
 } from '../../shared/reddit'
@@ -33,6 +28,14 @@ import {
 } from '../../shared/youtube'
 import { fetchWithRetry } from '../safe-fetch'
 import { resolveYouTubeFeedUrl } from '../youtube-resolve'
+import { resolveLanguage } from '../../shared/languages'
+import {
+  cleanHtml,
+  extractXmlLink,
+  mapRedditListing,
+  parseFeedXml,
+  sanitizeRedditRssItems
+} from '../feed-parse-shared'
 
 const USER_AGENT = FEED_USER_AGENT
 
@@ -43,6 +46,7 @@ async function fetchWithTimeout(url: string, timeoutMs = 6000): Promise<Response
 interface WorkerMessage {
   feeds: Array<{ id: string; url: string }>
   concurrency?: number
+  language?: string
 }
 
 interface FeedResult {
@@ -72,13 +76,6 @@ const parser = new RssParser({
 
 function makeId(feedId: string, guid: string): string {
   return crypto.createHash('sha1').update(`${feedId}:${guid}`).digest('hex')
-}
-
-function cleanHtml(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
 }
 
 function truncate(str: string, max: number): string {
@@ -225,36 +222,25 @@ async function fetchRedditJson(feedId: string, jsonUrl: string): Promise<FeedRes
   if (!resp.ok) throw new Error(`Reddit JSON API returned ${resp.status}`)
 
   const data = await resp.json()
-  const posts = data.data?.children || []
+  const articles: ParsedArticle[] = mapRedditListing(data).map((post) => {
+    const rawGuid = post.fullname || post.guid || post.link || post.title || String(Math.random())
+    const guid = getRedditGuid(rawGuid) || rawGuid
+    const id = makeId(feedId, guid)
+    const pubDate = post.createdAt ?? lastFetched
 
-  const articles: ParsedArticle[] = posts
-    .filter((post: any) => post?.data && !isRemovedRedditListingItem(post.data))
-    .map((post: any) => {
-      const d = post.data
-      const rawGuid = d.name || (d.id ? `t3_${d.id}` : '') || d.permalink || d.url
-      const guid = getRedditGuid(rawGuid) || rawGuid
-      const id = makeId(feedId, guid)
-      const pubDate = d.created ? Math.floor(d.created * 1000) : lastFetched
-
-      const thumbnail = redditListingThumbnail(d)
-
-      // Build content from selftext + link
-      const content =
-        d.selftext_html || d.selftext || (d.url ? `<a href="${d.url}">${d.url}</a>` : '')
-
-      return {
-        id,
-        feedId,
-        title: d.title?.trim() || '(No title)',
-        link: `https://www.reddit.com${d.permalink}`,
-        pubDate: isNaN(pubDate) ? lastFetched : pubDate,
-        content,
-        snippet: truncate(cleanHtml(content), 300),
-        author: d.author || undefined,
-        guid,
-        thumbnail
-      }
-    })
+    return {
+      id,
+      feedId,
+      title: post.title,
+      link: post.link,
+      pubDate: isNaN(pubDate) ? lastFetched : pubDate,
+      content: post.content,
+      snippet: truncate(post.snippet, 300),
+      author: post.author,
+      guid,
+      thumbnail: post.thumbnail
+    }
+  })
 
   return { feedId, articles, lastFetched }
 }
@@ -272,37 +258,28 @@ async function fetchRedditWithFallbacks(feedId: string, url: string): Promise<Fe
       if (!text || text.trim().toLowerCase().startsWith('<!doctype html')) continue
       const feed = await parser.parseString(text)
       const lastFetched = Date.now()
-      const items = (feed.items || []).slice(0, 100)
-      const articles: ParsedArticle[] = items
-        .filter(
-          (item: any) =>
-            !hasRedditRemovalMarker(
-              item.title,
-              item.contentSnippet || cleanHtml(item['content:encoded'] || item.content || '')
-            )
-        )
-        .map((item: any) => {
-          const rawGuid = item.guid || item.id || item.link || item.title || String(Math.random())
-          const guid = getRedditGuid(rawGuid) || rawGuid
-          const id = makeId(feedId, guid)
-          const rawContent = item['content:encoded'] || item.content || item.contentSnippet || ''
-          const rawSnippet = item.contentSnippet || cleanHtml(rawContent)
-          const pubDate = item.pubDate ? new Date(item.pubDate).getTime() : lastFetched
-          const thumbnail = redditFeedThumbnail(item)
-          return {
-            id,
-            feedId,
-            title: item.title?.trim() || '(No title)',
-            link: item.link || '',
-            pubDate: isNaN(pubDate) ? lastFetched : pubDate,
-            content: rawContent,
-            snippet: truncate(cleanHtml(rawSnippet), 300),
-            author: item.creator || item.author || undefined,
-            guid,
-            thumbnail
-          }
-        })
-      if (items.length > 0) return { feedId, articles, lastFetched }
+      const items = sanitizeRedditRssItems(feed.items || []).slice(0, 100)
+      const articles: ParsedArticle[] = items.map((item: any) => {
+        const rawGuid = item.guid || item.id || item.link || item.title || String(Math.random())
+        const guid = getRedditGuid(rawGuid) || rawGuid
+        const id = makeId(feedId, guid)
+        const rawContent = item['content:encoded'] || item.content || item.contentSnippet || ''
+        const rawSnippet = item.contentSnippet || cleanHtml(rawContent)
+        const pubDate = item.pubDate ? new Date(item.pubDate).getTime() : lastFetched
+        return {
+          id,
+          feedId,
+          title: item.title?.trim() || '(No title)',
+          link: item.link || '',
+          pubDate: isNaN(pubDate) ? lastFetched : pubDate,
+          content: rawContent,
+          snippet: truncate(cleanHtml(rawSnippet), 300),
+          author: item.creator || item.author || undefined,
+          guid,
+          thumbnail: item.thumbnail
+        }
+      })
+      if (articles.length > 0) return { feedId, articles, lastFetched }
     } catch (err) {
       console.warn(`[Worker] Reddit RSS fallback failed for ${rssUrl}:`, err)
     }
@@ -318,7 +295,7 @@ async function fetchRedditWithFallbacks(feedId: string, url: string): Promise<Fe
   return null
 }
 
-async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
+async function fetchFeed(feedId: string, url: string, language: string): Promise<FeedResult> {
   const lastFetched = Date.now()
   try {
     // Reddit tries Atom first, followed by JSON.
@@ -346,25 +323,14 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
       }
       const text = await resp.text()
       assertValidYouTubeFeedResponse(resp.ok, resp.status, text)
-      const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
-      const parsed = xmlParser.parse(text)
-      if (!hasValidFeedRoot(parsed)) {
+      const parsedFeed = parseFeedXml(text)
+      if (!parsedFeed.validRoot) {
         throw new Error('YouTube returned an invalid feed document')
       }
-      const channel = parsed.rss?.channel || parsed.feed || parsed
-      const rawItems = Array.isArray(channel.item)
-        ? channel.item
-        : Array.isArray(channel.entry)
-          ? channel.entry
-          : channel.item
-            ? [channel.item]
-            : channel.entry
-              ? [channel.entry]
-              : []
       const items: any[] = []
-      rawItems.forEach((item: any) => {
+      parsedFeed.rawItems.forEach((item: any) => {
         const title = item.title?.['#text'] || item.title || 'Untitled'
-        const link = item.link?.['@_href'] || item.link || ''
+        const link = extractXmlLink(item.link)
         const ytDesc = extractYouTubeDescription(item)
         const content =
           ytDesc ||
@@ -418,23 +384,11 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
           }
         }
 
-        const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
-        const parsed = xmlParser.parse(text)
-        const channel = parsed.rss?.channel || parsed.feed || parsed
-        const rawItems = Array.isArray(channel.item)
-          ? channel.item
-          : Array.isArray(channel.entry)
-            ? channel.entry
-            : channel.item
-              ? [channel.item]
-              : channel.entry
-                ? [channel.entry]
-                : []
-
+        const parsedFeed = parseFeedXml(text)
         const items: any[] = []
-        rawItems.forEach((item: any) => {
+        parsedFeed.rawItems.forEach((item: any) => {
           const title = item.title?.['#text'] || item.title || 'Untitled'
-          const link = item.link?.['@_href'] || item.link || ''
+          const link = extractXmlLink(item.link)
           const ytDesc = extractYouTubeDescription(item)
           const content =
             ytDesc ||
@@ -500,7 +454,8 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
             title: item.title?.trim() || '(No title)',
             description: ytDesc,
             views,
-            author: authorName
+            author: authorName,
+            lang: language
           })
         }
         if (ytDesc) {
@@ -532,7 +487,8 @@ async function fetchFeed(feedId: string, url: string): Promise<FeedResult> {
 
 async function run(): Promise<void> {
   const msg: WorkerMessage = workerData
-  const { feeds, concurrency = 5 } = msg
+  const { feeds, concurrency = 5, language } = msg
+  const resolvedLanguage = resolveLanguage(language)
 
   // Refill each slot independently, without retaining completed feed bodies
   // while the slowest request in a batch retries.
@@ -540,7 +496,7 @@ async function run(): Promise<void> {
   async function consume(): Promise<void> {
     while (next < feeds.length) {
       const feed = feeds[next++]
-      parentPort!.postMessage(await fetchFeed(feed.id, feed.url))
+      parentPort!.postMessage(await fetchFeed(feed.id, feed.url, resolvedLanguage))
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, feeds.length) }, consume))

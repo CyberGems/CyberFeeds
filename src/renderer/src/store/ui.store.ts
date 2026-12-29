@@ -33,7 +33,6 @@ interface UIState {
   isFetching: boolean
   pendingFeedId: string | null
   aboutAutoCheck: boolean
-  detectedUserName: string
   topbarMenuOpen: boolean
 
   selectFeed: (id: string | null, options?: { unreadOnly?: boolean; readOnly?: boolean }) => void
@@ -51,7 +50,6 @@ interface UIState {
   setFetching: (v: boolean) => void
   setPendingFeedId: (id: string | null) => void
   setAboutAutoCheck: (v: boolean) => void
-  setDetectedUserName: (v: string) => void
   setTopbarMenuOpen: (v: boolean) => void
   cleanupNotice: { deletedArticles: number; purgedTrash: number; manual?: boolean } | null
   setCleanupNotice: (
@@ -77,11 +75,9 @@ export const useUIStore = create<UIState>((set, get) => ({
   isFetching: false,
   pendingFeedId: null,
   aboutAutoCheck: false,
-  detectedUserName: '',
   topbarMenuOpen: false,
   cleanupNotice: null,
 
-  setDetectedUserName: (name) => set({ detectedUserName: name }),
   setTopbarMenuOpen: (open) => set({ topbarMenuOpen: open }),
   setQuickFilter: (filter) => set({ quickFilter: filter }),
   setCleanupNotice: (notice) => set({ cleanupNotice: notice }),

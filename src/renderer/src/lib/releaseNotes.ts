@@ -98,9 +98,10 @@ export function releaseNotesHighlights(
       continue
     }
 
-    // Match section headers
+    // Match section headers in every shipped language, plus the English
+    // release-template wording.
     if (
-      /^###?\s.*(?:highlights|features|novedades|what's new|cambios|destacadas|changelog)/i.test(
+      /^###?\s.*(?:highlights|features|novedades|what's new|cambios|destacadas|changelog|was ist neu|neuigkeiten|nouveaut|novit[aà]|novidades)/i.test(
         line
       )
     ) {
