@@ -53,8 +53,11 @@ export default function AddFolderModal(): JSX.Element {
         </div>
         <div className="modal-body">
           <div className="form-group">
-            <label className="form-label">{t.addFolder.nameLabel}</label>
+            <label className="form-label" htmlFor="add-folder-name">
+              {t.addFolder.nameLabel}
+            </label>
             <input
+              id="add-folder-name"
               className="form-input"
               placeholder={t.addFolder.placeholder}
               value={name}

@@ -431,9 +431,9 @@ export default function NotificationHistoryPanel(): JSX.Element {
                 style={{
                   fontSize: 10,
                   padding: '2px 6px',
-                  color: 'var(--red, #f85149)',
-                  borderColor: 'var(--red, #f85149)',
-                  background: 'rgba(248, 81, 73, 0.12)',
+                  color: 'var(--red)',
+                  borderColor: 'var(--red)',
+                  background: 'var(--red-subtle)',
                   cursor: 'help'
                 }}
               >
@@ -527,10 +527,10 @@ export default function NotificationHistoryPanel(): JSX.Element {
               padding: '8px 12px',
               marginBottom: 12,
               borderRadius: 'var(--radius, 6px)',
-              background: 'rgba(248, 81, 73, 0.08)',
-              border: '1px solid rgba(248, 81, 73, 0.3)',
+              background: 'var(--red-subtle)',
+              border: '1px solid color-mix(in srgb, var(--red) 30%, transparent)',
               fontSize: 12,
-              color: 'var(--red, #f85149)',
+              color: 'var(--red)',
               lineHeight: 1.4
             }}
           >

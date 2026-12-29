@@ -60,8 +60,11 @@ export default function EditFolderModal(): JSX.Element | null {
         </div>
         <div className="modal-body">
           <div className="form-group">
-            <label className="form-label">{t.editFolder.nameLabel}</label>
+            <label className="form-label" htmlFor="edit-folder-name-input">
+              {t.editFolder.nameLabel}
+            </label>
             <input
+              id="edit-folder-name-input"
               className="form-input"
               placeholder={t.editFolder.placeholder}
               value={name}

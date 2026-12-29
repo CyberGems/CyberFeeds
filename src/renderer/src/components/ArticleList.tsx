@@ -118,15 +118,16 @@ const FeedFavicon = memo(function FeedFavicon({
   }, [])
 
   const letter = (title || '?').charAt(0).toUpperCase()
+  // Semantic tokens keep avatar fills legible on every theme face.
   const colors = [
-    '#58a6ff',
-    '#3fb950',
-    '#d29922',
-    '#f0883e',
-    '#bc8cff',
-    '#39d353',
-    '#e3b341',
-    '#ff7b72'
+    'var(--accent)',
+    'var(--green)',
+    'var(--orange)',
+    'var(--red)',
+    'var(--star)',
+    'color-mix(in srgb, var(--accent) 72%, var(--bg-0))',
+    'color-mix(in srgb, var(--green) 72%, var(--bg-0))',
+    'color-mix(in srgb, var(--red) 72%, var(--bg-0))'
   ]
   const color = colors[letter.charCodeAt(0) % colors.length]
 
@@ -140,7 +141,7 @@ const FeedFavicon = memo(function FeedFavicon({
     justifyContent: 'center',
     fontSize: Math.max(8, size * 0.6),
     fontWeight: 700,
-    color: '#0d1117',
+    color: 'var(--on-semantic)',
     flexShrink: 0,
     lineHeight: 1,
     userSelect: 'none'
@@ -1474,7 +1475,7 @@ const ArticleList = memo(function ArticleList(): JSX.Element {
             {settings.pollingEnabled ? (
               <Pause size={14} />
             ) : (
-              <Play size={14} style={{ color: '#50fa7b' }} />
+              <Play size={14} style={{ color: 'var(--green)' }} />
             )}
           </button>
         </Tooltip>

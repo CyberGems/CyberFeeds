@@ -75,10 +75,11 @@ export default function TextContextMenu(): JSX.Element | null {
       event.stopPropagation()
       field.focus({ preventScroll: true })
       const history = getFieldHistory(field)
-      const hasValue = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
-      const hasSelection =
-        document.queryCommandEnabled('copy') ||
-        (hasValue && field.selectionStart !== field.selectionEnd)
+      const textField =
+        field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement ? field : null
+      const hasSelection = textField
+        ? (textField.selectionStart ?? 0) !== (textField.selectionEnd ?? 0)
+        : Boolean(window.getSelection()?.toString())
       const bounds = field.getBoundingClientRect()
       const next: MenuState = {
         field,
@@ -87,10 +88,10 @@ export default function TextContextMenu(): JSX.Element | null {
         enabled: {
           undo: history.undo.length > 0,
           redo: history.redo.length > 0,
-          cut: document.queryCommandEnabled('cut'),
-          copy: document.queryCommandEnabled('copy'),
+          cut: hasSelection,
+          copy: hasSelection,
           paste: false,
-          selectAll: Boolean(hasValue ? field.value : field.textContent),
+          selectAll: Boolean(textField ? textField.value : field.textContent),
           delete: hasSelection
         }
       }
@@ -122,6 +123,7 @@ export default function TextContextMenu(): JSX.Element | null {
     if (!menu || !el) return
     el.style.left = `${Math.max(4, Math.min(menu.x, window.innerWidth - el.offsetWidth - 4))}px`
     el.style.top = `${Math.max(4, Math.min(menu.y, window.innerHeight - el.offsetHeight - 4))}px`
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true })
   }, [menu])
 
   const run = useCallback(
@@ -143,18 +145,23 @@ export default function TextContextMenu(): JSX.Element | null {
   useEffect(() => {
     if (!menu) return
     const close = (): void => setMenu(null)
+    const closeAndRestore = (): void => {
+      menu.field.focus({ preventScroll: true })
+      close()
+    }
     const onPointerDown = (event: PointerEvent): void => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) close()
     }
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Tab') {
-        close()
+        event.preventDefault()
+        closeAndRestore()
         return
       }
       if (!['Escape', 'ArrowUp', 'ArrowDown', 'Enter'].includes(event.key)) return
       event.preventDefault()
       event.stopPropagation()
-      if (event.key === 'Escape') close()
+      if (event.key === 'Escape') closeAndRestore()
       else if (event.key === 'Enter' && active) run(active)
       else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
         const enabled = textEditCommands.filter((command) => menu.enabled[command])
@@ -186,6 +193,7 @@ export default function TextContextMenu(): JSX.Element | null {
       className="ctx-menu text-context-menu"
       data-text-context-menu
       role="menu"
+      tabIndex={-1}
       onMouseDown={(event) => event.preventDefault()}
     >
       {textEditCommands.map((command) => {

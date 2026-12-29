@@ -88,14 +88,27 @@ export default function CloseDialog({ isOpen, onClose }: CloseDialogProps): JSX.
       const activeTag = (document.activeElement as HTMLElement | null)?.tagName
 
       if (e.key === 'Enter') {
-        if (activeTag === 'BUTTON') return // Native button click handles it
+        // Native controls (buttons, checkbox, select) handle Enter themselves.
+        if (
+          activeTag === 'BUTTON' ||
+          activeTag === 'INPUT' ||
+          activeTag === 'SELECT' ||
+          activeTag === 'TEXTAREA'
+        )
+          return
         e.preventDefault()
         chooseAction('tray')
         return
       }
 
       if (e.key === ' ' || e.code === 'Space') {
-        if (activeTag === 'INPUT' || activeTag === 'BUTTON' || activeTag === 'TEXTAREA') return
+        if (
+          activeTag === 'INPUT' ||
+          activeTag === 'BUTTON' ||
+          activeTag === 'SELECT' ||
+          activeTag === 'TEXTAREA'
+        )
+          return
         e.preventDefault()
         chooseAction('quit')
         return

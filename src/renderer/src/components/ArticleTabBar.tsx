@@ -651,27 +651,18 @@ export const ArticleTabBar = memo(function ArticleTabBar(): JSX.Element | null {
       )}
 
       <div className="article-tab-bar-actions">
-        <Tooltip
-          label={plural(pluralFamily(t.articleTabs, 'tabCountTooltip'), tabs.length, language)}
-          placement="bottom"
+        <button
+          ref={counterBtnRef}
+          type="button"
+          className={`article-tab-counter-btn ${showTabList ? 'active' : ''}`}
+          onClick={toggleTabList}
+          aria-haspopup="true"
+          aria-expanded={showTabList}
+          aria-label={plural(pluralFamily(t.articleTabs, 'tabCountTooltip'), tabs.length, language)}
         >
-          <button
-            ref={counterBtnRef}
-            type="button"
-            className={`article-tab-counter-btn ${showTabList ? 'active' : ''}`}
-            onClick={toggleTabList}
-            aria-haspopup="true"
-            aria-expanded={showTabList}
-            aria-label={plural(
-              pluralFamily(t.articleTabs, 'tabCountTooltip'),
-              tabs.length,
-              language
-            )}
-          >
-            <span className="article-tab-counter-num">{tabs.length}</span>
-            <ChevronDown size={11} className="article-tab-counter-arrow" />
-          </button>
-        </Tooltip>
+          <span className="article-tab-counter-num">{tabs.length}</span>
+          <ChevronDown size={11} className="article-tab-counter-arrow" />
+        </button>
       </div>
 
       {showTabList && dropdownPos && (

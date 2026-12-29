@@ -81,10 +81,14 @@ export function UpdateNotificationModal({
     }).format(bytes / 1_000_000)
 
   return (
+    // Floating update card, not a modal: it sits in the corner while the reader
+    // keeps working. It never traps focus and Escape only dismisses it while it
+    // or one of its controls has focus, so the dialog is explicitly non-modal.
     <div
       ref={noticeRef}
       tabIndex={-1}
       role="dialog"
+      aria-modal="false"
       aria-labelledby="update-notification-title"
       className="update-notification-modal"
       onKeyDown={(event) => {

@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { TrayMenu } from './TrayMenu'
+import { ErrorBoundary } from '../src/components/ErrorBoundary'
 import './tray.css'
 
 declare global {
@@ -13,7 +14,9 @@ const root = document.getElementById('tray-root')
 if (root) {
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      <TrayMenu />
+      <ErrorBoundary>
+        <TrayMenu />
+      </ErrorBoundary>
     </React.StrictMode>
   )
 }

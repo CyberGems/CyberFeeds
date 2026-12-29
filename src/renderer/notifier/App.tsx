@@ -105,7 +105,7 @@ function FeedIcon({ icon, feedName }: { icon?: string | null; feedName?: string 
         justifyContent: 'center',
         fontSize: 9,
         fontWeight: 700,
-        color: '#0d1117',
+        color: 'var(--on-accent)',
         flexShrink: 0
       }}
     >
@@ -765,13 +765,13 @@ export default function NotifierApp(): JSX.Element {
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-                backgroundColor: historyHovered ? 'var(--accent, #22d3ee)' : 'var(--bg-1, #161b22)',
+                backgroundColor: historyHovered ? 'var(--accent)' : 'var(--bg-1)',
                 borderColor: isLimitReached
-                  ? 'var(--red, #f85149)'
+                  ? 'var(--red)'
                   : historyHovered
-                    ? 'var(--accent, #22d3ee)'
-                    : 'var(--border, #30363d)',
-                color: historyHovered ? '#0d1117' : 'var(--text-primary, #e6edf3)'
+                    ? 'var(--accent)'
+                    : 'var(--border)',
+                color: historyHovered ? 'var(--on-accent)' : 'var(--text-primary)'
               }}
               onMouseEnter={() => setHistoryHovered(true)}
               onMouseLeave={() => setHistoryHovered(false)}
@@ -784,7 +784,7 @@ export default function NotifierApp(): JSX.Element {
                 size={12}
                 style={{
                   flexShrink: 0,
-                  color: isLimitReached && !historyHovered ? 'var(--red, #f85149)' : undefined
+                  color: isLimitReached && !historyHovered ? 'var(--red)' : undefined
                 }}
               />
               {t.notifier.history}
@@ -793,10 +793,10 @@ export default function NotifierApp(): JSX.Element {
                   style={{
                     fontWeight: 700,
                     color: historyHovered
-                      ? '#0d1117'
+                      ? 'var(--on-accent)'
                       : isLimitReached
-                        ? 'var(--red, #f85149)'
-                        : 'var(--accent, #22d3ee)'
+                        ? 'var(--red)'
+                        : 'var(--accent)'
                   }}
                 >
                   {state.unseenCount}
@@ -878,7 +878,7 @@ export default function NotifierApp(): JSX.Element {
                     minWidth: 12,
                     textAlign: 'center',
                     fontVariantNumeric: 'tabular-nums',
-                    color: !isHovered && countdownSeconds > 0 ? 'var(--red, #f85149)' : undefined,
+                    color: !isHovered && countdownSeconds > 0 ? 'var(--red)' : undefined,
                     fontWeight: !isHovered && countdownSeconds > 0 ? 600 : undefined
                   }}
                 >
@@ -944,7 +944,16 @@ export default function NotifierApp(): JSX.Element {
               key={item.id}
               data-notif-item="true"
               className={`notif-card ${isCompact ? 'is-compact' : ''} ${dismissingIds.has(item.id) ? 'dismissing' : ''}`}
+              role="button"
+              tabIndex={0}
               onClick={() => handleOpen(item)}
+              onKeyDown={(event) => {
+                if (event.target !== event.currentTarget) return
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  handleOpen(item)
+                }
+              }}
             >
               {!isCompact && item.thumbnail && state.settings?.showThumbnails && (
                 <div className="notif-thumbnail">
@@ -961,11 +970,9 @@ export default function NotifierApp(): JSX.Element {
               <div className="notif-header">
                 <FeedIcon icon={item.icon} feedName={item.feedName} />
                 <div style={{ flex: 1, minWidth: 0, display: 'inline-flex' }}>
-                  <Tooltip label={item.feedName} placement="top">
-                    <span className="notif-feed" style={{ flex: '0 1 auto' }}>
-                      {item.feedName}
-                    </span>
-                  </Tooltip>
+                  <span className="notif-feed" style={{ flex: '0 1 auto' }}>
+                    {item.feedName}
+                  </span>
                 </div>
                 <Tooltip label={t.notifier.dismissTooltip} placement="bottom">
                   <button
@@ -1025,9 +1032,9 @@ export default function NotifierApp(): JSX.Element {
                         gap: 4,
                         ...(confirmMuteFeedId === item.feedId
                           ? {
-                              borderColor: '#e3b341',
-                              color: '#e3b341',
-                              background: 'rgba(227, 179, 65, 0.15)',
+                              borderColor: 'var(--star)',
+                              color: 'var(--star)',
+                              background: 'var(--star-subtle)',
                               fontWeight: 600
                             }
                           : {})
@@ -1109,8 +1116,8 @@ export default function NotifierApp(): JSX.Element {
                 onClick={scrollToBottom}
                 style={{
                   pointerEvents: 'auto',
-                  background: 'var(--accent, #00D8F1)',
-                  color: '#0d1117',
+                  background: 'var(--accent)',
+                  color: 'var(--on-accent)',
                   border: '1px solid rgba(255, 255, 255, 0.2)',
                   borderRadius: 12,
                   padding: '3px 12px',

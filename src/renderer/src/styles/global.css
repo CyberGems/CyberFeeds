@@ -116,6 +116,7 @@ a {
   --bg-1: #161b22;
   --bg-2: #21262d;
   --bg-3: #30363d;
+  --update-notice-bg: #161b22;
   --border: #30363d;
   --border-muted: #21262d;
   --text-primary: #e6edf3;
@@ -130,7 +131,6 @@ a {
   --accent: #22d3ee;
   --accent-hover: #67e3f5;
   --accent-subtle: rgba(34, 211, 238, 0.12);
-  --brand-accent: #22d3ee;
   --brand-base: #11161f;
   --brand-mid: #249bb3;
   --brand-bright: #5fd4e8;
@@ -142,7 +142,9 @@ a {
   --green-subtle: rgba(63, 185, 80, 0.12);
   --orange: #d29922;
   --red: #fa7770;
+  --red-subtle: rgba(250, 119, 112, 0.12);
   --star: #e3b341;
+  --star-subtle: rgba(227, 179, 65, 0.15);
   /* Ink painted on an accent or semantic fill. The tint budget already
      guarantees these pairings: check-accent measures near-black text on
      every dark tint and white text on every pale tint at 4.5:1 or better. */
@@ -199,7 +201,6 @@ a {
   --accent-hover: #075668;
   --accent-subtle: rgba(9, 97, 120, 0.12);
   --accent-glow: rgba(9, 97, 120, 0.25);
-  --brand-accent: #096178;
   --brand-base: #1a2430;
   --brand-mid: #1f8499;
   --brand-bright: #1993ad;
@@ -211,7 +212,9 @@ a {
   --green-subtle: rgba(13, 101, 53, 0.12);
   --orange: #953b0c;
   --red: #a72518;
+  --red-subtle: rgba(167, 37, 24, 0.12);
   --star: #765101;
+  --star-subtle: rgba(118, 81, 1, 0.14);
   --scrollbar-thumb: #6e7787;
   --on-accent: #ffffff;
   --on-semantic: #ffffff;
@@ -312,11 +315,18 @@ a {
   --accent-hover: #ffffff;
   --accent-subtle: rgba(255, 255, 255, 0.1);
   --accent-glow: rgba(255, 255, 255, 0.25);
+  /* Semantic hues collapse to neutral gray on purpose: status stays legible
+     through icon shape and text, keeping the face monochrome. */
   --green: #acacb4;
   --green-subtle: rgba(255, 255, 255, 0.08);
   --orange: #d4d4d8;
   --red: #e4e4e7;
+  --red-subtle: rgba(255, 255, 255, 0.08);
   --star: #f4f4f5;
+  --star-subtle: rgba(255, 255, 255, 0.08);
+  --update-notice-bg: #1c1c20;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
   --scrollbar-thumb: #74747e;
   --on-accent: #121214;
   --on-semantic: #121214;
@@ -5405,6 +5415,10 @@ input[type='radio'] {
 .notif-card:active {
   transform: scale(0.985);
 }
+.notif-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .notif-card.is-compact {
   padding: 8px 11px;
   gap: 4px;
@@ -5585,9 +5599,9 @@ input[type='radio'] {
     transform 0.1s ease;
 }
 .clear-all-btn:hover {
-  background: var(--accent, #22d3ee);
-  border-color: var(--accent, #22d3ee);
-  color: #0d1117;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 .clear-all-btn:active {
   transform: scale(0.95);
@@ -6473,9 +6487,9 @@ input[type='radio'] {
   letter-spacing: 0.03em;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(227, 179, 65, 0.15);
-  color: var(--star, #e3b341);
-  border: 1px solid rgba(227, 179, 65, 0.3);
+  background: var(--star-subtle);
+  color: var(--star);
+  border: 1px solid color-mix(in srgb, var(--star) 30%, transparent);
   flex-shrink: 0;
   user-select: none;
 }
@@ -6505,15 +6519,15 @@ input[type='radio'] {
 }
 
 .settings-keyword-chip.priority {
-  background: rgba(227, 179, 65, 0.14);
-  color: var(--star, #e3b341);
-  border: 1px solid rgba(227, 179, 65, 0.3);
+  background: var(--star-subtle);
+  color: var(--star);
+  border: 1px solid color-mix(in srgb, var(--star) 30%, transparent);
 }
 
 .settings-keyword-chip.mute {
-  background: rgba(248, 81, 73, 0.12);
-  color: var(--red, #f85149);
-  border: 1px solid rgba(248, 81, 73, 0.25);
+  background: var(--red-subtle);
+  color: var(--red);
+  border: 1px solid color-mix(in srgb, var(--red) 25%, transparent);
 }
 
 .settings-keyword-delete {

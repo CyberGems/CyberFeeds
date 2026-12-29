@@ -185,7 +185,9 @@ export default function DoctorPanel(): JSX.Element {
                       borderRadius: 'var(--radius)',
                       border: '1px solid',
                       borderColor:
-                        res.status === 'error' ? 'rgba(248,81,73,0.2)' : 'var(--border-muted)'
+                        res.status === 'error'
+                          ? 'color-mix(in srgb, var(--red) 20%, transparent)'
+                          : 'var(--border-muted)'
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

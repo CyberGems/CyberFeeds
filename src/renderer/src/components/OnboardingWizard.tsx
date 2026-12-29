@@ -24,6 +24,7 @@ import { FEED_EXAMPLES } from '../lib/feedExamples'
 import { FeedExampleIcon } from '../lib/FeedExampleIcon'
 import Tooltip from './Tooltip'
 import { BrandIcon, BrandWordmark } from './BrandMark'
+import { useModalFocus } from '../hooks/useModalFocus'
 
 interface OnboardingWizardProps {
   preview?: boolean
@@ -55,6 +56,7 @@ export default function OnboardingWizard({
   const [urlInput, setUrlInput] = useState('')
   const [adding, setAdding] = useState(false)
   const [tally, setTally] = useState<AddTally>({ added: 0, existed: 0, failed: 0 })
+  const modalRef = useModalFocus<HTMLDivElement>()
 
   const selectedCount = FEED_EXAMPLES.filter((e) => selected[e.id]).length
 
@@ -154,9 +156,10 @@ export default function OnboardingWizard({
     const onKey = (e: KeyboardEvent): void => {
       const target = e.target as HTMLElement | null
       const typing = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')
+      const focusInside = !!modalRef.current?.contains(document.activeElement)
       if (e.key === 'Escape' && !adding) {
         void finish()
-      } else if (e.key === 'Enter' && !typing && !adding) {
+      } else if (e.key === 'Enter' && focusInside && !typing && !adding) {
         void handlePrimary()
       }
     }
@@ -185,6 +188,7 @@ export default function OnboardingWizard({
 
   return (
     <div
+      ref={modalRef}
       className="onboarding-overlay"
       role="dialog"
       aria-modal="true"
