@@ -87,6 +87,11 @@ function isValidKeyToken(token: string): boolean {
   return FUNCTION_KEY_RE.test(token) || KEY_TOKEN_RE.test(token)
 }
 
+function isReservedAltF4(modifiers: Set<string>, key: string): boolean {
+  if (!modifiers.has('alt')) return false
+  return /^f4$/i.test(key)
+}
+
 export function isValidAccelerator(acc: string): boolean {
   if (!acc) return true
   const parts = acc.split('+').map((part) => part.trim())
@@ -110,8 +115,7 @@ export function isValidAccelerator(acc: string): boolean {
   }
 
   if (!key || modifiers.size === 0) return false
-  if (modifiers.has('alt') && key.toLowerCase() === 'f4') return false
-  return true
+  return !isReservedAltF4(modifiers, key)
 }
 
 /**
