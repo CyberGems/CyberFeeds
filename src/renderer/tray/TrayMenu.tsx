@@ -409,6 +409,7 @@ export function TrayMenu(): React.JSX.Element {
               <span className="tray-wordmark__suffix">Feeds</span>
             </span>
             <span className="tray-header-version">v{snapshot.version}</span>
+            {snapshot.dev && <span className="tray-header-dev">Dev</span>}
           </button>
 
           <div className="tray-divider" />

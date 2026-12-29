@@ -56,6 +56,7 @@ let trayMenuVerticalAlign: 'bottom' | 'top' = 'bottom'
 
 function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
   const resourcesDir = path.join(__dirname, '../../resources')
+  const devSuffix = app.isPackaged ? '' : '-dev'
   const scale = screen.getPrimaryDisplay().scaleFactor
   const px = Math.max(16, Math.round(16 * scale))
 
@@ -71,7 +72,7 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
       return cachedFrames[frameNumber]
     }
     const hiRes = nativeImage.createFromPath(
-      path.join(resourcesDir, `tray-frame-${frameNumber}.png`)
+      path.join(resourcesDir, `tray-frame-${frameNumber}${devSuffix}.png`)
     )
     if (!hiRes.isEmpty()) {
       const resized = hiRes.resize({ width: px, height: px, quality: 'best' })
@@ -79,7 +80,7 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
       return resized
     }
     const trayPng = nativeImage.createFromPath(
-      path.join(resourcesDir, `tray-frame-${frameNumber}-32.png`)
+      path.join(resourcesDir, `tray-frame-${frameNumber}${devSuffix}-32.png`)
     )
     if (!trayPng.isEmpty()) {
       const resized =
@@ -93,13 +94,13 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
 
   if (cachedIdleImage) return cachedIdleImage
 
-  const hiRes = nativeImage.createFromPath(path.join(resourcesDir, 'icon.png'))
+  const hiRes = nativeImage.createFromPath(path.join(resourcesDir, `icon${devSuffix}.png`))
   if (!hiRes.isEmpty()) {
     cachedIdleImage = hiRes.resize({ width: px, height: px, quality: 'best' })
     return cachedIdleImage
   }
 
-  const trayPng = nativeImage.createFromPath(path.join(resourcesDir, 'tray.png'))
+  const trayPng = nativeImage.createFromPath(path.join(resourcesDir, `tray${devSuffix}.png`))
   if (!trayPng.isEmpty()) {
     const { width } = trayPng.getSize()
     cachedIdleImage =
@@ -107,7 +108,7 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
     return cachedIdleImage
   }
 
-  cachedIdleImage = nativeImage.createFromPath(path.join(resourcesDir, 'icon.ico'))
+  cachedIdleImage = nativeImage.createFromPath(path.join(resourcesDir, `icon${devSuffix}.ico`))
   return cachedIdleImage
 }
 
@@ -264,6 +265,7 @@ function getTrayMenuSnapshot(): TrayMenuSnapshot {
 
   return {
     version,
+    dev: !app.isPackaged,
     windowState: winState,
     hotkey: shortcuts?.showHide?.enabled ? shortcuts.showHide.accelerator : null,
     fetchHotkey: shortcuts?.fetch?.enabled ? shortcuts.fetch.accelerator : null,
