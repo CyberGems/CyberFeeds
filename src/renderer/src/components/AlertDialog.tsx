@@ -17,11 +17,12 @@ export default function AlertDialog({
   isOpen,
   title,
   message,
-  confirmText = 'OK',
+  confirmText,
   variant = 'info',
   onClose
 }: AlertDialogProps): JSX.Element | null {
   const { t } = useTranslation()
+  const confirmLabel = confirmText || t.common.ok
   const overlayDismiss = useOverlayDismiss(onClose)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
@@ -146,7 +147,7 @@ export default function AlertDialog({
         </div>
         <div className="confirm-dialog-footer">
           <button className={getConfirmButtonClass()} ref={confirmButtonRef} onClick={onClose}>
-            {confirmText}
+            {confirmLabel}
           </button>
         </div>
       </div>

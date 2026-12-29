@@ -17,10 +17,11 @@ async function withRollback(
   rollback: () => void,
   request: () => Promise<unknown>,
   label: string
-): Promise<void> {
+): Promise<boolean> {
   apply()
   try {
     await request()
+    return true
   } catch (error) {
     rollback()
     console.error(`[Articles] ${label} failed, rolled back:`, error)
@@ -30,6 +31,7 @@ async function withRollback(
       title: getTranslations(language).common.updateFailed,
       variant: 'error'
     })
+    return false
   }
 }
 
@@ -216,10 +218,25 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   markAllRead: async (feedId) => {
-    set((s) => ({
-      articles: s.articles.map((a) => (!feedId || a.feedId === feedId ? { ...a, read: 1 } : a))
-    }))
-    await window.api.markAllRead(feedId)
+    const previous = new Map(
+      get()
+        .articles.filter((a) => !feedId || a.feedId === feedId)
+        .map((a) => [a.id, a.read])
+    )
+    await withRollback(
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) => (!feedId || a.feedId === feedId ? { ...a, read: 1 } : a))
+        })),
+      () =>
+        set((s) => ({
+          articles: s.articles.map((a) =>
+            previous.has(a.id) && a.read === 1 ? { ...a, read: previous.get(a.id) ?? a.read } : a
+          )
+        })),
+      () => window.api.markAllRead(feedId),
+      'markAllRead'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
@@ -403,48 +420,105 @@ export const useArticlesStore = create<ArticlesState>((set, get) => ({
   },
 
   restoreArticle: async (id) => {
-    set((s) => {
-      if (!s.articles.some((a) => a.id === id)) return s
-      return {
-        articles: s.articles.filter((a) => a.id !== id),
-        totalCount: Math.max(0, s.totalCount - 1)
-      }
-    })
-    await window.api.restoreArticle(id)
+    let removedArticle: Article | undefined
+    let removedIndex = -1
+    await withRollback(
+      () =>
+        set((s) => {
+          removedIndex = s.articles.findIndex((a) => a.id === id)
+          if (removedIndex < 0) return s
+          removedArticle = s.articles[removedIndex]
+          return {
+            articles: s.articles.filter((a) => a.id !== id),
+            totalCount: Math.max(0, s.totalCount - 1)
+          }
+        }),
+      () =>
+        set((s) => {
+          if (!removedArticle || s.articles.some((a) => a.id === id)) return s
+          const next = [...s.articles]
+          next.splice(Math.min(removedIndex, next.length), 0, removedArticle)
+          return { articles: next, totalCount: s.totalCount + 1 }
+        }),
+      () => window.api.restoreArticle(id),
+      'restoreArticle'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
   restoreAllTrash: async () => {
     const wasViewingTrash = Boolean(get().currentQuery.trashOnly)
-    if (wasViewingTrash) {
-      listGeneration++
-      set({ articles: [], totalCount: 0 })
-    }
-    await window.api.restoreAllTrash()
-    if (!wasViewingTrash) {
+    const query = get().currentQuery
+    const previousArticles = get().articles
+    const previousTotal = get().totalCount
+    const ok = await withRollback(
+      () => {
+        if (wasViewingTrash) {
+          listGeneration++
+          set({ articles: [], totalCount: 0 })
+        }
+      },
+      () => {
+        if (wasViewingTrash && get().currentQuery === query) {
+          set({ articles: previousArticles, totalCount: previousTotal })
+        }
+      },
+      () => window.api.restoreAllTrash(),
+      'restoreAllTrash'
+    )
+    if (ok && !wasViewingTrash) {
       await get().refresh()
     }
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
   purgeArticle: async (id) => {
-    set((s) => {
-      if (!s.articles.some((a) => a.id === id)) return s
-      return {
-        articles: s.articles.filter((a) => a.id !== id),
-        totalCount: Math.max(0, s.totalCount - 1)
-      }
-    })
-    await window.api.purgeArticle(id)
+    let removedArticle: Article | undefined
+    let removedIndex = -1
+    await withRollback(
+      () =>
+        set((s) => {
+          removedIndex = s.articles.findIndex((a) => a.id === id)
+          if (removedIndex < 0) return s
+          removedArticle = s.articles[removedIndex]
+          return {
+            articles: s.articles.filter((a) => a.id !== id),
+            totalCount: Math.max(0, s.totalCount - 1)
+          }
+        }),
+      () =>
+        set((s) => {
+          if (!removedArticle || s.articles.some((a) => a.id === id)) return s
+          const next = [...s.articles]
+          next.splice(Math.min(removedIndex, next.length), 0, removedArticle)
+          return { articles: next, totalCount: s.totalCount + 1 }
+        }),
+      () => window.api.purgeArticle(id),
+      'purgeArticle'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 
   emptyTrash: async () => {
-    if (get().currentQuery.trashOnly) {
-      listGeneration++
-      set({ articles: [], totalCount: 0 })
-    }
-    await window.api.emptyTrash()
+    const wasViewingTrash = Boolean(get().currentQuery.trashOnly)
+    const query = get().currentQuery
+    const previousArticles = get().articles
+    const previousTotal = get().totalCount
+    await withRollback(
+      () => {
+        if (wasViewingTrash) {
+          listGeneration++
+          set({ articles: [], totalCount: 0 })
+        }
+      },
+      () => {
+        if (wasViewingTrash && get().currentQuery === query) {
+          set({ articles: previousArticles, totalCount: previousTotal })
+        }
+      },
+      () => window.api.emptyTrash(),
+      'emptyTrash'
+    )
     useFeedsStore.getState().refreshUnreadCounts()
   },
 

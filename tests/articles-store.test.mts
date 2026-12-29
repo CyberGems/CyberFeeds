@@ -219,6 +219,66 @@ test('pinArticle rolls back order, starred, pinnedAt, and shows an error toast o
   assert.equal(useToastsStore.getState().toasts[0].variant, 'error')
 })
 
+test('restoreArticle rolls back the removed row and count when the IPC call fails', async () => {
+  resetStubs()
+  stub('restoreArticle', () => Promise.reject(new Error('ipc down')))
+  resetStore([article('a', { deletedAt: 10 }), article('b')], 2)
+
+  await useArticlesStore.getState().restoreArticle('a')
+
+  assert.deepEqual(
+    useArticlesStore.getState().articles.map((item) => item.id),
+    ['a', 'b']
+  )
+  assert.equal(useArticlesStore.getState().totalCount, 2)
+  assert.equal(useToastsStore.getState().toasts.length, 1)
+})
+
+test('purgeArticle restores the row and count when the IPC call fails', async () => {
+  resetStubs()
+  stub('purgeArticle', () => Promise.reject(new Error('ipc down')))
+  resetStore([article('a', { deletedAt: 10 }), article('b')], 2)
+
+  await useArticlesStore.getState().purgeArticle('a')
+
+  assert.deepEqual(
+    useArticlesStore.getState().articles.map((item) => item.id),
+    ['a', 'b']
+  )
+  assert.equal(useArticlesStore.getState().totalCount, 2)
+  assert.equal(useToastsStore.getState().toasts.length, 1)
+})
+
+test('emptyTrash restores the trash list when the IPC call fails', async () => {
+  resetStubs()
+  stub('emptyTrash', () => Promise.reject(new Error('ipc down')))
+  resetStore([article('a', { deletedAt: 10 }), article('b', { deletedAt: 20 })], 2)
+  useArticlesStore.setState({ currentQuery: { trashOnly: true } })
+
+  await useArticlesStore.getState().emptyTrash()
+
+  assert.deepEqual(
+    useArticlesStore.getState().articles.map((item) => item.id),
+    ['a', 'b']
+  )
+  assert.equal(useArticlesStore.getState().totalCount, 2)
+  assert.equal(useToastsStore.getState().toasts.length, 1)
+})
+
+test('markAllRead rolls back read flags when the IPC call fails', async () => {
+  resetStubs()
+  stub('markAllRead', () => Promise.reject(new Error('ipc down')))
+  resetStore([article('a', { read: 0 }), article('b', { read: 1 })])
+
+  await useArticlesStore.getState().markAllRead('f1')
+
+  assert.deepEqual(
+    useArticlesStore.getState().articles.map((item) => item.read),
+    [0, 1]
+  )
+  assert.equal(useToastsStore.getState().toasts.length, 1)
+})
+
 test('starArticle(false) clears pinnedAt and rolls back both starred and pinnedAt on IPC failure', async () => {
   resetStubs()
   stub('starArticle', () => Promise.resolve(undefined))

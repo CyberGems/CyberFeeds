@@ -19,13 +19,15 @@ export default function ConfirmDialog({
   isOpen,
   title,
   message,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
   variant = 'info',
   onConfirm,
   onCancel
 }: ConfirmDialogProps): JSX.Element | null {
   const { t } = useTranslation()
+  const confirmLabel = confirmText || t.common.confirm
+  const cancelLabel = cancelText || t.common.cancel
   const overlayDismiss = useOverlayDismiss(onCancel)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
@@ -154,10 +156,10 @@ export default function ConfirmDialog({
             ref={cancelButtonRef}
             onClick={onCancel}
           >
-            {cancelText}
+            {cancelLabel}
           </button>
           <button className={getConfirmButtonClass()} ref={confirmButtonRef} onClick={onConfirm}>
-            {confirmText}
+            {confirmLabel}
           </button>
         </div>
       </div>

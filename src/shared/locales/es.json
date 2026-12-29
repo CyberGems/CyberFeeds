@@ -5,7 +5,10 @@
     "copyFailed": "No se pudo copiar",
     "resizeSidebar": "Arrastra para redimensionar la barra lateral",
     "resizeArticleList": "Arrastra para redimensionar la lista de artículos",
-    "resizeArticleListVertical": "Arrastra para cambiar la altura de la lista de artículos"
+    "resizeArticleListVertical": "Arrastra para cambiar la altura de la lista de artículos",
+    "ok": "Aceptar",
+    "confirm": "Confirmar",
+    "cancel": "Cancelar"
   },
   "topBar": {
     "updateAvailable": "Actualización disponible: v{version}",
@@ -291,7 +294,8 @@
     "noTabsFound": "No se encontraron pestañas",
     "tabCountTooltip_one": "{count} pestaña abierta · Clic para ver todas",
     "tabCountTooltip_other": "{count} pestañas abiertas · Clic para ver todas",
-    "tabCountTooltip_many": "{count} pestañas abiertas · Clic para ver todas"
+    "tabCountTooltip_many": "{count} pestañas abiertas · Clic para ver todas",
+    "untitled": "Sin título"
   },
   "settings": {
     "title": "Configuración",

@@ -3,6 +3,7 @@ import { getTranslations } from '@shared/translations'
 import { resolveLanguage } from '@shared/languages'
 import type { AppSettings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
+import { normalizeShortcuts } from '@shared/shortcuts'
 import { useToastsStore } from './toasts.store'
 
 interface SettingsState {
@@ -22,7 +23,24 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   load: async () => {
     const settings = await window.api.getSettings()
-    set({ settings: { ...DEFAULT_SETTINGS, ...settings }, loaded: true })
+    const merged: AppSettings = {
+      ...DEFAULT_SETTINGS,
+      ...settings,
+      notifications: {
+        ...DEFAULT_SETTINGS.notifications,
+        ...settings.notifications
+      },
+      filters: {
+        ...DEFAULT_SETTINGS.filters,
+        ...settings.filters
+      },
+      shortcuts: normalizeShortcuts(settings.shortcuts),
+      autoBackup: {
+        ...DEFAULT_SETTINGS.autoBackup,
+        ...settings.autoBackup
+      }
+    }
+    set({ settings: merged, loaded: true })
   },
 
   save: async (s) => {

@@ -1,11 +1,18 @@
-// Minimal catalog for renderer store tests. The real module imports the six
-// JSON catalogs, which Node cannot load without an import attribute.
-const catalog = {
-  common: { close: 'Close', updateFailed: 'Could not save the change' }
+// Shared translation helpers backed by the real locale catalogs, so shared
+// modules can be tested without Node's JSON import attribute requirement.
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES, normalizeLanguage } from './languages.mjs'
+
+const catalogs = {}
+for (const code of LANGUAGE_CODES) {
+  const file = fileURLToPath(new URL(`../../../src/shared/locales/${code}.json`, import.meta.url))
+  catalogs[code] = JSON.parse(fs.readFileSync(file, 'utf8'))
 }
 
-export function getTranslations() {
-  return catalog
-}
+export const translations = catalogs
 
-export const translations = { en: catalog }
+export function getTranslations(language) {
+  const code = normalizeLanguage(language)
+  return (code && catalogs[code]) || catalogs[DEFAULT_LANGUAGE]
+}

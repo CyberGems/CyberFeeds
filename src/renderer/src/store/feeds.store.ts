@@ -41,20 +41,25 @@ export const useFeedsStore = create<FeedsState>((set, get) => ({
 
   loadAll: async () => {
     set({ loading: true })
-    const [feeds, folders, counts, trashCount] = await Promise.all([
-      window.api.getFeeds(),
-      window.api.getFolders(),
-      window.api.getUnreadCounts(),
-      window.api.getTrashCount()
-    ])
-    set({
-      feeds,
-      folders,
-      unreadCounts: { ...counts.unread, starred: counts.starred, all: counts.all },
-      articleCounts: counts.total,
-      trashCount,
-      loading: false
-    })
+    try {
+      const [feeds, folders, counts, trashCount] = await Promise.all([
+        window.api.getFeeds(),
+        window.api.getFolders(),
+        window.api.getUnreadCounts(),
+        window.api.getTrashCount()
+      ])
+      set({
+        feeds,
+        folders,
+        unreadCounts: { ...counts.unread, starred: counts.starred, all: counts.all },
+        articleCounts: counts.total,
+        trashCount
+      })
+    } catch (error) {
+      console.error('[Feeds] Failed to load feeds:', error)
+    } finally {
+      set({ loading: false })
+    }
   },
 
   addFeed: async (url, folderId, customTitle) => {
@@ -80,13 +85,10 @@ export const useFeedsStore = create<FeedsState>((set, get) => ({
     const { settings } = useSettingsStore.getState()
     const filters = settings.notifications.feedFilters ?? []
     if (filters.includes(id)) {
-      useSettingsStore.setState({
-        settings: {
-          ...settings,
-          notifications: {
-            ...settings.notifications,
-            feedFilters: filters.filter((fid) => fid !== id)
-          }
+      useSettingsStore.getState().update({
+        notifications: {
+          ...settings.notifications,
+          feedFilters: filters.filter((fid) => fid !== id)
         }
       })
     }
@@ -96,6 +98,12 @@ export const useFeedsStore = create<FeedsState>((set, get) => ({
     const result = (await window.api.deleteAllFeeds()) as { ok?: boolean; deleted?: number }
     if (result?.ok) {
       set({ feeds: [], folders: [], unreadCounts: {}, articleCounts: {}, trashCount: 0 })
+      const { settings } = useSettingsStore.getState()
+      if ((settings.notifications.feedFilters ?? []).length > 0) {
+        useSettingsStore.getState().update({
+          notifications: { ...settings.notifications, feedFilters: [] }
+        })
+      }
     }
     return { deleted: result?.deleted ?? 0 }
   },

@@ -1,6 +1,13 @@
 import { create } from 'zustand'
+import { getTranslations } from '@shared/translations'
+import { resolveLanguage } from '@shared/languages'
 import { useUIStore } from './ui.store'
 import { useSettingsStore } from './settings.store'
+
+function untitledTabTitle(): string {
+  const language = resolveLanguage(useSettingsStore.getState().settings.language)
+  return getTranslations(language).articleTabs.untitled
+}
 
 export interface ArticleTab {
   id: string
@@ -71,7 +78,7 @@ export const useTabsStore = create<TabsState>((set, get) => ({
     }
 
     const { tabs, activeTabId } = get()
-    const title = article.title?.trim() || 'Untitled'
+    const title = article.title?.trim() || untitledTabTitle()
     const url = article.url || article.link || ''
     const existingIndex = tabs.findIndex((t) => t.id === article.id)
 
@@ -217,7 +224,7 @@ export const useTabsStore = create<TabsState>((set, get) => ({
             validTabs.push({
               id: art.id,
               feedId: art.feedId,
-              title: art.title || tab.title || 'Untitled',
+              title: art.title || tab.title || untitledTabTitle(),
               feedTitle: art.feedTitle || tab.feedTitle,
               feedIcon: art.feedIcon || tab.feedIcon,
               url: art.link || tab.url

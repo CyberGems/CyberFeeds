@@ -22,7 +22,7 @@ export function useAlert(): UseAlertResult {
     isOpen: false,
     title: '',
     message: '',
-    confirmText: 'OK',
+    confirmText: '',
     variant: 'info'
   })
   const resolveRef = useRef<(() => void) | null>(null)
@@ -30,10 +30,11 @@ export function useAlert(): UseAlertResult {
   const alert = useCallback((options: AlertOptions): Promise<void> => {
     return new Promise((resolve) => {
       resolveRef.current = resolve
-      setState({
+      setState((prev) => ({
+        ...prev,
         isOpen: true,
         ...options
-      })
+      }))
     })
   }, [])
 

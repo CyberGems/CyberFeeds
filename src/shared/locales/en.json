@@ -5,7 +5,10 @@
     "copyFailed": "Couldn't copy",
     "resizeSidebar": "Drag to resize sidebar",
     "resizeArticleList": "Drag to resize article list",
-    "resizeArticleListVertical": "Drag to resize article list height"
+    "resizeArticleListVertical": "Drag to resize article list height",
+    "ok": "OK",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
   },
   "topBar": {
     "updateAvailable": "Update available: v{version}",
@@ -286,7 +289,8 @@
     "filterTabsPlaceholder": "Filter tabs...",
     "noTabsFound": "No matching tabs",
     "tabCountTooltip_one": "{count} open tab · Click to view all",
-    "tabCountTooltip_other": "{count} open tabs · Click to view all"
+    "tabCountTooltip_other": "{count} open tabs · Click to view all",
+    "untitled": "Untitled"
   },
   "settings": {
     "title": "Settings",

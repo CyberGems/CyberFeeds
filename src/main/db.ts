@@ -1173,9 +1173,8 @@ export function getUnseenNotificationCount(): number {
  * apps today and the suite pattern is Alt+Shift+X, so saved defaults move to
  * Alt+Shift+R while a user's own custom accelerator is respected (a migration
  * never takes a combo already used by another shortcut of this app).
- * Show/Hide only makes sense system-wide, so its scope is always global, and
- * the remaining shortcuts exist to be used from any app, so they default to
- * global too.
+ * Show/Hide defaults to global, and the remaining shortcuts default to global
+ * too, while users can switch any configurable shortcut to local app scope.
  */
 export function getSettings(): AppSettings {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('app') as

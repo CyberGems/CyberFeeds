@@ -46,7 +46,7 @@ export function useModalFocus<T extends HTMLElement>(
       if (event.shiftKey && (active === first || !container.contains(active))) {
         event.preventDefault()
         last.focus()
-      } else if (!event.shiftKey && active === last) {
+      } else if (!event.shiftKey && (active === last || !container.contains(active))) {
         event.preventDefault()
         first.focus()
       }

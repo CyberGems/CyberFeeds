@@ -5,7 +5,10 @@
     "copyFailed": "Impossibile copiare",
     "resizeSidebar": "Trascina per ridimensionare la barra laterale",
     "resizeArticleList": "Trascina per ridimensionare l'elenco articoli",
-    "resizeArticleListVertical": "Trascina per ridimensionare l'altezza dell'elenco articoli"
+    "resizeArticleListVertical": "Trascina per ridimensionare l'altezza dell'elenco articoli",
+    "ok": "OK",
+    "confirm": "Conferma",
+    "cancel": "Annulla"
   },
   "topBar": {
     "updateAvailable": "Aggiornamento disponibile: v{version}",
@@ -291,7 +294,8 @@
     "noTabsFound": "Nessuna scheda corrispondente",
     "tabCountTooltip_one": "{count} scheda aperta · Clic per vederle tutte",
     "tabCountTooltip_other": "{count} schede aperte · Clic per vederle tutte",
-    "tabCountTooltip_many": "{count} schede aperte · Clic per vederle tutte"
+    "tabCountTooltip_many": "{count} schede aperte · Clic per vederle tutte",
+    "untitled": "Senza titolo"
   },
   "settings": {
     "title": "Impostazioni",

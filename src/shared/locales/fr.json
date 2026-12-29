@@ -5,7 +5,10 @@
     "copyFailed": "Impossible de copier",
     "resizeSidebar": "Faites glisser pour redimensionner la barre latérale",
     "resizeArticleList": "Faites glisser pour redimensionner la liste des articles",
-    "resizeArticleListVertical": "Faites glisser pour redimensionner la hauteur de la liste des articles"
+    "resizeArticleListVertical": "Faites glisser pour redimensionner la hauteur de la liste des articles",
+    "ok": "OK",
+    "confirm": "Confirmer",
+    "cancel": "Annuler"
   },
   "topBar": {
     "updateAvailable": "Mise à jour disponible : v{version}",
@@ -291,7 +294,8 @@
     "noTabsFound": "Aucun onglet correspondant",
     "tabCountTooltip_one": "{count} onglet ouvert · Cliquez pour tout voir",
     "tabCountTooltip_other": "{count} onglets ouverts · Cliquez pour tout voir",
-    "tabCountTooltip_many": "{count} onglets ouverts · Cliquez pour tout voir"
+    "tabCountTooltip_many": "{count} onglets ouverts · Cliquez pour tout voir",
+    "untitled": "Sans titre"
   },
   "settings": {
     "title": "Paramètres",

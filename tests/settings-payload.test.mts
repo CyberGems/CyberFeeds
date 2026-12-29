@@ -101,6 +101,22 @@ test('shortcuts null does not throw', () => {
   assert.deepEqual(settings.shortcuts, DEFAULT_SETTINGS.shortcuts)
 })
 
+test('sanitizing settings preserves the app/global scope and drops duplicate chords', () => {
+  const settings = sanitized({
+    shortcuts: {
+      ...DEFAULT_SETTINGS.shortcuts,
+      notifications: { enabled: true, accelerator: 'Ctrl+K', global: false },
+      settings: { enabled: true, accelerator: 'Control+K', global: false },
+      fetch: { enabled: true, accelerator: 'Ctrl+Ctrl+J', global: false }
+    }
+  })
+  assert.equal(settings.shortcuts.notifications.global, false)
+  assert.equal(settings.shortcuts.notifications.accelerator, 'Ctrl+K')
+  assert.equal(settings.shortcuts.settings.enabled, false)
+  assert.equal(settings.shortcuts.settings.accelerator, '')
+  assert.equal(settings.shortcuts.fetch.accelerator, DEFAULT_SETTINGS.shortcuts.fetch.accelerator)
+})
+
 test('restoring a backup sanitizes executable paths and keeps current fields', () => {
   const safeBrowserPath = path.resolve('firefox.exe')
   const current: AppSettings = {
