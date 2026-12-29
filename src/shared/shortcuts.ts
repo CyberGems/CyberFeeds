@@ -9,6 +9,9 @@ export const BUILTIN_SHORTCUTS = new Set([
   'ctrl+f',
   'alt+f',
   'f3',
+  'shift+f3',
+  'shift+enter',
+  'ctrl+/',
   'ctrl+h',
   'ctrl+i',
   'ctrl+l',
@@ -18,6 +21,10 @@ export const BUILTIN_SHORTCUTS = new Set([
   'f1',
   'f10'
 ])
+
+const FUNCTION_KEY_RE = /^F(?:[1-9]|1[0-9]|2[0-4])$/i
+const KEY_TOKEN_RE =
+  /^(?:[a-z0-9]|space|up|down|left|right|esc|escape|enter|return|tab|backspace|delete|insert|home|end|pageup|pagedown|printscreen|`|-|=|\[|\]|\\|;|'|,|\.|\/)$/i
 
 export function normalizeKey(key: string, code?: string): string {
   if (key.length === 1 && key >= 'a' && key <= 'z') return key.toUpperCase()
@@ -58,7 +65,7 @@ export function normalizeKey(key: string, code?: string): string {
     case '\\': case '|': return '\\'
   }
 
-  if (/^F[1-9][0-9]?$/i.test(key)) return key.toUpperCase()
+  if (FUNCTION_KEY_RE.test(key)) return key.toUpperCase()
   if (code && code.startsWith('Key')) return code.substring(3).toUpperCase()
   if (code && code.startsWith('Digit')) return code.substring(5)
   if (code && code.startsWith('Numpad')) return code
@@ -66,26 +73,68 @@ export function normalizeKey(key: string, code?: string): string {
   return key
 }
 
+/** Canonical modifier name for conflict detection and duplicate rejection. */
+function canonicalModifier(part: string): string | null {
+  const lower = part.trim().toLowerCase()
+  if (['ctrl', 'control', 'cmdorctrl', 'commandorcontrol'].includes(lower)) return 'ctrl'
+  if (lower === 'alt') return 'alt'
+  if (lower === 'shift') return 'shift'
+  if (['cmd', 'command', 'meta', 'win'].includes(lower)) return 'meta'
+  return null
+}
+
+function isValidKeyToken(token: string): boolean {
+  return FUNCTION_KEY_RE.test(token) || KEY_TOKEN_RE.test(token)
+}
+
+function isReservedAltF4(modifiers: Set<string>, key: string): boolean {
+  if (!modifiers.has('alt')) return false
+  return /^f4$/i.test(key)
+}
+
 export function isValidAccelerator(acc: string): boolean {
   if (!acc) return true
-  const parts = acc.split('+').map((p) => p.trim())
-  if (parts.length === 1 && /^F[1-9][0-9]?$/i.test(parts[0])) return true
-  const hasModifier = parts.some((p) =>
-    [
-      'ctrl',
-      'control',
-      'cmdorctrl',
-      'commandorcontrol',
-      'alt',
-      'shift',
-      'cmd',
-      'command',
-      'meta'
-    ].includes(p.toLowerCase())
-  )
-  const isAltF4 =
-    parts.some((p) => p.toLowerCase() === 'alt') && parts.some((p) => p.toLowerCase() === 'f4')
-  return hasModifier && !isAltF4 && parts.length >= 2
+  const parts = acc.split('+').map((part) => part.trim())
+  if (parts.some((part) => part.length === 0)) return false
+  if (parts.length === 1) {
+    return FUNCTION_KEY_RE.test(parts[0]) && Number(parts[0].slice(1)) <= 24
+  }
+
+  const modifiers = new Set<string>()
+  let key: string | null = null
+  for (const part of parts) {
+    const modifier = canonicalModifier(part)
+    if (modifier) {
+      if (modifiers.has(modifier)) return false
+      modifiers.add(modifier)
+      continue
+    }
+    if (key !== null) return false
+    if (!isValidKeyToken(part)) return false
+    key = part
+  }
+
+  if (!key || modifiers.size === 0) return false
+  return !isReservedAltF4(modifiers, key)
+}
+
+/**
+ * Canonical string for comparing accelerators: modifier aliases and ordering
+ * collapse (`Control+K` === `CmdOrCtrl+K` === `Ctrl+K`, and `Shift+Ctrl+K` ===
+ * `Ctrl+Shift+K`).
+ */
+export function canonicalizeAccelerator(acc: string): string {
+  if (!acc) return ''
+  const modifiers = new Set<string>()
+  let key = ''
+  for (const part of acc.split('+').map((entry) => entry.trim())) {
+    if (!part) continue
+    const modifier = canonicalModifier(part)
+    if (modifier) modifiers.add(modifier)
+    else key = normalizeKey(part).toLowerCase()
+  }
+  const ordered = ['ctrl', 'alt', 'shift', 'meta'].filter((name) => modifiers.has(name))
+  return [...ordered, key].filter(Boolean).join('+')
 }
 
 export function matchesAccelerator(e: KeyboardEvent, accelerator?: string): boolean {
@@ -94,6 +143,7 @@ export function matchesAccelerator(e: KeyboardEvent, accelerator?: string): bool
   if (parts.length === 0) return false
 
   let reqCtrl = false
+  let reqCtrlOrCmd = false
   let reqAlt = false
   let reqShift = false
   let reqMeta = false
@@ -101,8 +151,10 @@ export function matchesAccelerator(e: KeyboardEvent, accelerator?: string): bool
 
   for (const part of parts) {
     const lower = part.toLowerCase()
-    if (['ctrl', 'control', 'cmdorctrl', 'commandorcontrol'].includes(lower)) {
+    if (lower === 'ctrl' || lower === 'control') {
       reqCtrl = true
+    } else if (lower === 'cmdorctrl' || lower === 'commandorcontrol') {
+      reqCtrlOrCmd = true
     } else if (lower === 'alt') {
       reqAlt = true
     } else if (lower === 'shift') {
@@ -114,11 +166,22 @@ export function matchesAccelerator(e: KeyboardEvent, accelerator?: string): bool
     }
   }
 
-  const hasCtrl = e.ctrlKey || (reqCtrl && e.metaKey)
-  if (reqCtrl !== hasCtrl) return false
+  if (reqCtrl) {
+    if (!e.ctrlKey) return false
+    if (reqMeta !== e.metaKey) return false
+  } else if (reqCtrlOrCmd) {
+    if (!(e.ctrlKey || e.metaKey)) return false
+    if (reqMeta) {
+      if (!e.metaKey) return false
+    } else if (e.ctrlKey && e.metaKey) {
+      return false
+    }
+  } else {
+    if (e.ctrlKey) return false
+    if (reqMeta !== e.metaKey) return false
+  }
   if (reqAlt !== e.altKey) return false
   if (reqShift !== e.shiftKey) return false
-  if (reqMeta !== e.metaKey && !reqCtrl) return false
 
   const pressedKey = normalizeKey(e.key, e.code).toLowerCase()
   const targetKey = normalizeKey(keyPart).toLowerCase()
@@ -136,23 +199,38 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * file, a bad IPC payload). Every entry becomes a full object with the right
  * types, so callers can read `shortcut.enabled` and `shortcut.accelerator`
  * without guards, and a null entry can never crash the tray at startup.
+ * Malformed accelerators fall back to the entry default and duplicate enabled
+ * accelerators are cleared so one chord never fires two actions.
  */
 export function normalizeShortcuts(parsed?: Partial<KeyboardShortcuts> | null): KeyboardShortcuts {
   const source = isRecord(parsed) ? parsed : {}
   const merged = {} as KeyboardShortcuts
+  const seen = new Map<string, keyof KeyboardShortcuts>()
+
   for (const key of Object.keys(DEFAULT_SETTINGS.shortcuts) as (keyof KeyboardShortcuts)[]) {
     const fallback = DEFAULT_SETTINGS.shortcuts[key]
     const entry = isRecord(source[key]) ? (source[key] as Partial<KeyboardShortcut>) : {}
-    merged[key] = {
-      enabled: typeof entry.enabled === 'boolean' ? entry.enabled : fallback.enabled,
-      accelerator: typeof entry.accelerator === 'string' ? entry.accelerator : fallback.accelerator,
-      global: typeof entry.global === 'boolean' ? entry.global : fallback.global
+    const candidate =
+      typeof entry.accelerator === 'string' ? entry.accelerator.trim() : fallback.accelerator
+    const accelValid = isValidAccelerator(candidate)
+    let accelerator = accelValid ? candidate : fallback.accelerator
+    const requestedEnabled =
+      accelValid && typeof entry.enabled === 'boolean' ? entry.enabled : fallback.enabled
+    let enabled = accelerator ? requestedEnabled : false
+    const global = typeof entry.global === 'boolean' ? entry.global : fallback.global
+
+    if (enabled && accelerator) {
+      const canonical = canonicalizeAccelerator(accelerator)
+      if (canonical && seen.has(canonical)) {
+        // A later duplicate would make one chord trigger two actions.
+        enabled = false
+        accelerator = ''
+      } else if (canonical) {
+        seen.set(canonical, key)
+      }
     }
+    merged[key] = { enabled, accelerator, global }
   }
 
-  merged.showHide.global = true
-  merged.notifications.global = true
-  merged.settings.global = true
-  merged.fetch.global = true
   return merged
 }

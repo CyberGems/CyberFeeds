@@ -5,7 +5,10 @@
     "copyFailed": "Kopieren fehlgeschlagen",
     "resizeSidebar": "Ziehen, um die Seitenleiste anzupassen",
     "resizeArticleList": "Ziehen, um die Artikelliste anzupassen",
-    "resizeArticleListVertical": "Ziehen, um die Höhe der Artikelliste anzupassen"
+    "resizeArticleListVertical": "Ziehen, um die Höhe der Artikelliste anzupassen",
+    "ok": "OK",
+    "confirm": "Bestätigen",
+    "cancel": "Abbrechen"
   },
   "topBar": {
     "updateAvailable": "Update verfügbar: v{version}",
@@ -286,7 +289,8 @@
     "filterTabsPlaceholder": "Tabs filtern...",
     "noTabsFound": "Keine passenden Tabs",
     "tabCountTooltip_one": "{count} offener Tab · Klicken, um alle anzuzeigen",
-    "tabCountTooltip_other": "{count} offene Tabs · Klicken, um alle anzuzeigen"
+    "tabCountTooltip_other": "{count} offene Tabs · Klicken, um alle anzuzeigen",
+    "untitled": "Unbenannt"
   },
   "settings": {
     "title": "Einstellungen",

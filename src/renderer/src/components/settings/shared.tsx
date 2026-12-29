@@ -4,7 +4,12 @@ import Toggle from '../Toggle'
 import Tooltip from '../Tooltip'
 import { parseNumericInput } from '../../lib/numeric-input'
 import type { KeyboardShortcuts } from '@shared/types'
-import { normalizeKey, isValidAccelerator, BUILTIN_SHORTCUTS } from '@shared/shortcuts'
+import {
+  normalizeKey,
+  isValidAccelerator,
+  canonicalizeAccelerator,
+  BUILTIN_SHORTCUTS
+} from '@shared/shortcuts'
 import type { useTranslation } from '../../hooks/useTranslation'
 
 export function CardTitle({
@@ -70,13 +75,14 @@ function findShortcutConflict(
   shortcuts: KeyboardShortcuts
 ): 'configurable' | 'builtin' | null {
   if (!accelerator) return null
-  const cleanAcc = accelerator.trim().toLowerCase()
-  if (BUILTIN_SHORTCUTS.has(cleanAcc)) {
+  const cleanAcc = canonicalizeAccelerator(accelerator)
+  if (!cleanAcc) return null
+  if ([...BUILTIN_SHORTCUTS].some((builtin) => canonicalizeAccelerator(builtin) === cleanAcc)) {
     return 'builtin'
   }
   for (const [key, val] of Object.entries(shortcuts)) {
     const s = val as KeyboardShortcuts[keyof KeyboardShortcuts]
-    if (key !== currentKey && s.enabled && s.accelerator.trim().toLowerCase() === cleanAcc) {
+    if (key !== currentKey && s.enabled && canonicalizeAccelerator(s.accelerator) === cleanAcc) {
       return 'configurable'
     }
   }

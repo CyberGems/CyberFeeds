@@ -65,3 +65,41 @@ test('a pending alert resolves when its panel unmounts', async () => {
   })
   assert.equal(done, true)
 })
+
+test('a second confirm call without texts keeps defined labels', async () => {
+  let confirmFn: ((options: Record<string, unknown>) => Promise<boolean>) | null = null
+  let latest: { confirmText?: string; cancelText?: string } = {}
+  function Panel(): React.JSX.Element {
+    const { confirm, confirmState, handleCancel } = useConfirm()
+    confirmFn = confirm as (options: Record<string, unknown>) => Promise<boolean>
+    latest = { confirmText: confirmState.confirmText, cancelText: confirmState.cancelText }
+    return React.createElement(
+      'div',
+      null,
+      React.createElement('button', { id: 'cancel', onClick: handleCancel }, 'cancel')
+    )
+  }
+
+  const root = createRoot(document.getElementById('root')!)
+  await act(async () => {
+    root.render(React.createElement(Panel))
+  })
+  await act(async () => {
+    void confirmFn!({ title: 'A', message: 'M', confirmText: 'Sí', cancelText: 'No' })
+  })
+  await act(async () => {
+    document.getElementById('cancel')!.click()
+  })
+  await act(async () => {
+    void confirmFn!({ title: 'B', message: 'M' })
+  })
+  assert.equal(latest.confirmText, 'Sí')
+  assert.equal(latest.cancelText, 'No')
+
+  await act(async () => {
+    document.getElementById('cancel')!.click()
+  })
+  await act(async () => {
+    root.unmount()
+  })
+})

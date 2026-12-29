@@ -51,5 +51,17 @@ test('useModalFocus focuses the first control and traps Tab', async () => {
     root.unmount()
   })
   assert.equal(document.activeElement?.id, 'outside')
+
+  // Tab with focus outside the dialog still enters the first control.
+  const root2 = createRoot(document.getElementById('root')!)
+  await act(async () => {
+    root2.render(React.createElement(Dialog))
+  })
+  outside.focus()
+  await act(async () => pressTab())
+  assert.equal(document.activeElement?.id, 'first')
+  await act(async () => {
+    root2.unmount()
+  })
   outside.remove()
 })

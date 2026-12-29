@@ -24,8 +24,8 @@ export function useConfirm(): UseConfirmResult {
     isOpen: false,
     title: '',
     message: '',
-    confirmText: 'Confirm',
-    cancelText: 'Cancel',
+    confirmText: '',
+    cancelText: '',
     variant: 'info'
   })
   const resolveRef = useRef<((value: boolean) => void) | null>(null)
@@ -33,10 +33,11 @@ export function useConfirm(): UseConfirmResult {
   const confirm = useCallback((options: ConfirmOptions): Promise<boolean> => {
     return new Promise((resolve) => {
       resolveRef.current = resolve
-      setState({
+      setState((prev) => ({
+        ...prev,
         isOpen: true,
         ...options
-      })
+      }))
     })
   }, [])
 

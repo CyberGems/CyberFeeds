@@ -3,8 +3,8 @@
 // - Extensionless relative imports map to their TypeScript file (or folder
 //   index), which Node cannot do on its own.
 // - The `@shared/*` alias maps to `src/shared/*`.
-// - Renderer modules get stubs for the modules that import JSON catalogs,
-//   which Node cannot load without an import attribute.
+// - Modules that import JSON catalogs get fs-backed stubs, which Node cannot
+//   load without an import attribute.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -17,11 +17,23 @@ const STUBS = new Map([
   ['@shared/languages', 'tests/helpers/stubs/languages.mjs']
 ])
 
+function stubFor(specifier, parentURL) {
+  const direct = STUBS.get(specifier)
+  if (direct) return direct
+  if (parentURL?.includes('/src/shared/') && specifier === './languages') {
+    return 'tests/helpers/stubs/languages.mjs'
+  }
+  if (parentURL?.includes('/src/shared/') && specifier === './translations') {
+    return 'tests/helpers/stubs/translations.mjs'
+  }
+  return undefined
+}
+
 const CANDIDATES = ['.ts', '.tsx', '.js', '/index.ts', '/index.tsx', '/index.js']
 
 export async function resolve(specifier, context, nextResolve) {
-  const stub = STUBS.get(specifier)
-  if (stub && context.parentURL?.includes('/src/renderer/')) {
+  const stub = stubFor(specifier, context.parentURL)
+  if (stub) {
     return { url: pathToFileURL(path.join(root, stub)).href, shortCircuit: true }
   }
 
