@@ -296,6 +296,7 @@ export interface SuiteApp {
 
 export interface TrayMenuSnapshot {
   version: string
+  dev?: boolean
   windowState: 'visible' | 'minimized' | 'hidden'
   hotkey: string | null
   fetchHotkey: string | null
