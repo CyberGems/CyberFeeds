@@ -8,6 +8,7 @@ import {
   DEFAULT_NOTIFICATION_WIDTH
 } from './notification-size'
 import type { TintId } from './tints'
+import type { ThemeId } from './themes'
 
 /**
  * Stored language setting. The registry widens the codes to `string`, so this
@@ -129,7 +130,7 @@ export interface NotificationHistoryItem {
 export type CleanupScope = 'all' | 'read' | 'unread'
 
 export interface AppSettings {
-  theme: 'dark' | 'grayscale' | 'light'
+  theme: ThemeId
   /** Accent tint. Unknown or missing values fall back to cyan. */
   tint: TintId
   layout: 'three-panel' | 'two-panel' | 'one-panel' | 'horizontal-split'

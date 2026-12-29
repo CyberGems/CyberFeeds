@@ -40,3 +40,33 @@ test('ToastHost uses the status role for non-error toasts', async () => {
   })
   assert.equal(document.querySelector('.toast')!.getAttribute('role'), 'status')
 })
+
+test('ToastHost pauses auto-dismiss while hovered and resumes on leave', async (t) => {
+  useToastsStore.setState({ toasts: [] })
+  await act(async () => {
+    root.render(React.createElement(ToastHost))
+  })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  await act(async () => {
+    useToastsStore.getState().show({ title: 'Long message', variant: 'info' })
+  })
+  const toast = document.querySelector('.toast')!
+  assert.ok(toast)
+
+  await act(async () => {
+    toast.dispatchEvent(new window.Event('mouseover', { bubbles: true }))
+  })
+  await act(async () => {
+    t.mock.timers.tick(7000)
+  })
+  assert.ok(document.querySelector('.toast'), 'hovered toast must stay visible')
+
+  await act(async () => {
+    toast.dispatchEvent(new window.Event('mouseout', { bubbles: true }))
+  })
+  await act(async () => {
+    t.mock.timers.tick(6000)
+  })
+  assert.equal(document.querySelector('.toast'), null)
+  t.mock.timers.reset()
+})

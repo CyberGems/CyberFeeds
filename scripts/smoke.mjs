@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 // Verifies that the repo still has its entry points and the core domain vocabulary.
 import fs from 'node:fs'
 import path from 'node:path'
+import { findBrowserWindowOptions } from './lib/browser-window-scan.mjs'
 
 // Release workflow hardening (SUITE-SECURITY.md section 6): pinned actions,
 // build provenance, SBOM and reusable-workflow pins must stay in place.
@@ -160,8 +161,8 @@ if (APP === 'CyberFeeds') {
   for (const entry of fs.readdirSync(mainDir)) {
     if (!entry.endsWith('.ts')) continue
     const source = fs.readFileSync(path.join(mainDir, entry), 'utf8')
-    for (const match of source.matchAll(/new BrowserWindow\(\{([\s\S]*?)\}\)/g)) {
-      windows.push({ file: entry, body: match[1] })
+    for (const body of findBrowserWindowOptions(source, entry)) {
+      windows.push({ file: entry, body })
     }
   }
   if (windows.length === 0) problems.push('no BrowserWindow factories found in src/main')

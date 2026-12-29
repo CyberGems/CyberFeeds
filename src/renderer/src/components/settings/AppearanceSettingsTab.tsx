@@ -13,6 +13,7 @@ import {
   normalizeInterfaceScale
 } from '@shared/interface-scale'
 import { TINTS, getTint } from '@shared/tints'
+import { THEME_IDS, type ThemeId } from '@shared/themes'
 import { applyTint } from '../../lib/apply-tint'
 import type { AppSettings } from '../../types'
 import type { TintId } from '@shared/tints'
@@ -21,11 +22,10 @@ import type { SettingsTabContext } from './types'
 export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.Element {
   const { local, peekTimer, startPeeking, t, update } = ctx
   const peekHandlers = sliderPeekHandlers(peekTimer, startPeeking)
-  const themes: Array<{ id: AppSettings['theme']; label: string }> = [
-    { id: 'dark', label: t.settings.general.themes.dark },
-    { id: 'grayscale', label: t.settings.general.themes.grayscale },
-    { id: 'light', label: t.settings.general.themes.light }
-  ]
+  const themes: Array<{ id: ThemeId; label: string }> = THEME_IDS.map((id) => ({
+    id,
+    label: t.settings.general.themes[id]
+  }))
   const hasCheckedTheme = themes.some((theme) => theme.id === local.theme)
   const hasCheckedTint = TINTS.some((tint) => tint.id === local.tint)
 

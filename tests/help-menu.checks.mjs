@@ -15,7 +15,9 @@ const topBarSource = read('src/renderer/src/components/TopBar.tsx')
 const trayCss = read('src/renderer/tray/tray.css')
 const globalCss = read('src/renderer/src/styles/global.css')
 const trayMain = read('src/main/tray.ts')
-const LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'pt']
+const LANGUAGES = JSON.parse(read('src/shared/languages.json')).languages.map(
+  (language) => language.code
+)
 
 function parseSource(rel) {
   const source = read(rel)

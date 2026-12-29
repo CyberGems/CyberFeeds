@@ -168,6 +168,7 @@ export {
   typographyProblems,
   TYPOGRAPHY_RULES,
   SORT_LABELS,
+  catalogMapKeys,
   checkInlineLanguageMaps,
   inlineLanguageMapProblems
 }
@@ -251,9 +252,121 @@ function collectNamespaceRoots(values) {
  * map with the reason written next to it.
  */
 const INLINE_LANGUAGE_MAP_SKIP = new Map()
-const DESC_BLOCK_RE = /\bconst\s+([A-Z_]+)\s*=\s*\{/g
-const ENTRY_HEAD_RE = /([A-Za-z][\w]*)\s*:\s*\{/g
+const CONST_OBJECT_RE = /\b(?:export\s+)?const\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[^=]+)?\s*=\s*\{/g
+const ENTRY_HEAD_RE = /([A-Za-z_$][\w$]*)\s*:\s*\{/g
 const LANGUAGE_KEY_RE = /(?:^|[\s{,])([a-z]{2})\s*:\s*['"`]/g
+
+/**
+ * The top-level text of an object body: nested braces are skipped, while quoted
+ * strings stay intact so a flat `{ en: '…' }` map can be read by the same key
+ * pattern as nested entries.
+ */
+function topLevelText(body) {
+  let out = ''
+  let depth = 0
+  let quote = null
+  for (let i = 0; i < body.length; i += 1) {
+    const char = body[i]
+    if (quote) {
+      if (char === '\\') {
+        if (depth === 0) out += char + (body[i + 1] ?? '')
+        i += 1
+        continue
+      }
+      if (char === quote) quote = null
+      if (depth === 0) out += char
+      continue
+    }
+    if (char === '"' || char === "'" || char === '`') {
+      quote = char
+      if (depth === 0) out += char
+      continue
+    }
+    if (char === '{' || char === '[' || char === '(') {
+      if (depth === 0) out += ' '
+      depth += 1
+      continue
+    }
+    if (char === '}' || char === ']' || char === ')') {
+      depth = Math.max(0, depth - 1)
+      continue
+    }
+    if (depth === 0) out += char
+  }
+  return out
+}
+
+/** Keys of the CATALOGS map in src/shared/translations.ts, or null when absent. */
+function catalogMapKeys(source) {
+  const ts = loadTypeScript(root)
+  const sf = ts.createSourceFile(
+    'translations.ts',
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS
+  )
+  let keys = null
+  const visit = (node) => {
+    if (keys !== null) return
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === 'CATALOGS' &&
+      node.initializer &&
+      ts.isObjectLiteralExpression(node.initializer)
+    ) {
+      keys = node.initializer.properties
+        .map((property) => {
+          if (ts.isShorthandPropertyAssignment(property)) return property.name.text
+          if (
+            ts.isPropertyAssignment(property) &&
+            (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
+          ) {
+            return property.name.text
+          }
+          return null
+        })
+        .filter((key) => typeof key === 'string')
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return keys
+}
+
+function checkCatalogMap(codes) {
+  const file = path.join(root, 'src', 'shared', 'translations.ts')
+  let keys
+  try {
+    keys = catalogMapKeys(fs.readFileSync(file, 'utf8'))
+  } catch (error) {
+    console.error(`i18n:check: cannot read src/shared/translations.ts: ${error.message}`)
+    recordFailure('Catalog map')
+    return false
+  }
+  if (!keys) {
+    console.error('i18n:check: src/shared/translations.ts has no CATALOGS map')
+    recordFailure('Catalog map')
+    return false
+  }
+  const missing = codes.filter((code) => !keys.includes(code))
+  const extra = keys.filter((code) => !codes.includes(code))
+  if (missing.length > 0 || extra.length > 0) {
+    if (missing.length > 0) {
+      console.error(
+        `i18n:check: CATALOGS map is missing registered language(s): ${missing.join(', ')}`
+      )
+      recordFailure('Catalog map', missing.length)
+    }
+    if (extra.length > 0) {
+      console.error(`i18n:check: CATALOGS map has unregistered language(s): ${extra.join(', ')}`)
+      recordFailure('Catalog map', extra.length)
+    }
+    return false
+  }
+  return true
+}
 
 /** Index of the `}` that closes the `{` at `open`, or -1 when unbalanced. */
 function closingBrace(source, open) {
@@ -272,12 +385,22 @@ function closingBrace(source, open) {
 function inlineLanguageMapProblems(source, locales) {
   const problems = []
   const shipped = new Set(locales)
-  for (const block of source.matchAll(DESC_BLOCK_RE)) {
+  for (const block of source.matchAll(CONST_OBJECT_RE)) {
     const [, name] = block
     const open = block.index + block[0].length - 1
     const close = closingBrace(source, open)
     if (close === -1) continue
     const body = source.slice(open + 1, close)
+    const flatPresent = new Set(
+      [...topLevelText(body).matchAll(LANGUAGE_KEY_RE)].map((match) => match[1])
+    )
+    if ([...flatPresent].some((code) => shipped.has(code))) {
+      const missing = locales.filter((code) => !flatPresent.has(code))
+      if (missing.length > 0) {
+        const line = source.slice(0, open).split('\n').length
+        problems.push({ name, entry: null, flat: true, missing, line })
+      }
+    }
     for (const entry of body.matchAll(ENTRY_HEAD_RE)) {
       const entryOpen = entry.index + entry[0].length - 1
       const entryClose = closingBrace(body, entryOpen)
@@ -290,8 +413,8 @@ function inlineLanguageMapProblems(source, locales) {
       if (missing.length === 0) continue
       const line = source.slice(0, open + 1 + entry.index).split('\n').length
       // A nested entry repeats what its parent already carries; report the
-      // outermost one only.
-      if (problems.some((problem) => problem.line === line)) continue
+      // outermost one only. Flat maps and nested entries have distinct lines.
+      if (problems.some((problem) => !problem.flat && problem.line === line)) continue
       problems.push({ name, entry: entry[1], missing, line })
     }
   }
@@ -306,9 +429,8 @@ function checkInlineLanguageMaps(codes) {
     if (INLINE_LANGUAGE_MAP_SKIP.has(relative)) continue
     const source = fs.readFileSync(file, 'utf8')
     for (const problem of inlineLanguageMapProblems(source, codes)) {
-      problems.push(
-        `${relative}:${problem.line}  ${problem.name}.${problem.entry} lacks ${problem.missing.join(', ')}`
-      )
+      const label = problem.flat ? problem.name : `${problem.name}.${problem.entry}`
+      problems.push(`${relative}:${problem.line}  ${label} lacks ${problem.missing.join(', ')}`)
     }
   }
   if (problems.length === 0) return false
@@ -451,6 +573,7 @@ async function main() {
 
   const referenceRoots = collectNamespaceRoots(reference)
   let failed = false
+  if (!checkCatalogMap(codes)) failed = true
 
   for (const code of codes) {
     const file = path.join(localesDir, `${code}.json`)

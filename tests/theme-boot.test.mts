@@ -19,7 +19,10 @@ test('theme-boot tint table matches TINTS for dark and light faces', () => {
 })
 
 test('theme-boot covers every theme face background', () => {
-  for (const theme of ['dark', 'grayscale', 'light']) {
+  const themes = JSON.parse(
+    fs.readFileSync(new URL('../src/shared/themes.json', import.meta.url), 'utf8')
+  ).themes as string[]
+  for (const theme of themes) {
     assert.match(boot, new RegExp(`\\b${theme}:\\s*'#[0-9a-fA-F]{6}'`), `missing ${theme} bg`)
   }
 })
