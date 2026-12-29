@@ -1927,11 +1927,11 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             position: 'fixed',
             bottom: 0,
             left: 0,
-            background: '#333333',
-            color: '#eeeeee',
+            background: 'var(--tooltip-bg)',
+            color: 'var(--tooltip-fg)',
             borderTopRightRadius: '4px',
-            borderTop: '1px solid #444444',
-            borderRight: '1px solid #444444',
+            borderTop: '1px solid var(--border)',
+            borderRight: '1px solid var(--border)',
             padding: '3px 10px',
             fontSize: '12px',
             zIndex: 'var(--z-floating)',
@@ -1940,7 +1940,7 @@ const ArticleViewer = memo(function ArticleViewer(): JSX.Element {
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             pointerEvents: 'none',
-            boxShadow: '0 -1px 3px rgba(0,0,0,0.3)'
+            boxShadow: 'var(--shadow-sm)'
           }}
         >
           {hoveredLink}

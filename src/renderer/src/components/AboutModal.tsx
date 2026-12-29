@@ -34,7 +34,6 @@ import suiteWallPng from '../../../../resources/suite/cyberwall.png'
 const REPO_URL = 'https://github.com/CyberGems/CyberFeeds'
 const WIKI_URL = `${REPO_URL}/wiki`
 const DONATE_URL = `${REPO_URL}#%EF%B8%8F-donate`
-const DONATE_HEART = '#F43F5E'
 const SITE_URL = 'https://cybergems.org'
 const SUITE_URL = `${SITE_URL}/#apps`
 
@@ -286,9 +285,9 @@ export default function AboutModal({
                   letterSpacing: '0.08em',
                   padding: '2px 7px',
                   borderRadius: 999,
-                  background: 'rgba(0, 216, 241, 0.12)',
+                  background: 'var(--accent-subtle)',
                   color: 'var(--accent)',
-                  border: '1px solid rgba(0, 216, 241, 0.35)',
+                  border: '1px solid color-mix(in srgb, var(--accent) 35%, transparent)',
                   lineHeight: '1.2'
                 }}
               >
@@ -514,7 +513,12 @@ export default function AboutModal({
                 onClick={() => window.api.openExternal(DONATE_URL)}
                 aria-label={t.about.donateTooltip}
               >
-                <Heart size={14} color={DONATE_HEART} fill={DONATE_HEART} stroke="none" />
+                <Heart
+                  size={14}
+                  style={{ color: 'var(--red)' }}
+                  fill="currentColor"
+                  stroke="none"
+                />
               </button>
             </Tooltip>
           </div>

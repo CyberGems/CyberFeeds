@@ -54,8 +54,11 @@ export default function EditFeedModal(): JSX.Element | null {
         </div>
         <div className="modal-body">
           <div className="form-group">
-            <label className="form-label">{t.editFeed.titleLabel}</label>
+            <label className="form-label" htmlFor="edit-feed-title-input">
+              {t.editFeed.titleLabel}
+            </label>
             <input
+              id="edit-feed-title-input"
               className="form-input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -64,8 +67,11 @@ export default function EditFeedModal(): JSX.Element | null {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">{t.editFeed.urlLabel}</label>
+            <label className="form-label" htmlFor="edit-feed-url-input">
+              {t.editFeed.urlLabel}
+            </label>
             <input
+              id="edit-feed-url-input"
               className="form-input"
               value={url}
               onChange={(e) => setUrl(e.target.value)}

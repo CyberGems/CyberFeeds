@@ -299,9 +299,10 @@ export default function Tooltip({
     onMouseMove: handleMouseMove,
     onFocus: showOnFocus,
     onBlur: hideOnBlur,
-    'aria-describedby': label
-      ? [existingDescribedBy, tooltipId].filter(Boolean).join(' ')
-      : existingDescribedBy,
+    'aria-describedby':
+      anchor && label
+        ? [existingDescribedBy, tooltipId].filter(Boolean).join(' ')
+        : existingDescribedBy,
     'data-has-tooltip': 'true'
   })
 

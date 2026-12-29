@@ -114,9 +114,12 @@ export default function AddFeedModal(): JSX.Element {
         </div>
         <div className="modal-body">
           <div className="form-group">
-            <label className="form-label">{t.addFeed.urlLabel}</label>
+            <label className="form-label" htmlFor="add-feed-url">
+              {t.addFeed.urlLabel}
+            </label>
             <div style={{ display: 'flex', gap: '8px' }}>
               <input
+                id="add-feed-url"
                 ref={urlRef}
                 className="form-input"
                 style={{ flex: 1 }}
@@ -244,11 +247,13 @@ export default function AddFeedModal(): JSX.Element {
                 <div className="form-group" style={{ flex: 1, minWidth: 0, marginBottom: 12 }}>
                   <label
                     className="form-label"
+                    htmlFor="add-feed-name"
                     style={{ fontSize: 11, opacity: 0.7, color: 'var(--accent)' }}
                   >
                     {t.addFeed.editNameLabel}
                   </label>
                   <input
+                    id="add-feed-name"
                     ref={customTitleRef}
                     className="form-input"
                     style={{

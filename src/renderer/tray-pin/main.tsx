@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { TrayPinTip } from './TrayPinTip'
+import { ErrorBoundary } from '../src/components/ErrorBoundary'
 import './tray-pin.css'
 
 declare global {
@@ -13,7 +14,9 @@ const root = document.getElementById('tray-pin-root')
 if (root) {
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      <TrayPinTip />
+      <ErrorBoundary>
+        <TrayPinTip />
+      </ErrorBoundary>
     </React.StrictMode>
   )
 }

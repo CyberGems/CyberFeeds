@@ -14,7 +14,6 @@
   --tray-text-lo: #6e7681;
   --tray-accent: #22d3ee;
   --tray-accent-rgb: 34, 211, 238;
-  --tray-title-accent: #22d3ee;
   --tray-hover-text: #ffffff;
   --brand-base: #11161f;
   --brand-mid: #249bb3;
@@ -34,7 +33,6 @@
   --tray-text-lo: #71717a;
   --tray-accent: #cbd5e1;
   --tray-accent-rgb: 203, 213, 225;
-  --tray-title-accent: #22d3ee;
   --tray-hover-text: #ffffff;
   --brand-base: #1c1c20;
   --brand-mid: #249bb3;
@@ -54,7 +52,6 @@
   --tray-text-lo: #8c959f;
   --tray-accent: #096178;
   --tray-accent-rgb: 9, 97, 120;
-  --tray-title-accent: #096178;
   --tray-hover-text: var(--tray-accent);
   --brand-base: #1a2430;
   --brand-mid: #1f8499;
@@ -238,7 +235,9 @@ body {
   letter-spacing: 0.2px;
   cursor: pointer;
   outline: none;
-  transition: background 0.15s ease, color 0.12s ease;
+  transition:
+    background 0.15s ease,
+    color 0.12s ease;
 }
 
 .tray-header:hover {
@@ -257,7 +256,9 @@ body {
   display: block;
   opacity: 0.85;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .tray-header:hover .tray-header-icon {
