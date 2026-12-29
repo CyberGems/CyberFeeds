@@ -81,7 +81,10 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
       return resized
     }
     const trayPng = nativeImage.createFromPath(
-      path.join(resourcesDir, dev ? frameFile.replace('.png', '-dev-32.png') : `tray-frame-${frameNumber}-32.png`)
+      path.join(
+        resourcesDir,
+        dev ? frameFile.replace('.png', '-dev-32.png') : `tray-frame-${frameNumber}-32.png`
+      )
     )
     if (!trayPng.isEmpty()) {
       const resized =
@@ -95,13 +98,17 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
 
   if (cachedIdleImage) return cachedIdleImage
 
-  const hiRes = nativeImage.createFromPath(path.join(resourcesDir, dev ? 'icon-dev.png' : 'icon.png'))
+  const hiRes = nativeImage.createFromPath(
+    path.join(resourcesDir, dev ? 'icon-dev.png' : 'icon.png')
+  )
   if (!hiRes.isEmpty()) {
     cachedIdleImage = hiRes.resize({ width: px, height: px, quality: 'best' })
     return cachedIdleImage
   }
 
-  const trayPng = nativeImage.createFromPath(path.join(resourcesDir, dev ? 'tray-dev.png' : 'tray.png'))
+  const trayPng = nativeImage.createFromPath(
+    path.join(resourcesDir, dev ? 'tray-dev.png' : 'tray.png')
+  )
   if (!trayPng.isEmpty()) {
     const { width } = trayPng.getSize()
     cachedIdleImage =
@@ -109,7 +116,9 @@ function loadTrayFrame(frameNumber?: number): Electron.NativeImage {
     return cachedIdleImage
   }
 
-  cachedIdleImage = nativeImage.createFromPath(path.join(resourcesDir, dev ? 'icon-dev.ico' : 'icon.ico'))
+  cachedIdleImage = nativeImage.createFromPath(
+    path.join(resourcesDir, dev ? 'icon-dev.ico' : 'icon.ico')
+  )
   return cachedIdleImage
 }
 
