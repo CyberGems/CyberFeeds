@@ -80,19 +80,19 @@ _Gratuito y de código abierto (GPL-3.0-only): sin anuncios, sin rastreo, sin te
 ## 🖼️ Capturas
 
 <p align="center">
-  <img src="./docs/screenshots/main-es.png" alt="Ventana de tres paneles de CyberFeeds con carpetas, fuentes, lista de artículos y lector abierto" />
+  <img src="./docs/screenshots/main-es.png" alt="Ventana de tres paneles de CyberFeeds con carpetas, iconos vectoriales a color, tarjetas con fotografía editorial e insignia Video, cinco pestañas abiertas y un artículo ilustrado en el lector" />
 </p>
-<p align="center"><em>Vista oscura de tres paneles con grupos de carpetas y el buscador de feeds a la izquierda, la lista de artículos al centro y un artículo completo abierto en el lector.</em></p>
+<p align="center"><em>Espacio oscuro de tres paneles con carpetas, iconos vectoriales de publicaciones, miniaturas editoriales, insignia Video, cinco pestañas abiertas y un artículo ilustrado completo.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/welcome-es.png" alt="Ventana de tres paneles de CyberFeeds con tarjeta de artículo con portada, grupos de carpetas y panel de bienvenida Su espacio de lectura" />
+  <img src="./docs/screenshots/welcome-es.png" alt="Ventana de tres paneles de CyberFeeds con tarjetas de fotografía editorial, insignia Video, grupos de carpetas y el panel Espacio de lectura" />
 </p>
-<p align="center"><em>Lista de artículos con portada destacada junto al panel de bienvenida Su espacio de lectura con resumen de pendientes y atajos rápidos.</em></p>
+<p align="center"><em>Lista de artículos con miniaturas editoriales e insignia Video junto al panel de bienvenida Espacio de lectura con resumen de pendientes y atajos rápidos.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/reader-es.png" alt="Vista de lector enfocado en un solo panel de CyberFeeds con barra de lectura limpia y tipografía clara" />
+  <img src="./docs/screenshots/reader-es.png" alt="Vista de lector enfocado en un solo panel de CyberFeeds con barra de lectura limpia, fotografía editorial destacada y tipografía clara" />
 </p>
-<p align="center"><em>Modo de lectura enfocada en un solo panel que oculta la barra lateral y la lista de artículos.</em></p>
+<p align="center"><em>Modo de lectura enfocada en un solo panel que oculta la barra lateral y la lista de artículos para dar protagonismo a la fotografía y el texto.</em></p>
 
 Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cyberfeeds#capturas).
 

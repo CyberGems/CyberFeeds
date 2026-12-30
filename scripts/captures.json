@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 1,
+  "app": "CyberFeeds",
+  "slug": "cyberfeeds",
+  "harness": {
+    "stack": "Electron · React · TypeScript",
+    "publishMode": "publish-helper",
+    "defaultCommand": "node scripts/capture-shots.mjs --out \"{outDir}\" --langs {lang} --themes dark,light",
+    "profileIsolation": "Isolated throwaway CYBERFEEDS_USER_DATA_DIR temp directory passed to Electron via Playwright _electron.launch; seeded via better-sqlite3 while closed and deleted in finally.",
+    "backdrop": {
+      "default": "#0d1117",
+      "gray": "#141619",
+      "light": "#f0f2f6"
+    },
+    "technicalNotes": [
+      "All captures run at 1280x800 and frame onto 1600x900 desktop stages with mode 'desktop' so 100% of the window chrome and bottom borders stay uncropped.",
+      "Raw unframed main-{lang}.png and main-light-{lang}.png in docs/screenshots/ feed both the README and scripts/captures.mjs featured diagonal split.",
+      "Editorial thumbnails are loaded offline from scripts/shot-assets/*.jpg as base64 data URLs and never reuse desktop capture wallpapers."
+    ]
+  },
+  "learned": [
+    {
+      "id": "CYBERFEEDS_REAL_EDITORIAL_CONTENT",
+      "date": "2026-12-30",
+      "scope": "main",
+      "rule": "Never render synthetic blue/purple 'CyberGems' placeholder canvases or robotic 'note N' / 'Snippet N' copy; seed realistic localized editorial publications, authors, rich multi-paragraph HTML (>= 4 paragraphs and > 3000 chars so isContentAlreadyFull() prevents auto-scraping and keeps 'Fetch full article' out of the viewport), real photography thumbnails from scripts/shot-assets/, crisp colorful vector SVG favicons, and at least one hasVideo = 1 card showing the Video badge.",
+      "reason": "Previous captures showed a giant gradient box reading 'CyberGems' and robotic placeholder rows like 'Noticias CyberGems nota 2' / 'Fragmento 2', plus a clipped 'Fetch full article' button in Focus Reader.",
+      "enforcedBy": "scripts/capture-shots.mjs assertReaderScene + seedProfile"
+    },
+    {
+      "id": "CYBERFEEDS_PIXEL_LOCK_SPLIT",
+      "date": "2026-12-30",
+      "scope": "main-light",
+      "rule": "Pixel-lock main (Dark) and main-light (Light) on identical 1280x800 geometry, scrollTop 0, and active tab so the diagonal README featured split aligns under 0.5px.",
+      "reason": "Ensures a seamless diagonal split in public/featured/cyberfeeds-{en,es}.webp with no seam jump.",
+      "enforcedBy": "scripts/capture-shots.mjs scroll reset + captures.mjs featured"
+    },
+    {
+      "id": "CYBERFEEDS_PARK_POINTER",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Never park the synthetic cursor over the top-left .topbar-brand button (such as (12, 12)); move the pointer outside interactive titlebar chrome to (-10, -10) and assert that .topbar-brand:hover is false so the logo never looks artificially highlighted.",
+      "reason": "Parking at (12, 12) triggered :hover on the top-left CyberFeeds logo button, making it look artificially highlighted in captures.",
+      "enforcedBy": "scripts/capture-shots.mjs capture() + assertNoBrandHover()"
+    },
+    {
+      "id": "CYBERFEEDS_DESKTOP_UNCROPPED",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Frame 1280x800 Electron captures with mode 'desktop' (not 'desktop-maximized') so all window edges and bottom status bars stay completely uncropped inside 1600x900 with the Windows 11 taskbar.",
+      "reason": "Electron aspect ratio differs slightly from desktop-maximized cover framing, which can trim bottom chrome.",
+      "enforcedBy": "scripts/captures.json framing config"
+    },
+    {
+      "id": "CYBERFEEDS_NO_OS_USERNAME",
+      "date": "2026-12-30",
+      "scope": "welcome",
+      "rule": "Leave userName unset in the seeded profile so Welcome Lounge renders a clean localized greeting without leaking an OS username.",
+      "reason": "Keeps EN/ES captures clean, generic, and suite-compliant.",
+      "enforcedBy": "scripts/capture-shots.mjs seedProfile"
+    }
+  ],
+  "views": {
+    "main": {
+      "label": {
+        "en": "Three-Panel Workspace (Dark)",
+        "es": "Espacio de tres paneles (Oscuro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "featured": {
+        "preset": "single",
+        "split": true,
+        "mainSrc": "CyberFeeds/docs/screenshots/main-{lang}.png",
+        "lightSrc": "CyberFeeds/docs/screenshots/main-light-{lang}.png"
+      },
+      "seed": "3 folders, 12 localized editorial publications with crisp SVG favicons, 22 realistic articles (4 with editorial photography thumbnails, 1 with Video badge), 5 open tabs, and full multi-paragraph featured article active",
+      "command": "node scripts/capture-shots.mjs --out \"{outDir}\" --langs {lang} --themes dark,light",
+      "outPattern": "reader-{lang}-dark.png",
+      "recipe": [
+        "Launch Electron against a throwaway CYBERFEEDS_USER_DATA_DIR, complete onboarding in target language, then close.",
+        "Seed folders, feeds with SVG favicons, realistic localized articles with shot-assets photography, hasVideo=1 card, and settings (autoFetchFullContent=false, showArticleThumbnails=true).",
+        "Relaunch, open 5 realistic article tabs with the hero desk-lighting article active, reset reader scrollTop to 0, park pointer at (12, 12), assert reader scene, and capture 1280x800 PNG."
+      ],
+      "scene": [
+        "Three-panel dark workspace with folders, feeds and unread counts on the left, photography article cards with a Video badge in the center, and an illustrated multi-paragraph article with 5 open tabs on the right."
+      ],
+      "mustSee": [
+        "Real editorial photography in the hero reader and at least 3 article list thumbnails.",
+        "Crisp Video badge on the Nordic lighthouse article card.",
+        "Five open reader tabs and Windows 11 dark taskbar."
+      ],
+      "mustNotSee": [
+        "Blue/purple 'CyberGems' placeholder box.",
+        "Robotic text like 'note 2', 'Snippet 2', or 'Fragmento 2'.",
+        "Clipped 'Fetch full article' button or stray hover tooltips."
+      ],
+      "assertions": [
+        "at least 8 sidebar items and 5 unread badges",
+        "at least 4 open reader tabs",
+        "featured hero image decoded (naturalWidth > 0)",
+        "at least 3 article list thumbnails decoded",
+        "at least 1 Video badge visible",
+        "zero placeholder strings matching note/nota/Snippet/Fragmento + digit"
+      ]
+    },
+    "main-light": {
+      "label": {
+        "en": "Three-Panel Workspace (Light)",
+        "es": "Espacio de tres paneles (Claro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "light",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true,
+        "taskbarTheme": "light"
+      },
+      "seed": "Identical workspace, open tabs, active hero article, and scrollTop=0 switched to Light theme",
+      "command": "node scripts/capture-shots.mjs --out \"{outDir}\" --langs {lang} --themes dark,light",
+      "outPattern": "reader-{lang}-light.png",
+      "recipe": [
+        "Switch active main session to Light theme via Settings -> Appearance without altering tabs, scroll position, or bounds.",
+        "Reset reader scrollTop to 0, park pointer at (12, 12), assert reader scene, and capture 1280x800 PNG."
+      ],
+      "scene": [
+        "Identical three-panel editorial workspace in Light theme over wave-bloom with the Windows 11 light taskbar."
+      ],
+      "mustSee": [
+        "Clean Light theme surfaces with legible typography and crisp badges.",
+        "Exact visual parity with main for seamless diagonal README split."
+      ],
+      "mustNotSee": [
+        "Washed-out accent text or misaligned layout relative to main."
+      ],
+      "assertions": [
+        "assertReaderScene passes in Light theme"
+      ]
+    },
+    "welcome": {
+      "label": {
+        "en": "Reading Space Overview",
+        "es": "Espacio de lectura"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Seeded editorial library before opening any article tab",
+      "command": "node scripts/capture-shots.mjs --out \"{outDir}\" --langs {lang} --themes dark,light",
+      "outPattern": "welcome-{lang}-dark.png",
+      "recipe": [
+        "Open the seeded library with no active article tab so Welcome Lounge renders on the right.",
+        "Park pointer at (12, 12) and capture 1280x800 PNG, then stage onto landscape-coast with dark taskbar."
+      ],
+      "scene": [
+        "Three-panel view pairing folder groups and photography article cards with the Reading Space overview showing pending counts and keyboard shortcuts."
+      ],
+      "mustSee": [
+        "Clean localized greeting without OS username.",
+        "Editorial article cards with thumbnails and Video badge alongside Reading Space cards."
+      ],
+      "mustNotSee": [
+        "Robotic placeholder copy or broken thumbnail icons."
+      ],
+      "assertions": [
+        "welcome lounge visible before selecting an article"
+      ]
+    },
+    "reader": {
+      "label": {
+        "en": "Focus Reader",
+        "es": "Lector enfocado"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Single-panel Focus Reader (Ctrl+L twice) open on the illustrated hero desk-lighting article",
+      "command": "node scripts/capture-shots.mjs --out \"{outDir}\" --langs {lang} --themes dark,light",
+      "outPattern": "reader-focus-{lang}-dark.png",
+      "recipe": [
+        "From the active hero article tab in Dark theme, press Control+L twice to enter single-panel Focus Reader.",
+        "Reset scrollTop to 0, park pointer at (12, 12), confirm article list is hidden, and capture 1280x800 PNG."
+      ],
+      "scene": [
+        "Single-panel distraction-free Focus Reader displaying the clean reading toolbar, hero desk-lighting photograph, headline, author byline, and rich multi-paragraph editorial typography."
+      ],
+      "mustSee": [
+        "Full-bleed reading layout with sidebar and article list hidden.",
+        "Crisp hero photograph and full editorial text filling the viewport."
+      ],
+      "mustNotSee": [
+        "Clipped 'Fetch full article' button at the bottom.",
+        "Placeholder canvas graphics."
+      ],
+      "assertions": [
+        "article list hidden in Focus Reader mode",
+        "featured hero image decoded"
+      ]
+    },
+    "shortcuts": {
+      "label": {
+        "en": "Keyboard Shortcuts",
+        "es": "Atajos de teclado"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Searchable keyboard shortcuts reference sheet opened with Ctrl+/ over the populated reader",
+      "command": "node scripts/capture-shots.mjs --out \"{outDir}\" --langs {lang} --themes dark,light",
+      "outPattern": "shortcuts-modal-{lang}-dark.png",
+      "recipe": [
+        "Press Control+/ from the Dark reader view.",
+        "Verify localized dialog heading, search placeholder, and >= 5 shortcut groups.",
+        "Park pointer at (12, 12) and capture 1280x800 PNG, then stage onto landscape-dusk with dark taskbar."
+      ],
+      "scene": [
+        "Searchable keyboard shortcuts modal layered over the dimmed three-panel editorial reader."
+      ],
+      "mustSee": [
+        "Localized title, search field, and grouped keyboard shortcut chips.",
+        "Translucent modal veil dimming the reader underneath."
+      ],
+      "mustNotSee": [
+        "Empty search state or stray hover tooltips."
+      ],
+      "assertions": [
+        "localized shortcuts title and search placeholder match catalog",
+        "at least 5 shortcut groups rendered"
+      ]
+    },
+    "settings": {
+      "label": {
+        "en": "Settings (Appearance)",
+        "es": "Configuración (Apariencia)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-ribbon",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Settings dialog open on the Appearance tab over the populated Dark reader",
+      "command": "node scripts/capture-shots.mjs --out \"{outDir}\" --langs {lang} --themes dark,light",
+      "outPattern": "settings-appearance-{lang}-dark.png",
+      "recipe": [
+        "Open Settings with Control+, and switch to the Appearance tab.",
+        "Assert localized dialog title, Appearance tab label, 3 theme preview cards, and >= 10 accent swatches.",
+        "Park pointer at (-10, -10), assert no titlebar brand hover, and capture 1280x800 PNG, then stage onto wave-ribbon with dark taskbar."
+      ],
+      "scene": [
+        "Settings dialog on the Appearance tab displaying CyberFeeds, Gray, and Light theme previews, 10 accent swatches, layout choices, and interface scale over wave-ribbon."
+      ],
+      "mustSee": [
+        "All three theme preview cards and accent swatches cleanly rendered.",
+        "Localized labels and descriptions."
+      ],
+      "mustNotSee": [
+        "Clipped controls or stray hover tooltips."
+      ],
+      "assertions": [
+        "assertSettingsAppearanceScene passes for target locale and theme"
+      ]
+    },
+    "two-panel": {
+      "label": {
+        "en": "Two-Panel Layout",
+        "es": "Vista de dos paneles"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Two-panel layout (Control+L once from three-panel) displaying the article list and Chromatic Optics prism article",
+      "command": "node scripts/capture-shots.mjs --only-extras --out \"{outDir}\" --langs {lang} --themes dark",
+      "outPattern": "two-panel-{lang}-dark.png",
+      "recipe": [
+        "Select the Chromatic Optics article, press Control+L once to enter two-panel mode.",
+        "Assert .sidebar is detached, hero image decoded, and .topbar-brand is not hovered.",
+        "Stage onto wave-cobalt (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Two-panel dark layout hiding the folders sidebar to pair the article list directly with the Chromatic Optics reader."
+      ],
+      "mustSee": [
+        "Sidebar hidden with article list and reader side by side.",
+        "Chromatic Optics prism photo decoded in reader.",
+        "Titlebar brand button NOT highlighted."
+      ],
+      "mustNotSee": [
+        "Visible folders sidebar or hovered titlebar logo."
+      ],
+      "assertions": [
+        "sidebar hidden",
+        "reader hero image decoded",
+        "no .topbar-brand:hover"
+      ]
+    },
+    "horizontal-split": {
+      "label": {
+        "en": "Horizontal Split Layout",
+        "es": "Vista de división horizontal"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Horizontal-split layout displaying the sidebar on the left, article list stacked on top, and Audio Workbench DAC article below",
+      "command": "node scripts/capture-shots.mjs --only-extras --out \"{outDir}\" --langs {lang} --themes dark",
+      "outPattern": "horizontal-split-{lang}-dark.png",
+      "recipe": [
+        "Select the Audio Workbench article and cycle Control+L to horizontal-split.",
+        "Assert .main-area.horizontal-split and .sidebar exist, hero image decoded, and .topbar-brand is not hovered.",
+        "Stage onto landscape-coast (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Horizontal-split dark layout pairing the sidebar on the left with the article list above and the Audio Workbench reader below."
+      ],
+      "mustSee": [
+        "Sidebar, top article list, and bottom reader clearly separated.",
+        "Audio Workbench hardware photograph decoded.",
+        "Titlebar brand button NOT highlighted."
+      ],
+      "mustNotSee": [
+        "Overlapping panels or hovered titlebar logo."
+      ],
+      "assertions": [
+        ".main-area.horizontal-split present",
+        "reader hero image decoded",
+        "no .topbar-brand:hover"
+      ]
+    },
+    "youtube-video": {
+      "label": {
+        "en": "YouTube Video Article",
+        "es": "Artículo con video de YouTube"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Nordic Lighthouse YouTube video article (link youtube.com/watch?v=cGbN0rthB3c) with offline preview photo, red YouTube Play overlay, chapters, and auto-play toolbar toggle",
+      "command": "node scripts/capture-shots.mjs --only-extras --out \"{outDir}\" --langs {lang} --themes dark",
+      "outPattern": "youtube-video-{lang}-dark.png",
+      "recipe": [
+        "Open the Nordic Lighthouse YouTube video article in three-panel dark mode.",
+        "Assert .reader-youtube-thumbnail-wrapper img decoded and .reader-youtube-play-btn visible, plus no .topbar-brand:hover.",
+        "Stage onto landscape-dusk (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Three-panel dark workspace open on a YouTube documentary article displaying the coastal lighthouse preview with the red YouTube Play overlay, chapter timestamps, and toolbar toggle."
+      ],
+      "mustSee": [
+        "Red YouTube Play overlay centered on the lighthouse preview.",
+        "Video badge on article card and YouTube toolbar toggle.",
+        "Titlebar brand button NOT highlighted."
+      ],
+      "mustNotSee": [
+        "Broken image icon, network error frame, or hovered titlebar logo."
+      ],
+      "assertions": [
+        ".reader-youtube-thumbnail-wrapper img decoded",
+        ".reader-youtube-play-btn visible",
+        "no .topbar-brand:hover"
+      ]
+    },
+    "notifications": {
+      "label": {
+        "en": "Desktop Notifications",
+        "es": "Notificaciones de escritorio"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-edge-right",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Real Electron notifier BrowserWindow showing 2 detailed cards with editorial images, vector feed icons, and full action buttons at 500px width / 100% scale",
+      "command": "node scripts/capture-shots.mjs --only-extras --out \"{outDir}\" --langs {lang} --themes dark",
+      "outPattern": "notifications-{lang}-dark.png",
+      "recipe": [
+        "Send 2 editorial items with thumbnails to the real Electron notifier window at popupWidth 500, popupScale 100%.",
+        "Wait for both thumbnails to decode, measure exact scrollHeight, resize cleanly, capture with omitBackground: true, trim transparent padding.",
+        "Stage bottom-right above the Windows 11 taskbar over landscape-dusk with showTrayIcon."
+      ],
+      "scene": [
+        "Real CyberFeeds bottom-right notification stack displaying two illustrated editorial cards with crisp thumbnails, publication icons, and labeled action buttons above the taskbar."
+      ],
+      "mustSee": [
+        "Two detailed notification cards with loaded editorial photography.",
+        "Full labeled action buttons (Mark read, Mute, View, Open).",
+        "Anchored bottom-right above the Windows 11 taskbar with tray icon."
+      ],
+      "mustNotSee": [
+        "Clipped card borders, broken thumbnails, or vertical scrollbars."
+      ],
+      "assertions": [
+        "2 .notif-card elements rendered",
+        "all .notif-thumbnail img elements decoded"
+      ]
+    },
+    "notifications-sizes": {
+      "label": {
+        "en": "Notification Sizes & Widths",
+        "es": "Tamaños y anchos de notificación"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Side-by-side comparison of two real Electron notifier stacks: narrow 360px / 90% scale (compact icon-only actions) and wide 560px / 110% scale (full labeled actions), both with images",
+      "command": "node scripts/capture-shots.mjs --only-extras --out \"{outDir}\" --langs {lang} --themes dark",
+      "outPattern": "notifications-sizes-{lang}-dark.png",
+      "recipe": [
+        "Capture a real 360px @ 90% notifier stack (lighthouse + audio workbench photos) and a real 560px @ 110% stack (desk lighting + optics photos).",
+        "Trim both transparent PNGs and composite side by side bottom-aligned with a 42px gap.",
+        "Stage bottom-aligned over landscape-aurora (1600x900) with dark taskbar and tray icon."
+      ],
+      "scene": [
+        "Two real CyberFeeds notification stacks side by side comparing narrow 360px / 90% (icon-only buttons) against wide 560px / 110% (labeled buttons), all displaying crisp photography."
+      ],
+      "mustSee": [
+        "Clearly visible width and scale difference between left and right stacks.",
+        "All 4 editorial thumbnails decoded cleanly.",
+        "Bottom-aligned cleanly above the Windows 11 taskbar."
+      ],
+      "mustNotSee": [
+        "Overlapping stacks, clipped borders, or missing images."
+      ],
+      "assertions": [
+        "both notifier stacks rendered 2 cards with decoded thumbnails"
+      ]
+    }
+  }
+}
