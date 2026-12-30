@@ -80,19 +80,19 @@ _Free and open source (GPL-3.0-only): no ads, no tracking, no telemetry and no a
 ## 🖼️ Screenshots
 
 <p align="center">
-  <img src="./docs/screenshots/main-en.png" alt="CyberFeeds three-panel window with folders, sources, article list and open reader" />
+  <img src="./docs/screenshots/main-en.png" alt="CyberFeeds three-panel window with folders, colorful vector feed icons, editorial photography cards with a Video badge, five open tabs and an illustrated article in the reader" />
 </p>
-<p align="center"><em>Three-panel dark view showing folder groups and the feed search on the left, the article list in the center, and a full article open in the reader.</em></p>
+<p align="center"><em>Three-panel dark workspace with folders, vector publication icons, editorial photography thumbnails, a Video badge, five open tabs and a full illustrated article.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/welcome-en.png" alt="CyberFeeds three-panel window with hero-image article card, folder groups and Reading Space welcome overview" />
+  <img src="./docs/screenshots/welcome-en.png" alt="CyberFeeds three-panel window with editorial photography article cards, a Video badge, folder groups and the Reading Space overview" />
 </p>
-<p align="center"><em>Article list with a hero preview alongside the Reading Space overview showing pending counts and keyboard shortcuts.</em></p>
+<p align="center"><em>Article list with editorial photography thumbnails and a Video badge alongside the Reading Space overview showing pending counts and keyboard shortcuts.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/reader-en.png" alt="CyberFeeds distraction-free single-panel Focus Reader view with toolbar and clean article typography" />
+  <img src="./docs/screenshots/reader-en.png" alt="CyberFeeds distraction-free single-panel Focus Reader view with toolbar, hero desk-lighting photograph and clean article typography" />
 </p>
-<p align="center"><em>Distraction-free single-panel Focus Reader hiding the sidebar and article list for focused reading.</em></p>
+<p align="center"><em>Distraction-free single-panel Focus Reader hiding the sidebar and article list to give the hero photograph and article prose full width.</em></p>
 
 See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cyberfeeds#screenshots).
 
