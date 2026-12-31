@@ -17,7 +17,7 @@ import { useSettingsStore } from '../store/settings.store'
 import { useTranslation } from '../hooks/useTranslation'
 import { plural, pluralFamily } from '@shared/plural'
 import { LANGUAGE_OPTIONS } from '@shared/languages'
-import { TINT_IDS, TINTS, type TintId } from '@shared/tints'
+import { TINTS, normalizeColorIntensity, tintSwatchColor, type TintId } from '@shared/tints'
 import { THEME_IDS, type ThemeId } from '@shared/themes'
 import { applyTint } from '../lib/apply-tint'
 import { moveRadioGroupFocus, radioTabIndex } from '../lib/keyboard-nav'
@@ -60,6 +60,7 @@ export default function OnboardingWizard({
   const selectedCount = FEED_EXAMPLES.filter((e) => selected[e.id]).length
 
   const applyTheme = (theme: ThemeId): void => {
+    const intensity = normalizeColorIntensity(useSettingsStore.getState().settings.colorIntensity)
     document.documentElement.setAttribute('data-theme', theme)
     try {
       localStorage.setItem('cyberfeeds-theme', theme)
@@ -69,11 +70,12 @@ export default function OnboardingWizard({
     update({ theme })
     // A tint has one value per face, so the current one is repainted for the
     // theme that was just picked.
-    applyTint(document.documentElement, useSettingsStore.getState().settings.tint, theme)
+    applyTint(document.documentElement, useSettingsStore.getState().settings.tint, theme, intensity)
   }
 
   const selectTint = (tint: TintId): void => {
-    applyTint(document.documentElement, tint, settings.theme)
+    const intensity = normalizeColorIntensity(settings.colorIntensity)
+    applyTint(document.documentElement, tint, settings.theme, intensity)
     try {
       localStorage.setItem('cyberfeeds-tint', tint)
     } catch {
@@ -257,78 +259,105 @@ export default function OnboardingWizard({
                 ))}
               </div>
             </div>
-            <div className="onboarding-fieldset">
-              <div className="onboarding-legend">{t.onboarding.themeLegend}</div>
-              <div
-                className="onboarding-themegrid"
-                role="radiogroup"
-                aria-label={t.onboarding.themeLegend}
-                onKeyDown={(e) => moveRadioGroupFocus(e)}
-              >
-                {THEME_IDS.map((id, index) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={settings.theme === id}
-                    tabIndex={radioTabIndex(
-                      settings.theme === id,
-                      !THEME_IDS.includes(settings.theme) && index === 0
-                    )}
-                    className="onboarding-theme"
-                    onClick={() => applyTheme(id)}
-                  >
-                    <span className={`onboarding-swatch onboarding-swatch-${id}`}>
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <b>{themeLabels[id]}</b>
-                    <small>
-                      {id === 'dark'
-                        ? t.onboarding.themeDarkHint
-                        : id === 'grayscale'
-                          ? t.onboarding.themeGrayHint
-                          : t.onboarding.themeLightHint}
-                    </small>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="onboarding-fieldset">
-              <div className="onboarding-legend">{t.onboarding.tintLegend}</div>
-              <div
-                className="onboarding-tintgrid"
-                role="radiogroup"
-                aria-label={t.onboarding.tintLegend}
-                onKeyDown={(e) => moveRadioGroupFocus(e)}
-              >
-                {TINT_IDS.map((id, index) => (
-                  <Tooltip key={id} label={t.settings.general.tints[id]} placement="top">
+            <div className="onboarding-appearance">
+              <div className="onboarding-fieldset">
+                <div className="onboarding-legend">{t.settings.general.theme}</div>
+                <p className="onboarding-helper">{t.settings.general.themeHint}</p>
+                <div
+                  className="onboarding-themegrid"
+                  role="radiogroup"
+                  aria-label={t.settings.general.theme}
+                  onKeyDown={(e) => moveRadioGroupFocus(e)}
+                >
+                  {THEME_IDS.map((id, index) => (
                     <button
+                      key={id}
                       type="button"
                       role="radio"
-                      aria-checked={settings.tint === id}
+                      aria-checked={settings.theme === id}
+                      aria-label={themeLabels[id]}
                       tabIndex={radioTabIndex(
-                        settings.tint === id,
-                        !TINT_IDS.includes(settings.tint) && index === 0
+                        settings.theme === id,
+                        !THEME_IDS.includes(settings.theme) && index === 0
                       )}
-                      aria-label={t.settings.general.tints[id]}
-                      className="onboarding-tint"
-                      onClick={() => selectTint(id)}
+                      className="onboarding-theme"
+                      onClick={() => applyTheme(id)}
                     >
                       <span
-                        className="onboarding-tint-swatch"
-                        style={{
-                          background: TINTS.find((tint) => tint.id === id)?.[
-                            settings.theme === 'light' ? 'light' : 'dark'
-                          ]
-                        }}
+                        className="theme-preview onboarding-theme-preview"
+                        data-theme={id}
+                        style={
+                          {
+                            '--preview-accent': tintSwatchColor(
+                              settings.tint,
+                              id,
+                              settings.colorIntensity
+                            )
+                          } as React.CSSProperties
+                        }
                         aria-hidden="true"
-                      />
+                      >
+                        <span className="theme-preview-rail" />
+                        <span className="theme-preview-body">
+                          <span className="theme-preview-line" />
+                          <span className="theme-preview-line theme-preview-line--dim" />
+                          <span className="theme-preview-chip" />
+                        </span>
+                      </span>
+                      <b>{themeLabels[id]}</b>
                     </button>
-                  </Tooltip>
-                ))}
+                  ))}
+                </div>
+              </div>
+              <div className="onboarding-fieldset">
+                <div className="onboarding-legend">{t.settings.general.tint}</div>
+                <p className="onboarding-helper">{t.settings.general.tintHint}</p>
+                <div
+                  className="onboarding-tintgrid"
+                  role="radiogroup"
+                  aria-label={t.settings.general.tint}
+                  onKeyDown={(e) => moveRadioGroupFocus(e)}
+                >
+                  {TINTS.map((tint, index) => (
+                    <Tooltip
+                      key={tint.id}
+                      label={t.settings.general.tints[tint.id]}
+                      placement="top"
+                    >
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={settings.tint === tint.id}
+                        tabIndex={radioTabIndex(
+                          settings.tint === tint.id,
+                          !TINTS.some((entry) => entry.id === settings.tint) && index === 0
+                        )}
+                        aria-label={t.settings.general.tints[tint.id]}
+                        className="onboarding-tint"
+                        data-tint={tint.id}
+                        onClick={() => selectTint(tint.id)}
+                      >
+                        <span
+                          className="onboarding-tint-swatch"
+                          style={
+                            {
+                              '--tint-swatch': tintSwatchColor(
+                                tint.id,
+                                settings.theme,
+                                settings.colorIntensity
+                              )
+                            } as React.CSSProperties
+                          }
+                          aria-hidden="true"
+                        >
+                          {settings.tint === tint.id && (
+                            <Check size={14} className="tint-check" aria-hidden="true" />
+                          )}
+                        </span>
+                      </button>
+                    </Tooltip>
+                  ))}
+                </div>
               </div>
             </div>
           </section>

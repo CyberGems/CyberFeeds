@@ -15,6 +15,7 @@ const INITIAL_STATE: TrayPinTipState = {
   language: 'en',
   theme: 'dark',
   tint: 'cyan',
+  colorIntensity: 100,
   automatic: true
 }
 
@@ -77,7 +78,13 @@ export const TrayPinTip: React.FC = () => {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = state.theme || 'dark'
-    applyTintVars(document.documentElement, state.tint, state.theme || 'dark', 'pin')
+    applyTintVars(
+      document.documentElement,
+      state.tint,
+      state.theme || 'dark',
+      'pin',
+      state.colorIntensity
+    )
     document.documentElement.lang = htmlLang(resolveLanguage(state.language))
     const raf = requestAnimationFrame(() => reportHeight())
     return () => cancelAnimationFrame(raf)

@@ -455,8 +455,8 @@ test('settings tabs and shared primitives use div toggle rows and no layout inli
   assert.equal(appearance.split('moveRadioGroupFocus(e)').length - 1, 2)
   assert.equal(
     appearance.split('{...peekHandlers}').length - 1,
-    4,
-    'all four sliders peek, including reader'
+    5,
+    'all five sliders peek, including accent intensity and reader'
   )
 
   const notifications = readSource(

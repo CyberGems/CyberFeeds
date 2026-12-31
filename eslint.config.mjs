@@ -46,12 +46,15 @@ export default defineConfig(
   // do not apply to plain .mjs helpers that are never typechecked. The `.mjs`
   // test files are in the same position: node:test calls them, tsc never sees
   // them, and a return annotation on a temp-tree helper adds nothing.
+  // `theme-boot.js` is plain browser JS loaded before any module and is not in
+  // any tsconfig either, so it shares the same exemption.
   {
     files: [
       'scripts/**/*.mjs',
       '.github/scripts/**/*.mjs',
       'tests/**/*.mjs',
-      'test-results/**/*.mjs'
+      'test-results/**/*.mjs',
+      'src/renderer/theme-boot.js'
     ],
     rules: {
       '@typescript-eslint/explicit-function-return-type': 'off'

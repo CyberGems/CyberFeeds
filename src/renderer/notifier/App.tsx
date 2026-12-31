@@ -41,11 +41,11 @@ const SNOOZE_LABELS: Record<number, string> = {
 const AUTO_HIDE_BUFFER_MS = 500
 type NotifierTheme = 'dark' | 'grayscale' | 'light'
 
-function applyNotifierTheme(value: string | undefined, tint?: string): void {
+function applyNotifierTheme(value: string | undefined, tint?: string, intensity?: number): void {
   const theme: NotifierTheme =
     value === 'grayscale' || value === 'light' || value === 'dark' ? value : 'dark'
   document.documentElement.setAttribute('data-theme', theme)
-  applyTintVars(document.documentElement, tint, theme, '')
+  applyTintVars(document.documentElement, tint, theme, '', intensity ?? 100)
 }
 
 function formatSnoozeLabel(minutes: number): string {
@@ -182,14 +182,16 @@ export default function NotifierApp(): JSX.Element {
 
   useEffect(() => {
     let receivedThemeUpdate = false
-    const unsubscribe = window.api.onNotifierTheme((theme, tint) => {
+    const unsubscribe = window.api.onNotifierTheme((theme, tint, colorIntensity) => {
       receivedThemeUpdate = true
-      applyNotifierTheme(theme, tint)
+      applyNotifierTheme(theme, tint, colorIntensity)
     })
     void window.api
       .getSettings()
-      .then((settings: { theme?: string; tint?: string }) => {
-        if (!receivedThemeUpdate) applyNotifierTheme(settings.theme, settings.tint)
+      .then((settings: { theme?: string; tint?: string; colorIntensity?: number }) => {
+        if (!receivedThemeUpdate) {
+          applyNotifierTheme(settings.theme, settings.tint, settings.colorIntensity)
+        }
       })
       .catch(() => {
         applyNotifierTheme(undefined)
@@ -406,9 +408,11 @@ export default function NotifierApp(): JSX.Element {
         language?: string,
         unseenCount?: number,
         resolvedDisplayMode?: string,
-        theme?: string
+        theme?: string,
+        tint?: string,
+        colorIntensity?: number
       ) => {
-        applyNotifierTheme(theme)
+        applyNotifierTheme(theme, tint, colorIntensity)
         const payloadSettings = settingsPayload as NotificationSettings
         const displayMode: NotificationDisplayMode =
           resolvedDisplayMode === 'compact' || resolvedDisplayMode === 'detailed'

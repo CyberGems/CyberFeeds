@@ -821,8 +821,13 @@ export function registerIpc(): void {
     db.saveSettings(normalized)
 
     updateNotifierSettings(normalized.notifications)
-    updateNotifierTheme(normalized.theme, normalized.tint)
-    updateTrayPinTipAppearance(normalized.theme, normalized.language, normalized.tint)
+    updateNotifierTheme(normalized.theme, normalized.tint, normalized.colorIntensity)
+    updateTrayPinTipAppearance(
+      normalized.theme,
+      normalized.language,
+      normalized.tint,
+      normalized.colorIntensity
+    )
     if (normalized.pollingInterval !== current.pollingInterval) {
       polling.restartPolling(normalized.pollingInterval)
     }

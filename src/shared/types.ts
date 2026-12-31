@@ -7,7 +7,7 @@ import {
   DEFAULT_NOTIFICATION_SCALE,
   DEFAULT_NOTIFICATION_WIDTH
 } from './notification-size'
-import type { TintId } from './tints'
+import { DEFAULT_COLOR_INTENSITY, type TintId } from './tints'
 import type { ThemeId } from './themes'
 
 /**
@@ -133,6 +133,8 @@ export interface AppSettings {
   theme: ThemeId
   /** Accent tint. Unknown or missing values fall back to cyan. */
   tint: TintId
+  /** Accent intensity, 0 to 100 in steps of 5. 100 is the certified tint. */
+  colorIntensity: number
   layout: 'three-panel' | 'two-panel' | 'one-panel' | 'horizontal-split'
   language: LanguageCode
   onboardingDone: boolean
@@ -306,6 +308,7 @@ export interface TrayMenuSnapshot {
   language: LanguageCode
   theme: string
   tint: TintId
+  colorIntensity: number
   showSuitePromo: boolean
   suiteApps: SuiteApp[]
   flyoutSide?: 'left' | 'right'
@@ -316,12 +319,14 @@ export interface TrayPinTipState {
   language: string
   theme: AppSettings['theme']
   tint: TintId
+  colorIntensity: number
   automatic: boolean
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
   tint: 'cyan',
+  colorIntensity: DEFAULT_COLOR_INTENSITY,
   layout: 'three-panel',
   language: 'en',
   onboardingDone: false,

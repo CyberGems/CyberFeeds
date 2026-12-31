@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, type AppSettings } from '../shared/types'
 import { normalizeInterfaceScale } from '../shared/interface-scale'
 import { normalizeNotificationScale, normalizeNotificationWidth } from '../shared/notification-size'
 import { normalizeShortcuts } from '../shared/shortcuts'
-import { normalizeTintId } from '../shared/tints'
+import { normalizeColorIntensity, normalizeTintId } from '../shared/tints'
 
 const MAX_SETTINGS_PATH_LENGTH = 4096
 
@@ -96,6 +96,7 @@ export function sanitizeIncomingSettings(settings: unknown): AppSettings | null 
   // The renderer sends the whole settings object, so a tint it does not know
   // (a downgrade, a hand-edited profile) must not reach the database.
   merged.tint = normalizeTintId(merged.tint)
+  merged.colorIntensity = normalizeColorIntensity(merged.colorIntensity)
   return merged
 }
 

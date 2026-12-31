@@ -1,4 +1,12 @@
-import { LayoutDashboard, Monitor, Palette, Sparkles, Type } from 'lucide-react'
+import {
+  Check,
+  LayoutDashboard,
+  Monitor,
+  Palette,
+  SlidersHorizontal,
+  Sparkles,
+  Type
+} from 'lucide-react'
 import Tooltip from '../Tooltip'
 import { CardTitle, ToggleRow } from './shared'
 import { TAB_META } from './meta'
@@ -12,15 +20,25 @@ import {
   interfaceScaleToZoomFactor,
   normalizeInterfaceScale
 } from '@shared/interface-scale'
-import { TINTS, getTint } from '@shared/tints'
+import { TINTS, normalizeColorIntensity, tintSwatchColor, type TintId } from '@shared/tints'
 import { THEME_IDS, type ThemeId } from '@shared/themes'
 import { applyTint } from '../../lib/apply-tint'
 import type { AppSettings } from '../../types'
-import type { TintId } from '@shared/tints'
 import type { SettingsTabContext } from './types'
 
+const INTENSITY_KEYS = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End'
+])
+
 export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.Element {
-  const { local, peekTimer, startPeeking, t, update } = ctx
+  const { local, localRef, peekTimer, startPeeking, t, update } = ctx
   const peekHandlers = sliderPeekHandlers(peekTimer, startPeeking)
   const themes: Array<{ id: ThemeId; label: string }> = THEME_IDS.map((id) => ({
     id,
@@ -28,6 +46,14 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
   }))
   const hasCheckedTheme = themes.some((theme) => theme.id === local.theme)
   const hasCheckedTint = TINTS.some((tint) => tint.id === local.tint)
+  const intensity = normalizeColorIntensity(local.colorIntensity)
+
+  const commitIntensity = (raw: string | number): void => {
+    const value = normalizeColorIntensity(raw)
+    const current = localRef.current
+    applyTint(document.documentElement, current.tint, current.theme, value)
+    update({ colorIntensity: value })
+  }
 
   return (
     <>
@@ -43,8 +69,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
           onKeyDown={(e) => moveRadioGroupFocus(e)}
         >
           {themes.map((theme, index) => {
-            const tintEntry = getTint(local.tint)
-            const previewAccent = theme.id === 'light' ? tintEntry.light : tintEntry.dark
+            const previewAccent = tintSwatchColor(local.tint, theme.id, intensity)
             return (
               <button
                 key={theme.id}
@@ -57,7 +82,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
                   document.documentElement.setAttribute('data-theme', theme.id)
                   // The tint has one value per face, so switching the theme
                   // repaints the accent as well.
-                  applyTint(document.documentElement, local.tint, theme.id)
+                  applyTint(document.documentElement, local.tint, theme.id, intensity)
                   try {
                     localStorage.setItem('cyberfeeds-theme', theme.id)
                   } catch {
@@ -89,6 +114,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
         <CardTitle icon={Palette} accent={TAB_META.appearance.accent}>
           {t.settings.general.tint}
         </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.tintHint}</p>
         <div
           className="tint-picker"
           role="radiogroup"
@@ -106,7 +132,7 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
                 className={`tint-option${local.tint === tint.id ? ' is-active' : ''}`}
                 data-tint={tint.id}
                 onClick={() => {
-                  applyTint(document.documentElement, tint.id, local.theme)
+                  applyTint(document.documentElement, tint.id, local.theme, intensity)
                   update({ tint: tint.id as TintId })
                 }}
               >
@@ -114,17 +140,58 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
                   className="tint-swatch"
                   style={
                     {
-                      '--tint-swatch-dark': tint.dark,
-                      '--tint-swatch-light': tint.light
+                      '--tint-swatch': tintSwatchColor(tint.id, local.theme, intensity)
                     } as React.CSSProperties
                   }
                   aria-hidden="true"
-                />
+                >
+                  {local.tint === tint.id && (
+                    <Check size={14} className="tint-check" aria-hidden="true" />
+                  )}
+                </span>
               </button>
             </Tooltip>
           ))}
         </div>
-        <p className="settings-card-hint tint-hint">{t.settings.general.tintHint}</p>
+        <div className="appearance-card-divider" />
+
+        <CardTitle icon={SlidersHorizontal} accent={TAB_META.appearance.accent}>
+          {t.settings.general.intensity}
+        </CardTitle>
+        <p className="settings-card-hint">{t.settings.general.intensityHint}</p>
+        <div className="form-group settings-mb-0">
+          <div className="settings-label-row">
+            <label className="form-label" htmlFor="settings-accent-intensity">
+              {t.settings.general.intensityRow}
+            </label>
+            <output className="intensity-value">{intensity}%</output>
+          </div>
+          <input
+            id="settings-accent-intensity"
+            className="settings-range"
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={intensity}
+            aria-label={t.settings.general.intensity}
+            aria-valuetext={`${intensity}%`}
+            {...peekHandlers}
+            onChange={(e) => {
+              const value = normalizeColorIntensity(e.target.value)
+              applyTint(document.documentElement, local.tint, local.theme, value)
+              update({ colorIntensity: value }, 400)
+            }}
+            onPointerUp={(e) => commitIntensity(e.currentTarget.value)}
+            onKeyUp={(e) => {
+              if (INTENSITY_KEYS.has(e.key)) commitIntensity(e.currentTarget.value)
+            }}
+          />
+          <div className="intensity-scale" aria-hidden="true">
+            <span>{t.settings.general.intensitySoft}</span>
+            <span>{t.settings.general.intensityMax}</span>
+          </div>
+        </div>
       </div>
 
       <div className="settings-card">
