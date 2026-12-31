@@ -7,6 +7,10 @@ import { BRAND_ICON_PATHS, BRAND_ICON_VIEWBOX } from '../../shared/brand-palette
 import type { TrayPinTipState } from '../../shared/types'
 import brandIconPng from '../../../resources/icon.png'
 
+// Transparent bleed around the card in tray-pin.css; the window height is
+// the card height plus this bleed on both sides.
+const SHELL_PADDING = 44
+
 const INITIAL_STATE: TrayPinTipState = {
   language: 'en',
   theme: 'dark',
@@ -19,11 +23,33 @@ export const TrayPinTip: React.FC = () => {
   const [dontShow, setDontShow] = useState(true)
   const prevAutomaticRef = useRef(INITIAL_STATE.automatic)
   const cardRef = useRef<HTMLDivElement>(null)
+  const [iconReady, setIconReady] = useState(false)
+
+  // Hold the choreography until the app icon is decoded, then let it start
+  // from the top so the first run never shows an empty source cell.
+  useEffect(() => {
+    let active = true
+    const markReady = (): void => {
+      if (active) setIconReady(true)
+    }
+    const probe = new Image()
+    probe.onload = markReady
+    probe.onerror = markReady
+    probe.src = brandIconPng
+    if (typeof probe.decode === 'function') {
+      probe.decode().then(markReady).catch(markReady)
+    }
+    const timer = window.setTimeout(markReady, 1500)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [])
 
   const reportHeight = useCallback(() => {
     const card = cardRef.current
     if (!card) return
-    const height = Math.ceil(card.getBoundingClientRect().height) + 24
+    const height = Math.ceil(card.getBoundingClientRect().height) + SHELL_PADDING * 2
     void window.api.trayPinTip.ready(height)
   }, [])
 
@@ -108,24 +134,27 @@ export const TrayPinTip: React.FC = () => {
           {t.bodyAfter}
         </p>
 
-        <div className="pin-anim-stage" aria-hidden="true">
+        <div
+          className={iconReady ? 'pin-anim-stage is-ready' : 'pin-anim-stage'}
+          aria-hidden="true"
+        >
           <div className="pin-anim-desktop-glow" />
 
           <div className="pin-overflow-flyout">
             <div className="pin-anim-tile">
               <span className="pin-dummy-dot" />
             </div>
-            <div className="pin-anim-tile">
-              <span className="pin-dummy-dot" />
-            </div>
-            <div className="pin-anim-tile">
-              <span className="pin-dummy-dot" />
-            </div>
-            <div className="pin-anim-tile">
-              <span className="pin-dummy-dot" />
-            </div>
             <div className="pin-anim-tile is-source">
               <img src={brandIconPng} alt="" draggable={false} />
+            </div>
+            <div className="pin-anim-tile">
+              <span className="pin-dummy-dot" />
+            </div>
+            <div className="pin-anim-tile">
+              <span className="pin-dummy-dot" />
+            </div>
+            <div className="pin-anim-tile">
+              <span className="pin-dummy-dot" />
             </div>
             <div className="pin-anim-tile">
               <span className="pin-dummy-dot" />

@@ -39,8 +39,8 @@ function positionTrayPinTip(win: BrowserWindow, height: number): void {
         })
       : screen.getPrimaryDisplay()
   const workArea = display.workArea
-  const width = 380
-  const clampedH = Math.max(240, Math.min(440, Math.round(height)))
+  const width = 456
+  const clampedH = Math.max(240, Math.min(528, Math.round(height)))
   const x = Math.max(workArea.x, workArea.x + workArea.width - width - 12)
   const y = Math.max(workArea.y, workArea.y + workArea.height - clampedH - 8)
   win.setBounds({ x, y, width, height: clampedH })
@@ -111,7 +111,7 @@ export function showTrayPinTip(automatic: boolean, anchor?: Electron.Rectangle):
   }
 
   const win = new BrowserWindow({
-    width: 380,
+    width: 456,
     height: 360,
     show: false,
     frame: false,
