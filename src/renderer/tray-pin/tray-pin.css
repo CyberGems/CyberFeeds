@@ -93,7 +93,9 @@ body {
 }
 
 .pin-root {
-  padding: 12px;
+  /* Transparent bleed around the card so the drop shadow fades out instead of
+     being clipped by the window edge. */
+  padding: 44px;
   background: transparent;
 }
 
@@ -105,12 +107,21 @@ body {
   padding: 13px 14px 12px;
   color: var(--pin-text);
   box-shadow:
-    0 10px 24px -2px rgba(0, 0, 0, 0.52),
-    0 2px 8px rgba(0, 0, 0, 0.32),
+    0 10px 32px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(0, 0, 0, 0.16),
     0 0 0 1px rgba(var(--pin-accent-rgb), 0.08);
   display: flex;
   flex-direction: column;
   gap: 9px;
+}
+
+/* Light theme: a softer shadow so the card edge stays readable on pale
+   windows without a heavy dark halo. */
+:root[data-theme='light'] .pin-card {
+  box-shadow:
+    0 10px 32px rgba(30, 34, 48, 0.22),
+    0 0 12px rgba(30, 34, 48, 0.08),
+    0 0 0 1px rgba(var(--pin-accent-rgb), 0.08);
 }
 
 .pin-header {
@@ -233,8 +244,11 @@ body {
 }
 
 .pin-anim-tile.is-source {
-  background: rgba(var(--pin-accent-rgb), 0.16);
-  border: 1px solid rgba(var(--pin-accent-rgb), 0.38);
+  /* No tinted tile behind the source icon: the highlight read as a badge
+     before the icon was picked up. The 1px transparent border keeps the
+     tile size stable. */
+  background: transparent;
+  border: 1px solid transparent;
   animation: pin-source 5.2s ease-in-out infinite;
 }
 
@@ -326,15 +340,15 @@ body {
 .pin-moving-icon {
   position: absolute;
   right: 99px;
-  bottom: 47px;
+  bottom: 72px;
   width: 20px;
   height: 20px;
   border-radius: 5px;
   display: grid;
   place-items: center;
   /* No tile or accent glow behind the dragged icon: it read as a badge that
-     fought with the icon itself (same fix as the CyberSnap tip). */
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.36);
+     fought with the icon itself (same fix as the CyberSnap tip). The lift
+     shadow lives in the keyframes so it only shows while the icon is held. */
   opacity: 0;
   pointer-events: none;
   animation: pin-drag 5.2s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
@@ -363,6 +377,16 @@ body {
 .pin-cursor path {
   fill: currentColor;
   stroke: var(--pin-surface-soft);
+}
+
+/* Hold the choreography until the app icon is decoded, then start it from the
+   top so the first run never shows an empty source cell. */
+.pin-anim-stage:not(.is-ready) {
+  visibility: hidden;
+}
+
+.pin-anim-stage:not(.is-ready) * {
+  animation-play-state: paused;
 }
 
 @keyframes pin-flyout {
@@ -401,19 +425,28 @@ body {
   31% {
     opacity: 0;
     transform: translate(0, 0) scale(0.9);
+    filter: none;
   }
   33% {
     opacity: 1;
     transform: translate(0, -2px) scale(1.08);
+    filter: none;
+  }
+  37% {
+    opacity: 1;
+    transform: translate(0, -2px) scale(1.08);
+    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45));
   }
   56% {
     opacity: 1;
-    transform: translate(23px, 42px) scale(1.06);
+    transform: translate(23px, 67px) scale(1.06);
+    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45));
   }
   61%,
   100% {
     opacity: 0;
-    transform: translate(23px, 42px) scale(0.92);
+    transform: translate(23px, 67px) scale(0.92);
+    filter: none;
   }
 }
 
@@ -496,10 +529,10 @@ body {
     transform: translate(0, 0) scale(1);
   }
   29% {
-    transform: translate(1px, -40px);
+    transform: translate(1px, -66px);
   }
   33% {
-    transform: translate(1px, -40px) scale(0.9);
+    transform: translate(1px, -66px) scale(0.9);
   }
   56% {
     transform: translate(24px, 2px) scale(0.9);
