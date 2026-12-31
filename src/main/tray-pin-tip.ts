@@ -41,9 +41,50 @@ function positionTrayPinTip(win: BrowserWindow, height: number): void {
   const workArea = display.workArea
   const width = 456
   const clampedH = Math.max(240, Math.min(528, Math.round(height)))
-  const x = Math.max(workArea.x, workArea.x + workArea.width - width - 12)
-  const y = Math.max(workArea.y, workArea.y + workArea.height - clampedH - 8)
+  // Keep the card (not the window) 12 px from the side and 8 px above the
+  // work area edge: the window carries 44 px of transparent bleed.
+  const x = Math.max(workArea.x, workArea.x + workArea.width - width + 32)
+  const y = Math.max(workArea.y, workArea.y + workArea.height - clampedH + 36)
   win.setBounds({ x, y, width, height: clampedH })
+}
+
+// The 44 px transparent bleed only carries the card shadow. Electron hit-tests
+// the whole window, so the bleed would block the tray icons below the card.
+// Watch the cursor while the tip is visible: inside the card the tip takes the
+// mouse, outside clicks pass through to the windows below.
+const PIN_TIP_BLEED = 44
+let pinTipHoverTimer: ReturnType<typeof setInterval> | null = null
+let pinTipInteractive = false
+
+function stopPinTipHoverWatch(): void {
+  if (pinTipHoverTimer) {
+    clearInterval(pinTipHoverTimer)
+    pinTipHoverTimer = null
+  }
+  pinTipInteractive = false
+}
+
+function updatePinTipHover(): void {
+  const win = trayPinWin
+  if (!win || win.isDestroyed() || !win.isVisible()) return
+  const b = win.getBounds()
+  const p = screen.getCursorScreenPoint()
+  const inside =
+    p.x >= b.x + PIN_TIP_BLEED &&
+    p.x <= b.x + b.width - PIN_TIP_BLEED &&
+    p.y >= b.y + PIN_TIP_BLEED &&
+    p.y <= b.y + b.height - PIN_TIP_BLEED
+  if (inside === pinTipInteractive) return
+  pinTipInteractive = inside
+  win.setIgnoreMouseEvents(!inside, { forward: true })
+}
+
+function startPinTipHoverWatch(win: BrowserWindow | null): void {
+  const target = win || trayPinWin
+  if (!target || target.isDestroyed()) return
+  pinTipInteractive = false
+  target.setIgnoreMouseEvents(true, { forward: true })
+  if (!pinTipHoverTimer) pinTipHoverTimer = setInterval(updatePinTipHover, 60)
 }
 
 function closeTrayPinTip(): void {
@@ -69,6 +110,7 @@ export function registerTrayPinTipIpc(): void {
     const h = typeof height === 'number' && Number.isFinite(height) ? height : 360
     positionTrayPinTip(trayPinWin, h)
     if (!trayPinWin.isVisible()) {
+      startPinTipHoverWatch(trayPinWin)
       trayPinWin.showInactive()
     }
   })
@@ -105,6 +147,7 @@ export function showTrayPinTip(automatic: boolean, anchor?: Electron.Rectangle):
     trayPinWin.webContents.send('trayPin:state', buildTrayPinState(automatic))
     positionTrayPinTip(trayPinWin, trayPinWin.getBounds().height)
     if (!trayPinWin.isVisible()) {
+      startPinTipHoverWatch(trayPinWin)
       trayPinWin.showInactive()
     }
     return
@@ -136,6 +179,7 @@ export function showTrayPinTip(automatic: boolean, anchor?: Electron.Rectangle):
   })
 
   trayPinWin = win
+  win.setIgnoreMouseEvents(true, { forward: true })
 
   const openWebLink = (target: string): void => {
     try {
@@ -172,6 +216,7 @@ export function showTrayPinTip(automatic: boolean, anchor?: Electron.Rectangle):
 
   win.on('closed', () => {
     if (trayPinWin === win) {
+      stopPinTipHoverWatch()
       trayPinWin = null
     }
   })
@@ -212,6 +257,7 @@ export function updateTrayPinTipAppearance(
 }
 
 export function destroyTrayPinTip(): void {
+  stopPinTipHoverWatch()
   if (trayPinTimer) {
     clearTimeout(trayPinTimer)
     trayPinTimer = null
