@@ -5,7 +5,7 @@ import * as db from './db'
 import { isQuitting } from './quitting'
 import { openTaskbarIconSettings } from './taskbar-settings'
 import { resolveLanguage } from '../shared/languages'
-import { normalizeTintId } from '../shared/tints'
+import { normalizeColorIntensity, normalizeTintId } from '../shared/tints'
 import type { AppSettings, TrayPinTipState } from '../shared/types'
 
 let trayPinWin: BrowserWindow | null = null
@@ -19,6 +19,7 @@ function buildTrayPinState(automatic: boolean): TrayPinTipState {
     language: resolveLanguage(settings.language),
     theme: settings.theme || 'dark',
     tint: normalizeTintId(settings.tint),
+    colorIntensity: normalizeColorIntensity(settings.colorIntensity),
     automatic
   }
 }
@@ -245,13 +246,15 @@ export function scheduleTrayPinTip(delayMs = 2000, anchor?: Electron.Rectangle):
 export function updateTrayPinTipAppearance(
   theme: AppSettings['theme'],
   language: string,
-  tint: unknown
+  tint: unknown,
+  intensity: unknown
 ): void {
   if (!trayPinWin || trayPinWin.isDestroyed()) return
   trayPinWin.webContents.send('trayPin:state', {
     language: resolveLanguage(language),
     theme: theme || 'dark',
     tint: normalizeTintId(tint),
+    colorIntensity: normalizeColorIntensity(intensity),
     automatic: trayPinAutomatic
   } satisfies TrayPinTipState)
 }

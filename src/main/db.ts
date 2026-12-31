@@ -13,7 +13,7 @@ import type {
 import { DEFAULT_SETTINGS } from './types'
 import { hasRedditRemovalMarker, isRedditSourceUrl } from '../shared/reddit'
 import { normalizeSearchText } from '../shared/search-text'
-import { normalizeTintId } from '../shared/tints'
+import { normalizeColorIntensity, normalizeTintId } from '../shared/tints'
 import { normalizeNotificationScale, normalizeNotificationWidth } from '../shared/notification-size'
 import { articleHasVideo } from '../shared/youtube'
 import { normalizeShortcuts } from '../shared/shortcuts'
@@ -1212,6 +1212,7 @@ export function getSettings(): AppSettings {
       hasSeenTrayPinTip: Boolean(parsed.hasSeenTrayPinTip),
       theme: validTheme,
       tint: normalizeTintId(parsed.tint),
+      colorIntensity: normalizeColorIntensity(parsed.colorIntensity),
       notifications: {
         ...DEFAULT_SETTINGS.notifications,
         ...parsed.notifications,

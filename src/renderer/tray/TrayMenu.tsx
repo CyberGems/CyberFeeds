@@ -53,6 +53,7 @@ const INITIAL_SNAPSHOT: TrayMenuSnapshot = {
   language: 'en',
   theme: 'dark',
   tint: 'cyan',
+  colorIntensity: 100,
   showSuitePromo: true,
   suiteApps: [],
   flyoutSide: 'left',
@@ -204,7 +205,7 @@ export function TrayMenu(): React.JSX.Element {
     const theme = next.theme || 'dark'
     document.documentElement.dataset.theme =
       theme === 'grayscale' ? 'grayscale' : theme === 'light' ? 'light' : 'dark'
-    applyTintVars(document.documentElement, next.tint, theme, 'tray')
+    applyTintVars(document.documentElement, next.tint, theme, 'tray', next.colorIntensity)
     // The flyout renders the same catalog as the main window, so its document
     // language has to follow the snapshot rather than the `lang="en"` default.
     document.documentElement.lang = htmlLang(next.language)

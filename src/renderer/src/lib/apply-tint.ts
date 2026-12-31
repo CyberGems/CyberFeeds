@@ -6,8 +6,13 @@
  * the default, so the values come from shared/tints.ts, which is the same
  * source `scripts/check-accent.mjs` measures.
  */
-import { applyTintVars } from '@shared/tints'
+import { DEFAULT_COLOR_INTENSITY, applyTintVars } from '@shared/tints'
 
-export function applyTint(root: HTMLElement, tintId: unknown, theme: string): void {
-  applyTintVars(root, tintId, theme, '')
+export function applyTint(
+  root: HTMLElement,
+  tintId: unknown,
+  theme: string,
+  intensity: number = DEFAULT_COLOR_INTENSITY
+): void {
+  applyTintVars(root, tintId, theme, '', intensity)
 }

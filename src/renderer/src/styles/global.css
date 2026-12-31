@@ -3891,17 +3891,38 @@ mark.reader-search-match.reader-search-active {
   background: var(--text-muted);
 }
 .tint-swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: var(--tint-swatch-dark);
+  background: var(--tint-swatch, var(--accent));
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
-/* The swatch paints the dark value because it sits on the settings card in
-   every face. On the pale one that bright colour is the only sample the user
-   sees, so it is swapped for the light value, which is the one they get. */
-[data-theme='light'] .tint-swatch {
-  background: var(--tint-swatch-light);
+/* Centered check on the selected swatch, following the suite picker contract. */
+.tint-check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--on-accent);
+}
+.intensity-value {
+  min-width: 40px;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.intensity-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
 }
 
 .settings-preview-btn {
@@ -7636,9 +7657,31 @@ input[type='radio'] {
   cursor: pointer;
 }
 
-.onboarding-lang[aria-pressed='true'] {
+.onboarding-lang[aria-checked='true'] {
   border-color: var(--accent);
   background: var(--accent-subtle);
+}
+
+/* Theme and tint share one card in onboarding, matching Settings. */
+.onboarding-appearance {
+  text-align: left;
+  display: grid;
+  gap: 16px;
+  padding: 14px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-2) 55%, transparent);
+}
+
+.onboarding-appearance .onboarding-fieldset {
+  margin-bottom: 0;
+}
+
+.onboarding-helper {
+  margin: -4px 0 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
 }
 
 .onboarding-themegrid {
@@ -7648,109 +7691,85 @@ input[type='radio'] {
 }
 
 .onboarding-theme {
-  border: 1px solid var(--bg-3);
-  border-radius: 9px;
-  background: var(--bg-1);
-  padding: 10px;
-  cursor: pointer;
-  text-align: left;
-  color: var(--text-primary);
-}
-
-.onboarding-theme[aria-pressed='true'] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-.onboarding-swatch {
   display: flex;
-  gap: 4px;
-  margin-bottom: 8px;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius);
+  background: var(--bg-1);
+  padding: 8px;
+  cursor: pointer;
+  text-align: center;
+  color: var(--text-secondary);
+  font-family: inherit;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
-.onboarding-swatch i {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  border: 1px solid rgba(128, 128, 128, 0.35);
+.onboarding-theme:hover {
+  color: var(--text-primary);
+  border-color: var(--border);
+  background: var(--bg-2);
 }
 
-.onboarding-swatch-dark i:nth-child(1) {
-  background: #0d1117;
+.onboarding-theme[aria-checked='true'] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--accent-subtle);
 }
-.onboarding-swatch-dark i:nth-child(2) {
-  background: #161b22;
-}
-.onboarding-swatch-dark i:nth-child(3) {
-  background: var(--accent);
-}
-.onboarding-swatch-grayscale i:nth-child(1) {
-  background: #18181b;
-}
-.onboarding-swatch-grayscale i:nth-child(2) {
-  background: #27272a;
-}
-.onboarding-swatch-grayscale i:nth-child(3) {
-  background: #e4e4e7;
-}
-.onboarding-swatch-light i:nth-child(1) {
-  background: #f6f8fa;
-}
-.onboarding-swatch-light i:nth-child(2) {
-  background: #ffffff;
-}
-.onboarding-swatch-light i:nth-child(3) {
-  background: #096178;
+
+.onboarding-theme[aria-checked='true'] .theme-preview {
+  border-color: var(--preview-accent, var(--accent));
+  box-shadow: 0 0 0 1px var(--preview-accent, var(--accent));
 }
 
 .onboarding-theme b {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   display: block;
 }
 
-.onboarding-theme small {
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
 .onboarding-tintgrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 
 .onboarding-tint {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--bg-3);
-  border-radius: 9px;
-  background: var(--bg-1);
-  padding: 7px 9px;
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: none;
   cursor: pointer;
-  color: var(--text-primary);
-  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.onboarding-tint[aria-pressed='true'] {
+.onboarding-tint:hover {
+  border-color: var(--border);
+}
+
+.onboarding-tint[aria-checked='true'] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .onboarding-tint-swatch {
-  width: 14px;
-  height: 14px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
-  border: 1px solid rgba(128, 128, 128, 0.35);
-  flex-shrink: 0;
-}
-
-.onboarding-tint b {
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  background: var(--tint-swatch, var(--accent));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
 .onboarding-exgrid {

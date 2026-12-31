@@ -488,6 +488,57 @@ try {
     assert.equal(await focusInside(page, '.settings-panel'), true, 'focus should enter Settings')
     for (let i = 0; i < 8; i++) await page.keyboard.press('Tab')
     assert.equal(await focusInside(page, '.settings-panel'), true, 'Tab should stay inside')
+
+    // Accent intensity: clicking the track jumps straight to that value, the
+    // swatches follow live, and the chosen swatch carries a centered check.
+    await page.locator('.settings-nav-btn').nth(1).click()
+    const intensitySlider = page.locator('#settings-accent-intensity')
+    await intensitySlider.waitFor({ state: 'visible' })
+    const intensityBox = await intensitySlider.boundingBox()
+    assert.ok(intensityBox && intensityBox.width > 50, 'intensity slider should have a track')
+    const swatchBefore = await page.evaluate(
+      () =>
+        getComputedStyle(document.querySelector('.tint-option.is-active .tint-swatch'))
+          .backgroundColor
+    )
+    await page.mouse.click(
+      intensityBox.x + intensityBox.width * 0.25,
+      intensityBox.y + intensityBox.height / 2
+    )
+    await page.waitForTimeout(100)
+    const jumpedIntensity = Number(await intensitySlider.inputValue())
+    assert.ok(
+      jumpedIntensity >= 15 && jumpedIntensity <= 35,
+      `clicking the intensity track should jump to ~25, got ${jumpedIntensity}`
+    )
+    const swatchAfter = await page.evaluate(
+      () =>
+        getComputedStyle(document.querySelector('.tint-option.is-active .tint-swatch'))
+          .backgroundColor
+    )
+    assert.notEqual(swatchAfter, swatchBefore, 'accent swatches should follow the live intensity')
+    const checkCenter = await page.evaluate(() => {
+      const check = document.querySelector('.tint-option.is-active .tint-check')
+      const swatch = document.querySelector('.tint-option.is-active .tint-swatch')
+      if (!check || !swatch) return null
+      const a = check.getBoundingClientRect()
+      const b = swatch.getBoundingClientRect()
+      return Math.max(
+        Math.abs(a.x + a.width / 2 - (b.x + b.width / 2)),
+        Math.abs(a.y + a.height / 2 - (b.y + b.height / 2))
+      )
+    })
+    assert.ok(
+      checkCenter !== null && checkCenter <= 1.5,
+      'the selected accent swatch should show a centered check'
+    )
+    await page.mouse.click(
+      intensityBox.x + intensityBox.width - 2,
+      intensityBox.y + intensityBox.height / 2
+    )
+    await page.waitForTimeout(150)
+    assert.equal(await intensitySlider.inputValue(), '100', 'clicking the right edge restores 100')
+
     const openerHandle = await opener.elementHandle()
     await page.locator('.settings-nav-close').click()
     await panel.waitFor({ state: 'hidden' })

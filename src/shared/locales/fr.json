@@ -368,6 +368,11 @@
         "silver": "Argent"
       },
       "tintHint": "Choisissez la couleur principale qui définit le ton général",
+      "intensity": "Intensité de l’accent",
+      "intensityHint": "Atténue la couleur d’accent ; 100 conserve la teinte d’origine.",
+      "intensityRow": "Intensité",
+      "intensitySoft": "Douce",
+      "intensityMax": "Original",
       "layout": "Disposition",
       "layouts": {
         "threePanel": "Trois panneaux",
@@ -814,11 +819,6 @@
     "welcomeTitle": "Bienvenue dans CyberFeeds",
     "welcomeSub": "Aménagez votre espace de lecture. Vous pourrez tout modifier plus tard dans les paramètres.",
     "languageLegend": "Langue",
-    "themeLegend": "Thème",
-    "tintLegend": "Teinte d'accent",
-    "themeDarkHint": "Le classique de CyberFeeds",
-    "themeGrayHint": "Peu de distractions",
-    "themeLightHint": "Pièces lumineuses",
     "feedsTitle": "Ajoutez vos premiers flux",
     "feedsSub": "Collez une URL de flux ci-dessus ou choisissez une suggestion ci-dessous. Vous pourrez toujours en ajouter d'autres plus tard.",
     "suggestionsLegend": "Suggestions",

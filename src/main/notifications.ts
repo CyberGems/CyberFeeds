@@ -9,7 +9,7 @@ import * as db from './db'
 import { restoreMainWindow, getMainWindow } from './index'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
-import { normalizeTintId } from '../shared/tints'
+import { normalizeColorIntensity, normalizeTintId } from '../shared/tints'
 import { safeFetch } from './safe-fetch'
 import {
   computeNotifierWindowSize,
@@ -114,17 +114,20 @@ export function updateNotifierSettings(s: NotificationSettings): void {
       db.getSettings().language || 'en',
       db.getUnseenNotificationCount(),
       resolveDisplayMode(settings, displayStack.length),
-      db.getSettings().theme || 'dark'
+      db.getSettings().theme || 'dark',
+      db.getSettings().tint,
+      db.getSettings().colorIntensity
     )
   }
 }
 
-export function updateNotifierTheme(theme: string, tint?: unknown): void {
+export function updateNotifierTheme(theme: string, tint?: unknown, intensity?: unknown): void {
   if (!notifierWindow || notifierWindow.isDestroyed()) return
   const resolvedTheme = theme === 'grayscale' || theme === 'light' ? theme : 'dark'
   notifierWindow.webContents.send('notifier:theme', {
     theme: resolvedTheme,
-    tint: normalizeTintId(tint)
+    tint: normalizeTintId(tint),
+    colorIntensity: normalizeColorIntensity(intensity)
   })
 }
 
@@ -540,7 +543,9 @@ async function pushToWindow(s: NotificationSettings = settings): Promise<boolean
       db.getSettings().language || 'en',
       db.getUnseenNotificationCount(),
       resolveDisplayMode(s, displayStack.length),
-      db.getSettings().theme || 'dark'
+      db.getSettings().theme || 'dark',
+      db.getSettings().tint,
+      db.getSettings().colorIntensity
     )
 
     // 3. Re-apply alwaysOnTop to ensure window stays in foreground
@@ -1129,7 +1134,9 @@ async function showSettingsPreview(
     lang,
     db.getUnseenNotificationCount(),
     resolveDisplayMode(effectiveSettings, displayStack.length),
-    db.getSettings().theme || 'dark'
+    db.getSettings().theme || 'dark',
+    db.getSettings().tint,
+    db.getSettings().colorIntensity
   )
   win.setAlwaysOnTop(true, 'screen-saver')
   win.setIgnoreMouseEvents(false)

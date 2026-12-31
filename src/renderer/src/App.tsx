@@ -34,6 +34,7 @@ import TextContextMenu from './components/TextContextMenu'
 import ToastHost from './components/ToastHost'
 import { UpdateNotificationModal } from './components/UpdateNotificationModal'
 import { CleanupBanner } from './components/CleanupBanner'
+import { normalizeColorIntensity } from '@shared/tints'
 import { interfaceScaleToZoomFactor } from '@shared/interface-scale'
 import { applyTint } from './lib/apply-tint'
 import { getReceivedAt } from '@shared/notification-time'
@@ -285,11 +286,13 @@ export default function App(): JSX.Element {
       document.documentElement.style.setProperty('--list-font-size', `${settings.listFontSize}px`)
     }
     document.documentElement.setAttribute('data-theme', settings.theme || 'dark')
-    applyTint(document.documentElement, settings.tint, settings.theme || 'dark')
+    const intensity = normalizeColorIntensity(settings.colorIntensity)
+    applyTint(document.documentElement, settings.tint, settings.theme || 'dark', intensity)
     try {
       localStorage.setItem('cyberfeeds-theme', settings.theme || 'dark')
       // Mirrored for theme-boot.js, which paints before the settings load.
       localStorage.setItem('cyberfeeds-tint', settings.tint || 'cyan')
+      localStorage.setItem('cyberfeeds-intensity', String(intensity))
     } catch {
       /* ignore */
     }
@@ -299,7 +302,8 @@ export default function App(): JSX.Element {
     settings.sidebarFontSize,
     settings.listFontSize,
     settings.theme,
-    settings.tint
+    settings.tint,
+    settings.colorIntensity
   ])
 
   const { filters } = settings

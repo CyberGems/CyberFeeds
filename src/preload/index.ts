@@ -276,7 +276,9 @@ const api = {
       language?: string,
       unseenCount?: number,
       displayMode?: string,
-      theme?: string
+      theme?: string,
+      tint?: string,
+      colorIntensity?: number
     ) => void
   ) => {
     const handler = (
@@ -286,8 +288,10 @@ const api = {
       language?: string,
       unseenCount?: number,
       displayMode?: string,
-      theme?: string
-    ): void => cb(stack, settings, language, unseenCount, displayMode, theme)
+      theme?: string,
+      tint?: string,
+      colorIntensity?: number
+    ): void => cb(stack, settings, language, unseenCount, displayMode, theme, tint, colorIntensity)
     ipcRenderer.on('notifier:stack', handler)
     return () => {
       ipcRenderer.removeListener('notifier:stack', handler)
@@ -300,9 +304,11 @@ const api = {
       ipcRenderer.removeListener('notifier:clear', handler)
     }
   },
-  onNotifierTheme: (cb: (theme: string, tint: string) => void) => {
-    const handler = (_: unknown, payload: { theme: string; tint: string }): void =>
-      cb(payload.theme, payload.tint)
+  onNotifierTheme: (cb: (theme: string, tint: string, colorIntensity: number) => void) => {
+    const handler = (
+      _: unknown,
+      payload: { theme: string; tint: string; colorIntensity?: number }
+    ): void => cb(payload.theme, payload.tint, payload.colorIntensity ?? 100)
     ipcRenderer.on('notifier:theme', handler)
     return () => {
       ipcRenderer.removeListener('notifier:theme', handler)

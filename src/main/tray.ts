@@ -21,7 +21,7 @@ import { formatTrayTooltip } from './tray-tooltip'
 import { showTrayPinTip } from './tray-pin-tip'
 import { getTranslations } from '../shared/translations'
 import { resolveLanguage } from '../shared/languages'
-import { normalizeTintId } from '../shared/tints'
+import { normalizeColorIntensity, normalizeTintId } from '../shared/tints'
 import type { KeyboardShortcuts, SuiteApp, TrayMenuSnapshot } from '../shared/types'
 
 let tray: Tray | null = null
@@ -285,6 +285,7 @@ function getTrayMenuSnapshot(): TrayMenuSnapshot {
     language: resolveLanguage(settings.language),
     theme: settings.theme || 'dark',
     tint: normalizeTintId(settings.tint),
+    colorIntensity: normalizeColorIntensity(settings.colorIntensity),
     showSuitePromo: settings.showSuitePromo !== false,
     suiteApps: getSuiteAppsList(resolveLanguage(settings.language)),
     flyoutSide: trayMenuFlyoutSide,

@@ -166,3 +166,14 @@ test('paths, scale, tint and interval are normalized', () => {
   )
   assert.equal(sanitized({ interfaceScale: 120 }).interfaceScale, 120)
 })
+
+test('accent intensity defaults to 100 and is clamped and rounded to the step', () => {
+  assert.equal(sanitized({}).colorIntensity, 100)
+  assert.equal(sanitized({ colorIntensity: 62 }).colorIntensity, 60)
+  assert.equal(sanitized({ colorIntensity: 55 }).colorIntensity, 55)
+  assert.equal(sanitized({ colorIntensity: 140 }).colorIntensity, 100)
+  assert.equal(sanitized({ colorIntensity: -5 }).colorIntensity, 0)
+  assert.equal(sanitized({ colorIntensity: '62' }).colorIntensity, 60)
+  assert.equal(sanitized({ colorIntensity: 'not-a-number' }).colorIntensity, 100)
+  assert.equal(sanitizeRestoredSettings(DEFAULT_SETTINGS, { colorIntensity: 3 }).colorIntensity, 5)
+})

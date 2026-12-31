@@ -168,6 +168,15 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
           st.general.layout,
           st.general.theme,
           st.general.themes,
+          st.general.themeHint,
+          st.general.tint,
+          st.general.tints,
+          st.general.tintHint,
+          st.general.intensity,
+          st.general.intensityHint,
+          st.general.intensityRow,
+          st.general.intensitySoft,
+          st.general.intensityMax,
           st.general.suitePromoTitle,
           st.fontSizes
         ])
