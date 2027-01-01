@@ -38,8 +38,8 @@ const INTENSITY_KEYS = new Set([
 ])
 
 export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX.Element {
-  const { local, localRef, peekTimer, startPeeking, t, update } = ctx
-  const peekHandlers = sliderPeekHandlers(peekTimer, startPeeking)
+  const { local, localRef, appearancePeek, t, update } = ctx
+  const peekHandlers = sliderPeekHandlers(appearancePeek)
   const themes: Array<{ id: ThemeId; label: string }> = THEME_IDS.map((id) => ({
     id,
     label: t.settings.general.themes[id]
@@ -78,7 +78,8 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
                 aria-checked={local.theme === theme.id}
                 tabIndex={radioTabIndex(local.theme === theme.id, !hasCheckedTheme && index === 0)}
                 className={`theme-option${local.theme === theme.id ? ' is-active' : ''}`}
-                onClick={() => {
+                onClick={(e) => {
+                  appearancePeek.start(e.currentTarget)
                   document.documentElement.setAttribute('data-theme', theme.id)
                   // The tint has one value per face, so switching the theme
                   // repaints the accent as well.
@@ -131,7 +132,8 @@ export function AppearanceSettingsTab({ ctx }: { ctx: SettingsTabContext }): JSX
                 aria-label={t.settings.general.tints[tint.id]}
                 className={`tint-option${local.tint === tint.id ? ' is-active' : ''}`}
                 data-tint={tint.id}
-                onClick={() => {
+                onClick={(e) => {
+                  appearancePeek.start(e.currentTarget)
                   applyTint(document.documentElement, tint.id, local.theme, intensity)
                   update({ tint: tint.id as TintId })
                 }}

@@ -539,6 +539,42 @@ try {
     await page.waitForTimeout(150)
     assert.equal(await intensitySlider.inputValue(), '100', 'clicking the right edge restores 100')
 
+    // Dragging must keep the panel backdrop hidden past the idle window until
+    // the pointer is released, so the live preview is not interrupted mid-drag.
+    await page.mouse.move(
+      intensityBox.x + intensityBox.width * 0.3,
+      intensityBox.y + intensityBox.height / 2
+    )
+    await page.mouse.down()
+    await page.mouse.move(
+      intensityBox.x + intensityBox.width * 0.65,
+      intensityBox.y + intensityBox.height / 2,
+      { steps: 5 }
+    )
+    await page.waitForTimeout(1500)
+    assert.equal(
+      await page.evaluate(() =>
+        document.querySelector('.panel-overlay')?.classList.contains('is-peeking')
+      ),
+      true,
+      'the backdrop stays hidden while the slider is held past the idle timeout'
+    )
+    await page.mouse.up()
+    await page.waitForTimeout(220)
+    assert.equal(
+      await page.evaluate(() =>
+        document.querySelector('.panel-overlay')?.classList.contains('is-peeking')
+      ),
+      false,
+      'releasing the slider restores the backdrop'
+    )
+    await page.mouse.click(
+      intensityBox.x + intensityBox.width - 2,
+      intensityBox.y + intensityBox.height / 2
+    )
+    await page.waitForTimeout(150)
+    assert.equal(await intensitySlider.inputValue(), '100', 'restoring the slider returns to 100')
+
     const openerHandle = await opener.elementHandle()
     await page.locator('.settings-nav-close').click()
     await panel.waitFor({ state: 'hidden' })

@@ -8,6 +8,7 @@ import type {
 } from '@shared/types'
 import type { TranslationCatalog } from '@shared/translations'
 import type { Panel } from '../../store/ui.store'
+import type { AppearancePeekController } from '../../lib/slider-peek'
 import type { DisplayInfo } from './meta'
 
 export interface SettingsConfirmOptions {
@@ -43,8 +44,7 @@ export interface SettingsTabContext {
   detectedBrowsers: DetectedBrowser[]
 
   // Appearance
-  peekTimer: RefObject<ReturnType<typeof setTimeout> | null>
-  startPeeking: (target: HTMLElement) => void
+  appearancePeek: AppearancePeekController
 
   // Filters
   newPriorityInput: string

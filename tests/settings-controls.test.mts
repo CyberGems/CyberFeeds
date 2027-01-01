@@ -14,7 +14,12 @@ import {
   radioTabIndex
 } from '../src/renderer/src/lib/keyboard-nav.ts'
 import { parseNumericInput } from '../src/renderer/src/lib/numeric-input.ts'
-import { sliderPeekHandlers } from '../src/renderer/src/lib/slider-peek.ts'
+import {
+  PEEK_IDLE_MS,
+  PEEK_RELEASE_MS,
+  createAppearancePeek,
+  sliderPeekHandlers
+} from '../src/renderer/src/lib/slider-peek.ts'
 import { NumberField, ToggleRow } from '../src/renderer/src/components/settings/shared.tsx'
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -371,35 +376,102 @@ test('ToggleRow avoids label-wrapping-button and trailing buttons do not toggle'
   assert.equal(toggles, 1)
 })
 
-test('sliderPeekHandlers activates peeking on pointer and range keys and cleans on blur', () => {
-  const calls: string[] = []
-  const timer = { current: 123 as unknown as ReturnType<typeof setTimeout> | null }
-  const fakeOverlay = {
-    removed: [] as string[],
-    classList: {
-      remove(cls: string): void {
-        fakeOverlay.removed.push(cls)
-      }
-    }
+test('sliderPeekHandlers keeps the backdrop hidden through a pointer drag past the idle window', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    const overlay = document.createElement('div')
+    overlay.className = 'panel-overlay'
+    const slider = document.createElement('input')
+    slider.type = 'range'
+    overlay.appendChild(slider)
+    document.body.appendChild(overlay)
+    const peek = createAppearancePeek()
+    const handlers = sliderPeekHandlers(peek)
+
+    handlers.onPointerDown?.({
+      currentTarget: slider,
+      pointerType: 'mouse',
+      button: 0,
+      pointerId: 1
+    } as React.PointerEvent<HTMLInputElement>)
+    assert.equal(overlay.classList.contains('is-peeking'), true)
+    t.mock.timers.tick(PEEK_IDLE_MS + 1000)
+    assert.equal(
+      overlay.classList.contains('is-peeking'),
+      true,
+      'pointer hold must not expire while the button is still down'
+    )
+
+    window.dispatchEvent(new window.Event('pointerup'))
+    t.mock.timers.tick(PEEK_RELEASE_MS - 1)
+    assert.equal(overlay.classList.contains('is-peeking'), true)
+    t.mock.timers.tick(1)
+    assert.equal(overlay.classList.contains('is-peeking'), false)
+
+    handlers.onPointerDown?.({
+      currentTarget: slider,
+      pointerType: 'mouse',
+      button: 0,
+      pointerId: 2
+    } as React.PointerEvent<HTMLInputElement>)
+    window.dispatchEvent(new window.Event('pointercancel'))
+    assert.equal(overlay.classList.contains('is-peeking'), false, 'cancel restores immediately')
+
+    overlay.remove()
+    peek.dispose()
+  } finally {
+    t.mock.timers.reset()
   }
-  const target = {
-    closest: (selector: string) => (selector === '.panel-overlay' ? fakeOverlay : null)
-  } as unknown as HTMLElement
+})
 
-  const handlers = sliderPeekHandlers(timer, (el) => calls.push(el.tagName ?? 'target'))
-  handlers.onPointerDown?.({ currentTarget: target } as React.PointerEvent<HTMLInputElement>)
-  handlers.onKeyDown?.({
-    key: 'ArrowRight',
-    currentTarget: target
-  } as React.KeyboardEvent<HTMLInputElement>)
-  handlers.onKeyDown?.({
-    key: 'Tab',
-    currentTarget: target
-  } as React.KeyboardEvent<HTMLInputElement>)
-  assert.equal(calls.length, 2, 'pointerdown and ArrowRight start peeking, Tab does not')
+test('sliderPeekHandlers activates peeking on range keys, ignores Tab and cleans on blur', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  try {
+    const overlay = document.createElement('div')
+    overlay.className = 'panel-overlay'
+    const slider = document.createElement('input')
+    slider.type = 'range'
+    overlay.appendChild(slider)
+    document.body.appendChild(overlay)
+    const peek = createAppearancePeek()
+    const handlers = sliderPeekHandlers(peek)
 
-  handlers.onBlur?.({ currentTarget: target } as React.FocusEvent<HTMLInputElement>)
-  assert.deepEqual(fakeOverlay.removed, ['is-peeking'])
+    handlers.onKeyDown?.({
+      key: 'ArrowRight',
+      currentTarget: slider
+    } as React.KeyboardEvent<HTMLInputElement>)
+    assert.equal(overlay.classList.contains('is-peeking'), true)
+    assert.equal(slider.classList.contains('is-peeking'), false)
+    t.mock.timers.tick(PEEK_IDLE_MS)
+    assert.equal(overlay.classList.contains('is-peeking'), false)
+
+    handlers.onKeyDown?.({
+      key: 'Tab',
+      currentTarget: slider
+    } as React.KeyboardEvent<HTMLInputElement>)
+    assert.equal(overlay.classList.contains('is-peeking'), false, 'Tab does not start peeking')
+
+    handlers.onKeyDown?.({
+      key: 'ArrowLeft',
+      currentTarget: slider
+    } as React.KeyboardEvent<HTMLInputElement>)
+    handlers.onBlur?.({ currentTarget: slider } as React.FocusEvent<HTMLInputElement>)
+    assert.equal(overlay.classList.contains('is-peeking'), false)
+
+    handlers.onPointerDown?.({
+      currentTarget: slider,
+      pointerType: 'mouse',
+      button: 0,
+      pointerId: 3
+    } as React.PointerEvent<HTMLInputElement>)
+    window.dispatchEvent(new window.Event('blur'))
+    assert.equal(overlay.classList.contains('is-peeking'), false, 'window blur drops a held peek')
+
+    overlay.remove()
+    peek.dispose()
+  } finally {
+    t.mock.timers.reset()
+  }
 })
 
 test('settings panel keeps localized error fallbacks, real package version and sticky intro search rules', () => {

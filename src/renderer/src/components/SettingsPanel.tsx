@@ -35,6 +35,7 @@ import {
   type AutoBackupFileInfo
 } from '../types'
 import { createPendingSave } from '../lib/pending-save'
+import { createAppearancePeek } from '../lib/slider-peek'
 import { useTranslation } from '../hooks/useTranslation'
 import { version as packageVersion } from '../../../../package.json'
 import { useFeedsStore } from '../store/feeds.store'
@@ -454,43 +455,11 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
   // Coalesces debounced edits and flushes them if the panel closes first.
   const debouncedSave = useRef(createPendingSave())
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const startPeeking = useCallback((target: HTMLElement) => {
-    const overlay = target.closest('.panel-overlay')
-    if (!overlay) return
-
-    overlay.classList.add('is-peeking')
-    if (peekTimer.current) clearTimeout(peekTimer.current)
-
-    peekTimer.current = setTimeout(() => {
-      overlay.classList.remove('is-peeking')
-    }, 1200)
-
-    const stopPeeking = (): void => {
-      if (peekTimer.current) clearTimeout(peekTimer.current)
-      peekTimer.current = setTimeout(() => {
-        overlay.classList.remove('is-peeking')
-      }, 120)
-      window.removeEventListener('pointerup', stopPeeking)
-      window.removeEventListener('mouseup', stopPeeking)
-      window.removeEventListener('touchend', stopPeeking)
-      window.removeEventListener('pointercancel', stopPeeking)
-    }
-
-    window.addEventListener('pointerup', stopPeeking)
-    window.addEventListener('mouseup', stopPeeking)
-    window.addEventListener('touchend', stopPeeking)
-    window.addEventListener('pointercancel', stopPeeking)
-  }, [])
+  const [appearancePeek] = useState(() => createAppearancePeek())
 
   useEffect(() => {
-    return () => {
-      if (peekTimer.current) clearTimeout(peekTimer.current)
-      document
-        .querySelectorAll('.panel-overlay.is-peeking')
-        .forEach((el) => el.classList.remove('is-peeking'))
-    }
-  }, [])
+    return () => appearancePeek.dispose()
+  }, [appearancePeek])
 
   useEffect(() => {
     localRef.current = local
@@ -1022,8 +991,7 @@ export default function SettingsPanel({ onClose }: SettingsPanelProps): JSX.Elem
     userNameInputRef,
     handleUserNameKeyDown,
     detectedBrowsers,
-    peekTimer,
-    startPeeking,
+    appearancePeek,
     newPriorityInput,
     setNewPriorityInput,
     newMuteInput,
