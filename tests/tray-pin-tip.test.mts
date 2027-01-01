@@ -55,6 +55,50 @@ test('tray pin tip keeps a shadow bleed, no source highlight, and waits for the 
   const tilesBeforeSource = tsx.slice(0, sourceIndex).match(/className="pin-anim-tile"/g) ?? []
   assert.equal(tilesBeforeSource.length, 1, 'source tile must be the second flyout tile (top row)')
 
-  assert.match(main, /const width = 456/)
-  assert.match(main, /width: 456,\n\s+height: 360/)
+  assert.match(main, /const width = 468/)
+  assert.match(main, /width: 468,/)
+
+  assert.match(css, /\.pin-card\s*\{[^}]*width:\s*380px/, 'card fits the widest locale pair')
+  assert.match(css, /\.pin-actions\s*\{[^}]*flex-wrap:\s*nowrap/, 'buttons stay on one row')
+  assert.match(
+    css,
+    /\.pin-btn\s*\{[^}]*white-space:\s*nowrap;[^}]*flex-shrink:\s*0;/,
+    'labels never break or shrink'
+  )
+  assert.match(
+    css,
+    /\.pin-btn-icon\s*\{[^}]*width:\s*12px;[^}]*height:\s*12px;/,
+    'buttons carry a 12 px icon'
+  )
+  const actionsStart = tsx.indexOf('className="pin-actions"')
+  const actionsBlock = tsx.slice(actionsStart)
+  const settingsIndex = actionsBlock.indexOf('className="pin-btn pin-btn-secondary"')
+  const gotItIndex = actionsBlock.indexOf('className="pin-btn pin-btn-primary"')
+  assert.ok(
+    settingsIndex > -1 && gotItIndex > settingsIndex,
+    'settings is the left secondary button and Got it the right primary'
+  )
+  const settingsMarkup = actionsBlock.slice(settingsIndex, gotItIndex)
+  assert.match(settingsMarkup, /onClick=\{openSettings\}/)
+  assert.match(settingsMarkup, /<circle cx="12" cy="12" r="3"/)
+  const gotItMarkup = actionsBlock.slice(gotItIndex)
+  assert.match(gotItMarkup, /onClick=\{dismiss\}/)
+  assert.match(gotItMarkup, /M7 10v12/)
+  assert.match(gotItMarkup, /\{t\.gotIt\}/)
+
+  const slotKeyframes = css.slice(css.indexOf('@keyframes pin-slot'))
+  assert.match(
+    slotKeyframes,
+    /^@keyframes pin-slot\s*\{\s*0%,\s*35%\s*\{[^}]*border-color:\s*transparent;[^}]*opacity:\s*0;/,
+    'collapsed slot must be fully invisible'
+  )
+  assert.match(
+    slotKeyframes,
+    /93%\s*\{[^}]*width:\s*24px;[^}]*opacity:\s*0;/,
+    'highlight fades out before it collapses'
+  )
+  assert.match(
+    slotKeyframes,
+    /97%,\s*100%\s*\{[^}]*width:\s*0;[^}]*border-color:\s*transparent;[^}]*opacity:\s*0;/
+  )
 })

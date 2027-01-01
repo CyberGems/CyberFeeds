@@ -40,7 +40,7 @@ function positionTrayPinTip(win: BrowserWindow, height: number): void {
         })
       : screen.getPrimaryDisplay()
   const workArea = display.workArea
-  const width = 456
+  const width = 468
   const clampedH = Math.max(240, Math.min(528, Math.round(height)))
   // Keep the card (not the window) 12 px from the side and 8 px above the
   // work area edge: the window carries 44 px of transparent bleed.
@@ -155,7 +155,7 @@ export function showTrayPinTip(automatic: boolean, anchor?: Electron.Rectangle):
   }
 
   const win = new BrowserWindow({
-    width: 456,
+    width: 468,
     height: 360,
     show: false,
     frame: false,

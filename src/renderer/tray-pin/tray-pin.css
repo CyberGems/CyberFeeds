@@ -100,7 +100,7 @@ body {
 }
 
 .pin-card {
-  width: 100%;
+  width: 380px;
   background: var(--pin-bg);
   border: 1px solid var(--pin-border);
   border-radius: 14px;
@@ -305,8 +305,9 @@ body {
   border-radius: 5px;
   display: grid;
   place-items: center;
-  border: 1px dashed rgba(var(--pin-accent-rgb), 0.42);
-  background: rgba(var(--pin-accent-rgb), 0.06);
+  border: 1px dashed transparent;
+  background: transparent;
+  opacity: 0;
   animation: pin-slot 5.2s ease-in-out infinite;
 }
 
@@ -478,9 +479,18 @@ body {
   35% {
     width: 0;
     margin-left: 0;
-    border-color: rgba(var(--pin-accent-rgb), 0.34);
-    background: rgba(var(--pin-accent-rgb), 0.05);
+    border-color: transparent;
+    background: transparent;
     box-shadow: none;
+    opacity: 0;
+  }
+  44% {
+    width: 24px;
+    margin-left: 2px;
+    border-color: rgba(var(--pin-accent-rgb), 0.6);
+    background: rgba(var(--pin-accent-rgb), 0.1);
+    box-shadow: 0 0 6px rgba(var(--pin-accent-rgb), 0.2);
+    opacity: 1;
   }
   48%,
   62% {
@@ -489,6 +499,7 @@ body {
     border-color: rgba(var(--pin-accent-rgb), 0.92);
     background: rgba(var(--pin-accent-rgb), 0.22);
     box-shadow: 0 0 10px rgba(var(--pin-accent-rgb), 0.34);
+    opacity: 1;
   }
   68%,
   90% {
@@ -497,14 +508,24 @@ body {
     border-color: rgba(var(--pin-accent-rgb), 0.52);
     background: rgba(var(--pin-accent-rgb), 0.14);
     box-shadow: 0 0 5px rgba(var(--pin-accent-rgb), 0.16);
+    opacity: 1;
+  }
+  93% {
+    width: 24px;
+    margin-left: 2px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    opacity: 0;
   }
   97%,
   100% {
     width: 0;
     margin-left: 0;
-    border-color: rgba(var(--pin-accent-rgb), 0.34);
-    background: rgba(var(--pin-accent-rgb), 0.05);
+    border-color: transparent;
+    background: transparent;
     box-shadow: none;
+    opacity: 0;
   }
 }
 
@@ -592,6 +613,7 @@ body {
     margin-left: 2px;
     border-color: rgba(var(--pin-accent-rgb), 0.58);
     background: rgba(var(--pin-accent-rgb), 0.16);
+    opacity: 1;
   }
 
   .pin-tb-slot img {
@@ -681,6 +703,7 @@ body {
 .pin-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: nowrap;
   gap: 8px;
   margin-top: 2px;
 }
@@ -697,6 +720,22 @@ body {
     background 0.14s ease,
     border-color 0.14s ease,
     opacity 0.14s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pin-btn-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
 }
 
 .pin-btn-secondary {
