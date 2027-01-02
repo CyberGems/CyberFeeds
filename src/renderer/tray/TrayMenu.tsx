@@ -32,6 +32,7 @@ import suiteLauncherPng from '../../../resources/suite/cyberlauncher.png'
 import suiteManagerPng from '../../../resources/suite/cybermanager.png'
 import suiteNotesPng from '../../../resources/suite/cybernotes.png'
 import suitePastePng from '../../../resources/suite/cyberpaste.png'
+import suitePdfPng from '../../../resources/suite/cyberpdf.png'
 import suiteSnapPng from '../../../resources/suite/cybersnap.png'
 import suiteTrayPng from '../../../resources/suite/cybertray.png'
 import suiteViewerPng from '../../../resources/suite/cyberviewer.png'
@@ -78,6 +79,7 @@ const SUITE_ICONS: Record<string, string> = {
   cybermanager: suiteManagerPng,
   cybernotes: suiteNotesPng,
   cyberpaste: suitePastePng,
+  cyberpdf: suitePdfPng,
   cybersnap: suiteSnapPng,
   cybertray: suiteTrayPng,
   cyberviewer: suiteViewerPng,

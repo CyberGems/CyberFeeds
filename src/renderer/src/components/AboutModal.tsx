@@ -26,6 +26,7 @@ import suiteLauncherPng from '../../../../resources/suite/cyberlauncher.png'
 import suiteManagerPng from '../../../../resources/suite/cybermanager.png'
 import suiteNotesPng from '../../../../resources/suite/cybernotes.png'
 import suitePastePng from '../../../../resources/suite/cyberpaste.png'
+import suitePdfPng from '../../../../resources/suite/cyberpdf.png'
 import suiteSnapPng from '../../../../resources/suite/cybersnap.png'
 import suiteTrayPng from '../../../../resources/suite/cybertray.png'
 import suiteViewerPng from '../../../../resources/suite/cyberviewer.png'
@@ -146,6 +147,7 @@ export default function AboutModal({
     { slug: 'cybermanager', icon: suiteManagerPng, pitch: t.about.suiteManager },
     { slug: 'cybernotes', icon: suiteNotesPng, pitch: t.about.suiteNotes },
     { slug: 'cyberpaste', icon: suitePastePng, pitch: t.about.suitePaste },
+    { slug: 'cyberpdf', icon: suitePdfPng, pitch: t.about.suitePdf },
     { slug: 'cybersnap', icon: suiteSnapPng, pitch: t.about.suiteSnap },
     { slug: 'cybertray', icon: suiteTrayPng, pitch: t.about.suiteTray },
     { slug: 'cyberviewer', icon: suiteViewerPng, pitch: t.about.suiteViewer },
